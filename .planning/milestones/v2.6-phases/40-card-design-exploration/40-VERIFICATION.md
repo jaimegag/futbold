@@ -23,7 +23,7 @@ human_verification:
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|---------|
-| 1 | Opening mockup/card-design-phase40.html in a browser renders two cards side by side (D-08: two-up comparison layout) | VERIFIED | File exists at 535 lines; HTML has `.card-stage` flex with 48px gap; two `.card-wrapper` divs with state labels "With background image" and "Fallback: no image"; commit `9f4a5d8` created the file |
+| 1 | Opening mockup/card-design-phase40.html in a browser renders two cards side by side (D-08: two-up comparison layout) | VERIFIED | File exists at 535 lines; HTML has `.card-stage` flex with 48px gap; two `.card-wrapper` divs with state labels "With background image" and "Fallback: no image"; commit `74404db` created the file |
 | 2 | Left card shows the background-image-present state with a dark legibility overlay (D-05: full-bleed CSS background-image; D-06: bottom-up dark gradient overlay) | VERIFIED | `card-bg` div on left card uses multi-layer STADIUM_BG gradient with `background-size: cover; background-position: center`; `.card-overlay` div present with `linear-gradient(to top, rgba(0,0,0,0.64) 0%, rgba(0,0,0,0.22) 40%, rgba(0,0,0,0) 62%)`; z-index:1, pointer-events:none — overlay omitted entirely from right card |
 | 3 | Right card shows the fallback radial-gradient state with no overlay layer (D-07: dark maroon radial gradient fallback) | VERIFIED | Right card `card-bg` uses `radial-gradient(circle at 40% 32%, #8b1c1c 0%, #560d0d 36%, #2d0606 66%, #0d0101 100%)` plus two crosshatch `repeating-linear-gradient` layers; HTML comment confirms overlay layer omitted; no `.card-overlay` div in right card markup |
 | 4 | Both cards use platinum silver #b8b8c8 accents and dark maroon #450a0a base — no yellow-gold, no flat red gradient (D-01, D-02, D-03) | VERIFIED | `:root` declares `--silver-platinum: #b8b8c8` and `--maroon-base: rgb(69,10,10)`; `border: 4px solid #b8b8c8` on `.card`; jersey number, stat-box borders, badge codes, SVG icons, stat labels all use `#b8b8c8`; no occurrence of `234,179,8` (yellow-gold); no `linear-gradient(135deg, rgb(220,38,38)` anywhere |
@@ -55,8 +55,8 @@ Not applicable. This is a static HTML mockup with intentional placeholder data �
 |----------|---------|--------|--------|
 | File is self-contained (no external fetches) | `grep -i 'href.*http\|src.*http\|cdn\.' mockup/card-design-phase40.html` | 0 matches | PASS |
 | Automated acceptance gate from PLAN Task 1 | `test -f mockup/card-design-phase40.html && grep -q 'backdrop-filter' ... && echo PASS` | PASS | PASS |
-| Commit hash `9f4a5d8` exists | `git show --oneline 9f4a5d8` | `feat(40-01): build two-state card mockup HTML` | PASS |
-| React component NOT modified in this phase | `git log --follow -- frontend/src/features/player-detail/PlayerTradingCard.tsx` | Last commit is `4f27502` (Phase 35) — no Phase 40 commits | PASS |
+| Commit hash `74404db` exists | `git show --oneline 74404db` | `feat(40-01): build two-state card mockup HTML` | PASS |
+| React component NOT modified in this phase | `git log --follow -- frontend/src/features/player-detail/PlayerTradingCard.tsx` | Last commit is `71fa0aa` (Phase 35) — no Phase 40 commits | PASS |
 
 ### Probe Execution
 
@@ -97,7 +97,7 @@ No automated gaps. All 5 machine-verifiable must-haves are VERIFIED:
 - The three-layer z-index stack and frosted stats panel are properly wired
 - No yellow-gold, no flat-red gradient, no SVG wave divider — all forbidden patterns absent
 - React component (`PlayerTradingCard.tsx`) was not touched during this phase
-- Commit `9f4a5d8` exists and only modifies `mockup/card-design-phase40.html`
+- Commit `74404db` exists and only modifies `mockup/card-design-phase40.html`
 
 The single open item is the human approval confirmation for CARD-15. The SUMMARY evidence is consistent with approval having occurred, but this is the phase gate truth and requires human sign-off.
 

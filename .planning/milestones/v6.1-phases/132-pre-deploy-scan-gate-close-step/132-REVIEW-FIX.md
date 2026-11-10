@@ -27,25 +27,25 @@ status: all_fixed
 ### WR-01: A trivy crash (Go panic or runtime fatal error) exits 2 and is reported as `FOUND`, not `COULD NOT RUN`
 
 **Files modified:** `scripts/security-scan.sh`
-**Commit:** 1692b7a5
+**Commit:** 29155654
 **Applied fix:** `--exit-code 2` became `--exit-code 10` and the `case` arm `2)` became `10)`, so exit 2 (Go panic, runtime fatal error) and exit 1 (trivy fatal) now both fall into the `scanner error` arm. Both stale comments (header contract, scan-section comment) were updated. The script's own exit codes (0, 1, 2) are unchanged. The `--posture` second pass already uses `--exit-code 0` and is unaffected. Logic-class finding: requires human verification, though the FOUND and PASSED paths were both exercised (see Verification).
 
 ### WR-02: CLAUDE.md says the script's last line names the outcome, but for FOUND and COULD NOT RUN it does not
 
 **Files modified:** `CLAUDE.md`
-**Commit:** 3316f257
+**Commit:** 2561bae8
 **Applied fix:** Took the prose option. The sentence now reads "It ends with one `SECURITY SCAN:` banner line (on the two red paths followed by one line of advice) saying which of three things happened". The script was left alone.
 
 ### IN-01: Close procedure step 0 names Docker as the only prerequisite
 
 **Files modified:** `CLAUDE.md`
-**Commit:** 3d67e337
+**Commit:** fdf99657
 **Applied fix:** Step 0 now reads "with Docker running and `mvn`, `jq` and `curl` on PATH (Apple-silicon macOS or x86_64 Linux, the only hosts with a pinned trivy build)". The optional reordering of the PATH checks was not done (kept minimal).
 
 ### IN-02: The posture ignore-entry check is spelling-sensitive
 
 **Files modified:** `scripts/security-scan.sh`
-**Commit:** 30d10a06
+**Commit:** 759454f5
 **Applied fix:** `ENTRIES` now uses `sed -n -E 's/^  - id:[[:space:]]*"?([A-Za-z0-9._-]+)"?.*$/\1/p'`, which strips quotes, a trailing comment and a CR. Checked against a sample covering a bare id, a quoted id with a comment, a CRLF id and a non-matching `- idx:` line, and against the live `.trivyignore.yaml` (3 bare ids). It was also exercised end to end by the `--posture` run below.
 
 ## Verification

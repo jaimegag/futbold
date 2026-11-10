@@ -23,7 +23,7 @@ page), carried from the two plans' `<threat_model>` blocks. Neither SUMMARY rais
 
 | Boundary | Description | Data Crossing |
 |----------|-------------|---------------|
-| none new | Class changes on an existing filter row (110-01, plus post-review fix 9f2774e9) and a default-off `sizing` prop on an existing pitch card (110-02). No new input, endpoint, route or data flow | none |
+| none new | Class changes on an existing filter row (110-01, plus post-review fix de254f77) and a default-off `sizing` prop on an existing pitch card (110-02). No new input, endpoint, route or data flow | none |
 
 ---
 
@@ -31,8 +31,8 @@ page), carried from the two plans' `<threat_model>` blocks. Neither SUMMARY rais
 
 | Threat ID | Category | Component | Severity | Disposition | Mitigation | Status |
 |-----------|----------|-----------|----------|-------------|------------|--------|
-| T-110-01 | Information disclosure (a minor's name, photo and stats) | 110-01 Task 1 checkpoint and Task 2 spot-checks | medium | mitigate | Checkpoint findings recorded as text only (110-01-SUMMARY.md). No image or HTML file in the phase diff (`git diff --name-only 6e676b90..HEAD`). Orchestrator browser checks (WR-01 before/after) used size-only JS measurements; screenshots were not saved to disk | closed |
-| T-110-02 | Tampering (accidental regression) | shared MultiSelectDropdown | low | mitigate | Branch A taken at the checkpoint: no `narrowColumn` prop exists (`grep -rn narrowColumn frontend/src` is empty). `multi-select-dropdown.tsx`, `features/cards`, `StatsPage.tsx`, `features/matches` byte-identical to 6e676b90 (`git diff --quiet` exit 0). The WR-01 fix is page-local to PlayerDetailPage.tsx | closed |
+| T-110-01 | Information disclosure (a minor's name, photo and stats) | 110-01 Task 1 checkpoint and Task 2 spot-checks | medium | mitigate | Checkpoint findings recorded as text only (110-01-SUMMARY.md). No image or HTML file in the phase diff (`git diff --name-only d948b87e..HEAD`). Orchestrator browser checks (WR-01 before/after) used size-only JS measurements; screenshots were not saved to disk | closed |
+| T-110-02 | Tampering (accidental regression) | shared MultiSelectDropdown | low | mitigate | Branch A taken at the checkpoint: no `narrowColumn` prop exists (`grep -rn narrowColumn frontend/src` is empty). `multi-select-dropdown.tsx`, `features/cards`, `StatsPage.tsx`, `features/matches` byte-identical to d948b87e (`git diff --quiet` exit 0). The WR-01 fix is page-local to PlayerDetailPage.tsx | closed |
 | T-110-03 | Tampering (accidental regression) | /stats PitchView default sizing | low | mitigate | `PositionBreakdownTable.tsx:201` defaults `sizing = 'viewport'`; `:206` `phoneSizing = sizing === 'fluid' \|\| isPhone` reduces to `isPhone` by default. Pinned by B-SC4 (`PositionBreakdownTable.test.tsx:290`) and the unchanged STAT-17 tests. Real-browser before/after is UAT item SC-4 | closed |
 | T-110-04 | Tampering (working-tree integrity) | temporary base-file swap in UAT step B | low | mitigate | 110-02-PLAN.md step B restores with `git checkout -- frontend/src/features/stats/PositionBreakdownTable.tsx` and requires `git status --porcelain -- frontend` to print nothing (lines 310–386). Procedural control, exercised when UAT SC-4 runs | closed |
 | T-110-05 | Information disclosure (a minor's stats) | 110-02 browser checks | low | mitigate | Ratio/capture one-liners read position titles and sizes, never names; findings recorded as text; no captures in the phase diff | closed |

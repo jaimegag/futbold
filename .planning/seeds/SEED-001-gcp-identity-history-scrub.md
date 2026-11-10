@@ -32,7 +32,7 @@ options compared and the seven preconditions are in
 before flipping visibility (precondition 7). The sections below are the 2026-08-22 framing that
 decision replaced; keep them for the reasoning, not as the plan.
 
-## Precondition record — 2026-11-03, HEAD `75caafa8` (tag `v6.1`)
+## Precondition record — 2026-11-03, HEAD `cda22c36` (tag `v6.1`)
 
 Run read-only from the interactive session; labels and counts only, values stayed in `local/`.
 

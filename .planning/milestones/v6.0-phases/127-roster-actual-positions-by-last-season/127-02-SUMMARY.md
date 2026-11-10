@@ -42,8 +42,8 @@ duration: 10min
 completed: 2026-10-22
 status: complete
 commits: 2
-plan_head_before: e7e49a4d32cff553ec691400fe62806c568233ea
-plan_head_after: 745770acbd699fc2f0a204140bc84dd1cb39819c
+plan_head_before: da0bedbf18f37aa02236974860a3c37ca5eda9cb
+plan_head_after: 0c76149553fac528731f8011d6d58645867182b8
 actuals:
   tokens: 2500
   tasks: 2
@@ -63,8 +63,8 @@ actuals:
 
 ## Task Commits
 
-1. **Task 1: Tracer, roster reads lastSeasonPositionMinutes** - `c584f04b` (feat)
-2. **Task 2: Fixtures, actualRole header, full gate** - `745770ac` (test)
+1. **Task 1: Tracer, roster reads lastSeasonPositionMinutes** - `98bd7ad4` (feat)
+2. **Task 2: Fixtures, actualRole header, full gate** - `0c761495` (test)
 
 ## RED evidence (Task 1)
 
@@ -79,7 +79,7 @@ Against the unchanged `RosterPage` (test and type edits only in place), `npm run
 
 - Task 1: `tsc -p tsconfig.app.json --noEmit` and `npm run lint` clean; RosterPage test 5/5.
 - Full gate: `npm run lint && npm run build && npm run test -- --no-file-parallelism` gave 50 files, 660 tests passed, `FRONTEND_GATE_OK`. No flake seen.
-- Acceptance greps: fixture counts 4/1/1/1; every added fixture-file line carries the new field (0 others); `actualRole.ts` diff is doc-comment lines only; `git diff --quiet 5fbb99f9` over api, lib, stats, player-detail, player-view, CardsPage.tsx, columns.tsx, PlayerTable.tsx, PositionBadge.tsx and actualRole.test.ts exits 0.
+- Acceptance greps: fixture counts 4/1/1/1; every added fixture-file line carries the new field (0 others); `actualRole.ts` diff is doc-comment lines only; `git diff --quiet e482b3ec` over api, lib, stats, player-detail, player-view, CardsPage.tsx, columns.tsx, PlayerTable.tsx, PositionBadge.tsx and actualRole.test.ts exits 0.
 
 ## Human check (queued for 127-UAT.md, not run by the executor)
 
@@ -99,4 +99,4 @@ None. No new endpoint, input or trust boundary. T-127-04 mitigated by `?? []`; T
 
 ## Self-Check: PASSED
 
-- FOUND: all eight modified files; FOUND commits `c584f04b` and `745770ac` in HEAD's history; `rev-list` count from the recorded base is 2.
+- FOUND: all eight modified files; FOUND commits `98bd7ad4` and `0c761495` in HEAD's history; `rev-list` count from the recorded base is 2.

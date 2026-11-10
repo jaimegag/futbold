@@ -14,7 +14,7 @@ Phase 107 dir (tracked): `.planning/milestones/v5.4-phases/107-gsd-core-notes-re
 | `.planning/config.json` (`gates.confirm_transition`) | config | n/a | none (no `gates` block exists) | no analog |
 | `118-01-PLAN.md` / `118-02-PLAN.md` | plan | probe + edit | `107-01-PLAN.md` | exact |
 | `118-01-SUMMARY.md` (probe evidence + claim ledger) | summary | evidence record | `107-01-SUMMARY.md` | exact |
-| `.planning/todos/pending/2026-10-05-upgrade-...md` -> `completed/` | todo | git mv | 107 todo close, `56b94dc3` | exact |
+| `.planning/todos/pending/2026-10-05-upgrade-...md` -> `completed/` | todo | git mv | 107 todo close, `4c639d20` | exact |
 | `.planning/todos/pending/2026-08-03-gsd-core-audit-open-...md` | todo | close or restamp | same | exact |
 | `~/.claude/projects/-Users-jaime-workspace-futbold/memory/gsd-*.md` + `MEMORY.md` | memory | edit/delete | `gsd-commit-files-drops-deletions.md` | exact |
 | `.planning/REQUIREMENTS.md`, `ROADMAP.md` (TOOL-03/DOC-25 text, phase name if version != 1.16.0) | planning doc | edit | prior phase closes | role-match |
@@ -34,7 +34,7 @@ W="$(mktemp -d)/probe"; git worktree add --detach "$W" <ref>
 # run the CLI with --project-dir "$W"; never the live tree
 git worktree remove --force "$W"; git worktree prune   # then `git worktree list` shows only main
 ```
-Defect 2 (D-19): ref = tag `v5.8` (`fc6338a5`). Run `node ~/.claude/gsd-core/bin/gsd-tools.cjs query progress` there; compare `milestone_name` with that checkout's `.planning/STATE.md` frontmatter. Version: `cat ~/.claude/gsd-core/VERSION` (107 used `runtime-identity --raw`).
+Defect 2 (D-19): ref = tag `v5.8` (`bf4feb81`). Run `node ~/.claude/gsd-core/bin/gsd-tools.cjs query progress` there; compare `milestone_name` with that checkout's `.planning/STATE.md` frontmatter. Version: `cat ~/.claude/gsd-core/VERSION` (107 used `runtime-identity --raw`).
 Note: 107 needed a worktree-only completion-record fixture to unblock `phase.complete`; the confirm_transition CLI run (D-12) may need the same. Fixtures are evidence only, never committed.
 
 **Doc-links gate** (107-01-PLAN line 229, 326; CLAUDE.md Close procedure step 4):
@@ -85,7 +85,7 @@ node ~/.claude/gsd-core/bin/gsd-tools.cjs query commit "docs(118-01): close <tod
   --files .planning/todos/completed/<todo>.md --files-removed .planning/todos/pending/<todo>.md
 git show --stat --name-status HEAD   # confirm R/D rows landed
 ```
-(Message is positional; no `-m`.) Edit the todo front matter: `status:` leads with `CLOSED at Phase 118`, keeps `resolves_phase: 118` (107 pattern). The monitor todo `2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md` has `resolves_phase: null`: close it only if defect 2 is fixed, else restamp `status:`/`do_at:` with the installed version. Any other `resolves_phase: 118` todo is handled by the phase-close `close_phase_todos` pass (prior closes: `56b94dc3`, `e7f2c624`).
+(Message is positional; no `-m`.) Edit the todo front matter: `status:` leads with `CLOSED at Phase 118`, keeps `resolves_phase: 118` (107 pattern). The monitor todo `2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md` has `resolves_phase: null`: close it only if defect 2 is fixed, else restamp `status:`/`do_at:` with the installed version. Any other `resolves_phase: 118` todo is handled by the phase-close `close_phase_todos` pass (prior closes: `4c639d20`, `bf64fb04`).
 
 ### Memory notes
 **Analog:** `~/.claude/projects/-Users-jaime-workspace-futbold/memory/gsd-commit-files-drops-deletions.md`. Frontmatter:

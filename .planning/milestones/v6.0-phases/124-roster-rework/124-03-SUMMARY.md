@@ -18,8 +18,8 @@ actuals:
   tokens: 11991
   tasks: 3
   commits: 3
-plan_head_before: 873e8b00a3fc94cb579a7d5c7b968628cf8ae37b
-plan_head_after: dda8edf63937058f00b8f7a18124123f8643d0ac
+plan_head_before: e1c903fb31e550736e43ad39dd6852c67ba10e30
+plan_head_after: 692f5c24c52d627a0029bc4d8556a3306c21bfe2
 
 tech-stack:
   added: []
@@ -130,9 +130,9 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1 (tracer): labeled pills, centred header, own card row** - `e077f3ac` (feat)
-2. **Task 2: group-coloured Actual Positions badges, delete ActualRoleBadge, CLAUDE.md bullet** - `6bd0c349` (feat)
-3. **Task 3: deactivated name as plain text, tag-agnostic namesInOrder** - `dda8edf6` (feat)
+1. **Task 1 (tracer): labeled pills, centred header, own card row** - `f4037181` (feat)
+2. **Task 2: group-coloured Actual Positions badges, delete ActualRoleBadge, CLAUDE.md bullet** - `331f93c4` (feat)
+3. **Task 3: deactivated name as plain text, tag-agnostic namesInOrder** - `692f5c24` (feat)
 
 Tests were written and watched fail before each production change, then committed together with the change (same convention as Plan 02), so there are no separate `test(...)` commits.
 
@@ -148,7 +148,7 @@ Tests were written and watched fail before each production change, then committe
 - `npm run test`: 50 test files passed, 649 tests passed (single default-parallelism run; no flake seen, so no `--no-file-parallelism` re-run was needed)
 - `npm run build` (`tsc -b` plus vite): `built in 2.01s`, no TS errors. One TS error (`el` possibly null in the matcher callback) appeared mid-task in the new helper, fixed before the Task 3 commit.
 - `bash scripts/__tests__/doc-links.test.sh`: Results: 6 passed, 0 failed
-- Unchanged vs `049f240a`: `RosterPage.tsx`, `usePlayerMutations.ts`, `actualRole.ts`, `actualRole.test.ts`, `features/stats`, `types/position.test.ts` (`git diff --quiet` exit 0). `MatchRowActions.tsx` and `TournamentRowActions.tsx` diffs are comment lines only.
+- Unchanged vs `6bcfea3f`: `RosterPage.tsx`, `usePlayerMutations.ts`, `actualRole.ts`, `actualRole.test.ts`, `features/stats`, `types/position.test.ts` (`git diff --quiet` exit 0). `MatchRowActions.tsx` and `TournamentRowActions.tsx` diffs are comment lines only.
 
 ## Decisions Made
 
@@ -186,4 +186,4 @@ All three plans of Phase 124 have code and summaries. Remaining is `/gsd-verify-
 ## Self-Check: PASSED
 
 - Created/changed files exist; `ActualRoleBadge.tsx` correctly absent.
-- Commits `e077f3ac`, `6bd0c349`, `dda8edf6` are ancestors of HEAD.
+- Commits `f4037181`, `331f93c4`, `692f5c24` are ancestors of HEAD.

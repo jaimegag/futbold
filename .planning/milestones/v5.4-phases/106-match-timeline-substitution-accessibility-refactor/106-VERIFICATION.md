@@ -15,7 +15,7 @@ covered_files:
   - frontend/src/features/match/MatchEventTimeline.tsx
 
 covered_digest: "v1:sha256:13dfa641df764bfc87102b340e4c4fc68e11ac16422ad25d55ab24561a234b4d"
-covered_files_note: "Re-fingerprinted 2026-09-26 at the v5.4 close with `gsd_run query verification.fingerprint` after commit f4c1098c (todo 2026-09-25-match-event-timeline-comment-fixes: REVIEW IN-01/IN-02). Re-verified, not just re-stamped: the diff is comments plus a two-line move of the TimelineMessageState alias, no runtime change; frontend lint, build and full vitest 528/528 green. See the Post-close re-verification section."
+covered_files_note: "Re-fingerprinted 2026-09-26 at the v5.4 close with `gsd_run query verification.fingerprint` after commit e1c4a147 (todo 2026-09-25-match-event-timeline-comment-fixes: REVIEW IN-01/IN-02). Re-verified, not just re-stamped: the diff is comments plus a two-line move of the TimelineMessageState alias, no runtime change; frontend lint, build and full vitest 528/528 green. See the Post-close re-verification section."
 behavior_unverified: 0
 overrides_applied: 0
 human_verification:
@@ -46,7 +46,7 @@ structurally unified with no behavior change.
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | SC-1 / MATCH-15: the empty and hidden-only messages come from one sub-component on one render path, and the existing tests stay green with no edits to their assertions | ✓ VERIFIED | `git diff 90eeddb8 HEAD` removes both early returns (`!events \|\| events.length === 0` and the D-08 `!showSubstitutions && visibleEvents.length === 0` branch). They are replaced by `messageState` feeding `<TimelineMessage>` inside one wrapper `<div>` (MatchEventTimeline.tsx:365-399). The test file diff has **0 removed lines**. `MatchEventsSection.tsx` and its test are unchanged. 49/49 pass in the two files |
+| 1 | SC-1 / MATCH-15: the empty and hidden-only messages come from one sub-component on one render path, and the existing tests stay green with no edits to their assertions | ✓ VERIFIED | `git diff 991f9128 HEAD` removes both early returns (`!events \|\| events.length === 0` and the D-08 `!showSubstitutions && visibleEvents.length === 0` branch). They are replaced by `messageState` feeding `<TimelineMessage>` inside one wrapper `<div>` (MatchEventTimeline.tsx:365-399). The test file diff has **0 removed lines**. `MatchEventsSection.tsx` and its test are unchanged. 49/49 pass in the two files |
 | 2 | SC-2 / MATCH-13: when unchecked, a visually hidden `aria-live="polite"` region announces "N substitutions hidden". It is silent while substitutions are shown | ✓ VERIFIED | `<span role="status" aria-live="polite" className="sr-only">{hiddenAnnouncement}</span>` at :358. `hiddenAnnouncement` is `''` while shown (:340-342). This is a behavior-dependent truth, and the named test "keeps the checkbox row and its live region as the same nodes across the toggle…" exercises the transition in both directions ('' → '2 substitutions hidden' → ''). It was re-run and passes |
 | 3 | SC-3 / MATCH-14: on a throwaway substitutions-only match, the toggle-off state was confirmed in a real browser at 1280px and 390px, and the throwaway was then removed | ✓ VERIFIED | 106-02-SUMMARY records measured innerWidth 1280/390, matchMedia false/true, exact-text matches, 0px left delta, no clipping and no overflow. I independently viewed `local/106-evidence/{1280,390}-toggle-off.jpg`: both show "Show substitutions (2)" with "Only substitutions recorded — they're hidden." directly below and left-aligned, desktop nav at 1280 and the hamburger at 390. Cleanup re-checked: psql `count(*) where opponent='ZZ throwaway 106'` = **0**, `matches where id=36` = **0**, `match_events where match_id=36 or id in (643,644)` = **0**, and `git status --porcelain -- frontend backend` is empty |
 | 4 | SC-4: `npm run lint && npm run test && npm run build` is green | ✓ VERIFIED | Re-run by the verifier: lint exit 0; full vitest **44 files / 528 tests passed**; `tsc -b && vite build` built in 1.93s. The only output was the chunk-size advisory, which predates this phase |
@@ -61,7 +61,7 @@ structurally unified with no behavior change.
 | 13 | Empty/singular edges: an empty array gives the empty message and no row; 1 hidden gives the hidden-only message, '(1)' and '1 substitution hidden' | ✓ VERIFIED | The singular test and the no-region test pass. The pre-existing D-05 empty-array test also passes, unedited |
 | 14 | MATCH-15 null edge: undefined events after the guards fall back through `events ?? []` to the empty message (`verification: backstop`) | ⚠️ insufficient_spec | Reading the code agrees (:326 → :366 → 'empty'), but a backstop truth cannot be marked VERIFIED on code reading alone. It is routed to human verification item 2 |
 | 15 | Encoding edge: both strings are compared as exact code points | ✓ VERIFIED | The tests use exact `findByText("Only substitutions recorded — they're hidden.")`. The byte check is in truth 5. Plan 02 recorded exact equality in the browser |
-| 16 | Scope: only MatchEventTimeline.tsx and its test changed; Plan 02 changed no tracked frontend/backend file and added no image | ✓ VERIFIED | `git diff --stat 90eeddb8 HEAD -- frontend backend` lists exactly those two files. The porcelain status is empty. `git ls-files` has no phase-106 image |
+| 16 | Scope: only MatchEventTimeline.tsx and its test changed; Plan 02 changed no tracked frontend/backend file and added no image | ✓ VERIFIED | `git diff --stat 991f9128 HEAD -- frontend backend` lists exactly those two files. The porcelain status is empty. `git ls-files` has no phase-106 image |
 
 **Score:** 15/16 truths verified (0 present-but-behavior-unverified; 1 backstop truth insufficient_spec, sent to a human)
 
@@ -155,7 +155,7 @@ _Verifier: Claude (gsd-verifier)_
 
 ## Post-close re-verification (2026-09-26, v5.4 close)
 
-Commit `f4c1098c` changed `MatchEventTimeline.tsx`, a covered file, so the digest went stale. Re-verified:
+Commit `e1c4a147` changed `MatchEventTimeline.tsx`, a covered file, so the digest went stale. Re-verified:
 
 - Every changed line outside comments is the `type TimelineMessageState = 'empty' | 'hidden-only';` line moving two lines up to sit above the doc block (IN-02). Nothing else changes, and no runtime code is touched.
 - The IN-01 comment now says the pre-106 code did not remount the checkbox row, which matches REVIEW IN-01 and truth 7's caveat above.

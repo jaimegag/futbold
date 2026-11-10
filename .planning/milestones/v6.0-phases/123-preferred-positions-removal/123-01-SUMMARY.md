@@ -62,8 +62,8 @@ requirements-completed: [POS-12, POS-13, POS-14]
 duration: ~6 min (continuation run after a Docker-wedge checkpoint)
 completed: 2026-10-17
 status: complete
-plan_head_before: eb2a2382bf38cbc8135f62dcf8d830f78444375b
-plan_head_after: 1bb803ee
+plan_head_before: 740ef23a2d796fad4409a54d4d49c987373686e3
+plan_head_after: 68c53f25
 ---
 
 # Phase 123 Plan 01: Backend and Schema Summary
@@ -86,7 +86,7 @@ plan_head_after: 1bb803ee
 
 ## TDD Gate Compliance
 
-**RED** (`03e35039`, `test(123-01)`): three new `PlayerControllerIT` tests plus the `PlayerViewControllerIT` raw-JSON assertion, run with `mvn -B -f backend/pom.xml verify -Dit.test=PlayerControllerIT,PlayerViewControllerIT` against a real Testcontainers Postgres. Exit 1, Failsafe `Tests run: 47, Failures: 4`. Failing target-assertion tests:
+**RED** (`1bee65ae`, `test(123-01)`): three new `PlayerControllerIT` tests plus the `PlayerViewControllerIT` raw-JSON assertion, run with `mvn -B -f backend/pom.xml verify -Dit.test=PlayerControllerIT,PlayerViewControllerIT` against a real Testcontainers Postgres. Exit 1, Failsafe `Tests run: 47, Failures: 4`. Failing target-assertion tests:
 
 | Test | Failure |
 |---|---|
@@ -97,20 +97,20 @@ plan_head_after: 1bb803ee
 
 `gsd_run check tdd-red-evidence` on the JUnit XML record for the first test returned `RED_EVIDENCE_OK` (`target_test_failed`, format `junit`, 3 failures in `PlayerControllerIT`, no report errors). Semantic assessment: every target ran on a live container and failed on the planned assertion, with no infrastructure fault. This replaces the earlier INVALID run (ryuk container failed to start, HTTP 500).
 
-**GREEN** (`99777408`, `feat(123-01)`): the same command, exit 0, `BUILD SUCCESS`, `PlayerControllerIT` 10 tests (deleted order test, +3 new) and `PlayerViewControllerIT` 36 tests all passing. No REFACTOR commit was needed.
+**GREEN** (`c895aade`, `feat(123-01)`): the same command, exit 0, `BUILD SUCCESS`, `PlayerControllerIT` 10 tests (deleted order test, +3 new) and `PlayerViewControllerIT` 36 tests all passing. No REFACTOR commit was needed.
 
 The tracer feedback gate ran in `end-of-phase` mode with an automated-only `<verify>`: the verify command was re-run green, so expansion to Tasks 2 and 3 proceeded.
 
 ## Task Commits
 
-1. **Task 1 RED:** `03e35039` (test)
-2. **Task 1 GREEN:** `99777408` (feat)
-3. **Task 2: DB-migration suite, fixture, README figure, demo seed:** `4e48d96f` (chore)
-4. **Task 3: docs and Position.java comment:** `1bb803ee` (docs)
+1. **Task 1 RED:** `1bee65ae` (test)
+2. **Task 1 GREEN:** `c895aade` (feat)
+3. **Task 2: DB-migration suite, fixture, README figure, demo seed:** `c8d132bf` (chore)
+4. **Task 3: docs and Position.java comment:** `68c53f25` (docs)
 
 **Plan metadata:** committed separately after this file (docs: complete plan).
 
-The plan-head ledger reads `eb2a2382`, but `git rev-list --count eb2a2382..HEAD` also counts five interleaved non-plan commits (Plan 123-02's `e783727b`, `9e6929c8`, `8a152d87`, `e0a4e180` and the orchestrator's `46e3df1b`). The `commits: 4` above is the 123-01-scoped count by commit subject, as the continuation instructions directed.
+The plan-head ledger reads `740ef23a`, but `git rev-list --count 740ef23a..HEAD` also counts five interleaved non-plan commits (Plan 123-02's `9919fa35`, `c21d0a91`, `893413e0`, `89a603ac` and the orchestrator's `34eee96e`). The `commits: 4` above is the 123-01-scoped count by commit subject, as the continuation instructions directed.
 
 ## Verification Results
 
@@ -119,7 +119,7 @@ The plan-head ledger reads `eb2a2382`, but `git rev-list --count eb2a2382..HEAD`
 - Seed check on a throwaway postgres:16 on port 55433: `SEED_ON_V18_OK players=13 v18=1 table_gone=true`. Container and network were removed (neither `futbold-seed123-pg` nor `futbold-seed123-net` remains).
 - `bash scripts/__tests__/seed-demo.test.sh`: `Results: 55 passed, 0 failed`, `self-count OK`.
 - `bash scripts/__tests__/doc-links.test.sh`: `Results: 6 passed, 0 failed`, `DOC-LINKS PASSED`.
-- All Task 1, 2 and 3 acceptance greps passed, including V1-V17 byte-identical against `07437a49` and the csvimport/stats/`V16PositionRewriteMigrationIT`/`PositionTest` untouched checks.
+- All Task 1, 2 and 3 acceptance greps passed, including V1-V17 byte-identical against `df5ce0e9` and the csvimport/stats/`V16PositionRewriteMigrationIT`/`PositionTest` untouched checks.
 
 ## Decisions Made
 
@@ -129,7 +129,7 @@ None beyond the plan. V18 carries no `IF EXISTS`, and the entity mapping was rem
 
 None - plan executed exactly as written, with two process notes:
 
-- The first GREEN commit (`989e0c49`) omitted two staged-but-forgotten test files (`PlayerControllerIT`, `PlayerViewControllerIT`) and would not have compiled alone. It was unpushed, so it was amended in place before any further work; the shipped GREEN commit is `99777408`.
+- The first GREEN commit (`989e0c49`) omitted two staged-but-forgotten test files (`PlayerControllerIT`, `PlayerViewControllerIT`) and would not have compiled alone. It was unpushed, so it was amended in place before any further work; the shipped GREEN commit is `c895aade`.
 - The RED record for the classifier had to live inside the project directory, so it was written to the gitignored `local/` and deleted afterwards.
 
 **Total deviations:** 0 auto-fixed.
@@ -161,7 +161,7 @@ None - no external service configuration required.
 
 ## Self-Check: PASSED
 
-- V18 migration file exists; commits `03e35039`, `99777408`, `4e48d96f`, `1bb803ee` are all ancestors of HEAD.
+- V18 migration file exists; commits `1bee65ae`, `c895aade`, `c8d132bf`, `68c53f25` are all ancestors of HEAD.
 
 ---
 *Phase: 123-preferred-positions-removal*

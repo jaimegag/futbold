@@ -102,7 +102,7 @@ human_verification:
 | controlledTab prop wired to cards | `grep "controlledTab={tab}" CardsPage.tsx` | Line 148 match | PASS |
 | /cards route inside ProtectedRoute | Line 43 (route) is between lines 35 (ProtectedRoute open) and 45 (ProtectedRoute close) | Confirmed by line numbers | PASS |
 | Cards entry ordering in NavItems | `awk` check for `/cards` between `/stats` and `/import` | Output "OK" | PASS |
-| git commits exist | `git log --oneline` | 96d1112 (Plan 01), a92e3b2 (Plan 02 Task 1), be25833 (Plan 02 Task 2) all present | PASS |
+| git commits exist | `git log --oneline` | 52b40e6 (Plan 01), f402435 (Plan 02 Task 1), c0fc05c (Plan 02 Task 2) all present | PASS |
 
 ---
 

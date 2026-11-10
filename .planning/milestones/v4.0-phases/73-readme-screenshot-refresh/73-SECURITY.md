@@ -44,10 +44,10 @@ created: 2026-07-25
 | T-73-02-05 | Repudiation | reproducibility of the shots | mitigate | Route, CSS viewport, device scale factor, scroll offset, and exact capture recipe recorded per image in 73-02-SUMMARY | closed |
 | T-73-02-SC | Tampering | package-manager installs | accept | No installs; only existing dev server + Maven backend run | closed |
 | T-73-03-01 | Information Disclosure | unreviewed image reaching a commit | mitigate | Blocking `checkpoint:human-verify` gate preceded `git add`; 73-03-SUMMARY confirms 0 staged files at gate time, user replied "approve all 4" | closed |
-| T-73-03-02 | Information Disclosure | real player names surviving in tracked text | mitigate | `git grep -F -f` sweep against real DB names re-run live: **0 matches** in current working tree. Scope grew mid-phase — sweep found real PII in `.planning/research/PITFALLS.md` and 6 other planning docs; redacted in commits `d4420a1`, `ab9d7c7` | closed |
+| T-73-03-02 | Information Disclosure | real player names surviving in tracked text | mitigate | `git grep -F -f` sweep against real DB names re-run live: **0 matches** in current working tree. Scope grew mid-phase — sweep found real PII in `.planning/research/PITFALLS.md` and 6 other planning docs; redacted in commits `ca37c96`, `07c2fe6` | closed |
 | T-73-03-03 | Information Disclosure | prior-history PII blobs | accept | Deliberately deferred per D-13 (see Accepted Risks Log below); confirmed no history-rewrite ran (`git reflog \| grep -Eic "filter-repo\|filter-branch"` → 0) | closed (accepted) |
 | T-73-03-04 | Tampering | `scripts/seed-demo.*` adopted by a pipeline | mitigate | `grep -rl "seed-demo" .github/ docker-compose.yml backend/src/` returns nothing (re-verified live) | closed |
-| T-73-03-05 | Tampering | scope creep into unrelated binaries/markup | mitigate | `git show --stat 4753e71` lists exactly 4 files, all `docs/images/*.png`; no `arch-*.png`; `git log` shows no README.md change since 68-01 | closed |
+| T-73-03-05 | Tampering | scope creep into unrelated binaries/markup | mitigate | `git show --stat d432dd8` lists exactly 4 files, all `docs/images/*.png`; no `arch-*.png`; `git log` shows no README.md change since 68-01 | closed |
 | T-73-03-SC | Tampering | package-manager installs | accept | No installs; plan only greps, commits, and stops processes | closed |
 
 *Status: open · closed*
@@ -58,7 +58,7 @@ created: 2026-07-25
 The PLAN.md `threat_model` text describes the **original** guard (host + database-name string
 match only). Code review (`73-REVIEW.md`, finding CR-01) proved that guard bypassable via a
 libpq comma-separated multi-host failover list, and the orchestrator additionally found a
-`?host=` query-string bypass while verifying the fix. The **shipped** guard in commit `e7f62ef`
+`?host=` query-string bypass while verifying the fix. The **shipped** guard in commit `9742f75`
 is materially stronger than what the register describes:
 
 - rejects query strings outright (libpq treats `?host=`/`?dbname=` as live connection params)
@@ -73,7 +73,7 @@ Live re-verification during this audit (guard matrix): real `futbold` DB, non-lo
 multi-host failover string, and `?host=` query string all correctly `exit=1`; the real `futbold`
 database was confirmed unaffected (still 12 players) after the matrix ran.
 
-A later commit (`454abee`, UAT-driven) added an ownership/schema-writability precheck between
+A later commit (`49b0afd`, UAT-driven) added an ownership/schema-writability precheck between
 DB-creation and the schema precondition. Diff-reviewed directly: it does not touch `guard_url()`
 or the §4b authoritative check — the guard is unweakened by that fix.
 
@@ -97,7 +97,7 @@ or `73-03-SUMMARY.md`. The one piece of new attack surface discovered mid-phase 
 `.planning/research/PITFALLS.md` and 6 other planning docs — was discovered *by* running the
 planned T-73-03-02 mitigation (the real-name `git grep` sweep) rather than appearing as an
 unmapped flag; it is recorded as a scope extension of T-73-03-02 above, not a separate
-unregistered flag, and was remediated in-phase (commits `d4420a1`, `ab9d7c7`).
+unregistered flag, and was remediated in-phase (commits `ca37c96`, `07c2fe6`).
 
 ---
 

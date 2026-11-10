@@ -96,8 +96,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Replace the version pin in require_parser() with a capability probe, proven end-to-end** - `00028b6` (feat)
-2. **Task 2: Capture the three shim runs and write 88-VERIFICATION.md** - `45a581b` (docs)
+1. **Task 1: Replace the version pin in require_parser() with a capability probe, proven end-to-end** - `053aeb8` (feat)
+2. **Task 2: Capture the three shim runs and write 88-VERIFICATION.md** - `38af6c4` (docs)
 
 _No plan-metadata commit was made yet — this SUMMARY/STATE/ROADMAP commit follows next._
 
@@ -152,9 +152,9 @@ and the line-budget exceedance both feed into.
 
 ## Self-Check: PASSED
 
-- `scripts/__tests__/failsafe-binding.test.sh` — FOUND (modified, committed `00028b6`)
-- `.planning/phases/88-guard-portability-yq-v5-escape-hatch/88-VERIFICATION.md` — FOUND (created, committed `45a581b`)
-- `git log --oneline --all --grep="88-01"` — 2 matching commits found (`00028b6`, `45a581b`)
+- `scripts/__tests__/failsafe-binding.test.sh` — FOUND (modified, committed `053aeb8`)
+- `.planning/phases/88-guard-portability-yq-v5-escape-hatch/88-VERIFICATION.md` — FOUND (created, committed `38af6c4`)
+- `git log --oneline --all --grep="88-01"` — 2 matching commits found (`053aeb8`, `38af6c4`)
 - Re-ran the plan-level `<verification>` in order: `bash scripts/__tests__/failsafe-binding.test.sh` exits 0 with `Results: 33 passed, 0 failed` / `self-count OK` / `=== FAILSAFE-BINDING PASSED ===`; `bash scripts/__tests__/ci-wiring.test.sh` exits 0 with `Results: 41 passed, 0 failed` (unaffected, as expected — no workflow file edited); `PROBE-GATES-OK` and `LINE-BUDGET-OK` both printed; `VERIFICATION-DOC-OK`, `V5-SHIM-GREEN`, `NO-PARSER-FAILS-CLOSED`, `NO-SHIM-LEAKED` all printed; `git status --porcelain` shows only pre-existing unrelated orchestrator/session artifacts (`.planning/STATE.md` uncommitted timestamp bump, `.gsd/`, `.planning/milestone.lock`) beyond this plan's own two committed files.
 
 ---

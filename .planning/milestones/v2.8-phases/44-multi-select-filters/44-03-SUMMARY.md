@@ -71,9 +71,9 @@ completed: 2026-06-14
 
 Each task was committed atomically:
 
-1. **Task 1: StatsPage multi-select wiring** - `efcda16` (feat)
-2. **Task 2: CardsPage filter bar multi-select + array prop forwarding** - `0e9933a` (feat)
-3. **Bug fix (UAT): seed-once default so Clear empties selection** - `9ee27e8` (fix)
+1. **Task 1: StatsPage multi-select wiring** - `481fb73` (feat)
+2. **Task 2: CardsPage filter bar multi-select + array prop forwarding** - `649e47c` (feat)
+3. **Bug fix (UAT): seed-once default so Clear empties selection** - `a0b5bbe` (fix)
 
 ## Files Created/Modified
 - `frontend/src/features/stats/StatsPage.tsx` - Array state, seed-once useRef guards, raw state to queries/dropdown/isEmptySelection
@@ -93,7 +93,7 @@ Each task was committed atomically:
 - **Fix:** Removed render-time fallback. Added `useRef` seed guards with `useEffect` that fires once when options first load. All downstream consumers now read raw `selectedX` state.
 - **Files modified:** `frontend/src/features/stats/StatsPage.tsx`, `frontend/src/features/cards/CardsPage.tsx`
 - **Verification:** `npx tsc --noEmit` clean. Logic verified: seed fires once, Clear produces empty array, `isEmptySelection` becomes true, `enabled:false` skips backend request.
-- **Committed in:** `9ee27e8` (fix(44-03))
+- **Committed in:** `a0b5bbe` (fix(44-03))
 
 ---
 

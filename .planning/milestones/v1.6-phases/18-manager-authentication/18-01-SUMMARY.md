@@ -71,8 +71,8 @@ completed: 2026-03-29
 
 Each task was committed atomically:
 
-1. **Task 1: Add Spring Security dependency and configure SecurityFilterChain** - `2e33e58` (feat)
-2. **Task 2: Create AuthController with login, me, and logout endpoints** - `df05bb9` (feat)
+1. **Task 1: Add Spring Security dependency and configure SecurityFilterChain** - `27ea0cf` (feat)
+2. **Task 2: Create AuthController with login, me, and logout endpoints** - `106b522` (feat)
 
 ## Files Created/Modified
 - `backend/pom.xml` - Added spring-boot-starter-security dependency
@@ -110,8 +110,8 @@ Generate a bcrypt hash: `htpasswd -bnBC 10 "" yourpassword | tr -d ':\n'`
 - SecurityConfig.java: FOUND
 - AuthController.java: FOUND
 - SUMMARY.md: FOUND
-- Commit 2e33e58: FOUND
-- Commit df05bb9: FOUND
+- Commit 27ea0cf: FOUND
+- Commit 106b522: FOUND
 
 ---
 *Phase: 18-manager-authentication*

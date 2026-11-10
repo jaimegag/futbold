@@ -31,7 +31,7 @@ created: "2026-09-19"
 
 | Threat ID | Category | Component | Severity | Disposition | Mitigation | Status |
 |-----------|----------|-----------|----------|-------------|------------|--------|
-| T-99-01 | Tampering | The four vocabulary lists | medium | mitigate | Cross-stack byte-identity diff + both drift guards in the same task. Verified: `GUARDS-BYTE-IDENTICAL ok` (diff of both `EXPECTED` lists empty at HEAD `84cd09a8`) | closed |
+| T-99-01 | Tampering | The four vocabulary lists | medium | mitigate | Cross-stack byte-identity diff + both drift guards in the same task. Verified: `GUARDS-BYTE-IDENTICAL ok` (diff of both `EXPECTED` lists empty at HEAD `9bbd486c`) | closed |
 | T-99-02 | Tampering | `player_positions` / `player_match_position_minutes` persisted values | low | accept | No ordinal is persisted — `@Enumerated(EnumType.STRING)` and a plain string column. Documented as RISK-99-01 | closed |
 | T-99-03 | Repudiation | D-96-07 decision record | low | mitigate | Append-only supersession + zero-deleted-lines assertion. Verified: `SUPERSESSION-RECORDED ok` and `ORIGINAL-TEXT-INTACT ok` against `96-CONTEXT.md` | closed |
 | T-99-04 | Denial of Service | `columnRank` unknown-code path | low | mitigate | T-90-21's `-1 → 99` fallback retained. Verified: `PositionBreakdownTable.tsx:49` `columnRank()` present with fallback; unmapped-code test renders last | closed |
@@ -74,7 +74,7 @@ Audit depth: ASVS L1 (`workflow.security_asvs_level: 1`), blocking threshold
 `workflow.security_block_on: high`. Per secure-phase §3, `threats_open: 0` with
 `register_authored_at_plan_time: true` at ASVS L1 short-circuits to the file write — grep-depth
 verification is sufficient at this level, so `gsd-security-auditor` was deliberately not spawned.
-Every `mitigate` threat above carries re-run evidence captured at HEAD `84cd09a8`, not a citation
+Every `mitigate` threat above carries re-run evidence captured at HEAD `9bbd486c`, not a citation
 of the executor's own narration.
 
 ---

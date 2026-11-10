@@ -157,13 +157,13 @@ The unit test in `CupBracketSection.test.ts` tests a stale local helper that doe
 
 **Test:** Click "+ Add additional match" in the bracket to open the new-round form. Enter equal scores (e.g. H:2, A:2) and verify HP/AP inputs appear. Enter equal penalties (3:3) and verify Add is disabled with warning.
 **Expected:** Penalty inputs reveal live on tied score; equal-penalty guard disables Add; valid penalties pass.
-**Why human:** New-round form added by WR-05 fix (e7998d7) — live form interaction required
+**Why human:** New-round form added by WR-05 fix (907118d) — live form interaction required
 
 ---
 
 ### Gaps Summary
 
-No blockers. All 12 must-have truths are verified in the codebase. The five post-review fix commits (83ef511, f2631cf, eca3880, e7998d7, 8976e7b) are present and confirmed in the source:
+No blockers. All 12 must-have truths are verified in the codebase. The five post-review fix commits (9d4a565, 24ea806, 0a0f4d1, 907118d, 1f5105a) are present and confirmed in the source:
 
 - CR-01: Penalty tie precondition enforced server-side in both `MatchService.updateScore` and `TournamentService.validateExternalMatchPenalties` — both reject penalties on non-tied regulation with 400.
 - WR-01: `PlayerViewService.computeResult` now gates on `COMPLETED` status (line 144).

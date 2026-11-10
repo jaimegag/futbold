@@ -29,7 +29,7 @@ recorded: 2026-10-15T17:16:59.004Z
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
 | WR-01 | warning | skipped | No code change needed: review fix option (a) taken — 121-UAT.md test 3 confirmed one row on a non-macOS font (passed 2026-10-16) |
-| IN-01 | info | fixed | a20758f2 — docstring corrected (cheap prose fix, CLAUDE.md rule 2); JSX comment names CARD_BADGE_CAP |
+| IN-01 | info | fixed | ae86828a — docstring corrected (cheap prose fix, CLAUDE.md rule 2); JSX comment names CARD_BADGE_CAP |
 | IN-02 | info | deferred | Pre-existing tier ranking frozen by D-03/CARD-26; not a phase 121 defect. If revisited, tie-break byPct on minutes (see 121-REVIEW.md) |
 | IN-03 | info | skipped | Operator decision 2026-10-16: optional fixture dedup, not pursued |
 

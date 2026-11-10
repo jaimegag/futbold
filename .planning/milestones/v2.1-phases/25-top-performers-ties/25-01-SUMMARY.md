@@ -60,8 +60,8 @@ completed: 2026-04-12
 
 Each task was committed atomically:
 
-1. **Task 1 (RED): Add failing tests** - `a344a8f` (test)
-2. **Task 1 (GREEN): Implement tie-aware logic** - `b4c617b` (feat)
+1. **Task 1 (RED): Add failing tests** - `8b18ae1` (test)
+2. **Task 1 (GREEN): Implement tie-aware logic** - `e2af6eb` (feat)
 
 ## Files Created/Modified
 

@@ -17,8 +17,8 @@ actuals:
   tokens: 5659
   tasks: 3
   commits: 3
-plan_head_before: 1604b287c603dfe7be5204f251fb4bdb3fc4c766
-plan_head_after: 92dfc11d2026a97fe3ca3a91bbaac2890be6becc
+plan_head_before: 9216736861c0d908deb757428c9667933f6f9bf3
+plan_head_after: 16d808a870dbd6be494f8a1ee2fc2a307e6d9c37
 
 tech-stack:
   added: []
@@ -118,9 +118,9 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1: Tracer, 9v9 fixture round trip** - `d772b76c` (feat)
-2. **Task 2: Format matrix, tournament-follows, attach parity** - `c51dc94b` (test)
-3. **Task 3: Collision 400, D-96-03 pointer, unit gate** - `92dfc11d` (feat)
+1. **Task 1: Tracer, 9v9 fixture round trip** - `187dace3` (feat)
+2. **Task 2: Format matrix, tournament-follows, attach parity** - `e700bc73` (test)
+3. **Task 3: Collision 400, D-96-03 pointer, unit gate** - `16d808a8` (feat)
 
 **Plan metadata:** committed separately (docs: complete plan)
 

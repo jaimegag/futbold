@@ -20,7 +20,7 @@ adding round 1's IN-03 back as a carried row. The round 1 content is otherwise u
 ## Round 1
 
 **Fixed at:** 2026-10-25T03:52:50Z
-**Source review:** .planning/phases/129-security-baseline-review-policy/129-REVIEW.md (the review at commit `acff1d77`)
+**Source review:** .planning/phases/129-security-baseline-review-policy/129-REVIEW.md (the review at commit `4922a967`)
 **Iteration:** 1
 
 **Summary:**
@@ -36,7 +36,7 @@ gsd-code-fixer did not. Nothing was pushed.
 #### CR-01: Clause (b) swallows clause (a): a guard-bypass review finding is a "found defect", so Phase 84's unbounded rounds are now mandated
 
 **Files modified:** `CLAUDE.md`
-**Commit:** f2fff27e
+**Commit:** f80469c4
 **Applied fix:** Rule 2(b) now carries the "Where (a) ends and (b) begins" dividing line. A finding that
 an existing guard, test script or CI check misses another spelling, route or shape it does not already
 claim to cover is hardening under (a), screened first by rule 1. A guard that is wrong on an input it
@@ -54,43 +54,43 @@ greens the regression in that spelling and the original would have sent guard-mi
 #### WR-02: (b)'s trigger list leaves out CR/BLOCKER findings, verifier gaps and security findings
 
 **Files modified:** `CLAUDE.md`
-**Commit:** 81bde8f2
+**Commit:** 3b00bf2e
 **Applied fix:** Rule 2(b) now reads "A defect in shipped behavior (application code, a script's runtime behavior, or docs) that a code review (any CR/BL/WR/IN finding), verification, security audit, milestone audit or UAT turns up", so the trigger list is a definition that covers CR/BL findings, verifier gaps, security audits and milestone audits.
 
 #### WR-03: (b)'s routing has no destination for defects found after the phase closes, and "the plan that found it" is not how this workflow finds defects
 
 **Files modified:** `CLAUDE.md`
-**Commit:** 81bde8f2
+**Commit:** 3b00bf2e
 **Applied fix:** Rule 2(b) now routes a fix "in the current phase, in the plan under way or in a fix plan added to the phase" and adds "If the phase has already closed, it is fixed in a phase added to the current milestone."
 
 #### WR-04: The carry-forward record list leaves out REVIEW-FIX.md, the artifact that actually records skipped review findings
 
 **Files modified:** `CLAUDE.md`
-**Commit:** 81bde8f2
+**Commit:** 3b00bf2e
 **Applied fix:** The carry-forward record list now reads "the SUMMARY, VERIFICATION, UAT, REVIEW-FIX or SECURITY record that carries it", so a reason written where gsd-code-fixer and the security auditor put it satisfies the rule.
 
 #### IN-01: The section lead-in still says these rules only *bound* meta-work, and (b) is now a mandate
 
 **Files modified:** `CLAUDE.md`
-**Commit:** 81bde8f2
+**Commit:** 3b00bf2e
 **Applied fix:** The Calibration lead-in gained "Rule 2(b) is the one mandate rather than a bound: found defects are fixed by default and do not count against the round limit."
 
 #### IN-02: "Only checks beyond it fall under (a)" has an ambiguous antecedent
 
 **Files modified:** `CLAUDE.md`
-**Commit:** 81bde8f2
+**Commit:** 3b00bf2e
 **Applied fix:** The tie-break now reads "that test is part of the fix, not a new guard round, and any check beyond that single regression test falls under (a)."
 
 #### IN-03: Rule 2's bold title is self-referential and contradicts its own body
 
 **Files modified:** `CLAUDE.md`
-**Commit:** 81bde8f2
+**Commit:** 3b00bf2e
 **Applied fix:** Rule 2's bold title is now "Bound rounds of new guards; fix found defects by default." and the three bullets are unchanged in number.
 
 ## Round 2
 
 **Fixed at:** 2026-10-25T17:27:03Z
-**Source review:** .planning/phases/129-security-baseline-review-policy/129-REVIEW.md (the re-review at commit `7ac42608`)
+**Source review:** .planning/phases/129-security-baseline-review-policy/129-REVIEW.md (the re-review at commit `ec6164df`)
 **Iteration:** 2
 
 **Summary:**
@@ -104,7 +104,7 @@ pushed. Operator decision: all 7 findings in one pass, with no re-review afterwa
 finding is a NAMED RESIDUAL under rule 2(a).
 
 Every edit is inside rule 2(b) (CLAUDE.md lines 39-61 after the fixes). Bullet (a) is byte-identical
-to its text at `7ac42608`. The lead-in, the cheap-prose bullet and rules 1, 3, 4 and 5 are unchanged.
+to its text at `ec6164df`. The lead-in, the cheap-prose bullet and rules 1, 3, 4 and 5 are unchanged.
 "passes a case its own comments, docs or test corpus say it catches" is kept word for word.
 
 **Conflicts between the proposed fixes, and how they were resolved:**
@@ -145,8 +145,8 @@ no rule of its own.
 
 **Checks:**
 - `bash local/129-value-gate.sh` before each of the six fix commits: `VALUE-GATE: clean (13 values checked)` every time.
-- doc-links, in a clean `git worktree add --detach` checkout of `6f5de602` (the last CLAUDE.md commit), worktree removed afterwards: `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`.
-- `git diff --stat 7ac42608 HEAD -- backend frontend scripts .github` is empty, so the frontend and backend suites are not required.
+- doc-links, in a clean `git worktree add --detach` checkout of `82734ade` (the last CLAUDE.md commit), worktree removed afterwards: `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`.
+- `git diff --stat ec6164df HEAD -- backend frontend scripts .github` is empty, so the frontend and backend suites are not required.
 - The one-shot phrase checks in 129-05-PLAN.md (Tasks 1 and 2) now miss three phrases that this round replaced on purpose ("in a fix plan added to the phase", "fixed in a phase added to the current milestone", "REVIEW-FIX or SECURITY record"). They were landing checks for 129-05, not standing suites, and were not edited.
 
 ## Fixed Issues
@@ -154,7 +154,7 @@ no rule of its own.
 ### CR-01: The dividing line's unqualified "guard ... misses another ... route" sends application access-control gaps to the bounded clause (a)
 
 **Files modified:** `CLAUDE.md` (plus the out-of-repo memory mirror, not committed)
-**Commit:** 59556ca3
+**Commit:** 654541d1
 **Applied fix:** The dividing line now names "an existing test-side guard (a script under
 `scripts/__tests__/`, a unit or integration test, or a CI check)". A new sentence says application
 controls (authentication and authorization rules, token checks, `ProtectedRoute`, `confirm()` prompts,
@@ -165,7 +165,7 @@ documents or tests ...". This is the review's proposed text as written.
 ### WR-01: The "shipped behavior" list leaves out CI workflows, build/deploy config and tests, so defects there fall into neither clause
 
 **Files modified:** `CLAUDE.md`
-**Commit:** 2393aeb9
+**Commit:** 0597a9df
 **Applied fix:** (b) now opens "A defect in anything the repo ships or runs (application code,
 configuration, build, CI and deploy files, scripts and tests, or docs) that a code review ...", the
 review's proposed wording.
@@ -173,7 +173,7 @@ review's proposed wording.
 ### WR-02: Adding "docs" to (b) makes its mandatory regression test contradict the cheap-prose bullet and rule 5
 
 **Files modified:** `CLAUDE.md`
-**Commit:** b3304c40
+**Commit:** e90a4c1d
 **Applied fix:** The test sentence now reads "Where the defect is in behavior a test can observe, the
 fix includes the regression test that proves it; ...", and a new sentence follows the tie-break: "A
 docs-only fix needs no test (see the cheap-prose case below)."
@@ -181,7 +181,7 @@ docs-only fix needs no test (see the cheap-prose case below)."
 ### WR-03: The post-close route requires a new phase. It drops the `/gsd-quick` route the repo actually uses and has no route when no milestone is active
 
 **Files modified:** `CLAUDE.md` (plus the out-of-repo memory mirror, not committed)
-**Commit:** d0cda6f5 (shared with IN-02; both rewrite the same routing sentences)
+**Commit:** 7aaaf2e0 (shared with IN-02; both rewrite the same routing sentences)
 **Applied fix:** "If the phase has already closed, it is fixed in a phase added to the current
 milestone" is now "If no phase is under way, it is fixed in a `/gsd-quick` task, or in a phase added
 to the current milestone when the fix needs planning; between milestones, in a `/gsd-quick` task."
@@ -191,14 +191,14 @@ closed", so the two fixes read as one rule.
 ### WR-04: Milestone audit is now a trigger, but its record is not an accepted carry record
 
 **Files modified:** `CLAUDE.md`
-**Commit:** 29107095
+**Commit:** 6d0ddd7d
 **Applied fix:** The carry records now read "the SUMMARY, VERIFICATION, UAT, REVIEW-FIX, SECURITY or
 MILESTONE-AUDIT record that carries it".
 
 ### IN-01: (b)'s bold lead still says "the current plan", and its body now routes the fix to the current phase or a later phase
 
 **Files modified:** `CLAUDE.md`
-**Commit:** 6f5de602
+**Commit:** 82734ade
 **Applied fix:** The lead now reads "**(b) Found defects: fixed in the current plan by default (or by
 the route below).**", the review's second option, so the phrase that DOC-32 and 129-VERIFICATION.md
 quote stays. The same commit rewraps the carry-record sentence, which the WR-04 edit had left as one
@@ -207,7 +207,7 @@ quote stays. The same commit rewraps the carry-record sentence, which the WR-04 
 ### IN-02: "the current phase" / "the phase" has two possible referents when a later phase finds a defect in an earlier phase's code
 
 **Files modified:** `CLAUDE.md` (plus the out-of-repo memory mirror, not committed)
-**Commit:** d0cda6f5 (shared with WR-03)
+**Commit:** 7aaaf2e0 (shared with WR-03)
 **Applied fix:** "is fixed in the current phase, in the plan under way or in a fix plan added to the
 phase" is now "is fixed in the phase under way when it is found (in the plan under way or in a fix
 plan added to that phase)". The route depends on when the defect is found, not on whose code it is.

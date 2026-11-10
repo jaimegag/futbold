@@ -192,9 +192,9 @@ before/after capture diff empty throughout, and the suite still green at exactly
 
 ## Task Commits
 
-1. **Task 1: after-line/before-line families — 22 records** — `d6b3ea7` (refactor)
-2. **Task 2: replace-in-line/delete-line families — 10 records** — `993b8cc` (refactor)
-3. **Task 3: merge appliers, re-measure, land docs** — `ea1d5df` (refactor)
+1. **Task 1: after-line/before-line families — 22 records** — `40878e9` (refactor)
+2. **Task 2: replace-in-line/delete-line families — 10 records** — `ef84e99` (refactor)
+3. **Task 3: merge appliers, re-measure, land docs** — `c6b1a82` (refactor)
 
 **Plan metadata:** this SUMMARY commit (below)
 
@@ -283,7 +283,7 @@ helpers-plus-appliers measurement region coherent.
   literal last character of the captured string.
 - **Files modified:** `scripts/__tests__/failsafe-binding.test.sh`
 - **Verification:** D-12 diff clean on re-run; `diff -r before after` empty.
-- **Committed in:** `d6b3ea7` (Task 1 commit)
+- **Committed in:** `40878e9` (Task 1 commit)
 
 **2. [Rule 1 - Bug] D-05 provenance comment dropped by plan 01's tracer conversion**
 - **Found during:** Task 1 (provenance grep-count acceptance check)
@@ -295,7 +295,7 @@ helpers-plus-appliers measurement region coherent.
 - **Fix:** Re-added the comment directly above the `healthy-wf-deploy-container` corpus record.
 - **Files modified:** `scripts/__tests__/failsafe-binding.test.sh`
 - **Verification:** `grep -c 84-15` against baseline and current file both return 20.
-- **Committed in:** `d6b3ea7` (Task 1 commit)
+- **Committed in:** `40878e9` (Task 1 commit)
 
 **3. [Rule 3 - Blocking] D-12 capture instrument could not express the fully-merged dispatch shape**
 - **Found during:** Task 3 (first `capture-offenders.sh after` run against the merged applier)
@@ -325,7 +325,7 @@ helpers-plus-appliers measurement region coherent.
 - **Files modified:** `scripts/__tests__/failsafe-binding.test.sh`
 - **Verification:** Region re-measured at 126 lines (< 130 baseline); suite re-run green at 31;
   D-12 diff re-confirmed empty.
-- **Committed in:** `ea1d5df` (Task 3 commit)
+- **Committed in:** `c6b1a82` (Task 3 commit)
 
 ---
 
@@ -365,7 +365,7 @@ None — no external service configuration required.
 - `scripts/__tests__/README.md` — FOUND, primitive-name sentence unchanged (verified still
   accurate), stale applier reference repointed
 - `local/95-offender-capture/measurements-after.txt` — FOUND (gitignored)
-- Commits `d6b3ea7`, `993b8cc`, `ea1d5df` — FOUND in `git log --oneline`
+- Commits `40878e9`, `ef84e99`, `c6b1a82` — FOUND in `git log --oneline`
 - `bash scripts/__tests__/failsafe-binding.test.sh` — Results: 31 passed, 0 failed (re-confirmed)
 - `diff -r local/95-offender-capture/before local/95-offender-capture/after` — empty (re-confirmed)
 - `bash scripts/__tests__/doc-links.test.sh` in a clean throwaway worktree — Results: 5 passed, 1

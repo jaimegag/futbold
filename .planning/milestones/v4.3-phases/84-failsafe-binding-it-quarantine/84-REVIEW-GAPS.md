@@ -2,7 +2,7 @@
 phase: 84-failsafe-binding-it-quarantine
 reviewed: 2026-08-26T14:55:00Z
 depth: standard
-scope: gap-closure review of 9d0f41c..HEAD (plans 84-05..84-08)
+scope: gap-closure review of 272d458..HEAD (plans 84-05..84-08)
 files_reviewed: 8
 files_reviewed_list:
   - scripts/__tests__/failsafe-binding.test.sh
@@ -380,7 +380,7 @@ M failed` citation, and I verified each cited figure exists in the referenced SU
   single-`sed` mitigation supports.
 
 Also note (INFO, but load-bearing for the section's framing): the cited cold-runner proof, Railway
-run `32923081416`, ran against `9d0f41c` — the commit *before* gap closure. Every workflow, suite
+run `32923081416`, ran against `272d458` — the commit *before* gap closure. Every workflow, suite
 and classifier change described in that section has never executed on a runner.
 
 **Fix:** downgrade each bullet from a shape claim to a spelling claim ("...relocated *without a

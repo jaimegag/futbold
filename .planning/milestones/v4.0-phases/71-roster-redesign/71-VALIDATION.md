@@ -73,7 +73,7 @@ needed. Two behaviour gaps found during this audit were filled retroactively:
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Sketch-first design approval | ROST-07 | Human judgment gate (throwaway HTML approved before build) — inherently non-automatable | Verified in 71-01 (human-verify checkpoint, commit `4f3eefb`); recorded in APPROVED-SKETCH.md |
+| Sketch-first design approval | ROST-07 | Human judgment gate (throwaway HTML approved before build) — inherently non-automatable | Verified in 71-01 (human-verify checkpoint, commit `9a82843`); recorded in APPROVED-SKETCH.md |
 | Maroon header inversion, rounded corners, roomier rows, platinum ring, hover feedback | ROST-07/08 | Visual/CSS presentation — asserted in code but confirmed by eye | Covered by 71-UAT.md (6/6 passed; 2 visual regressions caught + fixed) |
 
 ---

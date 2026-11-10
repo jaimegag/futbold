@@ -70,9 +70,9 @@ completed: 2026-07-29
 
 Each task was committed atomically:
 
-1. **Task 1: Delete the hand-rolled matches table and mount MatchTable (D-06/D-07/D-08/D-09/D-17)** - `11fa5ea` (feat)
-2. **Task 2: Restyle LeagueStandingsTable in place (D-10/D-11/D-12/D-16)** - `f1f1896` (feat)
-3. **Task 3: Apply PageShell to TournamentDetailPage across all three render branches** - `2eb2242` (feat)
+1. **Task 1: Delete the hand-rolled matches table and mount MatchTable (D-06/D-07/D-08/D-09/D-17)** - `fcdc76f` (feat)
+2. **Task 2: Restyle LeagueStandingsTable in place (D-10/D-11/D-12/D-16)** - `2d5b5a6` (feat)
+3. **Task 3: Apply PageShell to TournamentDetailPage across all three render branches** - `2e9c99b` (feat)
 
 **Plan metadata:** (this commit, docs: complete plan)
 
@@ -93,7 +93,7 @@ Each task was committed atomically:
 
 None requiring a fix — plan executed as written. One clarification worth recording:
 
-**Pre-existing, unrelated `resultClass` in a different file.** The plan's verification line `grep -rc "function resultClass" frontend/src totals 1 across the repo` is true for the specific Match-row-tint helper this plan cares about (now solely in `MatchTable.tsx`), but a full-repo `grep -rc "function resultClass" frontend/src` also matches `frontend/src/features/player-view/MatchHistoryTab.tsx` (a Phase 57 file, unrelated feature, different signature — `resultClass(result: string | null): string` returning a text color, not a row background). This file predates this plan, is out of scope for 75-05, and was not touched. Confirmed via `git log -1` that its last change was commit `3211d0c` (Phase 57), long before this plan started.
+**Pre-existing, unrelated `resultClass` in a different file.** The plan's verification line `grep -rc "function resultClass" frontend/src totals 1 across the repo` is true for the specific Match-row-tint helper this plan cares about (now solely in `MatchTable.tsx`), but a full-repo `grep -rc "function resultClass" frontend/src` also matches `frontend/src/features/player-view/MatchHistoryTab.tsx` (a Phase 57 file, unrelated feature, different signature — `resultClass(result: string | null): string` returning a text color, not a row background). This file predates this plan, is out of scope for 75-05, and was not touched. Confirmed via `git log -1` that its last change was commit `4417b7d` (Phase 57), long before this plan started.
 
 ## Issues Encountered
 
@@ -119,4 +119,4 @@ None — no external service configuration required.
 ## Self-Check: PASSED
 
 All 3 claimed files verified present on disk; all 3 task commit hashes
-(`11fa5ea`, `f1f1896`, `2eb2242`) verified present in git log.
+(`fcdc76f`, `2d5b5a6`, `2e9c99b`) verified present in git log.

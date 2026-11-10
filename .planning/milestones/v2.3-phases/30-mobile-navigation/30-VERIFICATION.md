@@ -82,7 +82,7 @@ AppNav renders only static nav structure and env vars — no async data (no useQ
 | Lint passes with no new warnings | `cd frontend && npm run lint` | Exit 0; no errors or warnings | PASS |
 | `sheet.tsx` exports correct named exports | `grep -E "^export \{"` | Confirms Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription | PASS |
 | `sheet.tsx` uses radix-ui (not @radix-ui/react-*) | `grep 'from "radix-ui"'` | Line 3: `import { Dialog as SheetPrimitive } from "radix-ui"` | PASS |
-| Commits from SUMMARYs exist in git log | `git log --oneline \| grep -E "ceb59c9\|e824618\|1e90ad8"` | All 3 commits found: ceb59c9, e824618, 1e90ad8 | PASS |
+| Commits from SUMMARYs exist in git log | `git log --oneline \| grep -E "cf06bee\|32a9ebd\|dfb84e2"` | All 3 commits found: cf06bee, 32a9ebd, dfb84e2 | PASS |
 | Drawer open/close interaction | Requires browser + click events | Cannot test statically | SKIP |
 
 ### Requirements Coverage

@@ -57,8 +57,8 @@ completed: 2026-07-26
 
 Each task was committed atomically:
 
-1. **Task 1: Add the Test Coverage section to the DB migration runbook** - `3503203` (docs)
-2. **Task 2: Document the test command in CLAUDE.md** - `03814cb` (docs)
+1. **Task 1: Add the Test Coverage section to the DB migration runbook** - `911dbd4` (docs)
+2. **Task 2: Document the test command in CLAUDE.md** - `ddc9bb3` (docs)
 
 **Plan metadata:** (this commit, following SUMMARY.md write)
 
@@ -94,5 +94,5 @@ None - no external service configuration required.
 
 - FOUND: docs/DB-MIGRATION.md contains `## Test Coverage`
 - FOUND: CLAUDE.md contains `bash scripts/__tests__/db-migration.integration.test.sh`
-- FOUND commit: 3503203
-- FOUND commit: 03814cb
+- FOUND commit: 911dbd4
+- FOUND commit: ddc9bb3

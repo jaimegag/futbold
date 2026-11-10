@@ -25,19 +25,19 @@ status: all_fixed
 ### WR-01: `VITE_CARD_TEMPLATE_URL` not wired into Docker / CI
 
 **Files modified:** `frontend/Dockerfile`, `docker-compose.yml`, `scripts/deploy-cloudrun.sh`, `.github/workflows/ci-cloudrun.yml`
-**Commit:** ec09cbd
+**Commit:** a682796
 **Applied fix:** Added `ARG VITE_CARD_TEMPLATE_URL=""` and `ENV VITE_CARD_TEMPLATE_URL=$VITE_CARD_TEMPLATE_URL` to `frontend/Dockerfile` after the existing `VITE_TEAM_LOGO_URL` lines. Added `VITE_CARD_TEMPLATE_URL: ${VITE_CARD_TEMPLATE_URL:-}` to the frontend build-args section in `docker-compose.yml`. Added `--build-arg VITE_CARD_TEMPLATE_URL="${VITE_CARD_TEMPLATE_URL:-}"` to the docker build command in `scripts/deploy-cloudrun.sh`. Added `--build-arg VITE_CARD_TEMPLATE_URL="${{ vars.VITE_CARD_TEMPLATE_URL }}"` to the Build frontend image step in `.github/workflows/ci-cloudrun.yml`.
 
 ### WR-02: `.env.example` comment implies production support it does not have
 
 **Files modified:** (none — resolved by WR-01)
-**Commit:** ec09cbd (included in WR-01 commit)
+**Commit:** a682796 (included in WR-01 commit)
 **Applied fix:** WR-01's changes make the `.env.example` comment accurate — once `VITE_CARD_TEMPLATE_URL` is wired through the ARG/ENV chain in all deployment artifacts, the documented behavior (setting the variable enables the background in production) is true. No change to `.env.example` text was needed.
 
 ### WR-03: Uncontrolled mode fires extra card-stats fetch on initial mount
 
 **Files modified:** `frontend/src/features/player-detail/PlayerTradingCard.tsx`
-**Commit:** 6b9f6a7
+**Commit:** c160656
 **Applied fix:** Updated the `card-stats` queryKey to gate each filter dimension on the corresponding `activeTab` value:
 ```ts
 queryKey: [

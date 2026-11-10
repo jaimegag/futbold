@@ -40,7 +40,7 @@ rather than trusted (full 12-suite sweep, both D-07 mutations, and the three
 | 11 | D-09 line budget: `ci-wiring.test.sh` < 453 lines at close; `scripts/__tests__/` total ≤ 6,019 | ✓ VERIFIED | `wc -l ci-wiring.test.sh` = 355; `scripts/__tests__/*.sh` sum = 5,997. Both re-measured in this session. |
 | 12 | D-11 (ROADMAP rewrite): criteria 3 and 4 describe the per-suite self-check, record the 0.29s measurement that overturned the env-sentinel decline, and no longer presume the deleted `[D-14]` loop | ✓ VERIFIED | `.planning/ROADMAP.md:176-177` read in full — matches both the phase-supplied important_context wording and D-11's requirement. |
 | 13 | Both folded todos moved to `completed/` citing 85-05's recorded mutations, not the inherited "already satisfied" claim | ✓ VERIFIED | Both files present under `.planning/todos/completed/`, absent from `pending/`. Each closure section cites the specific FAIL lines from the adversarial mutation, not the REQUIREMENTS.md note. |
-| 14 | D-10 honoured: zero gap-closure artifacts | ✓ VERIFIED | No `*-REVIEW-GAPS*.md` or corpus file under the phase directory. `85-REVIEW.md` shows `status: resolved`, 1 Warning (WR-01, non-critical documentation staleness) fixed inline in commits `747df5e`/`15a7a31` — no second review round. |
+| 14 | D-10 honoured: zero gap-closure artifacts | ✓ VERIFIED | No `*-REVIEW-GAPS*.md` or corpus file under the phase directory. `85-REVIEW.md` shows `status: resolved`, 1 Warning (WR-01, non-critical documentation staleness) fixed inline in commits `7d9fb7d`/`7b40167` — no second review round. |
 | 15 | Full 12-suite sweep green, each prints `self-count OK` | ✓ VERIFIED | Ran all 12 suites fresh in this session (not the orchestrator's report): all exit 0, all print `self-count OK` with counts matching README exactly (23, 29, 40, 124, 13, 4, 57, 39, 6, 33, 45, 48). |
 
 **Score:** 15/15 truths verified (0 present-but-behavior-unverified)
@@ -92,7 +92,7 @@ No orphaned requirements — REQUIREMENTS.md maps only TEST-10, TEST-11, TEST-12
 
 None of severity Blocker or Warning remain unresolved. One documentation-accuracy Warning (WR-01,
 stale `[D-14]` rationale citations in `README.md` and `failsafe-binding.test.sh`) was found by the
-phase's own `/gsd-code-review` and fixed inline in commits `747df5e`/`15a7a31` before this
+phase's own `/gsd-code-review` and fixed inline in commits `7d9fb7d`/`7b40167` before this
 verification ran — confirmed here by re-grepping `scripts/__tests__/*.sh` for `[D-14]`, which
 returns zero matches. No `TBD`/`FIXME`/`XXX`/`TODO`/`HACK`/`PLACEHOLDER` markers were introduced by
 this phase's diffs.
@@ -106,7 +106,7 @@ alone.
 ### Named Residuals (per CLAUDE.md calibration — no gap-closure round taken)
 
 - **WR-01 stale-comment class:** already fixed inline during the phase's single code-review pass
-  (commits `747df5e`, `15a7a31`). Not a residual — resolved before this verification, listed here
+  (commits `7d9fb7d`, `7b40167`). Not a residual — resolved before this verification, listed here
   only for completeness since it was the phase's one review finding.
 - **D-04's stated cost** ("running `ci-wiring.test.sh` alone locally no longer validates every
   other suite's count") is an accepted, documented trade-off, not a defect — the full

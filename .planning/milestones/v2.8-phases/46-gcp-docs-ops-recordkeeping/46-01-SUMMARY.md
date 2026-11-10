@@ -56,7 +56,7 @@ Created `/docs/CLOUD-RUN-SETUP.md` (281 lines) as a complete standalone runbook 
 
 **Troubleshooting** section covers the real gotchas from Phase 36: gcloud not on PATH, `--edition=ENTERPRISE`, `gcloud beta` component installation, Docker Desktop not running, missing `--port=80` for frontend.
 
-Commit: `a8250fc`
+Commit: `f9c91c9`
 
 ### Task 2: Replace backend/README.md GCP section body with one-line pointer
 
@@ -68,7 +68,7 @@ See **[docs/CLOUD-RUN-SETUP.md](../docs/CLOUD-RUN-SETUP.md)** for the full GCP C
 
 The `## GCP Cloud Run Setup` heading, Railway Setup pointer, Environment Variables table, and Local Development section are untouched.
 
-Commit: `c2ce6e9`
+Commit: `2855514`
 
 ---
 
@@ -109,5 +109,5 @@ Threat scan of `docs/CLOUD-RUN-SETUP.md`:
 - [x] All Task 1 grep acceptance criteria pass (auth order, gcloud-sql DB creation, configure-docker, both rotations, cost cross-link, no stale psql, no run services update, no leaked secrets)
 - [x] `backend/README.md` GCP section is a single pointer line; heading retained; Railway pointer and env-var table untouched
 - [x] No script, source, or config files modified — only `docs/CLOUD-RUN-SETUP.md` (new) and `backend/README.md` (modified)
-- [x] Commits exist: `a8250fc` (Task 1), `c2ce6e9` (Task 2)
+- [x] Commits exist: `f9c91c9` (Task 1), `2855514` (Task 2)
 - [x] All 6 requirement IDs (DOCS-01..DOCS-05, OPS-06) realized

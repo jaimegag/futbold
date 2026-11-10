@@ -26,8 +26,8 @@ actuals:
   tokens: 2200
   tasks: 3
   commits: 3
-plan_head_before: bceb7fbdc46feecd21aa652125c1d76ad28dfa80
-plan_head_after: f179077e3f17d096bdea05ee860a5fb0085f7816
+plan_head_before: c3a5ee91a1b257e34ec2b8ba3eca2c39fb5fd7ba
+plan_head_after: 77ac025f69775ed97733f78e79d7303b1414fb08
 ---
 
 # Phase 113 Plan 02: README and CLAUDE.md Docs Refresh Summary
@@ -38,9 +38,9 @@ README now describes the product through v5.6 (private Stats/Card/Pitch link, QR
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | README intro and Features list (DOC-21) | 2c91ecd7 | README.md |
-| 2 | Prerequisites, GSD link, runbook links, Testing section (DOC-22) | 396cc3a5 | README.md |
-| 3 | CLAUDE.md public route and Database note (DOC-23) | f179077e | CLAUDE.md |
+| 1 | README intro and Features list (DOC-21) | 841486a1 | README.md |
+| 2 | Prerequisites, GSD link, runbook links, Testing section (DOC-22) | 54b18048 | README.md |
+| 3 | CLAUDE.md public route and Database note (DOC-23) | 77ac025f | CLAUDE.md |
 
 ## Deviations from Plan
 
@@ -54,7 +54,7 @@ All other claims were checked against `types/player.ts` (16 codes), `App.tsx` (`
 
 - FEATURES_SHAPE_OK, all seven markers count 1, INTRO_AND_STALE_OK
 - PREREQS_LINKS_OK, TESTING_OK
-- CLAUDE_MD_OK (numstat vs `cff3aaec`: `2 2 CLAUDE.md`; the base was still valid, CLAUDE.md had not changed since planning), FACTS_OK (highest migration V15, no CREATE TABLE in V10-V15)
+- CLAUDE_MD_OK (numstat vs `eb37aeb1`: `2 2 CLAUDE.md`; the base was still valid, CLAUDE.md had not changed since planning), FACTS_OK (highest migration V15, no CREATE TABLE in V10-V15)
 - `doc-links.test.sh`: Results: 6 passed, 0 failed (working tree; Plan 03 owns the clean-worktree pass)
 - `archive-policy.test.sh`: Results: 11 passed, 0 failed
 - No frontend/ or backend/ file changed, so the frontend gate does not apply (D-22).
@@ -74,4 +74,4 @@ None. Docs-only; no new surface.
 
 ## Self-Check: PASSED
 
-- README.md, CLAUDE.md modified and present; commits 2c91ecd7, 396cc3a5, f179077e exist on main.
+- README.md, CLAUDE.md modified and present; commits 841486a1, 54b18048, 77ac025f exist on main.

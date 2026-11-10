@@ -77,7 +77,7 @@ completed: 2026-06-07
 
 Each task was committed atomically:
 
-1. **Task 1: Build the two-state card mockup HTML** - `9f4a5d8` (feat)
+1. **Task 1: Build the two-state card mockup HTML** - `74404db` (feat)
 2. **Task 2: Human approval checkpoint** - APPROVED by user (2026-06-07)
 
 **Plan metadata:** (committed with SUMMARY.md)
@@ -138,7 +138,7 @@ None — the mockup uses representative static placeholder data ("Marco Rossi", 
 ## Self-Check: PASSED
 
 - [x] `mockup/card-design-phase40.html` exists (535 lines, verified)
-- [x] Commit `9f4a5d8` exists (feat(40-01): build two-state card mockup HTML)
+- [x] Commit `74404db` exists (feat(40-01): build two-state card mockup HTML)
 - [x] Automated grep gate passed (backdrop-filter, #b8b8c8, both state labels, no yellow-gold)
 - [x] Extended checks passed (radial-gradient, overlay, width/height, border, margin-bottom, stat labels, no flat-red, no wave element, webkit-backdrop-filter, min 120 lines)
 

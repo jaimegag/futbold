@@ -47,6 +47,6 @@ Add two public, token-authenticated backend endpoints so the trading-card filter
 
 ## Notes / Deviations
 
-- The executor agent's sandbox blocked its `git commit` / `Write` / full-`mvn test` steps after Task 1 was committed (`c979def`). The orchestrator completed the plan: committed the verified Task 2 IT file (`00cb2f8`), re-ran the full + targeted backend suites green, and wrote this SUMMARY. No code logic was changed during recovery — only persistence.
+- The executor agent's sandbox blocked its `git commit` / `Write` / full-`mvn test` steps after Task 1 was committed (`2fca3ae`). The orchestrator completed the plan: committed the verified Task 2 IT file (`54476f3`), re-ran the full + targeted backend suites green, and wrote this SUMMARY. No code logic was changed during recovery — only persistence.
 
 ## Self-Check: PASSED

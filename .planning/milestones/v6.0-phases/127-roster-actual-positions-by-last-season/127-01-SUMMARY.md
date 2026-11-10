@@ -40,8 +40,8 @@ duration: 25min
 completed: 2026-10-22
 status: complete
 commits: 2
-plan_head_before: 887fad05eed82317448562253cc57df28a33d025
-plan_head_after: 7a62d024b3b577187569bc1119728e4c42096443
+plan_head_before: 6bbb23d3a4290e975dd9423f2cddd1cf0ef233c4
+plan_head_after: dcda6b06766cd84d7c20d5ddbe33459948e50488
 actuals:
   tokens: 4000
   tasks: 2
@@ -66,8 +66,8 @@ actuals:
 
 ## Task Commits
 
-1. **Task 1: Tracer, lastSeasonPositionMinutes end to end** - `b094f8b5` (feat)
-2. **Task 2: Null-season fallback, recorded-minutes rule, player-view boundary** - `7a62d024` (feat)
+1. **Task 1: Tracer, lastSeasonPositionMinutes end to end** - `daeb57a9` (feat)
+2. **Task 2: Null-season fallback, recorded-minutes rule, player-view boundary** - `dcda6b06` (feat)
 
 TDD note: the plan is `type: execute` and `workflow.tdd_mode` is false, so each task is one commit carrying its test and implementation together. RED was run and recorded before every GREEN, but there are no separate `test(...)` commits. Not a gate violation under this config.
 
@@ -89,7 +89,7 @@ TDD note: the plan is `type: execute` and `workflow.tdd_mode` is false, so each 
 
 - Two-class run (`-Dit.test=PlayerControllerIT,PlayerViewControllerIT`): BUILD SUCCESS, PlayerViewControllerIT 36/36, PlayerControllerIT 17/17.
 - Full `mvn -B -f backend/pom.xml verify`: BUILD SUCCESS. 201 unit tests; 118 IT tests across all nine ITs: PlayerViewControllerIT 36, PlayerViewDeactivatedResolutionIT 2, MatchControllerIT 23, V17MatchFormationMigrationIT 1, V13BackfillMigrationIT 1, TournamentControllerIT 32, V16PositionRewriteMigrationIT 1, AggregateStatsControllerIT 5, PlayerControllerIT 17. No container-startup flake, so no re-run was needed.
-- `git diff --quiet 5fbb99f9` over `playerview`, `stats` and `db/migration`: unchanged.
+- `git diff --quiet e482b3ec` over `playerview`, `stats` and `db/migration`: unchanged.
 - One `new PlayerDto.PlayerResponse` site and one `findSeasonPositionMinutes` call in `PlayerService`.
 
 ## Deviations from Plan
@@ -115,4 +115,4 @@ Plan 02 can mirror the contract: JSON key `lastSeasonPositionMinutes`, a list of
 ## Self-Check: PASSED
 
 - FOUND: all five modified files.
-- FOUND commits `b094f8b5` and `7a62d024` in HEAD's history; `rev-list` count from the recorded base is 2.
+- FOUND commits `daeb57a9` and `dcda6b06` in HEAD's history; `rev-list` count from the recorded base is 2.

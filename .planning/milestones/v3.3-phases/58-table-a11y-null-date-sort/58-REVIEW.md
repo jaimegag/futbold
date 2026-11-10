@@ -35,10 +35,10 @@ All findings from this review have been addressed:
 
 | Finding | Resolution | Commit |
 |---------|-----------|--------|
-| WR-01 | `Match.matchDate` retyped `string \| null`; null guards added at `MatchDetailPage`, `TournamentDetailPage` (render `'—'`, null-last sort), `MatchForm` (`?? ''`); `as unknown as Match` cast dropped from the test. | `d2372f5` |
-| IN-01 | `ariaSort`/`isSorted` moved below the non-sortable early return (computed only on the sortable path). | `920a454` |
-| IN-02 | Stable `data-testid="header-{columnId}"` added to every `SortableHeader` `<th>`; PlayerTable test selects the photo header by testid instead of `headers[0]`. | `920a454` |
-| IN-03 | Full three-click sort-cycle test (ascending → descending → none, with ↑/↓ indicators) added to `SortableHeader.test.tsx`. | `920a454` |
+| WR-01 | `Match.matchDate` retyped `string \| null`; null guards added at `MatchDetailPage`, `TournamentDetailPage` (render `'—'`, null-last sort), `MatchForm` (`?? ''`); `as unknown as Match` cast dropped from the test. | `45f31ae` |
+| IN-01 | `ariaSort`/`isSorted` moved below the non-sortable early return (computed only on the sortable path). | `1866420` |
+| IN-02 | Stable `data-testid="header-{columnId}"` added to every `SortableHeader` `<th>`; PlayerTable test selects the photo header by testid instead of `headers[0]`. | `1866420` |
+| IN-03 | Full three-click sort-cycle test (ascending → descending → none, with ↑/↓ indicators) added to `SortableHeader.test.tsx`. | `1866420` |
 
 Frontend gate green after fixes (lint, 90 tests, build). The original findings below are retained for history.
 

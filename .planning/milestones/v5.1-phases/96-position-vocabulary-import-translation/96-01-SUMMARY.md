@@ -23,7 +23,7 @@ actuals:
 tech-stack:
   added: []
   patterns:
-    - "Position vocabulary duplication pattern extended (0a9cf42 precedent) — one canonical list per side, each pinned by an independently-hardcoded drift-guard test"
+    - "Position vocabulary duplication pattern extended (8f6a3a7 precedent) — one canonical list per side, each pinned by an independently-hardcoded drift-guard test"
     - "MockitoExtension constructor-injection unit test for a service with 8 repository dependencies, following R2StorageServiceTest's shape — no Spring context, no Testcontainers"
 
 key-files:
@@ -145,9 +145,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: End-to-end 16-code vocabulary** - `8eb83c4` (feat)
-2. **Task 2 RED: failing test for LF/RF translation** - `9dbff22` (test)
-3. **Task 2 GREEN: implement LF/RF translation** - `984e5f3` (feat)
+1. **Task 1: End-to-end 16-code vocabulary** - `dfd8694` (feat)
+2. **Task 2 RED: failing test for LF/RF translation** - `4754c1e` (test)
+3. **Task 2 GREEN: implement LF/RF translation** - `6dda09b` (feat)
 
 _No REFACTOR commit — the GREEN implementation (two-line loop change plus a two-entry constant) needed no cleanup._
 
@@ -176,8 +176,8 @@ _No REFACTOR commit — the GREEN implementation (two-line loop change plus a tw
 
 Task 2 (`tdd="true"`) followed the RED → GREEN cycle; no REFACTOR was needed.
 
-- **RED commit:** `9dbff22` — `test(96-01): add failing test for LF/RF-to-LCM/RCM position translation`. Verified: `mvn -B test -Dtest=CsvImportServiceTest` returned `Tests run: 5, Failures: 3, Errors: 0` with the three translation-behavior tests failing on real `AssertionError`s (missing `LCM`/`RCM` map entries; `LF`/`RF` present when they should be absent) — a genuine, intentional RED on the target behavior, not a compile/fixture/discovery failure.
-- **GREEN commit:** `984e5f3` — `feat(96-01): translate LF/RF to LCM/RCM at the preview-DTO build`. Verified: `mvn -B test -Dtest=CsvImportServiceTest` returned `Tests run: 5, Failures: 0, Errors: 0`; full fast suite `mvn -B test` returned `Tests run: 65, Failures: 0, Errors: 0`.
+- **RED commit:** `4754c1e` — `test(96-01): add failing test for LF/RF-to-LCM/RCM position translation`. Verified: `mvn -B test -Dtest=CsvImportServiceTest` returned `Tests run: 5, Failures: 3, Errors: 0` with the three translation-behavior tests failing on real `AssertionError`s (missing `LCM`/`RCM` map entries; `LF`/`RF` present when they should be absent) — a genuine, intentional RED on the target behavior, not a compile/fixture/discovery failure.
+- **GREEN commit:** `6dda09b` — `feat(96-01): translate LF/RF to LCM/RCM at the preview-DTO build`. Verified: `mvn -B test -Dtest=CsvImportServiceTest` returned `Tests run: 5, Failures: 0, Errors: 0`; full fast suite `mvn -B test` returned `Tests run: 65, Failures: 0, Errors: 0`.
 - **Automated verb limitation:** `gsd_run check tdd-red-evidence` is Node-TAP-specific (its `parseNodeTestSummary` regexes match `^# tests (\d+)`, `^# pass (\d+)`, `^# fail (\d+)` — lines Maven Surefire never emits) and cannot classify a Java/JUnit backend test run. This is a tooling gap, not a shortcut taken on this plan's RED evidence — the manual verification above (real per-test assertion failures naming the exact expected/actual values, confirmed against the full Surefire log) satisfies the same intent the verb encodes for Node projects.
 
 ## Deviations from Plan
@@ -212,7 +212,7 @@ Real-browser confirmation of pitch circle sizing and label legibility at 360px/3
 ## Self-Check: PASSED
 
 - All 9 key-files (8 modified + 1 new) confirmed present on disk with `[ -f ]`.
-- `git log --oneline --all --grep="96-01"` returns 3 commits: `8eb83c4`, `9dbff22`, `984e5f3`.
+- `git log --oneline --all --grep="96-01"` returns 3 commits: `dfd8694`, `4754c1e`, `6dda09b`.
 - All acceptance criteria re-verified: `mvn -B test -Dtest=PositionTest,CsvImportServiceTest` → 8/8 pass; `npm run test -- src/types/position.test.ts src/features/stats/PositionBreakdownTable.test.tsx` → 12/12 pass; full fast backend suite `mvn -B test` → 65/65 pass (run during Task 2 GREEN); full frontend gate `npm run lint && npm run test -- --no-file-parallelism && npm run build` → lint clean, 440/440 tests pass across 42 files, build succeeds at 2,377 modules (run during Task 1).
 - `PositionTest.java` EXPECTED and `position.test.ts` EXPECTED re-read side by side: both read `GK, CB, LCB, RCB, LB, RB, LW, RW, CDM, CM, LCM, CAM, RCM, LM, RM, ST` — byte-for-byte identical.
 - `git status --porcelain` for `CsvParser.java`, `PlayerForm.tsx`, `PlayerTradingCard.tsx`, `PlayerStatsTable.tsx` — empty, confirming all four stay unmodified per the plan's prohibitions.

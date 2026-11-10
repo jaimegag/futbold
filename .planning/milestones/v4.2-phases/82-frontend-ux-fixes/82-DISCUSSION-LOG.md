@@ -96,5 +96,5 @@ Four candidate questions were closed by scouting rather than consuming a turn:
 
 - **"Are other components missing the `useCanWrite()` gate?"** — the todo explicitly asked for this sweep. Ran it: all four other `*RowActions` call sites are properly gated (D-06). `LeagueStandingsTable` is the lone outlier.
 - **"Does `TournamentDetailPage` need new plumbing to pass `canWrite`?"** — no; it already calls `useCanWrite()` at `:15` and passes it to a sibling at `:126` (D-07).
-- **"Should we create `LeagueStandingsTable.test.tsx`?"** — it already exists (195 lines, Phase 75 `778ad61`) with manager-path coverage and zero authz coverage. The todo's step 3 is stale (D-08).
+- **"Should we create `LeagueStandingsTable.test.tsx`?"** — it already exists (195 lines, Phase 75 `730e97d`) with manager-path coverage and zero authz coverage. The todo's step 3 is stale (D-08).
 - **"Which entry paths need updating?"** — enumerated directly: four call sites, plus **two** hardcoded back links in `MatchDetailPage` (`:186` error branch and `:198` header), the first of which is easy to miss (D-10).

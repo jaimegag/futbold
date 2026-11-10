@@ -267,10 +267,10 @@ none of them individually enumerated.**
 ## Task Commits
 
 1. **Task 1: Constrain the maven step's whole shell program, and delete the three rules it
-   subsumes** - `544bbaf` (feat)
+   subsumes** - `a5afa8e` (feat)
 2. **Task 2: Close the maven step's environment and the nodes that cascade into it, and pin the
-   classifier's invocation and guard as whole values** - `d1ec829` (feat)
-3. **Task 3: Lock this round's laundering and classifier spellings in the corpus** - `42f0fbb`
+   classifier's invocation and guard as whole values** - `74d5f51` (feat)
+3. **Task 3: Lock this round's laundering and classifier spellings in the corpus** - `a64eed6`
    (test)
 
 ## Files Created/Modified
@@ -306,7 +306,7 @@ JSON, breaking the one-line-per-offender convention**
 - **Verification:** Re-ran the map-form and string-form container proofs after the fix; both
   produced a clean single-line `OFFENDER WF-ENV-CASCADE-CLOSED: ... (image: <name>) ...` and
   reverted cleanly.
-- **Committed in:** `d1ec829` (Task 2 commit — the fix landed before the commit, not as a
+- **Committed in:** `74d5f51` (Task 2 commit — the fix landed before the commit, not as a
   follow-up)
 
 ---
@@ -356,9 +356,9 @@ None — no external service configuration required. No new package/tool depende
 ## Self-Check: PASSED
 
 - `[ -f scripts/__tests__/failsafe-binding.test.sh ]` — FOUND
-- `git log --oneline --all | grep -q 544bbaf` — FOUND
-- `git log --oneline --all | grep -q d1ec829` — FOUND
-- `git log --oneline --all | grep -q 42f0fbb` — FOUND
+- `git log --oneline --all | grep -q a5afa8e` — FOUND
+- `git log --oneline --all | grep -q 74d5f51` — FOUND
+- `git log --oneline --all | grep -q a64eed6` — FOUND
 - Live run in this session: `bash scripts/__tests__/failsafe-binding.test.sh` → `Results: 30
   passed, 0 failed`
 - `bash scripts/__tests__/ci-wiring.test.sh` → `Results: 52 passed, 0 failed`

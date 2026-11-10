@@ -71,8 +71,8 @@ completed: 2026-04-05
 
 Each task was committed atomically:
 
-1. **Task 1: Create .github/workflows/ci.yml with three-job pipeline** - `a4eecc5` (feat)
-2. **Task 2: Create docs/RAILWAY-SETUP.md runbook for manual Railway + GitHub setup** - `6e8c003` (docs)
+1. **Task 1: Create .github/workflows/ci.yml with three-job pipeline** - `c32561d` (feat)
+2. **Task 2: Create docs/RAILWAY-SETUP.md runbook for manual Railway + GitHub setup** - `8b7a270` (docs)
 
 **Plan metadata:** (final commit below)
 
@@ -118,6 +118,6 @@ None - plan executed exactly as written. The workflow YAML matches the exact str
 - FOUND: .github/workflows/ci.yml
 - FOUND: docs/RAILWAY-SETUP.md
 - FOUND: .planning/phases/23-ci-cd-pipeline/23-01-SUMMARY.md
-- FOUND commit a4eecc5: feat(23-01): add GitHub Actions CI/CD workflow
-- FOUND commit 6e8c003: docs(23-01): add Railway setup runbook
+- FOUND commit c32561d: feat(23-01): add GitHub Actions CI/CD workflow
+- FOUND commit 8b7a270: docs(23-01): add Railway setup runbook
 - Phase-level sanity: ci.yml references secrets.RAILWAY_TOKEN exactly 2 times; service names consistent between ci.yml and runbook

@@ -46,7 +46,7 @@ register.
 | T-93-06 | Elevation of Privilege | The four new handlers on `PlayerViewController` | medium | mitigate | All four repeat the cast + 404 check — `PlayerViewController.java:125-166`. Valid/invalid/expired ITs present for each of the four endpoints. | closed |
 | T-93-07 | Information Disclosure | Unscoped detail read by tournament id (D-08) | low | accept | See R-02. Code matches the decision: `PlayerViewController.java:125-133` calls unscoped `findById`. Bounded by token expiry. | closed |
 | T-93-08 | Information Disclosure | Full tournament fixture list to a token user (D-09) | low | accept | See R-03. `MatchDto.MatchResponse` fields re-checked field-by-field by the auditor (`MatchDto.java:12-26`) — nothing manager-only. | closed |
-| T-93-09 | Elevation of Privilege | `SecurityConfig` matcher ordering | medium | mitigate | `git log e78271e..f5db350 -- backend/src/main/java/com/futbold/config/` is **empty** — no commit touched security config for the entire phase. `permitAll` ordering unchanged. | closed |
+| T-93-09 | Elevation of Privilege | `SecurityConfig` matcher ordering | medium | mitigate | `git log 28d6039..342dff4 -- backend/src/main/java/com/futbold/config/` is **empty** — no commit touched security config for the entire phase. `permitAll` ordering unchanged. | closed |
 | T-93-10 | Elevation of Privilege | A future token-reachable call site that forgets `disableNavigation` | low | mitigate | `/matches/:id` stays inside `ProtectedRoute` with the coupling comment intact (`App.tsx:51-57`), so a missed call site degrades to a login redirect, not a leak. | closed |
 | T-93-11 | Denial of Service | Regression of the session VIEWER role's match-detail access | medium | mitigate | Gate is an explicit prop, never `useCanWrite()` — neither `MatchTable.tsx` nor `CupBracketSection.tsx` imports `useCanWrite`/`useAuth`. 64 live vitest cases across the three files pass. | closed |
 | T-93-12 | Information Disclosure | Screenshots and the SUMMARY | high | mitigate | One-shot env prefixes only (no committed file edited, no `export`); live process env inspected before capture; subjects recorded by demo player id. All three PNGs independently viewed: fabricated names only, no address bar, no token value. **The only `high` row, and `block_on` is `high`.** | closed |
@@ -86,12 +86,12 @@ viewing of all three screenshots for T-93-12. Recorded so a later reader does no
 
 **Post-plan changes audited.** Three fixes landed after the plans completed and were verified in
 scope, not merely cited:
-- `2dabb1b` — bracket write-invitation copy gated on `canWrite`; confirmed in source and visually
+- `ec04962` — bracket write-invitation copy gated on `canWrite`; confirmed in source and visually
   absent from `93-view09-inert-360.png`.
-- `0d7cde1` — WR-01 `effectiveToken`; confirmed it does **not** weaken T-93-01/T-93-06. The
+- `488b2be` — WR-01 `effectiveToken`; confirmed it does **not** weaken T-93-01/T-93-06. The
   `isManager`/`token` gating that selects query `enabled` and `queryKey` is untouched; `effectiveToken`
   only changes which data source the child components read from.
-- `986dcc2` — IN-01 404 on unknown tournament id; confirmed it changes the not-found response only
+- `58a3487` — IN-01 404 on unknown tournament id; confirmed it changes the not-found response only
   and adds/removes no scoping, consistent with D-08/D-09.
 
 **Unregistered flags.** None. No `## Threat Flags` section exists in any of the four SUMMARY files,

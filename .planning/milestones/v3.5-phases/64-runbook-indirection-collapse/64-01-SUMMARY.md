@@ -33,7 +33,7 @@ Collapsed the `README → backend/README → docs/CLOUD-RUN-SETUP.md` two-hop Cl
 
 ## What Was Built
 
-- **Task 1 — Rewrite Cloud Run pointer (commit 1591cef):** In `README.md` §"Deploy to GCP Cloud Run", changed the pointer line from `See **[backend/README.md](backend/README.md)** for the full runbook and **[frontend/README.md](frontend/README.md)** for frontend env vars.` to `See **[docs/CLOUD-RUN-SETUP.md](docs/CLOUD-RUN-SETUP.md)** for the full runbook, **[backend/README.md](backend/README.md)** for backend env vars, and **[frontend/README.md](frontend/README.md)** for frontend env vars.` The trailing `The runbook covers:` clause and its bullet list, and the section intro sentence, are unchanged. Structure mirrors the Railway section directly above (runbook link first, then env-var pointers).
+- **Task 1 — Rewrite Cloud Run pointer (commit f48a217):** In `README.md` §"Deploy to GCP Cloud Run", changed the pointer line from `See **[backend/README.md](backend/README.md)** for the full runbook and **[frontend/README.md](frontend/README.md)** for frontend env vars.` to `See **[docs/CLOUD-RUN-SETUP.md](docs/CLOUD-RUN-SETUP.md)** for the full runbook, **[backend/README.md](backend/README.md)** for backend env vars, and **[frontend/README.md](frontend/README.md)** for frontend env vars.` The trailing `The runbook covers:` clause and its bullet list, and the section intro sentence, are unchanged. Structure mirrors the Railway section directly above (runbook link first, then env-var pointers).
 
 Net effect: a reader now reaches the operational Cloud Run runbook in one hop from the root README, and `backend/README.md` is no longer mislabeled as "the full runbook" — it is cited only for backend env vars.
 
@@ -63,6 +63,6 @@ None.
 ## Self-Check: PASSED
 
 - FOUND: README.md (modified — direct CLOUD-RUN-SETUP.md link present)
-- FOUND commit: 1591cef (docs — link root README directly to CLOUD-RUN-SETUP runbook)
+- FOUND commit: f48a217 (docs — link root README directly to CLOUD-RUN-SETUP runbook)
 - CONFIRMED: link-sanity verify block exits PASS
 - CONFIRMED: backend/README.md and Railway section unchanged

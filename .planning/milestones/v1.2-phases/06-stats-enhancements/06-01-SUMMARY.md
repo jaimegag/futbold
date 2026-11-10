@@ -72,8 +72,8 @@ completed: 2026-03-14
 
 Each task was committed atomically:
 
-1. **Task 1: Flyway migration + Tournament entity/DTO/service changes** - `14be180` (feat)
-2. **Task 2: Extend aggregate stats with min/game, pct-min, position breakdown** - `2a2bb4f` (feat)
+1. **Task 1: Flyway migration + Tournament entity/DTO/service changes** - `c8c947b` (feat)
+2. **Task 2: Extend aggregate stats with min/game, pct-min, position breakdown** - `40629f5` (feat)
 
 ## Files Created/Modified
 

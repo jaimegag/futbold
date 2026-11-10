@@ -14,7 +14,7 @@
 | `local/135-value-gate.sh` (or reuse `134-value-gate.sh`) | utility | request-response | `local/134-value-gate.sh` | exact |
 | `local/134-measure.py` change (`--expect-zero` per label, so the 3 D-01 labels report nonzero) | utility | batch | itself, `main()` option parsing near line 1233 | exact |
 | `135-MEASUREMENT.md` | doc | record | `.planning/phases/134-head-scrub-counts-only-measurement/134-MEASUREMENT.md` | exact |
-| `.planning/milestones/seeds/SEED-001-*.md` (move from `.planning/seeds/`, add `resolved:`) | doc, archive | file move | `.planning/milestones/seeds/SEED-002-global-matches-view-rework.md`, commit `6114aefe` | exact |
+| `.planning/milestones/seeds/SEED-001-*.md` (move from `.planning/seeds/`, add `resolved:`) | doc, archive | file move | `.planning/milestones/seeds/SEED-002-global-matches-view-rework.md`, commit `db61c3fd` | exact |
 | `135-0N-PLAN.md` / `SUMMARY.md` | plan | none | `.planning/phases/134-head-scrub-counts-only-measurement/134-06-PLAN.md` and `134-06-SUMMARY.md` | exact |
 
 Tracked-source gate: every tracked analog above was listed by `git ls-files` or sits under `.planning/`.
@@ -73,7 +73,7 @@ pointing at a line, say "the literal value labelled X".
 
 ### SEED-001 archive commit
 
-**Analog:** commit `6114aefe` (SEED-002) and `.planning/milestones/seeds/SEED-002-global-matches-view-rework.md`.
+**Analog:** commit `db61c3fd` (SEED-002) and `.planning/milestones/seeds/SEED-002-global-matches-view-rework.md`.
 - `git mv .planning/seeds/SEED-001-gcp-identity-history-scrub.md .planning/milestones/seeds/`
   (unversioned bucket).
 - Frontmatter: flip `status:` to `resolved`, and add a block in the same shape as SEED-002:
@@ -116,6 +116,6 @@ on the plans holding the D-11 checkpoints. Per-commit gate: `bash local/134-valu
 
 ## Metadata
 
-**Analog search scope:** `local/`, `.planning/phases/134-*`, `.planning/milestones/seeds/`, commit `6114aefe`
+**Analog search scope:** `local/`, `.planning/phases/134-*`, `.planning/milestones/seeds/`, commit `db61c3fd`
 **Files scanned:** about 12
 **Pattern extraction date:** 2026-11-08

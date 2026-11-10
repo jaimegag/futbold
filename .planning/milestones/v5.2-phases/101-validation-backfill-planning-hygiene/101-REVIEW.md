@@ -63,7 +63,7 @@ clean checkout, commit). The immediately-preceding sketches row (`CLAUDE.md:199`
 construction — "first executed at the v4.4 close" — to describe a move that genuinely happened during
 that milestone's actual close event.
 
-But per `git log`, the `SEED-002` move happened in commit `6114aefe`
+But per `git log`, the `SEED-002` move happened in commit `db61c3fd`
 (`docs(101-02): archive resolved SEED-002 and split seeds classification row`, dated 2026-09-21),
 which is a Phase 101 execution commit — not a `/gsd-complete-milestone` run. Per `.planning/ROADMAP.md`'s
 own milestone-history footer, `v5.2 started: 2026-09-20` with **no** `v5.2 archived:` line, and
@@ -77,7 +77,7 @@ nothing there — it was already moved weeks earlier during Phase 101, not "at" 
 describes.
 
 **Fix:** Reword to describe what actually happened, e.g.: "First executed mid-v5.2, during Phase 101
-(commit `6114aefe`) — ahead of the milestone's own close, since the row's addition and the row's own
+(commit `db61c3fd`) — ahead of the milestone's own close, since the row's addition and the row's own
 example instance were done together per D-101-13/D-101-12." Alternatively, if the intent was to
 describe the *general* future-close procedure and the Phase 101 move was a one-off pull-forward,
 say so explicitly (e.g. "this instance was pulled forward into Phase 101 rather than waiting for the

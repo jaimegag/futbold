@@ -43,8 +43,8 @@ key-decisions:
 
 requirements-completed: [IMPT-18]
 
-plan_head_before: f070b914d15d689cdb370e62cbad7175d6785348
-plan_head_after: 0f919cf2472ca9f0561c547f1900d9325fcba5d1
+plan_head_before: 04ea9fc53eaec6c22e29ecab7d7bd548d08e7a39
+plan_head_after: ab388d349adc6563f040b1f68fd912b1872c42e3
 
 coverage:
   - id: D1
@@ -115,16 +115,16 @@ status: complete
 ## Task Commits
 
 1. **Task 1 (tracer): WR-01's repro**
-   - RED: `a5c20c83` (test)
-   - GREEN: `34510bc1` (fix)
+   - RED: `7c1ac787` (test)
+   - GREEN: `a78ecd79` (fix)
 2. **Task 2: both directions, every resolution path**
-   - Tests: `8f5ba805` (test)
-   - ROADMAP criterion 3: `2ae44412` (docs)
+   - Tests: `03c9e484` (test)
+   - ROADMAP criterion 3: `f02ae7d2` (docs)
 3. **Task 3: IN-01**
-   - RED: `e8e48a65` (test)
-   - GREEN: `451b3a68` (fix)
+   - RED: `bc96a4a1` (test)
+   - GREEN: `59c9a6a5` (fix)
 4. **Task 4: red-checks and disposition**
-   - Disposition: `0f919cf2` (docs)
+   - Disposition: `ab388d34` (docs)
 
 **Plan metadata:** the final docs(117-05) commit (SUMMARY, STATE, ROADMAP progress).
 
@@ -227,5 +227,5 @@ None - no external service configuration required.
 ## Self-Check: PASSED
 
 - All seven modified files exist and `git status --porcelain -- backend frontend` is empty.
-- Commits a5c20c83, 34510bc1, 8f5ba805, 2ae44412, e8e48a65, 451b3a68 and 0f919cf2 are in `git log`, and `git rev-list --count f070b914..HEAD` reads 7 before the metadata commit.
+- Commits 7c1ac787, a78ecd79, 03c9e484, f02ae7d2, bc96a4a1, 59c9a6a5 and ab388d34 are in `git log`, and `git rev-list --count 04ea9fc5..HEAD` reads 7 before the metadata commit.
 - TRACER_OK, CHECK_WIRING_OK, EXPANSION_OK (via the 60/73 green run), TESTS_PRESENT_OK, IN01_IT_OK, IN01_WIRING_OK, BACKEND_GATE_OK (via `mvn -B verify`, RC 0) and SCOPE_OK all held.

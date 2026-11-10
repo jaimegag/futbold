@@ -59,8 +59,8 @@ completed: 2026-03-25
 
 Each task was committed atomically:
 
-1. **Task 1: Set HikariCP minimum-idle to 0** - `dc60c7c` (chore)
-2. **Task 2: Add .claude/ to .gitignore** - `125b219` (chore)
+1. **Task 1: Set HikariCP minimum-idle to 0** - `bb9e6a4` (chore)
+2. **Task 2: Add .claude/ to .gitignore** - `e98cef2` (chore)
 
 ## Files Created/Modified
 

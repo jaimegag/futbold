@@ -45,7 +45,7 @@ The nginx:alpine base carries brotli-libs 1.2.0-r1 and curl and libcurl 8.22.0-r
 
 ### Version changes
 
-Direct dependencies whose installed version moved (old from the pre-phase lockfile at 54fdb9a1, new from `frontend/package-lock.json`). No direct dependency changed major line, so no D-04 major was taken and no D-05 hold-back was needed.
+Direct dependencies whose installed version moved (old from the pre-phase lockfile at 064c70c2, new from `frontend/package-lock.json`). No direct dependency changed major line, so no D-04 major was taken and no D-05 hold-back was needed.
 
 | Change | Phase 129 / pre-phase | Phase 131 | Why |
 |---|---|---|---|

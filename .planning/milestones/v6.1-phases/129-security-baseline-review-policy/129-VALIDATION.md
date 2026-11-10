@@ -44,7 +44,7 @@ be a checker for the record, not a guard against an accident.
 
 ## Per-Task Verification Map
 
-Re-run at HEAD `9e8fc3e0` on 2026-10-25. "Superseded" means the block pins a state that a later,
+Re-run at HEAD `339a5cfc` on 2026-10-25. "Superseded" means the block pins a state that a later,
 approved plan or review round deliberately changed. Its still-meaningful parts were re-run and pass.
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |

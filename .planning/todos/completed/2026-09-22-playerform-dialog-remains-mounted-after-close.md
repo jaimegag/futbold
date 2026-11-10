@@ -108,7 +108,7 @@ once the "Saving…" label cleared, which is already past the async mutation + `
 there is no analogous pre-commit sub-case there; both read `closed` immediately.)
 
 **Static-reading summary (from the Task 1 trace in `104-02-SUMMARY.md`):** every close path was
-re-derived against the current tree (commit `fcdd8b13`) and matches this todo's own "How to
+re-derived against the current tree (commit `9c79ad4b`) and matches this todo's own "How to
 investigate" description — `PlayerForm.tsx:93`'s `onOpenChange`, the Cancel button at
 `PlayerForm.tsx:181` (`onClick={onClose} disabled={isPending}`), `onSubmit`'s `onClose()` call at
 `PlayerForm.tsx:83` (after `mutateAsync` resolves and any photo upload), the reset effect's

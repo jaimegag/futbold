@@ -18,8 +18,8 @@ actuals:
   tokens: 1729
   tasks: 3
   commits: 3
-plan_head_before: 1e2578123cedcdd621bdafb1e3b911c80ad5bb73
-plan_head_after: 3700e22681a4ab05fa22a2ae9b24bcf75f394a12
+plan_head_before: c7df6d2224644b8c71d579d21d71de8a6cd3db8e
+plan_head_after: 637388b3572499729b0c515df44e8fa9e34af3ae
 
 tech-stack:
   added: []
@@ -56,9 +56,9 @@ A manager-facing `docs/POSITION-MAPPING.md` with three scenario tables (7v7, 9v9
 
 | Task | Commit | Description |
 |------|--------|-------------|
-| 1 (tracer) | 7eebcf09 | 7v7 table, intro, source of truth, README link |
-| 2 | 98bcc2e3 | both 9v9 tables, 11v11 note |
-| 3 | 3700e226 | other rules, refusals, D-ids in Source of truth |
+| 1 (tracer) | 125c7019 | 7v7 table, intro, source of truth, README link |
+| 2 | c56b8e9d | both 9v9 tables, 11v11 note |
+| 3 | 637388b3 | other rules, refusals, D-ids in Source of truth |
 
 ## Row check (D-122-06)
 
@@ -163,7 +163,7 @@ The only changed label outside the tables is 7v7 CF to ST (7v7 LF/RF are in the 
 
 ## Gates
 
-Final clean-worktree doc-links run on committed HEAD 3700e226:
+Final clean-worktree doc-links run on committed HEAD 637388b3:
 
 ```
   PASS: all 120 checkable cited paths resolve
@@ -172,7 +172,7 @@ Results: 6 passed, 0 failed
 
 plus `DOCLINKS_OK` (suite exit 0, `=== DOC-LINKS PASSED ===`). Baseline was 114 paths; 120 includes the new citations.
 
-- TRACER_ROWS_OK, TABLES_OK (after Task 2 and again after Task 3), MESSAGES_OK, CONTENT_OK (30 fixture first names derived, none appear in the doc), SCOPE_OK (diff since 7130c5a3 outside `.planning` is exactly `README.md` and `docs/POSITION-MAPPING.md`; README numstat `1 1`; tree clean outside `.planning`).
+- TRACER_ROWS_OK, TABLES_OK (after Task 2 and again after Task 3), MESSAGES_OK, CONTENT_OK (30 fixture first names derived, none appear in the doc), SCOPE_OK (diff since 8ad7831d outside `.planning` is exactly `README.md` and `docs/POSITION-MAPPING.md`; README numstat `1 1`; tree clean outside `.planning`).
 - Content checks (docs/POSITION-MAPPING.md line numbers): a refusal saves nothing, L12 and L106; a column of zeros does not trigger one, L107; 11v11 has no format check, L149; `CB in a 7v7`, L90; CF to ST exception, L93; `1-2-1-2-2-1 (default)`, L100.
 
 ## Deviations from Plan
@@ -198,4 +198,4 @@ None. Docs-only change, no new input surface.
 ## Self-Check: PASSED
 
 - FOUND: docs/POSITION-MAPPING.md
-- FOUND commits: 7eebcf09, 98bcc2e3, 3700e226 (all ancestors of HEAD)
+- FOUND commits: 125c7019, c56b8e9d, 637388b3 (all ancestors of HEAD)

@@ -38,8 +38,8 @@ metrics:
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | Add empty-state cue (hasNoStats) inside frosted stats panel | 01ba921 | PlayerTradingCard.tsx |
-| 2 | Add showDeactivated prop and card-surface Deactivated badge | a637686 | PlayerTradingCard.tsx |
+| 1 | Add empty-state cue (hasNoStats) inside frosted stats panel | bf8f62b | PlayerTradingCard.tsx |
+| 2 | Add showDeactivated prop and card-surface Deactivated badge | bea830a | PlayerTradingCard.tsx |
 
 ---
 
@@ -94,8 +94,8 @@ No new network endpoints, auth paths, file access patterns, or schema changes in
 ## Self-Check: PASSED
 
 - [x] `frontend/src/features/player-detail/PlayerTradingCard.tsx` exists and is modified
-- [x] Commit 01ba921 exists (Task 1)
-- [x] Commit a637686 exists (Task 2)
+- [x] Commit bf8f62b exists (Task 1)
+- [x] Commit bea830a exists (Task 2)
 - [x] "No stats for this selection" present in PlayerTradingCard.tsx
 - [x] "hasNoStats" present in PlayerTradingCard.tsx
 - [x] "showDeactivated" present in PlayerTradingCard.tsx

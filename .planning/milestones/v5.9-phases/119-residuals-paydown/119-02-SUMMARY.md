@@ -52,7 +52,7 @@ status: complete
 
 **README's frontend command is unchanged and now says CI's `test-frontend` runs only type-check, lint and unit tests, and that the Vite bundle is first built in the deploy-time Docker image on both Cloud Run and Railway.**
 
-Phase base: `832ce3a76c0af0e4e18becf1c872518cd2300254`
+Phase base: `b047c3af47dee18c7854a6d7fbcb95844768bf22`
 
 ## Performance
 
@@ -158,10 +158,10 @@ Exit 0. No-worktree-left check: `git worktree list` shows only the main worktree
 
 ## Task Commits
 
-1. **Task 1: README clause** - `ae794a66` (docs)
+1. **Task 1: README clause** - `83993dc0` (docs)
 
 ```
-ae794a66 docs(119-02): say what README's frontend build adds over CI's test-frontend (DOC-26)
+83993dc0 docs(119-02): say what README's frontend build adds over CI's test-frontend (DOC-26)
  README.md | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 ```

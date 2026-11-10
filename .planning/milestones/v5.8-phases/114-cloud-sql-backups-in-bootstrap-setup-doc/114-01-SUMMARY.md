@@ -16,8 +16,8 @@ actuals:
   tokens: 900
   tasks: 3
   commits: 2
-plan_head_before: c3794307ec154de549f734f8a5610200378623f7
-plan_head_after: 8505d9307bdff3e65d8b6cb099b5d2daad4c7f6b
+plan_head_before: 8eea965d1a86de42af9d024d078f64b661a2eccb
+plan_head_after: 7639799f4bd10475c6d7273576586a6aa61dedcb
 
 tech-stack:
   added: []
@@ -87,8 +87,8 @@ status: complete
 
 ## Task Commits
 
-1. Task 1 (tracer): `be85650b` feat(114-01): enable Cloud SQL daily automated backups in bootstrap
-2. Task 2: `8505d930` docs(114-01): add Cloud SQL backup verify block and patch troubleshooting row
+1. Task 1 (tracer): `4abbf8eb` feat(114-01): enable Cloud SQL daily automated backups in bootstrap
+2. Task 2: `7639799f` docs(114-01): add Cloud SQL backup verify block and patch troubleshooting row
 3. Task 3: verification only, no commit (read-only clean-worktree gate)
 
 ## Verification Output
@@ -98,7 +98,7 @@ status: complete
 - Task 3 clean worktree (`git worktree add --detach` at HEAD, removed afterwards, worktree count unchanged):
   - `Results: 6 passed, 0 failed|Results: 45 passed, 0 failed` (doc-links.test.sh, then identity-scrub.test.sh)
   - `CLEAN_WORKTREE_OK`
-- Phase-scope diff against base `01074905c115f922795ad51d85823fcab59d57c0`: `docs/CLOUD-RUN-SETUP.md scripts/bootstrap-gcp.sh`, then `SCOPE_OK`
+- Phase-scope diff against base `07c8fc1d2e09869edca60a899c510e1d0039cf97`: `docs/CLOUD-RUN-SETUP.md scripts/bootstrap-gcp.sh`, then `SCOPE_OK`
 - `git status --porcelain -- frontend backend` empty; no frontend or backend gates apply.
 
 ## Claude's Discretion Choices (final wording)
@@ -142,5 +142,5 @@ None. No new network endpoint, auth path or schema; the doc holds only `${PROJEC
 ## Self-Check: PASSED
 
 - `scripts/bootstrap-gcp.sh` and `docs/CLOUD-RUN-SETUP.md` exist and carry the changes.
-- Commits `be85650b` and `8505d930` exist on main.
+- Commits `4abbf8eb` and `7639799f` exist on main.
 - All three tasks' acceptance gates passed (TRACER_OK, DOC_OK, CLEAN_WORKTREE_OK, SCOPE_OK).

@@ -15,7 +15,7 @@ requires:
 provides:
   - "docs/DB-MIGRATION.md rewritten §Prod-Import Safety Guard and §Test Coverage describing the single sourced library, its calling convention, and the D-16 structural-identity claim"
   - "A dated D-15 manual verification transcript recording the real three-pass Cloud SQL run against a throwaway futbold_import_test database — the only verification the Cloud SQL rejection branches get through the actual script"
-  - "A newly discovered and fixed defect: db-import-cloudsql.sh's post-completion 'Import complete:' line named the hardcoded production database name instead of the actual target (fixed in 3bd686f)"
+  - "A newly discovered and fixed defect: db-import-cloudsql.sh's post-completion 'Import complete:' line named the hardcoded production database name instead of the actual target (fixed in 31cb32a)"
   - "The source todo closed with per-bullet evidence; three follow-up todos filed for what this phase deliberately did not absorb"
 affects: []
 
@@ -38,7 +38,7 @@ key-files:
     - ".planning/todos/pending/2026-08-02-orphaned-bash-test-files-not-in-ci.md"
 
 key-decisions:
-  - "D-15 transcript preserves the pre-fix 'Import complete: ... into futbold.' output verbatim rather than rewriting it to match the post-3bd686f corrected line — the discrepancy between what pass 3 printed and what the script prints today IS the finding that justifies the fix commit, not an error in the record."
+  - "D-15 transcript preserves the pre-fix 'Import complete: ... into futbold.' output verbatim rather than rewriting it to match the post-31cb32a corrected line — the discrepancy between what pass 3 printed and what the script prints today IS the finding that justifies the fix commit, not an error in the record."
   - "Reworded the D-16 'structurally identical' sentence from '...no longer *coincidentally* identical...' to '...used to merely happen to match — now they are **structurally identical**...' to satisfy the plan's own literal `grep -ci 'coincidentally' == 0` acceptance gate while preserving the intended contrast."
   - "The manual run surfaced a guard branch nothing else exercises: a freshly created throwaway database has no schema, so the very first invocation hit `no tables found in target database` before ever reaching the DESTRUCTIVE WARNING banner. Recorded as a preliminary finding in the D-15 transcript rather than silently omitted, since it is a real code path the automated suites cannot reach (they always seed a schema first)."
 
@@ -64,31 +64,31 @@ completed: 2026-08-02
 
 - **Task 1 (operator-executed, D-13/D-14 closed):** three passes run against a throwaway `futbold_import_test` database on the live `example-project-000000:us-central1:futbold-db` instance, through a real `cloud-sql-proxy` with ADC. Pass 1 (decline) printed `Aborted.` and never reached the type-to-confirm prompt. Pass 2 (wrong name `kakulito`) printed the exact abort message `Aborted: typed database name did not match target (futbold_import_test).`. Pass 3 (correct name) completed the `TRUNCATE` and reload, loading 2,157 rows across 12 tables. The `Target DB:` line was identical and sanitized (no credential) across all three passes. The throwaway database was dropped afterward per the operator's instructions.
 - **Guard branch found nothing else exercises:** the very first attempt (before any of the three scored passes) hit `Error: no tables found in target database — has Flyway migration run?` because the freshly created throwaway had no schema — resolved by loading a schema-only dump from `futbold` before retrying. No automated suite can reach this branch (both suites always seed a schema first). Recorded as a preliminary finding in the D-15 transcript.
-- **Defect found by the manual run, fixed same session:** pass 3's completion line read `Import complete: loaded local/railway-export-20260619.sql into futbold.` — naming the production database while the real target was `futbold_import_test`. Root cause: `db-import-cloudsql.sh:73` read the hardcoded `SQL_DATABASE="futbold"` instead of the derived `TARGET_DB` already in scope, the same defect class D-02 fixed for the pre-confirmation `Target DB:` line but left unfixed for this post-completion one. Fixed in `3bd686f` (line 73 now uses `${TARGET_DB}`; the vestigial `SQL_DATABASE` variable removed). Re-verified: `confirm-target.test.sh` 77/0, `db-migration.integration.test.sh` 67/0, both unmodified against a real Docker run.
+- **Defect found by the manual run, fixed same session:** pass 3's completion line read `Import complete: loaded local/railway-export-20260619.sql into futbold.` — naming the production database while the real target was `futbold_import_test`. Root cause: `db-import-cloudsql.sh:73` read the hardcoded `SQL_DATABASE="futbold"` instead of the derived `TARGET_DB` already in scope, the same defect class D-02 fixed for the pre-confirmation `Target DB:` line but left unfixed for this post-completion one. Fixed in `31cb32a` (line 73 now uses `${TARGET_DB}`; the vestigial `SQL_DATABASE` variable removed). Re-verified: `confirm-target.test.sh` 77/0, `db-migration.integration.test.sh` 67/0, both unmodified against a real Docker run.
 - **Task 2 completed:** the `### Manual verification transcript (D-15)` section, left as a `*Pending.*` placeholder by the earlier partial commit, is now filled in with the date, target, sanitized `Target DB:` line, all three pass outcomes, the row-count table, and the `Import complete:` defect documented directly beneath the transcript — with the pre-fix output preserved verbatim and a note explaining the shipped script now produces the corrected line.
 - **D-16 wording fixed to satisfy its own acceptance gate:** the §Test Coverage "Covered indirectly" sentence originally read "...no longer *coincidentally* identical..." which still contains the literal word the plan's own grep check (`grep -ci 'coincidentally' == 0`) forbids. Reworded to "...used to merely happen to match — now they are **structurally identical**..." — same meaning, passes the gate.
-- **Task 3 (from the prior session, already committed at `e402d9d`):** the source todo `.planning/todos/pending/2026-07-26-extract-confirm-target-guard-shared-helper.md` moved to `.planning/todos/completed/` with a per-bullet "Resolved by Phase 77" note; three new pending todos filed for the degenerate URL-derivation shapes, the hardcoded Cloud SQL instance/database, and the three orphaned bash test files not wired into CI.
+- **Task 3 (from the prior session, already committed at `e49406f`):** the source todo `.planning/todos/pending/2026-07-26-extract-confirm-target-guard-shared-helper.md` moved to `.planning/todos/completed/` with a per-bullet "Resolved by Phase 77" note; three new pending todos filed for the degenerate URL-derivation shapes, the hardcoded Cloud SQL instance/database, and the three orphaned bash test files not wired into CI.
 
 ## Task Commits
 
-1. **Task 3: Close source todo, file three follow-ups** — `e402d9d` (docs)
-2. **Task 2 (partial — doc rewrite minus D-15 transcript): rewrite §Prod-Import Safety Guard and §Test Coverage** — `0c70604` (docs)
+1. **Task 3: Close source todo, file three follow-ups** — `e49406f` (docs)
+2. **Task 2 (partial — doc rewrite minus D-15 transcript): rewrite §Prod-Import Safety Guard and §Test Coverage** — `a2f1654` (docs)
 3. **Task 1: manual three-pass Cloud SQL run** — operator-executed, no code change (checkpoint)
-4. **Fix: `Import complete:` line named production instead of the derived target** — `3bd686f` (fix)
-5. **Task 2 (completion): fill in the D-15 transcript, fix the D-16 grep gate** — `d4f2aee` (docs)
+4. **Fix: `Import complete:` line named production instead of the derived target** — `31cb32a` (fix)
+5. **Task 2 (completion): fill in the D-15 transcript, fix the D-16 grep gate** — `5b7f9cc` (docs)
 
 **Plan metadata:** (this commit, to follow)
 
 ## Files Created/Modified
 
 - `docs/DB-MIGRATION.md` — §Prod-Import Safety Guard and §Test Coverage rewritten around the extracted `scripts/lib/confirm-target.sh` library; D-15 transcript filled in with the full three-pass record, row counts, and the discovered defect; D-16 "structurally identical" claim landed without the forbidden word "coincidentally".
-- `scripts/db-import-cloudsql.sh` — `Import complete:` line now reads `${TARGET_DB}` instead of the removed hardcoded `SQL_DATABASE="futbold"` (Rule 1 fix, committed separately at `3bd686f`, outside this session's own edits but part of this plan's OPS-12 closure).
+- `scripts/db-import-cloudsql.sh` — `Import complete:` line now reads `${TARGET_DB}` instead of the removed hardcoded `SQL_DATABASE="futbold"` (Rule 1 fix, committed separately at `31cb32a`, outside this session's own edits but part of this plan's OPS-12 closure).
 - `.planning/todos/completed/2026-07-26-extract-confirm-target-guard-shared-helper.md` — moved from pending, with per-bullet resolution evidence.
 - `.planning/todos/pending/2026-08-02-importer-url-derivation-degenerate-shapes.md`, `2026-08-02-parameterize-cloudsql-instance-and-database.md`, `2026-08-02-orphaned-bash-test-files-not-in-ci.md` — new, filed by Task 3.
 
 ## Decisions Made
 
-See `key-decisions` in frontmatter: (1) the D-15 transcript preserves the pre-fix `Import complete:` output verbatim rather than silently correcting it to match the post-fix script, since the discrepancy is itself the justification for `3bd686f`; (2) reworded the D-16 sentence to drop the literal word "coincidentally" while keeping its intended meaning, to satisfy the plan's own acceptance grep; (3) the no-schema guard branch found on the first (unscored) attempt is recorded as a preliminary finding rather than omitted, since no automated suite can reach it.
+See `key-decisions` in frontmatter: (1) the D-15 transcript preserves the pre-fix `Import complete:` output verbatim rather than silently correcting it to match the post-fix script, since the discrepancy is itself the justification for `31cb32a`; (2) reworded the D-16 sentence to drop the literal word "coincidentally" while keeping its intended meaning, to satisfy the plan's own acceptance grep; (3) the no-schema guard branch found on the first (unscored) attempt is recorded as a preliminary finding rather than omitted, since no automated suite can reach it.
 
 ## Deviations from Plan
 
@@ -100,7 +100,7 @@ See `key-decisions` in frontmatter: (1) the D-15 transcript preserves the pre-fi
 - **Fix:** Line 73 now uses `${TARGET_DB}`; the vestigial `SQL_DATABASE` variable (no other reader) was removed entirely.
 - **Files modified:** `scripts/db-import-cloudsql.sh`
 - **Verification:** `confirm-target.test.sh` 77/0 and `db-migration.integration.test.sh` 67/0, both unmodified, against a real Docker run.
-- **Committed in:** `3bd686f`
+- **Committed in:** `31cb32a`
 
 **2. [Rule 1 - Bug] D-16 sentence contained the literal word its own acceptance grep forbids**
 - **Found during:** Task 2 completion, verifying acceptance criteria
@@ -108,7 +108,7 @@ See `key-decisions` in frontmatter: (1) the D-15 transcript preserves the pre-fi
 - **Fix:** Reworded to "...used to merely happen to match — now they are **structurally identical**..." — same meaning, no literal match.
 - **Files modified:** `docs/DB-MIGRATION.md`
 - **Verification:** `grep -ci 'coincidentally' docs/DB-MIGRATION.md` returns 0; `grep -ci 'structurally identical'` returns 1.
-- **Committed in:** `d4f2aee`
+- **Committed in:** `5b7f9cc`
 
 ---
 
@@ -138,8 +138,8 @@ None — Task 1's manual Cloud SQL verification was already performed by the ope
 - FOUND: docs/DB-MIGRATION.md
 - FOUND: .planning/phases/77-db-import-guard-extraction/77-04-SUMMARY.md
 - FOUND: scripts/db-import-cloudsql.sh
-- FOUND commit: e402d9d
-- FOUND commit: 0c70604
-- FOUND commit: 3bd686f
-- FOUND commit: d4f2aee
-- FOUND commit: 189af3d
+- FOUND commit: e49406f
+- FOUND commit: a2f1654
+- FOUND commit: 31cb32a
+- FOUND commit: 5b7f9cc
+- FOUND commit: 0a8ff5e

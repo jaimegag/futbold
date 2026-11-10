@@ -40,7 +40,7 @@ metrics:
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | Manager-only Deactivated badge in PlayerDetailPage + wire showDeactivated | 39ddb36 | PlayerDetailPage.tsx |
+| 1 | Manager-only Deactivated badge in PlayerDetailPage + wire showDeactivated | 5a249a2 | PlayerDetailPage.tsx |
 | 2 | Verify CardsPage satisfies CARD-01 / CARD-03 (full active roster, deactivated excluded) | — (no edit) | CardsPage.tsx verified |
 
 ---
@@ -107,7 +107,7 @@ No new network endpoints, auth paths, file access patterns, or schema changes in
 ## Self-Check: PASSED
 
 - [x] `frontend/src/features/player-detail/PlayerDetailPage.tsx` modified (Badge import + badge render + showDeactivated prop)
-- [x] Commit 39ddb36 exists (Task 1)
+- [x] Commit 5a249a2 exists (Task 1)
 - [x] `showDeactivated={isManager` present in PlayerDetailPage.tsx
 - [x] `playerQuery.data` (not `statsQuery.data.player.active`) used as badge gate
 - [x] Token branch untouched — no `showDeactivated` in branch 6 `<PlayerTradingCard>` call

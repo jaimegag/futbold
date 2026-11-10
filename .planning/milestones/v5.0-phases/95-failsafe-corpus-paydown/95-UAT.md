@@ -50,18 +50,18 @@ All recorded `result: pass`, `source: automated` — not presented as checkpoint
 Re-derived at HEAD rather than read from the SUMMARYs:
 
 - **Guard suite green locally: 31 passed, 0 failed**, self-count matches README.
-- **D-07 byte-identity proven by diff** against pre-phase `83974f3~1`, not asserted:
+- **D-07 byte-identity proven by diff** against pre-phase `7ad20f8~1`, not asserted:
   `pom_binding_offenders` (197 lines, sha `1c313f2503ab`), `workflow_gate_offenders`
   (392 lines, sha `fdb2123b827f`), `ledger_offenders` (37 lines, sha `4468c76f840f`)
   — all three IDENTICAL.
 - **Size paydown real:** 2136 → 2051 lines, matching CLAUDE.md's recorded figures.
 - **Legacy appliers gone:** the 4 surviving `apply_bypass_mutation`/`apply_healthy_mutation`
   matches are history-narrating comments, not live definitions.
-- **CI evidence is real:** run 34917989419 `success` at headSha `294102c`; all four jobs
+- **CI evidence is real:** run 34917989419 `success` at headSha `5b29df6`; all four jobs
   (`test-scripts`, `test-backend`, `test-frontend`, `deploy`) green; the
   "Run Failsafe-binding tests" step logged `Results: 31 passed, 0 failed`.
 - **CI evidence transfers to HEAD:** `scripts/`, `.github/` and `backend/pom.xml` are
-  byte-identical between `294102c` and HEAD — the only changes since are `.planning/` docs.
+  byte-identical between `5b29df6` and HEAD — the only changes since are `.planning/` docs.
 
 ## Summary
 
@@ -83,4 +83,4 @@ auto_covered: 17 (all pass, source: automated)
 - **Commit-claim reconciliation (#3968): all three SUMMARYs are pre-#3968 legacy** — no
   `commits:` or `plan_head_before:` frontmatter. Per the workflow this is a WARNING reported
   with measured git state, NOT a mismatch. Measured: 10 commits carry phase-95 work
-  (`0c733e2`…`75d55b7`), all present in history, working tree clean.
+  (`1241ac6`…`63e27d0`), all present in history, working tree clean.

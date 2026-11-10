@@ -28,7 +28,7 @@ directly on `main` (no worktree, no recovery sentinel). Nothing was pushed.
 ### WR-01: Squad save leaves the match stats table stale, and the next stats save re-creates a removed player's stat row
 
 **Files modified:** `frontend/src/features/match/useMatchMutations.ts`, `frontend/src/features/match/useMatchMutations.test.ts`
-**Commit:** 68f0520b
+**Commit:** 145c0099
 **Applied fix:** `useUpdateSquad.onSuccess` and `useBulkReplaceEvents.onSuccess` now also invalidate
 `queryKeys.stats.match(matchId)`. Two spy cases were added to the "list refresh after match changes"
 block (`useBulkReplaceEvents` was added to the test's `matchesApi` mock). Red-checked: both new cases
@@ -38,7 +38,7 @@ the fix (8/8 in the file).
 ### IN-01: `nullsLastSortingFn` doc claims an undefined value "would never reach this comparator"
 
 **Files modified:** `frontend/src/features/roster/columns.tsx`
-**Commit:** b3ea027a
+**Commit:** 3d1ce9a9
 **Applied fix:** Comment-only. It now says a single undefined value is placed by TanStack's default
 undefined handling before the comparator runs (first in a descending sort), which is why the accessors
 map a missing value to null.
@@ -46,28 +46,28 @@ map a missing value to null.
 ### IN-02: Tiebreak comments say it orders only "two missing values"
 
 **Files modified:** `frontend/src/features/roster/columns.tsx`, `frontend/src/features/roster/PlayerTable.tsx`
-**Commit:** ad967817
+**Commit:** bf5ad6ca
 **Applied fix:** Comment-only, in both places. The tiebreak is described as ordering rows that tie on
 Last appeared or Joined (equal dates or seasons, or two missing values) by jersey number ascending.
 
 ### IN-03: `buildColumns`'s `sorting = []` default silently puts missing rows first when a sort is descending
 
 **Files modified:** `frontend/src/features/roster/columns.tsx`
-**Commit:** d5c9e122
+**Commit:** 785875d1
 **Applied fix:** Dropped the `= []` default, so `sorting: SortingState` is required. The only caller
 (`PlayerTable.tsx`) already passes it, and no test calls `buildColumns` directly. `tsc -b` is clean.
 
 ### IN-04: `useUpdateSquad` comment names only Joined
 
 **Files modified:** `frontend/src/features/match/useMatchMutations.ts`
-**Commit:** 9b10cec0
+**Commit:** bf12d84e
 **Applied fix:** Comment-only. It now says squad rows feed Joined, and the server-side stat-row sync
 on a squad save changes Last appeared and Actual Positions.
 
 ### IN-05: Sibling of 124 IN-01 left in `TournamentTable`
 
 **Files modified:** `frontend/src/features/tournament/TournamentTable.tsx`, `frontend/src/features/tournament/TournamentTable.test.tsx`
-**Commit:** 6903e25c
+**Commit:** 5d7c7cfd
 **Applied fix:** Replaced `sortUndefined: 'last'` and the `?? undefined` accessor with a local
 `startDateSortingFn(desc)` and a `?? null` accessor. A missing date sorts last in both directions, and
 ties (equal dates or both missing) fall back to name ascending in both directions. Each sign is

@@ -21,8 +21,8 @@ metrics:
   duration: "about 10h19m wall-clock, almost all of it waiting on the operator gates"
   completed: 2026-10-09
 commits: 3
-plan_head_before: e68e38606efe626556e8e980c4771b59ec52d81e
-plan_head_after: 7d32b1ed278b54a2d914bb70980c77efc873d103
+plan_head_before: 6f5a08d793bb0c11a884de594aa957d210302a7a
+plan_head_after: ed75d5ac0d9eb86cf02cd0592efa26d87feef633
 actuals:
   tokens: 4000
   tasks: 3
@@ -55,7 +55,7 @@ ERROR: IAM permissions not ready after 30 attempts (about 300 seconds).
 ERROR: PERMISSION_DENIED (stub probe 30)
 ```
 
-Red direction (the same stub command against `git show 3615cdb0d9da270577f89b79a434b57a0df8e78b:scripts/bootstrap-gcp.sh`, exit 1):
+Red direction (the same stub command against `git show 228897e8292f176bf11fd29c6e679e15b95e2e9c:scripts/bootstrap-gcp.sh`, exit 1):
 
 ```
 ok: rc=0 probes=0 | deny: rc=0 probes=0 creates-after-gate=3
@@ -69,11 +69,11 @@ ok: rc=0 probes=3 | deny: rc=1 probes=30 creates-after-gate=0
 
 `git status --porcelain -- scripts` was empty afterwards.
 
-Scope check: the diff of `scripts/bootstrap-gcp.sh` from `3615cdb0` adds 20 lines and removes none, and `git diff --name-only 832ce3a7 -- scripts backend .github` lists only `scripts/bootstrap-gcp.sh`. `bash -n` passes.
+Scope check: the diff of `scripts/bootstrap-gcp.sh` from `228897e8` adds 20 lines and removes none, and `git diff --name-only b047c3af -- scripts backend .github` lists only `scripts/bootstrap-gcp.sh`. `bash -n` passes.
 
 identity-scrub: `Results: 45 passed, 0 failed`
 
-Script under test: 34c7c56a
+Script under test: 0658d8c8
 
 ## Run sheet
 
@@ -121,7 +121,7 @@ Substitutions applied: throwaway id to `<throwaway-project-id>`, project number 
 
 ## Bootstrap run (verbatim, redacted)
 
-Run from the repo root as `bash scripts/bootstrap-gcp.sh` with `CLOUDSDK_CORE_PROJECT`, `REGION`, `REPO_NAME`, `SQL_INSTANCE`, `SQL_DATABASE`, `SQL_USER`, `RUNTIME_SA_NAME`, `DEPLOYER_SA_NAME`, `WIF_POOL` and `WIF_PROVIDER` removed with `env -u`, and only `CLOUDSDK_CORE_DISABLE_PROMPTS=1`, `PROJECT_ID`, `GITHUB_REPO` (`<owner>/futbold-ops20-throwaway`) and `APEX_DOMAIN=ops20-throwaway.example` set. Before the run `git diff --quiet 34c7c56a -- scripts/bootstrap-gcp.sh` held (the script was exactly Task 1's commit), and it still held after. Exit code: 0.
+Run from the repo root as `bash scripts/bootstrap-gcp.sh` with `CLOUDSDK_CORE_PROJECT`, `REGION`, `REPO_NAME`, `SQL_INSTANCE`, `SQL_DATABASE`, `SQL_USER`, `RUNTIME_SA_NAME`, `DEPLOYER_SA_NAME`, `WIF_POOL` and `WIF_PROVIDER` removed with `env -u`, and only `CLOUDSDK_CORE_DISABLE_PROMPTS=1`, `PROJECT_ID`, `GITHUB_REPO` (`<owner>/futbold-ops20-throwaway`) and `APEX_DOMAIN=ops20-throwaway.example` set. Before the run `git diff --quiet 0658d8c8 -- scripts/bootstrap-gcp.sh` held (the script was exactly Task 1's commit), and it still held after. Exit code: 0.
 
 Last 40 lines of the log:
 
@@ -294,6 +294,6 @@ None. The only new surface is the bounded read-only probe in `scripts/bootstrap-
 ## Self-Check: PASSED
 
 - FOUND: `scripts/bootstrap-gcp.sh` (carries `IAM_READY_ATTEMPTS=30`)
-- FOUND commits: `34c7c56a`, `394e57e2`, `7d32b1ed` (all ancestors of HEAD)
+- FOUND commits: `0658d8c8`, `b7934784`, `ed75d5ac` (all ancestors of HEAD)
 - FOUND: `lifecycleState: DELETE_REQUESTED`, `gcloud default project restored: MATCH`, `leak scan: clean` in this file
 - `local/ops20/` no longer exists

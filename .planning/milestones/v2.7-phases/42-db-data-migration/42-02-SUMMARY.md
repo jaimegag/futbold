@@ -45,8 +45,8 @@ metrics:
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | Create db-import.sh with proxy lifecycle, env/arg validation, and config block | 4ab4d5f | scripts/db-import.sh (created) |
-| 2 | Add confirmation prompt, dynamic TRUNCATE, and idempotent psql import | f3f9aa3 | scripts/db-import.sh (completed) |
+| 1 | Create db-import.sh with proxy lifecycle, env/arg validation, and config block | 6df5912 | scripts/db-import.sh (created) |
+| 2 | Add confirmation prompt, dynamic TRUNCATE, and idempotent psql import | a0960e1 | scripts/db-import.sh (completed) |
 
 ## Verification
 
@@ -87,5 +87,5 @@ None — all threat mitigations from the plan's `<threat_model>` were implemente
 ## Self-Check: PASSED
 
 - `scripts/db-import.sh` exists: confirmed
-- Commit 4ab4d5f exists: confirmed (Task 1)
-- Commit f3f9aa3 exists: confirmed (Task 2)
+- Commit 6df5912 exists: confirmed (Task 1)
+- Commit a0960e1 exists: confirmed (Task 2)

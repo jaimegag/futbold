@@ -91,7 +91,7 @@ that suite than it added.
 | The NR-87-01 margin still holds | TEST-19 | **D-89-16 (locked).** The margin is one line wide (53 vs 54), and 87-02-PLAN.md's own lesson is that a ratio must_have measured against a file the same change touches is self-invalidating unless re-measured. A durable assertion pinning "53 < 54" would red on any legitimate edit to either file and is the same checker-for-the-checker shape rejected for TEST-18. | `wc -l frontend/src/features/import/ImportHistoryTable.tsx frontend/src/features/import/ImportHistoryTable.test.tsx` — expect the test file strictly smaller. Re-derive at verification time; never trust a figure quoted in a document. Re-run at any milestone close that touches either file. |
 
 All three were executed for real during this audit rather than read back from the artifacts:
-the D-89-05 negative control is captured in `89-VERIFICATION.md` (commit `2414884`); the rule-3
+the D-89-05 negative control is captured in `89-VERIFICATION.md` (commit `1eda498`); the rule-3
 shape gate re-ran green (`RULE3-REWRITTEN-OK`, no number, `failsafe-binding.test.sh` named,
 0 exceedance narratives); and both line counts were re-derived live at **53 < 54**.
 

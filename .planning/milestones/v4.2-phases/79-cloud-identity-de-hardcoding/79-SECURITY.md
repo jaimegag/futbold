@@ -14,8 +14,8 @@ created: 2026-08-08
 
 Register authored at plan time across all five PLAN.md `<threat_model>` blocks — 34 numbered
 threats plus a deduplicated supply-chain entry and one accepted risk, **36 total**. Verified
-against the current tree, including the post-execution documentation fixes (`e5b0696`, `a9bf9d1`,
-`851b98f`, `3d17452`) and the live deploy, not against the tree as any SUMMARY described it.
+against the current tree, including the post-execution documentation fixes (`2cc4e16`, `317949e`,
+`ff927dd`, `101ebad`) and the live deploy, not against the tree as any SUMMARY described it.
 
 ---
 
@@ -64,7 +64,7 @@ records disposition and the verifying artifact.
 | T-79-23 | Info Disclosure — preflight echoing secret values | medium | mitigate | Names only, never values, `ci-cloudrun.yml:99-114` |
 | T-79-24 | EoP — preflight made skippable | medium | mitigate | Zero `continue-on-error`; no `if:` on the step |
 | T-79-25 | Info Disclosure — identity literal surviving in a comment | medium | mitigate | Grep including comments: zero |
-| T-79-26 | Tampering — workflow edit straying beyond the deploy job | medium | mitigate | `5cc3f2b` / `f41ca2b` diffs confined to `deploy` |
+| T-79-26 | Tampering — workflow edit straying beyond the deploy job | medium | mitigate | `05afc86` / `ed75983` diffs confined to `deploy` |
 | T-79-27 | DoS — backend losing always-warm | high | mitigate | `--min-instances=1` present; **live-confirmed** in the deploy log of run `31260616734` |
 | T-79-28 | Spoofing — operator transcribing a wrong identity value | high | mitigate | `gcloud`/`gh` discovery commands documented in § A-8; deploy reached the intended project |
 | T-79-29 | Info Disclosure — identity literal surviving anywhere in the repo | high | mitigate | Independent repo-wide grep, broader scope than the SUMMARY's own search: zero |

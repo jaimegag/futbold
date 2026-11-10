@@ -47,7 +47,7 @@ created: "2026-09-24"
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
-Evidence (2026-09-24, HEAD after `c66d71c2` review fixes): `TopPerformersTable.test.tsx` 26/26;
+Evidence (2026-09-24, HEAD after `e2bfa3ab` review fixes): `TopPerformersTable.test.tsx` 26/26;
 full suite 44 files / 524 tests; lint clean; build green. STAT-20 label assertions red-checked twice
 (executor pre-implementation, verifier re-run on HEAD): removing only `aria-label={toggleLabel}`
 yields 7 failed / 19 passed.

@@ -221,8 +221,8 @@ _Depth: standard_
 
 | Finding | Status | Commit |
 |---------|--------|--------|
-| WR-01 | fixed: `refreshing` follows `isPlaceholderData` (test W1) | `779034e5` |
-| WR-02 | fixed: existing data wins over `isError` (test W2) | `779034e5` |
-| WR-03 | fixed: options error gives `error`, an empty list gives the new `no-options` kind ("No seasons yet." / "No tournaments yet.") (test W3; P6/S2 updated) | `779034e5` |
+| WR-01 | fixed: `refreshing` follows `isPlaceholderData` (test W1) | `1f672d6e` |
+| WR-02 | fixed: existing data wins over `isError` (test W2) | `1f672d6e` |
+| WR-03 | fixed: options error gives `error`, an empty list gives the new `no-options` kind ("No seasons yet." / "No tournaments yet.") (test W3; P6/S2 updated) | `1f672d6e` |
 
 All five tests fail against the unfixed hook. The frontend gate is green (lint, 561/561 tests, build).

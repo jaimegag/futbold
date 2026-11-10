@@ -54,7 +54,7 @@ created: "2026-10-07"
 | 117-04-03 | 04 | 3 | IMPT-18 | — | N/A | manual (360/390px browser) + gates | `cd backend && mvn -B verify` | ✅ | ✅ green |
 | 117-05-01 | 05 | 4 | IMPT-18 | D-117-14 | CSV columns contradicting the chosen formation are a 400 before any write | unit | `cd backend && mvn -B test -Dtest=CsvImportServiceTest` | ✅ | ✅ green |
 | 117-05-02 | 05 | 4 | IMPT-18 | D-117-14 | Both directions, every resolution path, zero-minute columns ignored | unit | `cd backend && mvn -B test -Dtest='CsvImportServiceTest,PositionLabelTranslatorTest'` | ✅ | ✅ green |
-| 117-05-03 | 05 | 4 | IMPT-18 | D-117-02 | Formation hidden at the API while not 9v9; 9→7→9 restores (superseded by `06af9d41`) | integration | `cd backend && mvn -B verify -Dtest=NONE -Dsurefire.failIfNoSpecifiedTests=false -Dit.test=TournamentControllerIT` | ✅ | ✅ green |
+| 117-05-03 | 05 | 4 | IMPT-18 | D-117-02 | Formation hidden at the API while not 9v9; 9→7→9 restores (superseded by `f6eed060`) | integration | `cd backend && mvn -B verify -Dtest=NONE -Dsurefire.failIfNoSpecifiedTests=false -Dit.test=TournamentControllerIT` | ✅ | ✅ green |
 | 117-05-04 | 05 | 4 | IMPT-18 | — | N/A | full gate | `cd backend && mvn -B verify` | ✅ | ✅ green |
 | 117-06-01 | 06 | 5 | IMPT-18 | D-117-14 | Live API probe gets the 400; nothing written | manual (live API + DB) | — (117-06 SUMMARY) | n/a | ✅ green |
 | 117-06-02 | 06 | 5 | IMPT-18 | D-117-14 | 400 rendered verbatim in the dialog; stored data unchanged | manual (real browser) | — (UAT 2) | n/a | ✅ green (UAT pass) |
@@ -63,7 +63,7 @@ created: "2026-10-07"
 
 Re-run 2026-10-07 during this audit: CsvImportServiceTest 60/60, PositionLabelTranslatorTest 73/73,
 vitest `src/features/import` 3 files 18/18. The full `mvn -B verify` (Surefire 199 / Failsafe 101, all
-nine ITs) was run by the verifier at HEAD `06af9d41` (117-VERIFICATION.md truth 5). No code has
+nine ITs) was run by the verifier at HEAD `f6eed060` (117-VERIFICATION.md truth 5). No code has
 changed since then.
 
 ---

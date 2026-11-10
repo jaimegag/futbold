@@ -15,8 +15,8 @@ actuals:
   tokens: 4827
   tasks: 3
   commits: 3
-  plan_head_before: 8279dade63cd166b46ee7f587de3cb88a5f4ab43
-  plan_head_after: ea3c8d36e2c84472ee817448a2fc2d1b884510ee
+  plan_head_before: 641d0a6450fe08338d6265be3b465d3556123368
+  plan_head_after: c3b48004abd45c49ba51f9c9ca5c41127203faf6
 
 # Tech tracking
 tech-stack:
@@ -82,7 +82,7 @@ coverage:
     description: "No toast library or other dependency added; only the two GetLinkDialog files differ from the phase base (SC-3)"
     verification:
       - kind: other
-        ref: "git diff --name-only 3bd3c3e3c41534782acee6af66ac202614a1d1d9 -- frontend backend"
+        ref: "git diff --name-only 6903c18198b8d26e5de429f18df692454bebb5f6 -- frontend backend"
         status: pass
     human_judgment: false
   - id: D5
@@ -112,7 +112,7 @@ status: complete
 ## Performance
 
 - **Duration:** ~10 min
-- **Started:** 2026-09-28 (session start; see plan_head_before commit `8279dade`)
+- **Started:** 2026-09-28 (session start; see plan_head_before commit `641d0a64`)
 - **Completed:** 2026-09-28T20:32:07Z
 - **Tasks:** 3
 - **Files modified:** 2
@@ -128,9 +128,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: End-to-end success path (Check/Copied, D-08 repeat-click)** — `1d2d9582` (feat)
-2. **Task 2: Failure path (inline error, focus+select, D-05 missing-API guard)** — `8622bb91` (feat)
-3. **Task 3: D-09 resets (close/Regenerate) + base red-check + full gate** — `ea3c8d36` (feat)
+1. **Task 1: End-to-end success path (Check/Copied, D-08 repeat-click)** — `ac551a48` (feat)
+2. **Task 2: Failure path (inline error, focus+select, D-05 missing-API guard)** — `451d5df6` (feat)
+3. **Task 3: D-09 resets (close/Regenerate) + base red-check + full gate** — `c3b48004` (feat)
 
 **Plan metadata:** committed separately after this SUMMARY (see below).
 
@@ -164,7 +164,7 @@ None — plan executed exactly as written. Every red-first run, the D-08 mutatio
 
 **After Task 3 (D-09) implementation:** 15 passed.
 
-**Base red-check** (component overwritten with `git show 3bd3c3e3c41534782acee6af66ac202614a1d1d9:...GetLinkDialog.tsx`, tests left as-is): 6 failed (C1–C6), 9 passed (C0 + the 8 SHARE-02 tests), plus one caught `Unhandled Errors` block: `TypeError: Cannot read properties of undefined (reading 'writeText')` thrown from the base `handleCopy` during C4 (missing `navigator.clipboard`) — exactly the uncaught-TypeError defect SHARE-03 fixes, expected here only. Component restored via `git checkout --`; `git diff --quiet` confirmed clean; rerun confirmed 15 passed.
+**Base red-check** (component overwritten with `git show 6903c18198b8d26e5de429f18df692454bebb5f6:...GetLinkDialog.tsx`, tests left as-is): 6 failed (C1–C6), 9 passed (C0 + the 8 SHARE-02 tests), plus one caught `Unhandled Errors` block: `TypeError: Cannot read properties of undefined (reading 'writeText')` thrown from the base `handleCopy` during C4 (missing `navigator.clipboard`) — exactly the uncaught-TypeError defect SHARE-03 fixes, expected here only. Component restored via `git checkout --`; `git diff --quiet` confirmed clean; rerun confirmed 15 passed.
 
 **Full frontend gate (final):**
 - `npm --prefix frontend run lint` — 0 errors.
@@ -172,7 +172,7 @@ None — plan executed exactly as written. Every red-first run, the D-08 mutatio
 - `npm --prefix frontend run test` (whole suite) — **46 files / 574 tests passed** on the first (default parallel) run. The project-memory flakiness note did not apply here; `--no-file-parallelism` was not needed.
 - `npm --prefix frontend run build` — `tsc -b && vite build` clean, 2380 modules transformed, no `error TS`.
 
-**Scope diff:** `git diff --name-only 3bd3c3e3c41534782acee6af66ac202614a1d1d9 -- frontend backend` lists exactly `frontend/src/features/roster/GetLinkDialog.test.tsx` and `frontend/src/features/roster/GetLinkDialog.tsx` — no `package.json`/`package-lock.json` change, so no dependency was added (SC-3).
+**Scope diff:** `git diff --name-only 6903c18198b8d26e5de429f18df692454bebb5f6 -- frontend backend` lists exactly `frontend/src/features/roster/GetLinkDialog.test.tsx` and `frontend/src/features/roster/GetLinkDialog.tsx` — no `package.json`/`package-lock.json` change, so no dependency was added (SC-3).
 
 **Acceptance-criteria greps (Task 3, the union of all tasks' file-shape checks):**
 - `COPY_FEEDBACK_TIMEOUT_MS = 2000` — 1 match.
@@ -211,4 +211,4 @@ None — no external service configuration required.
 
 - FOUND: `frontend/src/features/roster/GetLinkDialog.tsx`
 - FOUND: `frontend/src/features/roster/GetLinkDialog.test.tsx`
-- FOUND: commits `1d2d9582`, `8622bb91`, `ea3c8d36` in `git log --oneline --all`
+- FOUND: commits `ac551a48`, `451d5df6`, `c3b48004` in `git log --oneline --all`

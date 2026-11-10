@@ -64,10 +64,10 @@ completed: 2026-08-01
 
 Each task was committed atomically:
 
-1. **Task 1: Build the throwaway desktop + mobile timeline sketches** - `efc891c` (feat)
+1. **Task 1: Build the throwaway desktop + mobile timeline sketches** - `3101719` (feat)
 2. **Task 2: Human approval checkpoint** - no code commit (human-verify gate; picks relayed by the coordinator after review)
-2b. **Amendment: render the approved icon + offset combination** - `cc336d6` (feat) — required before Task 3 per the Phase 75-01 "render the combination before writing the contract" precedent
-3. **Task 3: Record the approved design contract** - `0e49c1c` (docs)
+2b. **Amendment: render the approved icon + offset combination** - `ad9873e` (feat) — required before Task 3 per the Phase 75-01 "render the combination before writing the contract" precedent
+3. **Task 3: Record the approved design contract** - `bda9b04` (docs)
 
 **Plan metadata:** (this commit, following SUMMARY.md)
 
@@ -90,9 +90,9 @@ Each task was committed atomically:
 **1. [Human-directed amendment, not a Rule 1-3 auto-fix] GOAL glyph changed from a lucide icon to a custom SVG**
 - **Found during:** Task 2 (human-verify checkpoint)
 - **Issue:** The plan's D-03 as written in `76-CONTEXT.md` specified "lucide-react glyphs, colour-coded by event type" for all four event types. Human review of the two sketched lucide candidates (`Goal`, `CircleDot`) rejected both as not reading as a football at the actual render size.
-- **Fix:** Per the coordinator's explicit relay of the human's decision, added a custom hand-drawn football SVG (exact geometry supplied) as the approved GOAL glyph, scoped to that one event type only — cards/substitution keep their lucide icons. Both sketch files were updated to render this in their baseline/timeline sections (own commit, `cc336d6`, per the Phase 75-01 "render the combination before writing the contract" pattern), and `APPROVED-SKETCH.md` documents the amendment explicitly with the exact SVG path data and the rationale (neither lucide candidate read as a ball; `Volleyball`/`Dribbble` were also shown and rejected).
+- **Fix:** Per the coordinator's explicit relay of the human's decision, added a custom hand-drawn football SVG (exact geometry supplied) as the approved GOAL glyph, scoped to that one event type only — cards/substitution keep their lucide icons. Both sketch files were updated to render this in their baseline/timeline sections (own commit, `ad9873e`, per the Phase 75-01 "render the combination before writing the contract" pattern), and `APPROVED-SKETCH.md` documents the amendment explicitly with the exact SVG path data and the rationale (neither lucide candidate read as a ball; `Volleyball`/`Dribbble` were also shown and rejected).
 - **Files modified:** `timeline-desktop.html`, `timeline-mobile.html`, `APPROVED-SKETCH.md`
-- **Committed in:** `cc336d6` (sketch update), `0e49c1c` (contract)
+- **Committed in:** `ad9873e` (sketch update), `bda9b04` (contract)
 
 ---
 
@@ -121,7 +121,7 @@ None - no external service configuration required.
 - FOUND: `.planning/phases/76-match-events-timeline/sketch/timeline-desktop.html`
 - FOUND: `.planning/phases/76-match-events-timeline/sketch/timeline-mobile.html`
 - FOUND: `.planning/phases/76-match-events-timeline/sketch/APPROVED-SKETCH.md`
-- FOUND commit `efc891c` (Task 1)
-- FOUND commit `cc336d6` (amendment)
-- FOUND commit `0e49c1c` (Task 3)
+- FOUND commit `3101719` (Task 1)
+- FOUND commit `ad9873e` (amendment)
+- FOUND commit `bda9b04` (Task 3)
 - `git status --porcelain frontend/` confirmed empty

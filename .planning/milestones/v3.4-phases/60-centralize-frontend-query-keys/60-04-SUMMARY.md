@@ -44,17 +44,17 @@ Migrated the five highest-care query-key consumer files — the dual manager/tok
 
 ## What Was Built
 
-**Task 1 — Dual manager/token-viewer keys** (`72e00fd`)
+**Task 1 — Dual manager/token-viewer keys** (`392ce16`)
 - `PlayerDetailPage.tsx`: the `isManager` ternary stats/matches queries now resolve to `queryKeys.players.detailStats/viewStats` and `detailMatches/viewMatches`; the `['player', id]` player query uses `queryKeys.players.detail`.
 - `usePlayerView.ts`: the three keys route through `queryKeys.players.viewStats / viewMatches / token`.
 - `detail*` and `view*` kept as DISTINCT factory functions — not collapsed (D-01) — so manager and token caches stay partitioned.
 
-**Task 2 — Test-pinned card-stats key** (`74618a6`)
+**Task 2 — Test-pinned card-stats key** (`b37f15b`)
 - `PlayerTradingCard.tsx`: card-stats query now calls `queryKeys.players.cardStats(playerId, token, activeTab, effectiveTournamentIds, effectiveSeasons)`. The factory reproduces the exact `token ?? 'manager'` literal and the `activeTab`-gated sort-then-spread, so the array is byte-identical to what `PlayerTradingCard.test.tsx` asserts (`['player-detail','card-stats',1,'manager','all-time']`).
 - Seasons/tournaments dropdown queries use the token-branch factory functions: `token ? viewSeasons(token) : stats.seasons()` and `token ? viewTournaments(token) : tournaments.all`.
 - The pinned test passes unchanged (8/8).
 
-**Task 3 — Compound stats keys** (`31bac8d`)
+**Task 3 — Compound stats keys** (`e22883e`)
 - `StatsPage.tsx`: `['tournaments']` → `queryKeys.tournaments.all`; `['stats-seasons']` → `queryKeys.stats.seasons()`; aggregate-stats → `queryKeys.stats.aggregate`; position-breakdown → `queryKeys.stats.positionBreakdown`.
 - `PlayerMatchBreakdownDialog.tsx`: player-stats → `queryKeys.stats.playerBreakdown`.
 - The three compound functions keep their UNCONDITIONAL both-list sort-then-spread (not tab-gated, unlike cardStats) — preserved exactly per D-02.
@@ -82,6 +82,6 @@ None. Internal frontend refactor only; manager-vs-token key duality preserved di
 - FOUND: frontend/src/features/player-detail/PlayerTradingCard.tsx (modified)
 - FOUND: frontend/src/features/stats/StatsPage.tsx (modified)
 - FOUND: frontend/src/features/stats/PlayerMatchBreakdownDialog.tsx (modified)
-- FOUND commit: 72e00fd (Task 1)
-- FOUND commit: 74618a6 (Task 2)
-- FOUND commit: 31bac8d (Task 3)
+- FOUND commit: 392ce16 (Task 1)
+- FOUND commit: b37f15b (Task 2)
+- FOUND commit: e22883e (Task 3)

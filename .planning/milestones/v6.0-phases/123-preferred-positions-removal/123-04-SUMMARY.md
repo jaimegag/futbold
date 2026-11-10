@@ -35,7 +35,7 @@ that the roster, the Add Player dialog and the Stats tab show no preferred posit
 
 - Run URL: https://github.com/jaimegag/futbold/actions/runs/39093237727
 - Run id: `39093237727`. This matches 123-03-SUMMARY.md.
-- headSha: `4e8d0d357f0131ba5ca6beb9c40f78e090e42122`. This equals the `pushed_sha:` line in 123-03-SUMMARY.md and is an ancestor of origin/main and HEAD.
+- headSha: `4866bac31b730edfdb7b9dc38879ba3bd514fc83`. This equals the `pushed_sha:` line in 123-03-SUMMARY.md and is an ancestor of origin/main and HEAD.
 - No file under backend/, frontend/, scripts/ or .github/ differs between that sha and HEAD.
 
 Conclusions line:

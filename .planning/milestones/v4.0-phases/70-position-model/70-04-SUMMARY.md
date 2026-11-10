@@ -68,9 +68,9 @@ completed: 2026-07-19
 
 Each task was committed atomically:
 
-1. **Task 1: deriveActualRoles helper + unit test** - `d8948b1` (feat)
-2. **Task 2: ActualRoleBadge + Actual Role roster column** - `e4ccb77` (feat)
-3. **Task 3: Fetch position breakdown in RosterPage and thread the role map through the table** - `645d4db` (feat)
+1. **Task 1: deriveActualRoles helper + unit test** - `52cb6bc` (feat)
+2. **Task 2: ActualRoleBadge + Actual Role roster column** - `82835b3` (feat)
+3. **Task 3: Fetch position breakdown in RosterPage and thread the role map through the table** - `3f263aa` (feat)
 
 **Plan metadata:** (this commit)
 
@@ -111,4 +111,4 @@ None - no external service configuration required.
 
 ## Self-Check: PASSED
 
-All created files confirmed present on disk; all 3 task commit hashes (`d8948b1`, `e4ccb77`, `645d4db`) confirmed in git log.
+All created files confirmed present on disk; all 3 task commit hashes (`52cb6bc`, `82835b3`, `3f263aa`) confirmed in git log.

@@ -58,7 +58,7 @@ new test was written by this audit; none was missing.
 | 126-04-02 | 04 | 2 | MATCH-16 | T-126-10 | Unlocked Edit form, Add form, and a stale form's 409 shown in the root error | component | `cd frontend && npx vitest run src/features/tournament/TournamentForm.test.tsx` (7/7) | ✅ | ✅ green |
 | 126-04-03 | 04 | 2 | MATCH-16 | — | `hasMatches` in the eleven typed fixtures; full frontend gate | type-check + full suite | `cd frontend && npm run lint && npm run build && npm run test -- --no-file-parallelism` (659/659) | ✅ | ✅ green |
 | 126-05-01 | 05 | 2 | DOC-29 | T-126-11 | 11v11 sentences reworded, 1-3-2-3 LB/RB carve-out written, both refusal texts quoted | one-shot plan verify (`DOC29_OK`) + doc links | `bash scripts/__tests__/doc-links.test.sh` (6/0, clean worktree) | ✅ | ✅ green |
-| 126-05-02 | 05 | 2 | DOC-30 | — | Operator decision recorded (option-a, commit `a0a6cdcc`) | decision checkpoint | n/a | n/a | ✅ green |
+| 126-05-02 | 05 | 2 | DOC-30 | — | Operator decision recorded (option-a, commit `ee467626`) | decision checkpoint | n/a | n/a | ✅ green |
 | 126-05-03 | 05 | 2 | DOC-30 | T-126-12 | Four archived SUMMARYs use `requirements-completed`; `summary-extract` reads all six IDs | one-shot plan verify (`DOC30_OK`) | `~/.claude/gsd-core/bin/gsd_run query summary-extract <file> --fields requirements_completed` | ✅ | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*

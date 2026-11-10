@@ -166,7 +166,7 @@ byte-identical to baseline, and the suite still green at exactly 31 assertions.*
 2. **Task 2: D-12 capture instrument + D-11 baseline** — no tracked commit; all artifacts live
    under gitignored `local/95-offender-capture/` by design (D-12's "never in the repository
    working tree" prohibition)
-3. **Task 3: Tracer — 3-id thin slice through the table-driven mechanism** - `83974f3` (refactor)
+3. **Task 3: Tracer — 3-id thin slice through the table-driven mechanism** - `7ad20f8` (refactor)
 
 **Plan metadata:** this SUMMARY commit (below)
 
@@ -185,7 +185,7 @@ byte-identical to baseline, and the suite still green at exactly 31 assertions.*
   branches on `declare -f bypass_subject` to support both the pre- and post-refactor corpus array
   shapes with one unmodified script.
 - `local/95-offender-capture/baseline-suite.sh` (gitignored) — byte-identical copy of the suite as
-  it stood at the start of this phase (extracted from git HEAD, commit `0c733e2`).
+  it stood at the start of this phase (extracted from git HEAD, commit `1241ac6`).
 - `local/95-offender-capture/measurements-before.txt` (gitignored) — the D-11 baseline.
 - `local/95-offender-capture/{before,after}/` (gitignored) — the D-12 capture output; `diff -r`
   between them is empty.
@@ -277,7 +277,7 @@ Matches exactly the figures echoed in the Task 1 checkpoint (197/392/37) — no 
 - **Files modified:** none beyond what tasks 2 and 3 already touch
 - **Verification:** `diff -r local/95-offender-capture/before local/95-offender-capture/after` —
   empty; `local/95-offender-capture/baseline-suite.sh` diffs empty against `git show HEAD:...`
-- **Committed in:** N/A (recovery, no separate commit; task 3's commit `83974f3` is the only
+- **Committed in:** N/A (recovery, no separate commit; task 3's commit `7ad20f8` is the only
   tracked-file change)
 
 **2. [Rule 1 - Bug] capture-offenders.sh: SCRIPT_DIR mis-resolution when cut-copy lives under /tmp**
@@ -378,7 +378,7 @@ None — no external service configuration required.
 - `local/95-offender-capture/measurements-before.txt` — FOUND
 - `local/95-offender-capture/before/offenders/` (42 files) — FOUND
 - `local/95-offender-capture/after/offenders/` (42 files) — FOUND
-- Commit `83974f3` — FOUND in `git log --oneline`
+- Commit `7ad20f8` — FOUND in `git log --oneline`
 - `bash scripts/__tests__/failsafe-binding.test.sh` — Results: 31 passed, 0 failed (re-confirmed)
 
 ---

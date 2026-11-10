@@ -101,7 +101,7 @@ plan: 80-03
 verified_independently: |
   Confirmed during this UAT session by direct `gh` queries against the live run
   (no longer relayed evidence — D3's rationale caveat is now discharged):
-  - `gh run view 31678208007` — sha 8144273, conclusion success; all four jobs
+  - `gh run view 31678208007` — sha 1b1e339, conclusion success; all four jobs
     (test-scripts, test-backend, test-frontend, deploy) success.
   - Gate step log shows a two-column populated `value(metadata.name,spec.routeName)`
     result set — real field names, not empty columns.
@@ -113,7 +113,7 @@ verified_independently: |
     Verify VITE_API_URL matches the backend service origin -> Configure Docker ->
     Build backend image. Gate precedes every build.
   - Fail-closed path corroborated live on the prior dispatch (run 31648752519, sha
-    834691d, conclusion failure): gate aborted with PERMISSION_DENIED on
+    1f68690, conclusion failure): gate aborted with PERMISSION_DENIED on
     run.domainmappings.list, exit code 1, before any image build.
   Not exercised: the deliberate VITE_API_URL-mismatch re-dispatch (operator declined;
   covered by the 29-assertion stubbed suite plus the IAM abort above).

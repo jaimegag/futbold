@@ -13,7 +13,7 @@ created: "2026-09-30"
 
 > Per-phase validation contract, reconstructed after execution (State B) from 111-01/02 PLAN + SUMMARY,
 > 111-VERIFICATION.md and 111-REVIEW-DISPOSITION.md. SHARE-03 was already covered by C0–C11; five
-> review-fix behaviours that no committed test pinned were filled with C12–C16 (commit `e5782147`).
+> review-fix behaviours that no committed test pinned were filled with C12–C16 (commit `a272e582`).
 
 ---
 
@@ -52,7 +52,7 @@ created: "2026-09-30"
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
-### Gap fills (C12–C16, `e5782147`)
+### Gap fills (C12–C16, `a272e582`)
 
 Each was red-checked against a one-line removal of the guard it pins and failed on an assertion, not a
 query or timeout. `GetLinkDialog.tsx` is unchanged by that commit.
@@ -77,7 +77,7 @@ Existing infrastructure covers all phase requirements.
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Copy/Copied button and URL row end inside the dialog at 360px and 1280px in both label states; long unbroken name wraps (IN-05) | SHARE-03 (G-111-4) | jsdom has no layout engine; C9–C11 only pin which element carries each class | Measure right edges vs DialogContent content box in a real browser (recorded in 111-02-SUMMARY.md M lines and 111-VERIFICATION.md, re-measured after `9264ed54`) |
+| Copy/Copied button and URL row end inside the dialog at 360px and 1280px in both label states; long unbroken name wraps (IN-05) | SHARE-03 (G-111-4) | jsdom has no layout engine; C9–C11 only pin which element carries each class | Measure right edges vs DialogContent content box in a real browser (recorded in 111-02-SUMMARY.md M lines and 111-VERIFICATION.md, re-measured after `f0ab294f`) |
 | Real clipboard write in a browser | SHARE-03 | jsdom stubs `navigator.clipboard` | 111-UAT.md tests 1–3 (passed) |
 
 ---
@@ -101,4 +101,4 @@ Existing infrastructure covers all phase requirements.
 | Resolved | 5 |
 | Escalated | 0 |
 
-Full gate at `e5782147`: lint clean, 46 files / 584 tests green, build passes.
+Full gate at `a272e582`: lint clean, 46 files / 584 tests green, build passes.

@@ -24,7 +24,7 @@ to primary can ship backend and frontend code to production having run neither `
 the frontend type-check/lint/unit suite.
 
 **How it happened (historical accident, not a decision):** `ci-cloudrun.yml` was created as a
-deploy-only pipeline in Phase 38 (`f24c1bc ci(38): add Cloud Run workflow_dispatch deploy pipeline`).
+deploy-only pipeline in Phase 38 (`cd75160 ci(38): add Cloud Run workflow_dispatch deploy pipeline`).
 Every commit to it since has touched deploy mechanics only — `--port=80`, VIEWER_* secrets, gcloud
 action version bumps, keep-warm `min-instances=1`. When Cloud Run became the primary target in v2.5
 and Railway was demoted to manual-only, the test gates were never backfilled.

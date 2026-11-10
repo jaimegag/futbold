@@ -71,9 +71,9 @@ completed: 2026-03-16
 
 Each task was committed atomically:
 
-1. **Task 1: Add ImportLogEntry type, API call, and ConfirmRequest filename field** - `3f36f55` (feat)
-2. **Task 2: ImportHistoryTable component and ImportPage wiring** - `250dcdb` (feat)
-3. **Bug fix: LazyInitializationException in ImportLogController** - `4d96675` (fix)
+1. **Task 1: Add ImportLogEntry type, API call, and ConfirmRequest filename field** - `536aaa6` (feat)
+2. **Task 2: ImportHistoryTable component and ImportPage wiring** - `d33f5c7` (feat)
+3. **Bug fix: LazyInitializationException in ImportLogController** - `ef0a3e4` (fix)
 
 ## Files Created/Modified
 
@@ -98,7 +98,7 @@ Each task was committed atomically:
 - **Fix:** Added `@Transactional(readOnly = true)` to `ImportLogController.list()` so the entity graph remains open during the stream mapping.
 - **Files modified:** `backend/src/main/java/com/futbold/csvimport/ImportLogController.java`
 - **Verification:** GET /api/import-log returns correctly formed JSON including match label during human verification
-- **Committed in:** `4d96675`
+- **Committed in:** `ef0a3e4`
 
 ---
 

@@ -14,7 +14,7 @@ reconstructed_from: artifacts
 
 > Per-phase validation contract. **Reconstructed retroactively** (State B — no VALIDATION.md existed
 > at execution time) from the four PLAN/SUMMARY pairs, `101-VALIDATION-LEDGER.md`, and
-> `101-VERIFICATION.md`, with every command below re-run at HEAD `b38a7f64` rather than trusted from
+> `101-VERIFICATION.md`, with every command below re-run at HEAD `8ae20083` rather than trusted from
 > a SUMMARY.
 
 **This file also discharges TEST-F1** (`.planning/REQUIREMENTS.md` line 37 — "keep writing a
@@ -22,7 +22,7 @@ reconstructed_from: artifacts
 phase after that habit was declared, so its own VALIDATION.md is the first instance of it.
 
 **What this phase produced.** Markdown records and prose corrections only — the phase diff
-(`git diff --name-only 6f4a1c10..HEAD`) is 21 files, all under `.planning/` or `CLAUDE.md`, with
+(`git diff --name-only b75c2675..HEAD`) is 21 files, all under `.planning/` or `CLAUDE.md`, with
 zero files under `frontend/`, `backend/`, or `scripts/`. There is therefore no new application
 behavior to sample, and the verification surface is the two standing bash guard suites plus the
 plan-time assertions over the records themselves.
@@ -69,7 +69,7 @@ plan-time assertions over the records themselves.
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky · ➖ manual*
 
-**Re-run evidence at HEAD `b38a7f64` (this audit, not a quoted SUMMARY):**
+**Re-run evidence at HEAD `8ae20083` (this audit, not a quoted SUMMARY):**
 
 | Check | Result |
 |---|---|
@@ -118,7 +118,7 @@ hand rather than by a standing suite. It is not a failure signal.
 
 ---
 
-## Manual Verification Run — 2026-09-22 (HEAD `8ff05aae`)
+## Manual Verification Run — 2026-09-22 (HEAD `36c9fad8`)
 
 All three manual-only items **performed and green**. A manual-only verification is not an open task;
 it is a check that must be run by hand and recorded. These are the records.
@@ -165,4 +165,4 @@ procedure step 1, citation breakage must be handled *before* the move, so it was
 - [ ] `nyquist_compliant: true` set in frontmatter — **deliberately false**; three manual-only items (M-1 structural, M-2/M-3 by operator decision above)
 
 **Approval:** approved 2026-09-22 (PARTIAL — validated; three manual-only verifications, all
-performed and green on 2026-09-22 at HEAD `8ff05aae` — see the Manual Verification Run section above)
+performed and green on 2026-09-22 at HEAD `36c9fad8` — see the Manual Verification Run section above)

@@ -35,8 +35,8 @@ realistic-failure-mode register the plans authored, not a STRIDE enumeration.
 | T-104-02 | Tampering | `MatchEventTimeline` filter predicate | low | mitigate | Single `isSubstitution` predicate reads `eventType` only (`MatchEventTimeline.tsx:80`), reused for count/filter/OUT-only; OUT-only hide asserted at `MatchEventTimeline.test.tsx:433` | closed |
 | T-104-03 | Tampering | Plan 02 diagnosis on local `futbold` DB | low | mitigate | Probe `DELETE /api/players/27` → 204; C5 `GET /api/players/16` byte-identical before/after (todo Diagnosis section, lines 82–88) | closed |
 | T-104-04 | Denial of Service | `Deactivate`/`Delete` row actions | low | mitigate | Todo Diagnosis line 88: no Deactivate or Delete row action clicked by automation; cleanup via DELETE fetch | closed |
-| T-104-05 | Tampering | `PlayerForm` and its two call sites | low | mitigate | D-12 branch: `git diff --stat 863e7b53 -- frontend/src/features/roster frontend/src/features/player-detail` empty | closed |
-| T-104-SC | Tampering | npm installs | n/a | accept | No install task; `frontend/package.json`/lockfile unchanged since phase base `863e7b53` | closed |
+| T-104-05 | Tampering | `PlayerForm` and its two call sites | low | mitigate | D-12 branch: `git diff --stat cce2a4b2 -- frontend/src/features/roster frontend/src/features/player-detail` empty | closed |
+| T-104-SC | Tampering | npm installs | n/a | accept | No install task; `frontend/package.json`/lockfile unchanged since phase base `cce2a4b2` | closed |
 
 *Status: open · closed · open — below high threshold (non-blocking)*
 *Severity: critical > high > medium > low — only open threats at or above workflow.security_block_on count toward threats_open*

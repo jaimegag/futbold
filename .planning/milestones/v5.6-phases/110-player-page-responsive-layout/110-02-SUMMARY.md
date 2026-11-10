@@ -23,8 +23,8 @@ actuals:
   tokens: 2650
   tasks: 2
   commits: 2
-  plan_head_before: 4c520fa57be20c3c3d096684500d847f9b0ab956
-  plan_head_after: 1dd89b36
+  plan_head_before: b1a9519c659bf7204a0a9e04cbfdaeb5e91950d5
+  plan_head_after: bb5b0d0b
 
 # Tech tracking
 tech-stack:
@@ -140,12 +140,12 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1 (tracer): thread `sizing` through `PositionPitchCard`, wire `PlayerPitchView`, red-first C10** - `fbdd2396` (feat)
-2. **Task 2: pin the `/stats` default and the 640px adjacency edge (C11, B-SC4), red-check both, run the full gate** - `1dd89b36` (test)
+1. **Task 1 (tracer): thread `sizing` through `PositionPitchCard`, wire `PlayerPitchView`, red-first C10** - `0e4acbbd` (feat)
+2. **Task 2: pin the `/stats` default and the 640px adjacency edge (C11, B-SC4), red-check both, run the full gate** - `bb5b0d0b` (test)
 
 **Plan metadata:** commit for this SUMMARY (below).
 
-Measured commit count for this plan (`git rev-list --count 4c520fa5..1dd89b36`, per the #3968 ledger protocol): **2** — `fbdd2396`, `1dd89b36`. The plan metadata commit (this SUMMARY + REQUIREMENTS.md) will be the third.
+Measured commit count for this plan (`git rev-list --count b1a9519c..bb5b0d0b`, per the #3968 ledger protocol): **2** — `0e4acbbd`, `bb5b0d0b`. The plan metadata commit (this SUMMARY + REQUIREMENTS.md) will be the third.
 
 ## Files Created/Modified
 
@@ -202,7 +202,7 @@ Test Files  2 passed (2)
 ```
 
 **Task 2 — red-check (a), opt-in removed** (`PlayerPitchView.tsx` overwritten with the phase-base
-version via `git show 6e676b901f...:...PlayerPitchView.tsx`):
+version via `git show d948b87ec5...:...PlayerPitchView.tsx`):
 ```
 ✓ C1..C9 (9 tests)
 × C10: VIEW-17 — at a desktop viewport ...
@@ -235,7 +235,7 @@ npm --prefix frontend run build   → tsc -b && vite build succeeded, 2380 modul
 
 ## Scope Check
 
-`git diff --name-only 6e676b901fe791e69474b7116e0b0b58730fd5a9 -- frontend backend` lists exactly:
+`git diff --name-only d948b87ec5b1a4b67ffcdaa13a9a1f27738e748a -- frontend backend` lists exactly:
 ```
 frontend/src/features/player-detail/PlayerDetailPage.test.tsx   (110-01)
 frontend/src/features/player-detail/PlayerDetailPage.tsx        (110-01)
@@ -287,6 +287,6 @@ is committed; any capture stays in the session scratchpad and is deleted afterwa
 - `[ -f frontend/src/features/player-detail/PlayerPitchView.tsx ]` → FOUND
 - `[ -f frontend/src/features/player-detail/PlayerPitchView.test.tsx ]` → FOUND
 - `[ -f frontend/src/features/stats/PositionBreakdownTable.test.tsx ]` → FOUND
-- `git log --oneline --all --grep="110-02"` → returns `fbdd2396 feat(110-02): ...` and `1dd89b36 test(110-02): ...`
+- `git log --oneline --all --grep="110-02"` → returns `0e4acbbd feat(110-02): ...` and `bb5b0d0b test(110-02): ...`
 - Acceptance criteria for Task 1 and Task 2 re-checked above (grep counts, hunk-range check, vitest summaries, scope diff): all PASS.
 - Working tree confirmed clean of any red-check leftovers: `git diff --quiet -- frontend/src/features/player-detail/PlayerPitchView.tsx frontend/src/features/stats/PositionBreakdownTable.tsx` exits 0.

@@ -26,7 +26,7 @@ status: issues_found
 ## Summary
 
 Reviewed the new `selectCardBadges` helper, its call site in `PlayerTradingCard.tsx`, and both
-test files, against the diff from `47dfc7ce` and the locked decisions in `121-CONTEXT.md` /
+test files, against the diff from `441cd5c0` and the locked decisions in `121-CONTEXT.md` /
 `121-01-PLAN.md`.
 
 The selection logic is correct for every case I traced:

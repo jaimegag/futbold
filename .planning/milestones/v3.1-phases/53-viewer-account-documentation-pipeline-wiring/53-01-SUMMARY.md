@@ -42,8 +42,8 @@ metrics:
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | Document optional viewer vars on Railway + local surfaces | 1098243 | backend/README.md, docs/RAILWAY-SETUP.md, README.md, docker-compose.yml |
-| 2 | Wire VIEWER_* into Cloud Run deploy pipeline + runbook prerequisite | 5db5e3a | scripts/deploy-cloudrun.sh, .github/workflows/ci-cloudrun.yml, docs/CLOUD-RUN-SETUP.md |
+| 1 | Document optional viewer vars on Railway + local surfaces | fc19675 | backend/README.md, docs/RAILWAY-SETUP.md, README.md, docker-compose.yml |
+| 2 | Wire VIEWER_* into Cloud Run deploy pipeline + runbook prerequisite | e81b674 | scripts/deploy-cloudrun.sh, .github/workflows/ci-cloudrun.yml, docs/CLOUD-RUN-SETUP.md |
 
 ## What Was Built
 
@@ -90,4 +90,4 @@ None — no new network endpoints, auth paths, or schema changes introduced. The
 - docs/CLOUD-RUN-SETUP.md contains secrets-table rows, gcloud create commands, and absent-secret caveat
 - scripts/deploy-cloudrun.sh contains VIEWER_USERNAME=VIEWER_USERNAME:latest and VIEWER_PASSWORD=VIEWER_PASSWORD:latest
 - .github/workflows/ci-cloudrun.yml contains identical --set-secrets VIEWER_* entries
-- Commits 1098243 and 5db5e3a exist in git log
+- Commits fc19675 and e81b674 exist in git log

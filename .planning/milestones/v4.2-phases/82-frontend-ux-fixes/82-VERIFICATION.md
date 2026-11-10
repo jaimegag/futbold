@@ -31,7 +31,7 @@ rendered mobile card behavior (item 1) and the post-import origin consequence (i
 **UAT was not a rubber stamp — it found a real defect the automated suite could not.** While
 exercising item 1 the operator found `G-82-B`: on the `/tournaments` mobile card stack below
 ~486px, a long tournament name overran the Edit/Delete row actions. Root cause: `truncate` sat on
-a `<button>`, where it is inert. Fixed in-phase (`e7347a9`) and browser-verified (376px name box
+a `<button>`, where it is inert. Fixed in-phase (`ad91b98`) and browser-verified (376px name box
 vs 307px available, 59.4px overrun → 10px clearance, correctly ellipsized).
 
 This directly qualifies two claims made earlier in this report and in the phase's own planning:
@@ -67,7 +67,7 @@ Post-UAT gate re-run: lint clean, 33 files / 316 tests, build exit 0.
 | 4 | [edge:VIEW-06/empty] empty standings: viewer sees message + no add-team; manager sees message + add-team; single isOurTeam-only row shows no Edit/Del for either role | ✓ VERIFIED | Test `empty standings: a viewer sees "No standings data yet." ...` passes; isOurTeam-only case covered by the `!row.isOurTeam` guard structurally + adjacency test. |
 | 5 | [edge:VIEW-06/ordering] gating changes neither row order nor rank numbering | ✓ VERIFIED | Test `row order and rank numbering are identical between canWrite=false and canWrite=true` passes; rank derives from `index + 1`, unrelated to `canWrite`. |
 | 6 | canWrite passed as required prop from TournamentDetailPage's useCanWrite(), matching CupBracketSection call site | ✓ VERIFIED | `TournamentDetailPage.tsx` — `grep -c 'canWrite={canWrite}'` returns 3 (MatchTable, CupBracketSection, LeagueStandingsTable). |
-| 7 | Other four `*RowActions` call sites NOT re-audited/modified | ✓ VERIFIED | `git diff --stat e52aed3..HEAD` shows zero changes to `TournamentTable.tsx`, `columns.tsx`, `PlayerTable.tsx`; `MatchTable.tsx`'s 9-line diff is entirely the UX-09/UX-10 changes from plan 82-02, not RowActions gating. |
+| 7 | Other four `*RowActions` call sites NOT re-audited/modified | ✓ VERIFIED | `git diff --stat 67f0361..HEAD` shows zero changes to `TournamentTable.tsx`, `columns.tsx`, `PlayerTable.tsx`; `MatchTable.tsx`'s 9-line diff is entirely the UX-09/UX-10 changes from plan 82-02, not RowActions gating. |
 | 8 | LeagueStandingsTable.test.tsx EXTENDED, not recreated; all 6 pre-existing tests still pass | ✓ VERIFIED | File diff is `+125/-...` (additive); pre-existing `describe('LeagueStandingsTable')` blocks (inline-edit, delete confirm) unchanged and passing; full file run: 17 tests pass. |
 | 9 | Tournament-side entry (desktop row, mobile card, cup bracket View) → match detail → back returns to originating tournament page | ✓ VERIFIED | `MatchTable.tsx:161,183` and `CupBracketSection.tsx:121` all pass `state: { from: location.pathname }`; `resolveBackTarget` resolves it to `{ to: from, label: 'Back' }`. Tests in `MatchTable.test.tsx#UX-10 origin state` and `CupBracketSection.test.tsx` (destination-route probe) pass. |
 | 10 | Entry from /matches still returns to /matches with label "← Matches" (no regression) | ✓ VERIFIED | Test `desktop row click from /matches calls navigate with the /matches origin` + `resolveBackTarget({ from: '/matches' })` adjacency test — both pass. |
@@ -78,7 +78,7 @@ Post-UAT gate re-run: lint clean, 33 files / 316 tests, build exit 0.
 | 15 | [edge:UX-10/ordering] origin is per-history-entry, last-navigation-wins, no cached variable | ✓ VERIFIED | Test `ordering/last-wins: the same match id clicked from two different origins produces two navigate calls whose from values match their respective MemoryRouter entries` passes; `location.pathname` read at click time via component-level `useLocation()`, no module-level state. |
 | 16 | /matches mobile card metadata line bounded by truncate + min-w-0 on the WHOLE div (not span, not clamp) | ✓ VERIFIED | `MatchTable.tsx:196` — `className="mt-1.5 text-xs text-muted-foreground truncate min-w-0"` on the div; `grep -c 'line-clamp'` = 0. |
 | 17 | /tournaments half of UX-09 settled by an EXECUTED test (D-01), not by declaring it stale | ✓ VERIFIED | `TournamentTable.test.tsx#UX-09 tournament card long-name proof (D-01)` — 2 cases, passed unmodified against current `TournamentTable.tsx` (predicted branch, D-09). `git diff --stat` confirms zero source change to `TournamentTable.tsx`. |
-| 18 | roster-cards and event-cards NOT hardened | ✓ VERIFIED | `git diff --stat e52aed3..HEAD` — no `frontend/src/features/player` files touched. |
+| 18 | roster-cards and event-cards NOT hardened | ✓ VERIFIED | `git diff --stat 67f0361..HEAD` — no `frontend/src/features/player` files touched. |
 | 19 | [edge:UX-09/empty] null matchDate/homeAway/empty tournamentName still renders one line with placeholders and both classes | ✓ VERIFIED | Test `with matchDate null, homeAway null and a long tournament name, the — placeholders and both classes still render` passes. |
 | 20 | [edge:UX-09/encoding] CSS-only truncation; multi-byte/emoji/combining-mark names appear in full in textContent | ✓ VERIFIED | Test `a tournament name with emoji and combining marks renders in full, byte-for-byte, in textContent` passes; no JS string-shortening found in diff. |
 | 21 (backstop) | 75+ char tournament name renders on one clipped line, rendered height == short-name card | ⚠️ PRESENT_BEHAVIOR_UNVERIFIED | Classes + full-text preservation proven in jsdom; pixel/line height cannot be measured without a real layout engine. Declared `verification: backstop` in plan frontmatter — routed to human verification. |
@@ -126,9 +126,9 @@ Post-UAT gate re-run: lint clean, 33 files / 316 tests, build exit 0.
 | Lint | `npm run lint` | 0 issues | ✓ PASS |
 | Build/type-check | `npm run build` | `tsc -b && vite build` exit 0 | ✓ PASS |
 | WR-01 regression test (backslash protocol-relative guard) | grep + read `MatchDetailPage.tsx:99-104` and `.test.tsx:262-265` | Fix present, dedicated test passes | ✓ PASS |
-| roster-cards/event-cards untouched | `git diff --stat e52aed3..HEAD -- frontend/src/features/player` | No output (no changes) | ✓ PASS |
+| roster-cards/event-cards untouched | `git diff --stat 67f0361..HEAD -- frontend/src/features/player` | No output (no changes) | ✓ PASS |
 
-All checks were re-run independently in this verification (post the `81d473c` WR-01 fix commit), not merely trusted from the orchestrator's pre-fix run.
+All checks were re-run independently in this verification (post the `063a407` WR-01 fix commit), not merely trusted from the orchestrator's pre-fix run.
 
 ### Requirements Coverage
 
@@ -146,7 +146,7 @@ None. Scanned all 8 modified source files (excluding test files) for `TBD`/`FIXM
 
 ### Code Review Findings (82-REVIEW.md) — Disposition
 
-- **WR-01** (backslash protocol-relative guard blind spot): **Fixed** in commit `81d473c`, after review, with a dedicated regression test proven RED first (`test/feat` split visible in the single commit's diff — test case + guard fix landed together, verified present and passing). Re-verified independently in this pass.
+- **WR-01** (backslash protocol-relative guard blind spot): **Fixed** in commit `063a407`, after review, with a dedicated regression test proven RED first (`test/feat` split visible in the single commit's diff — test case + guard fix landed together, verified present and passing). Re-verified independently in this pass.
 - **IN-01** (missing explanatory comment at `ImportDialog.tsx:447` on the accepted `/import` origin): Still open. Info-severity, does not map to any must-have truth or prohibition — the *behavior* it describes (no hardcoded literal, generic rule applied) is verified; only a code comment is missing. Not a blocker.
 - **IN-02** (`resolveBackTarget`'s exact-match adjacency check has no comment): Still open. Info-severity, cosmetic-risk-only, does not map to a must-have. Not a blocker.
 

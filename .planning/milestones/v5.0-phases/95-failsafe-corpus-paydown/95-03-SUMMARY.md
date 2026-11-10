@@ -11,10 +11,10 @@ requires:
       apply_corpus_mutation single dispatcher), CLAUDE.md/README.md landed in the same commit"
 provides:
   - "D-13 discharged by a real CI run: workflow_dispatch run 34917989419 of Cloud Run CI/CD
-    against commit 294102c, test-scripts green, the Run Failsafe-binding tests step reporting
+    against commit 5b29df6, test-scripts green, the Run Failsafe-binding tests step reporting
     Results: 31 passed, 0 failed"
   - "The pre-existing doc-links.test.sh red (dead .planning/research/SUMMARY.md citation) closed
-    via an ALLOW_ABSENT entry, committed separately (294102c) from the phase's code/docs commits"
+    via an ALLOW_ABSENT entry, committed separately (5b29df6) from the phase's code/docs commits"
 affects: []
 
 # Actuals (#2632)
@@ -37,7 +37,7 @@ key-decisions:
     rather than judging D-13 on the step alone or recording a named residual, accepting the
     consequence that a green test-scripts also lets deploy run."
   - "Route A's repair (adding .planning/research/SUMMARY.md to doc-links.test.sh's ALLOW_ABSENT
-    array with a written reason) shipped as standalone commit 294102c, deliberately separate from
+    array with a written reason) shipped as standalone commit 5b29df6, deliberately separate from
     every 95-01/95-02 phase commit, to keep the scope boundary legible per the plan's own
     instruction."
   - "D-13's one-run-suffices claim (the suite is invoked identically in both workflows) was
@@ -54,7 +54,7 @@ requirements-completed: [TEST-20]
 coverage:
   - id: D1
     description: "D-13 discharged by a real CI run against the pushed commit, not by local
-      inspection alone — workflow_dispatch run 34917989419, head SHA 294102c, test-scripts job
+      inspection alone — workflow_dispatch run 34917989419, head SHA 5b29df6, test-scripts job
       success, Run Failsafe-binding tests step success with Results: 31 passed, 0 failed"
     verification:
       - kind: other
@@ -76,13 +76,13 @@ coverage:
     human_judgment: false
   - id: D3
     description: "D-01 through D-12 and D-14 re-confirmed as shipped properties of the pushed
-      commit 294102c, not re-implemented in this plan"
+      commit 5b29df6, not re-implemented in this plan"
     verification:
       - kind: other
         ref: "wc -l scripts/__tests__/failsafe-binding.test.sh -> 2051; grep '31 assertions'
           scripts/__tests__/README.md -> present; bash scripts/__tests__/failsafe-binding.test.sh
           -> Results: 31 passed, 0 failed, self-count OK; 95-02-SUMMARY.md's D1-D8 coverage rows
-          for the same commit's predecessor state, unaffected by the docs-only 294102c commit"
+          for the same commit's predecessor state, unaffected by the docs-only 5b29df6 commit"
         status: pass
     human_judgment: false
 
@@ -94,7 +94,7 @@ status: complete
 # Phase 95 Plan 03: CI proof of the corpus paydown Summary
 
 **D-13 discharged by a real `workflow_dispatch` run of Cloud Run CI/CD (run 34917989419) against
-the pushed commit `294102c`: `test-scripts` green, the Failsafe-binding step reporting `Results:
+the pushed commit `5b29df6`: `test-scripts` green, the Failsafe-binding step reporting `Results:
 31 passed, 0 failed`, and — as an accepted consequence of the developer's Route A choice — `deploy`
 also ran and published a real (behaviourally no-op) revision.**
 
@@ -107,12 +107,12 @@ also ran and published a real (behaviourally no-op) revision.**
 - **Tasks:** 3 (1 auto, 1 checkpoint:decision, 1 checkpoint:human-action)
 - **Files modified:** 0 tracked by this plan (this SUMMARY plus STATE.md/ROADMAP.md land in the
   final metadata commit only; all code/doc changes for the phase shipped in 95-02's commits and
-  the standalone Route A repair `294102c`)
+  the standalone Route A repair `5b29df6`)
 
 ## Accomplishments
 
 - **Task 1 (prior session, re-confirmed here):** every suite in the `test-scripts` job's list ran
-  locally against commit `7b3a691`, working tree clean; 12/13 suites green, `doc-links.test.sh` the
+  locally against commit `53df260`, working tree clean; 12/13 suites green, `doc-links.test.sh` the
   one known pre-existing red (`5 passed, 1 failed` on the dead `.planning/research/SUMMARY.md`
   citation); D-06/D-07/D-12 identity checks re-confirmed empty-diff against that commit.
 - **Task 2 (prior session, re-confirmed here):** developer selected **Route A**
@@ -122,7 +122,7 @@ also ran and published a real (behaviourally no-op) revision.**
   outside this executor's allowlist (`git push` is deliberately excluded). This session's job was
   to record the observed CI evidence and re-verify the claims that evidence rests on:
   - Re-confirmed `git log origin/main..main --oneline` is empty and `HEAD` equals `origin/main`
-    equals `294102cf8f8e1f2181141fe34dc88d33b875107c` — the run tested the shipped tree.
+    equals `5b29df6fe29140376fdd2c98b2f1a0cc777147df` — the run tested the shipped tree.
   - Re-verified the "one run suffices for both workflows" claim directly against both workflow
     files (byte-identical `test-scripts` job body, lines 74-119, same step names and order),
     rather than trusting the plan's assertion of it.
@@ -137,7 +137,7 @@ also ran and published a real (behaviourally no-op) revision.**
 
 - **Workflow:** Cloud Run CI/CD, `workflow_dispatch`
 - **Run:** id `34917989419` — https://github.com/jaimegag/futbold/actions/runs/34917989419
-- **Head SHA:** `294102cf8f8e1f2181141fe34dc88d33b875107c` (equals local `main` and `origin/main`)
+- **Head SHA:** `5b29df6fe29140376fdd2c98b2f1a0cc777147df` (equals local `main` and `origin/main`)
 - **Run conclusion:** `success`
 - **Job conclusions:** `test-scripts` **success**, `test-backend` **success**, `test-frontend`
   **success**, `deploy` **success**
@@ -158,37 +158,37 @@ also ran and published a real (behaviourally no-op) revision.**
   `scripts/__tests__/failsafe-binding.test.sh`, `CLAUDE.md`, `scripts/__tests__/README.md`, and
   `scripts/__tests__/doc-links.test.sh`), so the redeploy is behaviourally a no-op.
 
-## D-01 through D-12 and D-14 — re-confirmed as shipped properties of `294102c`
+## D-01 through D-12 and D-14 — re-confirmed as shipped properties of `5b29df6`
 
 | Decision | Re-confirmed evidence |
 |---|---|
 | D-01/D-02/D-08/D-09 | Same 26 bypass + 16 healthy corpus ids by name, unchanged since 95-01/95-02; one record per id; `apply_corpus_mutation` the single dispatch point (95-02-SUMMARY D2). |
 | D-03 | `LC_ALL=C` locale-safety re-confirmed by 95-02 against the merged file; this run's CI runner is the independent second environment the finding wanted, and it passed. |
-| D-06 | Ledger fixture harness region (`ledger_offenders`, 37 lines) — byte-identical, re-confirmed by 95-02's D3/D7 coverage rows against `294102c`'s predecessor `ea1d5df`; `294102c` touches only `doc-links.test.sh`, not `failsafe-binding.test.sh`, so the property is unaffected by this plan. |
-| D-07 | The three verdict functions (`pom_binding_offenders` 197, `workflow_gate_offenders` 392, `ledger_offenders` 37 lines) remain byte-identical to the pre-phase baseline — untouched by `294102c`. |
+| D-06 | Ledger fixture harness region (`ledger_offenders`, 37 lines) — byte-identical, re-confirmed by 95-02's D3/D7 coverage rows against `5b29df6`'s predecessor `c6b1a82`; `5b29df6` touches only `doc-links.test.sh`, not `failsafe-binding.test.sh`, so the property is unaffected by this plan. |
+| D-07 | The three verdict functions (`pom_binding_offenders` 197, `workflow_gate_offenders` 392, `ledger_offenders` 37 lines) remain byte-identical to the pre-phase baseline — untouched by `5b29df6`. |
 | D-10 | Assertion total unchanged at exactly 31; README pin (`scripts/__tests__/README.md`, "31 assertions") did not need to move. Re-confirmed both locally (`bash scripts/__tests__/failsafe-binding.test.sh`) and by the CI run's own step output above. |
-| D-11 | Three named regions measurably smaller than the pre-phase baseline — 454/181/126 vs 513/203/130 (95-02-SUMMARY); file total 2,051 vs 2,136, re-confirmed via `wc -l` against `294102c`'s tree. |
+| D-11 | Three named regions measurably smaller than the pre-phase baseline — 454/181/126 vs 513/203/130 (95-02-SUMMARY); file total 2,051 vs 2,136, re-confirmed via `wc -l` against `5b29df6`'s tree. |
 | D-12 | Before/after offender+fixture capture diff empty across all 42 fixtures at every task boundary in 95-01/95-02 (gitignored instrument, not re-run in this plan since no `failsafe-binding.test.sh` edit occurred here). |
-| D-14 | CLAUDE.md and `scripts/__tests__/README.md` landed in the same commit (`ea1d5df`) as the final code change describing the shipped file; unaffected by `294102c`. |
+| D-14 | CLAUDE.md and `scripts/__tests__/README.md` landed in the same commit (`c6b1a82`) as the final code change describing the shipped file; unaffected by `5b29df6`. |
 
 ## Task Commits
 
 This plan makes no task commits — task 1 observed, task 2 decided, and task 3's push/dispatch/repair
 were executed by the developer directly (`git push` is deliberately excluded from the executor
 allowlist). The one code change this plan's chosen route produced, the `ALLOW_ABSENT` repair, is
-commit `294102c` — made and pushed by the developer per the plan's own "Route A only" instructions,
+commit `5b29df6` — made and pushed by the developer per the plan's own "Route A only" instructions,
 not by this executor.
 
 1. Task 1: local suite sweep — no commit (observation only)
 2. Task 2: D-13 evidence route decision — no commit (decision only); developer selected Route A
-3. Task 3: push + Route A repair + dispatch — `294102c` (`fix(doc-links): allow-list the
+3. Task 3: push + Route A repair + dispatch — `5b29df6` (`fix(doc-links): allow-list the
    known-red .planning/research/SUMMARY.md citation`), pushed and dispatched by the developer
 
 **Plan metadata:** this SUMMARY commit (below)
 
 ## Files Created/Modified
 
-None by this plan directly. `294102c` (developer-executed, per Route A) modified
+None by this plan directly. `5b29df6` (developer-executed, per Route A) modified
 `scripts/__tests__/doc-links.test.sh` only — adding `.planning/research/SUMMARY.md` to the
 `ALLOW_ABSENT` array with a written reason.
 
@@ -214,10 +214,10 @@ None.
 None — no external service configuration required. (The push and workflow dispatch that this plan
 required a human for are complete, not outstanding.)
 
-## Phase-Wide Figures (re-derived from `294102c`, not copied forward)
+## Phase-Wide Figures (re-derived from `5b29df6`, not copied forward)
 
 - `scripts/__tests__/failsafe-binding.test.sh`: **2,051 lines** (was 2,136 pre-phase, 2,182 after
-  plan 01's tracer, 2,051 after plan 02's merge — unaffected by `294102c`).
+  plan 01's tracer, 2,051 after plan 02's merge — unaffected by `5b29df6`).
 - D-11 regions (95-02's re-derived figures, unaffected by this plan's docs-only commit):
   helpers-plus-appliers 454 (was 513), corpus declaration 181 (was 203), corpus drivers 126 (was
   130).
@@ -244,7 +244,7 @@ required a human for are complete, not outstanding.)
   `Results: 31 passed, 0 failed`
 - `.github/workflows/ci-cloudrun.yml` / `.github/workflows/ci-railway.yml` — FOUND, `test-scripts`
   job bodies (lines 74-119) confirmed byte-identical via `diff`
-- Commit `294102c` — FOUND in `git log --oneline`, equals `HEAD` and `origin/main`
+- Commit `5b29df6` — FOUND in `git log --oneline`, equals `HEAD` and `origin/main`
 - `git log origin/main..main --oneline` — empty (confirmed, every phase commit is on the remote)
 - CI run `34917989419` — evidence recorded verbatim from the developer's report per this plan's
   continuation state; not independently re-fetched via `gh` in this session (no network dispatch

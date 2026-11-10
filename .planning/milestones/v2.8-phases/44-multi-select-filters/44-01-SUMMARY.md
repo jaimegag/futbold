@@ -149,7 +149,7 @@ Double pctMinutes = (denom != null && denom > 0)
 - **Issue:** The plan's PATTERNS.md pattern used `':tournamentIds IS EMPTY OR m.tournament.id IN :tournamentIds'`. Hibernate throws `SemanticException: Operand of 'is empty' operator must be a plural path` — the `IS EMPTY` operator only works on entity association collection paths (e.g., `entity.children IS EMPTY`), not on `@Param`-bound `List<>` parameters.
 - **Fix:** Changed JPQL guard to `':tournamentIds IS NULL OR m.tournament.id IN :tournamentIds'` (null check on the parameter itself). Service converts empty list → null before calling the repository, so an empty list never reaches the `IN :param` clause (which would be invalid JPQL even with the null guard).
 - **Files modified:** `PlayerMatchStatRepository.java`, `StatsService.java`
-- **Commit:** e10a44a
+- **Commit:** 711b354
 
 **2. [Rule 1 - Bug] Acceptance criterion: findPlayerTournamentApps grep count >= 2 in repository file**
 
@@ -183,8 +183,8 @@ No new network endpoints beyond the existing `/api/stats` and `/api/stats/positi
 | AggregateStatsController.java | FOUND |
 | AggregateStatsControllerIT.java | FOUND |
 | 44-01-SUMMARY.md | FOUND |
-| Commit 27ef7dd (Task 1 repo) | FOUND |
-| Commit fc89d3d (Task 2 service+controller) | FOUND |
-| Commit e10a44a (JPQL IS NULL fix) | FOUND |
-| Commit 0908864 (Task 3 IT) | FOUND |
+| Commit 0623da9 (Task 1 repo) | FOUND |
+| Commit 2216627 (Task 2 service+controller) | FOUND |
+| Commit 711b354 (JPQL IS NULL fix) | FOUND |
+| Commit 33ad115 (Task 3 IT) | FOUND |
 | IT tests passing (4/4) | CONFIRMED |

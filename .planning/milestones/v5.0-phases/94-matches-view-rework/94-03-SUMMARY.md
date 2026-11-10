@@ -18,7 +18,7 @@ actuals:
   tokens: 2095
   tasks: 3
   commits: 2
-plan_head_before: 42da12436dac8b79f55e76ebc0b0cfd2ae9a5ec3
+plan_head_before: b082646f61125a89cddae0745d2d7252a6a8e535
 
 # Tech tracking
 tech-stack:
@@ -117,8 +117,8 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1: Filtered-to-zero empty state that names the real fix** - `54248ad` (feat)
-2. **Task 2: Pin the empty-state branch and its boundaries** - `44037c6` (test)
+1. **Task 1: Filtered-to-zero empty state that names the real fix** - `df77516` (feat)
+2. **Task 2: Pin the empty-state branch and its boundaries** - `b1e5d40` (test)
 3. **Task 3: Prove UX-15 live against a staged futbold_demo, then tear it down** - no repo
    commit (DB-only staging; automated checks and API-level verification recorded above; the
    live-browser portion is deferred, see "Next Phase Readiness")
@@ -299,9 +299,9 @@ session, then torn down:**
 - FOUND: frontend/src/features/match/MatchesPage.tsx
 - FOUND: frontend/src/features/match/MatchesPage.test.tsx
 - FOUND: .planning/phases/94-matches-view-rework/94-03-SUMMARY.md
-- FOUND commit 54248ad (feat(94-03): filtered-to-zero empty state that names the real fix)
-- FOUND commit 44037c6 (test(94-03): pin the filtered-to-zero empty-state branch and its boundaries)
-- FOUND commit c07fe64 (docs(94-03): SUMMARY — filtered-to-zero empty state shipped, D-03 browser proof deferred)
+- FOUND commit df77516 (feat(94-03): filtered-to-zero empty state that names the real fix)
+- FOUND commit b1e5d40 (test(94-03): pin the filtered-to-zero empty-state branch and its boundaries)
+- FOUND commit 5f44d42 (docs(94-03): SUMMARY — filtered-to-zero empty state shipped, D-03 browser proof deferred)
 
 ---
 *Phase: 94-matches-view-rework*

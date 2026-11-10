@@ -242,4 +242,4 @@ its `covered_files`, and `92-UAT.md` was a new artifact the list never covered.
 **Impact:** Re-ran the verifier rather than hand-editing the digest, which would have forged a
 machine gate. Worth knowing the fingerprint exists: any post-verification documentation edit inside
 the phase directory costs a re-verification.
-**Source:** 92-VERIFICATION.md frontmatter (`covered_digest`); git history (`f054eb6`)
+**Source:** 92-VERIFICATION.md frontmatter (`covered_digest`); git history (`085effc`)

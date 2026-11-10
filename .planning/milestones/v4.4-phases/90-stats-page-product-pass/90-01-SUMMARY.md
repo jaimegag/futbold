@@ -116,8 +116,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: End-to-end tracer — AggregateStatsTable through BrandTable, card stack, dialog tap, green frontend gate** - `d0109c0` (feat)
-2. **Task 2: Pin the D-12 negative structural assertion and the by-tournament null-fallback backstop** - `bbe87ff` (test)
+1. **Task 1: End-to-end tracer — AggregateStatsTable through BrandTable, card stack, dialog tap, green frontend gate** - `0648f7c` (feat)
+2. **Task 2: Pin the D-12 negative structural assertion and the by-tournament null-fallback backstop** - `2a26266` (test)
 
 ## Files Created/Modified
 
@@ -155,6 +155,6 @@ None - no external service configuration required.
 
 - FOUND: frontend/src/features/stats/AggregateStatsTable.tsx
 - FOUND: frontend/src/features/stats/AggregateStatsTable.test.tsx
-- FOUND commit d0109c0 (git log --oneline --all)
-- FOUND commit bbe87ff (git log --oneline --all)
+- FOUND commit 0648f7c (git log --oneline --all)
+- FOUND commit 2a26266 (git log --oneline --all)
 - Re-ran plan-level `<verification>`: lint clean, test 36/332 passed, build green (2,375 modules, no `error TS`), `aria-sort` grep count 0, `git diff --stat` shows only the two expected files changed.

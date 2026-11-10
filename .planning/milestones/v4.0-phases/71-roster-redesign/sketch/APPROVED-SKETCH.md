@@ -2,7 +2,7 @@ Approved 2026-07-20
 
 # Roster Redesign — Approved Design Contract
 
-This is the binding design contract for `71-02-PLAN.md` and `71-03-PLAN.md`. It was produced by human review of `roster-desktop.html` and `roster-mobile.html` through several revision rounds (final revision committed at `4f3eefb`). Where this document conflicts with `71-CONTEXT.md`'s original decisions, **this document wins** — see the "Refinement of D-01" note below.
+This is the binding design contract for `71-02-PLAN.md` and `71-03-PLAN.md`. It was produced by human review of `roster-desktop.html` and `roster-mobile.html` through several revision rounds (final revision committed at `9a82843`). Where this document conflicts with `71-CONTEXT.md`'s original decisions, **this document wins** — see the "Refinement of D-01" note below.
 
 ## Visual Direction (approved)
 
@@ -54,5 +54,5 @@ Deactivate and Delete keep their existing `confirm()` guards from `RosterPage.ts
 
 ## Reference Artifacts
 
-- `.planning/phases/71-roster-redesign/sketch/roster-desktop.html` — final approved desktop direction (commit `4f3eefb`).
-- `.planning/phases/71-roster-redesign/sketch/roster-mobile.html` — final approved mobile direction, Compact A variant (commit `4f3eefb`).
+- `.planning/phases/71-roster-redesign/sketch/roster-desktop.html` — final approved desktop direction (commit `9a82843`).
+- `.planning/phases/71-roster-redesign/sketch/roster-mobile.html` — final approved mobile direction, Compact A variant (commit `9a82843`).

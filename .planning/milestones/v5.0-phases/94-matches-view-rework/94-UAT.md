@@ -59,7 +59,7 @@ predicate reads the true current state; the severity and verbatim report stay fo
 NOTE (2026-09-14): the `aria-labelledby` trade-off described below no longer ships — plan 94-04
 replaced it with a name-from-content `fieldLabel` shape.
 
-Why human (historical): this was a disclosed, deliberate trade-off from commit `bd35f1b`, not a
+Why human (historical): this was a disclosed, deliberate trade-off from commit `459de0f`, not a
 defect. Before that fix the triggers had no caption association at all; `aria-labelledby` then named
 each one after its caption, but that *replaced* rather than augmented the accessible name, so the
 selected value ("2025", "All tournaments") was no longer part of what is announced on focus. The

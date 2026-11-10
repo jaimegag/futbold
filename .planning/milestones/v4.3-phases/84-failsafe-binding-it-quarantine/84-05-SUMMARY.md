@@ -144,9 +144,9 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1: End-to-end — the relocation bypass goes RED (CR-01)** - `116d6f8` (test)
-2. **Task 2: The CI-invocation bypasses go RED (CR-02, IN-05, WR-07)** - `f0d8c08` (test)
-3. **Task 3: Close the config-divergence landmine and the dangling citations (WR-01, WR-05)** - `acac4a0` (docs)
+1. **Task 1: End-to-end — the relocation bypass goes RED (CR-01)** - `694224c` (test)
+2. **Task 2: The CI-invocation bypasses go RED (CR-02, IN-05, WR-07)** - `642acae` (test)
+3. **Task 3: Close the config-divergence landmine and the dangling citations (WR-01, WR-05)** - `c299464` (docs)
 
 ## Files Created/Modified
 
@@ -313,7 +313,7 @@ None - no external service configuration required.
 All 5 key-files (`scripts/__tests__/failsafe-binding.test.sh`, `backend/pom.xml`,
 `.github/workflows/ci-cloudrun.yml`, `.github/workflows/ci-railway.yml`,
 `scripts/__tests__/README.md`) confirmed present on disk. All 3 task commits
-(`116d6f8`, `f0d8c08`, `acac4a0`) confirmed present in `git log --oneline --all`.
+(`694224c`, `642acae`, `c299464`) confirmed present in `git log --oneline --all`.
 
 ---
 *Phase: 84-failsafe-binding-it-quarantine*

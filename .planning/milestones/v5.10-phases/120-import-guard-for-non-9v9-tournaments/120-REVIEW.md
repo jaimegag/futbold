@@ -25,7 +25,7 @@ status: issues_found
 
 ## Summary
 
-Scope: `git diff c25fc080 -- backend`. That covers the new `reject9v9ColumnsInA7v7Tournament` check
+Scope: `git diff 2f98fa34 -- backend`. That covers the new `reject9v9ColumnsInA7v7Tournament` check
 and its call in `confirm`, plus the test changes in `CsvImportServiceTest`.
 
 The check does what D-120-01..06 require:

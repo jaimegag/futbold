@@ -43,9 +43,9 @@ metrics:
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | V12 migration + entity penalty columns | 93b9026 | V12__add_penalty_columns.sql, Match.java, ExternalMatch.java |
-| 2 | Penalty-aware deriveResult + computeResult + updateScore validation + DTO fields | e2b677d | MatchDto.java, MatchService.java, PlayerViewDto.java, PlayerViewService.java |
-| 3 | Integration test — penalty derivation + equal-penalty rejection | d78920c | MatchControllerIT.java |
+| 1 | V12 migration + entity penalty columns | 890aa89 | V12__add_penalty_columns.sql, Match.java, ExternalMatch.java |
+| 2 | Penalty-aware deriveResult + computeResult + updateScore validation + DTO fields | f31849c | MatchDto.java, MatchService.java, PlayerViewDto.java, PlayerViewService.java |
+| 3 | Integration test — penalty derivation + equal-penalty rejection | 16fd1f6 | MatchControllerIT.java |
 
 ## What Was Built
 
@@ -89,12 +89,12 @@ Fixed existing test: `UpdateScoreRequest(2, 1)` updated to `UpdateScoreRequest(2
 - **Issue:** Adding two new fields to the `UpdateScoreRequest` record broke the existing test at line 157 which called `new MatchDto.UpdateScoreRequest(2, 1)` with only 2 args
 - **Fix:** Updated to `new MatchDto.UpdateScoreRequest(2, 1, null, null)` — null penalty fields = no shootout
 - **Files modified:** MatchControllerIT.java
-- **Commit:** d78920c
+- **Commit:** 16fd1f6
 
 ## TDD Gate Compliance
 
-- RED gate: `test(51-01)` commit d78920c exists
-- GREEN gate: Implementation was already committed in `feat(51-01)` e2b677d (Task 2). Tests pass — 19/19 green on `mvn -B test -Dtest=MatchControllerIT`.
+- RED gate: `test(51-01)` commit 16fd1f6 exists
+- GREEN gate: Implementation was already committed in `feat(51-01)` f31849c (Task 2). Tests pass — 19/19 green on `mvn -B test -Dtest=MatchControllerIT`.
 
 ## Verification Results
 
@@ -115,5 +115,5 @@ None — no new network endpoints or auth paths introduced. Penalty writes ride 
 ## Self-Check: PASSED
 
 - V12__add_penalty_columns.sql: FOUND at backend/src/main/resources/db/migration/V12__add_penalty_columns.sql
-- Commits: 93b9026, e2b677d, d78920c — all present in git log
+- Commits: 890aa89, f31849c, 16fd1f6 — all present in git log
 - 19 MatchControllerIT tests green including 3 new penalty tests

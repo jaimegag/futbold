@@ -72,9 +72,9 @@ completed: 2026-06-14
 
 Each task was committed atomically:
 
-1. **Task 1: Install shadcn popover + checkbox primitives** - `588f400` (feat)
-2. **Task 2: Build MultiSelectDropdown component** - `7f47ff0` (feat)
-3. **Task 3: Array-param API client + types** - `6d18e96` (feat)
+1. **Task 1: Install shadcn popover + checkbox primitives** - `d41afc2` (feat)
+2. **Task 2: Build MultiSelectDropdown component** - `8135bab` (feat)
+3. **Task 3: Array-param API client + types** - `f248ed5` (feat)
 4. **Task 4: checkpoint:human-verify** — Resolved as APPROVED (user deferred visual verification to Wave 2)
 
 **Plan metadata:** (this commit)

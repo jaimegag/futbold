@@ -24,8 +24,8 @@ actuals:
   tokens: 1500
   tasks: 2
   commits: 1
-plan_head_before: 9854124dd81ba69d5e275a43b6a37993920db0fb
-plan_head_after: 2cc6994671c3eb7b4860e2137d1dea70e5350ae6
+plan_head_before: 65891147d05b4778a073890ad7f583468b1898ac
+plan_head_after: 87ae6c6bf4ca168b748cd081a1055b43a490f4a1
 ---
 
 # Phase 118 Plan 04: confirm_transition routing prose (gap closure) Summary
@@ -108,7 +108,7 @@ Every anchor matched the plan's description; the gap premise is unchanged.
 ## CLAUDE.md commit
 
 ```
-commit 2cc6994671c3eb7b4860e2137d1dea70e5350ae6
+commit 87ae6c6bf4ca168b748cd081a1055b43a490f4a1
     docs(118-04): correct confirm_transition routing side effect in CLAUDE.md
 
  CLAUDE.md | 15 +++++++++++----
@@ -119,11 +119,11 @@ Both passages were edited by string anchor: the `One addition:` closing clause i
 hands off to ..." now names both remaining signals (verify-work's list in-session, the persisted
 "ready to plan" string after `/clear`), and the `Two side effects:` sentence in "Phase completion"
 now names the skipped Route A block, verify-work's `/gsd-plan-phase {next}` list, the no-CONTEXT.md
-case, and the override. With both sections stripped, CLAUDE.md is byte-identical to 5ab0ae1b.
+case, and the override. With both sections stripped, CLAUDE.md is byte-identical to 1e1a2390.
 
 ## Doc-links (clean HEAD)
 
-Worktree created from HEAD `2cc6994671c3eb7b4860e2137d1dea70e5350ae6` after the commit:
+Worktree created from HEAD `87ae6c6bf4ca168b748cd081a1055b43a490f4a1` after the commit:
 
 ```
 Results: 6 passed, 0 failed
@@ -144,11 +144,11 @@ MEMORY.md: unchanged (index hook still accurate). All MEMORY.md index links reso
 
 ## Review disposition
 
-118-REVIEW-DISPOSITION.md: WR-01 set to `fixed` (frontmatter and table, Source names 118-04 and commit 2cc69946), `open: 2`. IN-01 and IN-02 remain `open`.
+118-REVIEW-DISPOSITION.md: WR-01 set to `fixed` (frontmatter and table, Source names 118-04 and commit 87ae6c6b), `open: 2`. IN-01 and IN-02 remain `open`.
 
 ## Scope confirmation
 
-ROADMAP Phase 118 checkbox still `- [ ]`; TOOL-03, TOOL-04, DOC-25 still `Pending`; `.planning/config.json`, `scripts/`, `.github/`, `frontend/`, `backend/` unchanged since 5ab0ae1b; no untracked files in those paths; one worktree registered. No output from the scope-check commands.
+ROADMAP Phase 118 checkbox still `- [ ]`; TOOL-03, TOOL-04, DOC-25 still `Pending`; `.planning/config.json`, `scripts/`, `.github/`, `frontend/`, `backend/` unchanged since 1e1a2390; no untracked files in those paths; one worktree registered. No output from the scope-check commands.
 
 ## Deviations from Plan
 

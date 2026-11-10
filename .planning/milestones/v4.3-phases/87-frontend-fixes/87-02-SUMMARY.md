@@ -117,9 +117,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: ImportHistoryTable restyled in place, with a thin treatment test** - `c4dcf8b` (feat)
-2. **Task 2: ImportPreviewTable restyled in place — container and override behavior untouched** - `af9014b` (feat)
-3. **Task 3: D-05 — restate ROADMAP criterion 3 and the UX-13 requirement** - `555dda8` (docs)
+1. **Task 1: ImportHistoryTable restyled in place, with a thin treatment test** - `d62f7d7` (feat)
+2. **Task 2: ImportPreviewTable restyled in place — container and override behavior untouched** - `4ff7a83` (feat)
+3. **Task 3: D-05 — restate ROADMAP criterion 3 and the UX-13 requirement** - `9ff2569` (docs)
 
 ## Files Created/Modified
 
@@ -239,8 +239,8 @@ None - no external service configuration required.
 
 - FOUND: `frontend/src/features/import/ImportHistoryTable.test.tsx`
 - FOUND: `frontend/src/features/import/ImportPreviewTable.test.tsx`
-- FOUND: commit `c4dcf8b` (Task 1)
-- FOUND: commit `af9014b` (Task 2)
-- FOUND: commit `555dda8` (Task 3)
+- FOUND: commit `d62f7d7` (Task 1)
+- FOUND: commit `4ff7a83` (Task 2)
+- FOUND: commit `9ff2569` (Task 3)
 - Re-ran all four `ImportHistoryTable.test.tsx` acceptance criteria and all three `ImportPreviewTable.test.tsx` acceptance criteria: PASS
 - Re-ran the plan-level `<verification>` block items 1-9 (11 requires no fresh command, is addressed in prose above): PASS

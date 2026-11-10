@@ -93,7 +93,7 @@ None. All behavioral checks were verifiable programmatically by running the scri
 
 ### Gaps Summary
 
-No gaps. All seven must-have truths are fully verified by running the actual script against the committed dirty fixture. Both artifacts exist and are substantive (74-line script, multi-scenario fixture with BOM). All three key links are wired. All three requirement IDs (OPS-03, OPS-04, OPS-05) are satisfied. Error paths (missing arg, nonexistent file, unknown flag) all exit 1 with correct messages. Commits 28ba94b and ce9ef56 exist in git history matching the SUMMARY.md claim.
+No gaps. All seven must-have truths are fully verified by running the actual script against the committed dirty fixture. Both artifacts exist and are substantive (74-line script, multi-scenario fixture with BOM). All three key links are wired. All three requirement IDs (OPS-03, OPS-04, OPS-05) are satisfied. Error paths (missing arg, nonexistent file, unknown flag) all exit 1 with correct messages. Commits 795880a and 6610c2f exist in git history matching the SUMMARY.md claim.
 
 ---
 

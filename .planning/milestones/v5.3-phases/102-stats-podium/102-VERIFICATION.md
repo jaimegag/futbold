@@ -14,7 +14,7 @@ re_verification:
   gaps_closed:
     - "Truth 21 (360px real-browser backstop, UC-06) — was PRESENT_BEHAVIOR_UNVERIFIED, now VERIFIED via 102-UAT.md test 1 (result: pass, 2026-09-22)"
     - "Prohibition P3 (no podium/medal hierarchy, judgment-tier) — was LLM-verdict-only flagged for human confirmation, now VERIFIED via 102-UAT.md test 2 (result: pass, 2026-09-22)"
-    - "Anti-pattern WR-01 (D-05 test could not catch a value-adjacent unit-word regression) — fixed in commit 401ee71e; independently red-checked in this pass (injected \"{rank.value} {card.stat}\" into the value span, confirmed the test now fails on the exact assertion documented in 102-REVIEW-FIX.md, then restored the file to a byte-identical clean state via git diff --quiet)"
+    - "Anti-pattern WR-01 (D-05 test could not catch a value-adjacent unit-word regression) — fixed in commit bc9c98b0; independently red-checked in this pass (injected \"{rank.value} {card.stat}\" into the value span, confirmed the test now fails on the exact assertion documented in 102-REVIEW-FIX.md, then restored the file to a byte-identical clean state via git diff --quiet)"
   gaps_remaining: []
   regressions: []
 ---
@@ -32,10 +32,10 @@ was independently re-checked in this pass)
 ## Why this re-run
 
 The prior VERIFICATION.md (2026-09-22T22:15:00Z, status `human_needed`) went stale because commit
-`401ee71e` (WR-01 code-review fix) changed `TopPerformersTable.test.tsx` after that report was
-written. `TopPerformersTable.tsx` itself is unchanged since `d8b5d4ee` — confirmed by
-`git log --oneline` on both files (component's last touch is `d8b5d4ee`; test file's last touch is
-`401ee71e`, test-only, 21 insertions / 3 deletions per `git show --stat`).
+`bc9c98b0` (WR-01 code-review fix) changed `TopPerformersTable.test.tsx` after that report was
+written. `TopPerformersTable.tsx` itself is unchanged since `eb95fd17` — confirmed by
+`git log --oneline` on both files (component's last touch is `eb95fd17`; test file's last touch is
+`bc9c98b0`, test-only, 21 insertions / 3 deletions per `git show --stat`).
 
 Both of the prior report's human-verification items were subsequently run by the user and passed:
 see `102-UAT.md` (status: complete, 2/2 pass, 2026-09-22) — test 1 (360px real-browser
@@ -73,10 +73,10 @@ prohibition P3 are upgraded from the prior report per the closed human-verificat
 | 14 | First name row of a rank carries muted ordinal + bold tabular value in fixed columns; tied rows below leave blank spacer cells, one aligned name column (D-03/D-04/D-06) | ✓ VERIFIED | Grid `grid-cols-[2rem_2rem_1fr]`, `aria-hidden` spacer spans on non-first tied rows (`:107-118`); test — re-run, pass |
 | 15 | All three ranks use identical marker/value styling, no rank visually dominant (D-01) | ✓ VERIFIED | Same className string built from the same literal for every rank's marker/value; test — re-run, pass |
 | 16 | Every player row shows an initials avatar colored by `avatarColorClass(playerId)` (D-02) | ✓ VERIFIED | `avatarColorClass(player.playerId)` (`:121`); test — re-run, pass |
-| 17 | No unit word on rows; card titles fixed "Top Scorers"/"Top Assisters" regardless of count (D-05/D-07) | ✓ VERIFIED | Titles are literal strings `:70-71`, no unit span in row markup; WR-01 fix (commit `401ee71e`) replaced the exact-match `queryByText('goals')` assertion with a substring/word-boundary check over the rank rows' joined text nodes — **independently red-checked this session**: injected `{rank.value} {card.stat}` into the value span, re-ran the suite, and confirmed the D-05 test failed on the exact assertion documented in 102-REVIEW-FIX.md (`expected '1st 5   goals A Alice' not to match /\bgoals?\b/i` at test.tsx:345), then reverted with the file confirmed byte-identical via `git diff --quiet` |
+| 17 | No unit word on rows; card titles fixed "Top Scorers"/"Top Assisters" regardless of count (D-05/D-07) | ✓ VERIFIED | Titles are literal strings `:70-71`, no unit span in row markup; WR-01 fix (commit `bc9c98b0`) replaced the exact-match `queryByText('goals')` assertion with a substring/word-boundary check over the rank rows' joined text nodes — **independently red-checked this session**: injected `{rank.value} {card.stat}` into the value span, re-ran the suite, and confirmed the D-05 test failed on the exact assertion documented in 102-REVIEW-FIX.md (`expected '1st 5   goals A Alice' not to match /\bgoals?\b/i` at test.tsx:345), then reverted with the file confirmed byte-identical via `git diff --quiet` |
 | 18 | `SECTION_HEADING_CLASS`, `TOP_PERFORMERS_EMPTY_COPY` byte-unchanged (D-08) | ✓ VERIFIED | `grep -c` for both literal strings each returns 1 (re-confirmed this session) |
 | 19 | Truncating name element is an inner span, never the flex row/grid row/button; "+N more" never carries `truncate` (D-13) | ✓ VERIFIED | Test 8 confirms span identity vs. flex row vs. grid row; Behavior Test 6 confirms the button's classList excludes `truncate` — re-run, pass |
-| 20 | No backend/API/Flyway changes; `StatsPage.tsx` hash unchanged | ✓ VERIFIED | `git rev-parse HEAD:frontend/src/features/stats/StatsPage.tsx` → `6a1e5e88b6f8fa0ff1bd15e48d5bb2a1ef2413e2` (re-confirmed this session); `git status --porcelain -- backend/ ...StatsPage.tsx` empty; `git log --oneline e0ad57e6..HEAD -- backend/` empty (re-confirmed this session) |
+| 20 | No backend/API/Flyway changes; `StatsPage.tsx` hash unchanged | ✓ VERIFIED | `git rev-parse HEAD:frontend/src/features/stats/StatsPage.tsx` → `6a1e5e88b6f8fa0ff1bd15e48d5bb2a1ef2413e2` (re-confirmed this session); `git status --porcelain -- backend/ ...StatsPage.tsx` empty; `git log --oneline 449cbeef..HEAD -- backend/` empty (re-confirmed this session) |
 | 21 | (backstop) Long name ellipsizes inside the inner truncate span at 360px viewport; card causes no horizontal scroll | ✓ VERIFIED (human, closed) | 102-UAT.md test 1: "360px real-browser overflow/ellipsis check on both Top Performers cards" — `result: pass` (2026-09-22). This closes the gap the prior report left open (was PRESENT_BEHAVIOR_UNVERIFIED). |
 | P1 | Prohibition: MUST NOT rank/list/display any player with 0 for that card's stat | ✓ VERIFIED (test-tier, resolved) | `data.filter(d => d[stat] > 0)`; explicit negative test — re-run, pass |
 | P2 | Prohibition: MUST NOT silently omit a tied player without disclosure | ✓ VERIFIED (test-tier, resolved) | Exact `+N more` count tested (Behavior Test 2) — re-run, pass |
@@ -89,8 +89,8 @@ items are closed via 102-UAT.md; no new human-verification items were found in t
 
 | Artifact | Expected | Status | Details |
 |----------|----------|--------|---------|
-| `frontend/src/features/stats/TopPerformersTable.tsx` | Ranked leaderboard cards, `rankPlayers` exported, per-rank "+N more" expansion resetting on data change | ✓ VERIFIED | Exists, substantive (149 lines, no stubs), wired (imported by `StatsPage.tsx:10`), exports `TopPerformersTable`, `TOP_PERFORMERS_EMPTY_COPY`, `PerformerRank`, `rankPlayers` — all present; unchanged since commit `d8b5d4ee`, re-read in full this session |
-| `frontend/src/features/stats/TopPerformersTable.test.tsx` | `rankPlayers` unit coverage + rendered-card coverage for ranks/ordering/overflow/expansion/reset/truncation/avatar | ✓ VERIFIED | 25 tests across two describes, all re-run and pass this session; WR-01 change (commit `401ee71e`) independently red-checked (see truth 17) |
+| `frontend/src/features/stats/TopPerformersTable.tsx` | Ranked leaderboard cards, `rankPlayers` exported, per-rank "+N more" expansion resetting on data change | ✓ VERIFIED | Exists, substantive (149 lines, no stubs), wired (imported by `StatsPage.tsx:10`), exports `TopPerformersTable`, `TOP_PERFORMERS_EMPTY_COPY`, `PerformerRank`, `rankPlayers` — all present; unchanged since commit `eb95fd17`, re-read in full this session |
+| `frontend/src/features/stats/TopPerformersTable.test.tsx` | `rankPlayers` unit coverage + rendered-card coverage for ranks/ordering/overflow/expansion/reset/truncation/avatar | ✓ VERIFIED | 25 tests across two describes, all re-run and pass this session; WR-01 change (commit `bc9c98b0`) independently red-checked (see truth 17) |
 
 ### Key Link Verification
 

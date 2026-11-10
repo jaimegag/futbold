@@ -44,7 +44,7 @@ created: "2026-10-16"
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
-Observed 2026-10-16: all six distinct plan commands re-run against HEAD `976636d7`, all exit 0. Doc-links: `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`.
+Observed 2026-10-16: all six distinct plan commands re-run against HEAD `f553a465`, all exit 0. Doc-links: `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`.
 
 Only `doc-links.test.sh` is a committed suite that CI runs. The inline table and message checks are deliberately not committed: D-122-05 forbids adding a test, guard or CI step for this doc (CLAUDE.md calibration rules). They stay re-runnable from the plan file.
 

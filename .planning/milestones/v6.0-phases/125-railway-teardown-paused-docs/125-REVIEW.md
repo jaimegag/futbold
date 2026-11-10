@@ -30,7 +30,7 @@ status: issues_found
 
 ## Summary
 
-Scope: the `git diff 0b5a7ac6 HEAD` of the nine listed files. The phase is docs plus a
+Scope: the `git diff b9665c77 HEAD` of the nine listed files. The phase is docs plus a
 comment-only header on `ci-railway.yml`.
 
 Checked and confirmed sound:
@@ -230,7 +230,7 @@ a restart". :164 add "(the Railway directions apply only after a restart)". :165
 ### IN-05: The restart revert list leaves out `.planning/PROJECT.md`
 
 **File:** `docs/RAILWAY-TEARDOWN.md:70-77`
-**Issue:** Commit `599ae647`, one of the four commits that `git log --grep='125-01'` returns,
+**Issue:** Commit `1299044d`, one of the four commits that `git log --grep='125-01'` returns,
 also edits `.planning/PROJECT.md` to say Railway is paused. The list at :71-75 presents itself as
 the set of files to revert and omits it. `git show` would show it, but the list and the commit
 disagree.

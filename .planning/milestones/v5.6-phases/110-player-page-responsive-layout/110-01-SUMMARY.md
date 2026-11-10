@@ -20,8 +20,8 @@ actuals:
   tokens: 1388
   tasks: 2
   commits: 4
-  plan_head_before: e893cecfd9bdf3254086865de6152290ae5701ec
-  plan_head_after: 82908831e22bdcf76d994225a338e197f11bfdea
+  plan_head_before: 4d00262cf2453fde0721df1634e8e0a81abf7be9
+  plan_head_after: 2a900de776e6654e61e6048e41f42d66e8299817
 
 # Tech tracking
 tech-stack:
@@ -39,7 +39,7 @@ key-files:
 key-decisions:
   - "Branch A taken (Task 2): the developer's checkpoint reply is CLAUDE.md's 'no change' answer — 'Dropdown check: pass' and 'Long tournament name check: checkbox stays vertically aligned between the two line[s]'. No crop, no overflow; the only D-05 miss (centred checkbox) is one the developer is content with. multi-select-dropdown.tsx stays byte-identical to the phase base — the D-04 opt-in prop (narrowColumn) was not built, and no multi-select-dropdown.test.tsx was created."
   - "D-05's 'checkbox level with the first line' truth is waived by the developer at the checkpoint. The planner's code-read prediction (an option row centring its checkbox, giving roughly a 12px offset on a wrapped label) held, and the developer accepted the centred checkbox as-is rather than triggering Task 2's opt-in route."
-  - "VIEW-16's REQUIREMENTS.md verification width was changed 320px -> 360px by the orchestrator (commit a9225600) during the checkpoint. The developer judged 320px unrealistic — no phone in active use is that narrow, and the fixed-357px trading card plus the Match History button crop at 320px regardless, pre-existing and out of this phase's scope. Consequently the end-of-phase UAT spot-checks for /cards, /stats, /matches (and any re-checks) use 360px + desktop, not 320px."
+  - "VIEW-16's REQUIREMENTS.md verification width was changed 320px -> 360px by the orchestrator (commit fefba849) during the checkpoint. The developer judged 320px unrealistic — no phone in active use is that narrow, and the fixed-357px trading card plus the Match History button crop at 320px regardless, pre-existing and out of this phase's scope. Consequently the end-of-phase UAT spot-checks for /cards, /stats, /matches (and any re-checks) use 360px + desktop, not 320px."
   - "VIEW-16 marked Complete in REQUIREMENTS.md (gsd_run query requirements.mark-complete) — it is exclusive to this plan (110-02 owns VIEW-17 only), so no shared-ID gate blocks it."
 
 requirements-completed: [VIEW-16]
@@ -67,10 +67,10 @@ coverage:
     description: "The shared MultiSelectDropdown stays byte-identical to the phase base — Branch A (D-04): the page-local fix was sufficient, so no opt-in prop, no new test file, and no other caller (/cards, /stats, /matches, PlayerTradingCard) is touched."
     verification:
       - kind: other
-        ref: "git diff --quiet 6e676b901fe791e69474b7116e0b0b58730fd5a9 -- frontend/src/components/ui/multi-select-dropdown.tsx"
+        ref: "git diff --quiet d948b87ec5b1a4b67ffcdaa13a9a1f27738e748a -- frontend/src/components/ui/multi-select-dropdown.tsx"
         status: pass
       - kind: other
-        ref: "git diff --name-only 6e676b901fe791e69474b7116e0b0b58730fd5a9 -- frontend backend (lists only PlayerDetailPage.tsx and PlayerDetailPage.test.tsx)"
+        ref: "git diff --name-only d948b87ec5b1a4b67ffcdaa13a9a1f27738e748a -- frontend backend (lists only PlayerDetailPage.tsx and PlayerDetailPage.test.tsx)"
         status: pass
     human_judgment: false
   - id: D4
@@ -120,18 +120,18 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Stack the player-page filter row below `md`, red-first F1** - `3b44ef6c` (feat)
+1. **Task 1: Stack the player-page filter row below `md`, red-first F1** - `e092fa1e` (feat)
 
 Between Task 1 and Task 2, the orchestrator committed a documentation-only change during the checkpoint:
 
-- `a9225600` (docs) — VIEW-16 verification width in `.planning/REQUIREMENTS.md` changed 320px → 360px, per the developer's checkpoint feedback that 320px is unrealistic (see Decisions above). Not a code change; not part of this plan's task work.
-- `988ba220` (docs) — the matching ROADMAP.md SC-1 verification-width correction (320px → 360px), companion to `a9225600`. Also orchestrator work, not a task commit.
+- `fefba849` (docs) — VIEW-16 verification width in `.planning/REQUIREMENTS.md` changed 320px → 360px, per the developer's checkpoint feedback that 320px is unrealistic (see Decisions above). Not a code change; not part of this plan's task work.
+- `b6d3d988` (docs) — the matching ROADMAP.md SC-1 verification-width correction (320px → 360px), companion to `fefba849`. Also orchestrator work, not a task commit.
 
 2. **Task 2: Branch A — no source change; full frontend gate green** - no code commit (branch A changes no files; see acceptance criteria below)
 
-**Plan metadata:** `82908831` (docs: complete 110-01 plan)
+**Plan metadata:** `2a900de7` (docs: complete 110-01 plan)
 
-Measured commit count for this plan (`git rev-list --count e893cecf..82908831`, per the #3968 ledger protocol): **4** — `3b44ef6c`, `a9225600`, `988ba220`, `82908831`. Only the first is a task-code commit; the middle two are the orchestrator's companion docs corrections during the checkpoint window, and the last is this plan's own metadata commit.
+Measured commit count for this plan (`git rev-list --count 4d00262c..2a900de7`, per the #3968 ledger protocol): **4** — `e092fa1e`, `fefba849`, `b6d3d988`, `2a900de7`. Only the first is a task-code commit; the middle two are the orchestrator's companion docs corrections during the checkpoint window, and the last is this plan's own metadata commit.
 
 ## Files Created/Modified
 
@@ -161,15 +161,15 @@ None - no external service configuration required.
 > Dropdown check: pass
 > Long torunament name check: checkbox stays vertically aligned between the two line name
 
-**Orchestrator's interpretation, stated to the developer and accepted:** this is the plan's "no change" answer — no crop, no overflow; the only D-05 deviation is the centred checkbox (the planner's predicted ~12px offset), which the developer is content with. Branch A taken: `multi-select-dropdown.tsx` stays byte-identical to the phase base (verified: `git diff --quiet 6e676b901fe791e69474b7116e0b0b58730fd5a9 -- frontend/src/components/ui/multi-select-dropdown.tsx` exits 0); no `narrowColumn` prop, no `multi-select-dropdown.test.tsx`.
+**Orchestrator's interpretation, stated to the developer and accepted:** this is the plan's "no change" answer — no crop, no overflow; the only D-05 deviation is the centred checkbox (the planner's predicted ~12px offset), which the developer is content with. Branch A taken: `multi-select-dropdown.tsx` stays byte-identical to the phase base (verified: `git diff --quiet d948b87ec5b1a4b67ffcdaa13a9a1f27738e748a -- frontend/src/components/ui/multi-select-dropdown.tsx` exits 0); no `narrowColumn` prop, no `multi-select-dropdown.test.tsx`.
 
 **Additional operator decisions recorded at the checkpoint:**
-- The developer judged a 320px viewport unrealistic (no phone in active use is that narrow; the fixed-357px trading card and the Match History button crop there regardless, pre-existing and out of this phase's scope). The orchestrator changed VIEW-16's verification width in `.planning/REQUIREMENTS.md` from 320px to 360px (commit `a9225600`).
+- The developer judged a 320px viewport unrealistic (no phone in active use is that narrow; the fixed-357px trading card and the Match History button crop there regardless, pre-existing and out of this phase's scope). The orchestrator changed VIEW-16's verification width in `.planning/REQUIREMENTS.md` from 320px to 360px (commit `fefba849`).
 - Therefore the end-of-phase UAT spot-checks for Task 2's queued items (`/cards`, `/stats`, `/matches` filter rows, and any re-checks) use **360px** (plus desktop), not 320px.
 
 ## Full Frontend Gate (Task 2, both branches required)
 
-Run against the working tree with only Task 1's two files differing from the phase base (`6e676b901fe791e69474b7116e0b0b58730fd5a9`):
+Run against the working tree with only Task 1's two files differing from the phase base (`d948b87ec5b1a4b67ffcdaa13a9a1f27738e748a`):
 
 - `npm --prefix frontend run lint` — clean, exit 0, no eslint errors.
 - `npm --prefix frontend run test` — **46 test files, 564 tests, all passed** in a single non-parallel-flaky run (no need to fall back to `--no-file-parallelism`).
@@ -209,5 +209,5 @@ Branch A does not require a Task-2-side re-check of the player page's own dropdo
 - `[ -f frontend/src/features/player-detail/PlayerDetailPage.tsx ]` → FOUND
 - `[ -f frontend/src/features/player-detail/PlayerDetailPage.test.tsx ]` → FOUND
 - `[ ! -f frontend/src/components/ui/multi-select-dropdown.test.tsx ]` → CONFIRMED ABSENT (Branch A)
-- `git log --oneline --all --grep="110-01"` → returns `3b44ef6c feat(110-01): stack the player-page filter row below md (VIEW-16)`
+- `git log --oneline --all --grep="110-01"` → returns `e092fa1e feat(110-01): stack the player-page filter row below md (VIEW-16)`
 - Acceptance criteria for Task 1 and Task 2 (Branch A) re-checked above: all PASS.

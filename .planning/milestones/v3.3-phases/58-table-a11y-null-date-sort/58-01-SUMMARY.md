@@ -62,7 +62,7 @@ completed: 2026-06-30
 
 ## Task Commits
 
-1. **Task 1: Create SortableHeader component + unit test** - `72da98b` (feat)
+1. **Task 1: Create SortableHeader component + unit test** - `7c0349e` (feat)
 2. **Task 2: Frontend gate (lint + test + build)** - (verification only, no source changes — gate passed in Task 1 run)
 
 **Plan metadata:** (final metadata commit)
@@ -105,7 +105,7 @@ No new network endpoints, auth paths, file access patterns, or schema changes in
 
 - `frontend/src/components/SortableHeader.tsx` exists: FOUND
 - `frontend/src/components/SortableHeader.test.tsx` exists: FOUND
-- Commit 72da98b exists: FOUND
+- Commit 7c0349e exists: FOUND
 - `npm run lint && npm run test && npm run build` all exit 0: CONFIRMED
 
 ---

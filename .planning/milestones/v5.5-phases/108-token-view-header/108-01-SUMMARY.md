@@ -122,14 +122,14 @@ status: complete
 - 9 new/added jsdom tests (T1–T8 in the new `PlayerViewHeader.test.tsx`, plus one page-level h1 assertion in `PlayerDetailPage.test.tsx`) pin the full contract: the h1/non-heading split, nav placement on both emphases, no truncation class anywhere in the team row, the empty edges (no photo, no navLink), and the boundary/precision/encoding edges (`#1`/`#99`, a 2-char name, and a validated 100-character NFC non-ASCII fixture).
 - Every new assertion was proven red before being trusted: Task 1's red-first run (4 failed, 5 passed) against the pre-change header and page; Task 2's base-restore run (7 failed, 0 passed) against the phase-base component; and a forced-h1 mutation (1 failed, 6 passed) isolating T5's no-heading negative, which a plain base-restore can't isolate on its own.
 - Full CLAUDE.md frontend gate green: `npm run lint`, `npm run test` (45 files, 536 tests — green on the first parallel run, no `--no-file-parallelism` rerun needed), `npm run build` (2,378 modules, no `error TS`).
-- Scope confirmed exactly: only the four `files_modified` files differ from the phase base commit (`05475b697d5bcc2583a8a36abf385dc89a4ebb64`) across `frontend/` and `backend/`. No UI-SPEC produced (D-12, waived at context time).
+- Scope confirmed exactly: only the four `files_modified` files differ from the phase base commit (`4420a26bf1b4e5c508df320e85bdbdb7f5b64218`) across `frontend/` and `backend/`. No UI-SPEC produced (D-12, waived at context time).
 
 ## Task Commits
 
 Each task was committed atomically:
 
-1. **Task 1: End-to-end token header rework (call site, component, red-first tests)** - `11be9092` (feat)
-2. **Task 2: Tournament-page variant, edge tests, red-checks, full gate** - `4d579f58` (test)
+1. **Task 1: End-to-end token header rework (call site, component, red-first tests)** - `de0d567a` (feat)
+2. **Task 2: Tournament-page variant, edge tests, red-checks, full gate** - `097eb088` (test)
 
 _Note: no separate plan-metadata commit was made prior to this SUMMARY; STATE.md/ROADMAP.md updates and this SUMMARY are committed together below per the final_commit step._
 
@@ -164,7 +164,7 @@ None - no external service configuration required.
 
 ## Self-Check: PASSED
 
-All 4 files_modified paths and this SUMMARY.md exist on disk; both task commits (`11be9092`, `4d579f58`) verified present in `git log --oneline --all`.
+All 4 files_modified paths and this SUMMARY.md exist on disk; both task commits (`de0d567a`, `097eb088`) verified present in `git log --oneline --all`.
 
 ---
 *Phase: 108-token-view-header*

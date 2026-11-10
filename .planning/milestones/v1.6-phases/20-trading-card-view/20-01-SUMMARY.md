@@ -60,7 +60,7 @@ completed: 2026-04-01
 
 ## Task Commits
 
-1. **Task 1: Add filtered repository query and extend service + controller** - `c54c816` (feat)
+1. **Task 1: Add filtered repository query and extend service + controller** - `c7e4149` (feat)
 
 ## Files Created/Modified
 

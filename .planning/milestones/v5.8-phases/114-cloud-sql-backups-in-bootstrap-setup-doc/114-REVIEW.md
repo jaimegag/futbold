@@ -25,7 +25,7 @@ status: issues_found
 
 ## Summary
 
-Reviewed the phase diff (`f8a5c4a3^..HEAD`) for `scripts/bootstrap-gcp.sh` (one flag plus a
+Reviewed the phase diff (`5a59519e^..HEAD`) for `scripts/bootstrap-gcp.sh` (one flag plus a
 three-line comment in §7) and `docs/CLOUD-RUN-SETUP.md` (A-2 table row, the verify block, the
 edited "edition not supported" troubleshooting row, and the new `enabled: false` row). I checked
 the result against the locked decisions D-01..D-09 and did not flag anything they make deliberate,

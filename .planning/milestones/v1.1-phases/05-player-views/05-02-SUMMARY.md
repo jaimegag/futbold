@@ -80,9 +80,9 @@ completed: 2026-03-09
 
 Each task was committed atomically:
 
-1. **Task 1: V5 migration + entity + repository** - `421efa1` (feat)
-2. **Task 2: Interceptor + service + DTO** - `ee4e6bc` (feat)
-3. **Task 3: Controller + WebConfig + fill in tests** - `d9f6b62` (feat)
+1. **Task 1: V5 migration + entity + repository** - `f2154d7` (feat)
+2. **Task 2: Interceptor + service + DTO** - `36a010f` (feat)
+3. **Task 3: Controller + WebConfig + fill in tests** - `c2c96e7` (feat)
 
 ## Files Created/Modified
 - `backend/src/main/resources/db/migration/V5__unique_token_per_player.sql` - ALTER TABLE adds UNIQUE(player_id) constraint
@@ -112,7 +112,7 @@ Each task was committed atomically:
 - **Fix:** Created V5__unique_token_per_player.sql with identical SQL content
 - **Files modified:** backend/src/main/resources/db/migration/V5__unique_token_per_player.sql
 - **Verification:** mvn verify -DskipTests succeeds (Flyway migration would apply in order)
-- **Committed in:** 421efa1 (Task 1 commit)
+- **Committed in:** f2154d7 (Task 1 commit)
 
 ---
 

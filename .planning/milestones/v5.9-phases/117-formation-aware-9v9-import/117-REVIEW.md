@@ -26,7 +26,7 @@ status: issues_found
 
 ## Summary
 
-This review covers the 117-05 gap-closure diff since `df40be57`. It supersedes the prior
+This review covers the 117-05 gap-closure diff since `69aa15c1`. It supersedes the prior
 117-REVIEW.md, which is preserved in git history. The diff adds three things:
 
 - **D-117-14 check:** `CsvImportService.rejectColumnsOfTheOtherFormation` refuses a 9v9 confirm

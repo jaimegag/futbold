@@ -21,7 +21,7 @@ actuals:
   tokens: 1200
   tasks: 1
   commits: 1
-  plan_head_before: 56017f6f
+  plan_head_before: 83be6c2b
 
 # Tech tracking
 tech-stack:
@@ -107,7 +107,7 @@ coverage:
         ref: "Human-check 7 (revert the augmentation) — complete. Baseline re-verified against the database: 4 tournaments / 0 active, 12 players, #6 Dorian Wells the only inactive, #77 absent."
         status: pass
     human_judgment: true
-    rationale: "Out of the ORIGINAL executor's scope by operator instruction; subsequently performed by the orchestrator + operator pairing. All seven checks confirmed and the dev-database augmentation fully reverted. A production defect was found during this verification and fixed in 5c6ae5b8."
+    rationale: "Out of the ORIGINAL executor's scope by operator instruction; subsequently performed by the orchestrator + operator pairing. All seven checks confirmed and the dev-database augmentation fully reverted. A production defect was found during this verification and fixed in 03f457cf."
 
 # Metrics
 duration: ~11min
@@ -196,7 +196,7 @@ npm --prefix frontend run build   → exit 0, "✓ built in 1.97s", no "error TS
 ## Task Commits
 
 1. **Task 1: Amend CARD-21, CARD-22 and ROADMAP criteria 1 and 2 to the shipped order and
-   default** — `d0d936df` (docs)
+   default** — `f7f05e3f` (docs)
 
 **Plan metadata:** commit follows this SUMMARY.
 
@@ -310,7 +310,7 @@ checks for T-100-08; T-100-10 simply does not apply since no server was started)
 
 - FOUND: `.planning/REQUIREMENTS.md` contains `D-100-10` (footnote present)
 - FOUND: `.planning/ROADMAP.md` contains `D-100-10` (×3, criteria 1 and 2 plus goal reference count)
-- FOUND commit: `d0d936df` (`git log --oneline --all | grep d0d936df`)
+- FOUND commit: `f7f05e3f` (`git log --oneline --all | grep f7f05e3f`)
 - Re-ran all of Task 1's four automated verifies: all PASS (see Verification above)
 - Re-ran Task 3's three automated frontend-gate verifies: all PASS — lint exit 0, test 475/475
   passed, build exit 0 with no `error TS`
@@ -334,7 +334,7 @@ wiring (`columns.tsx` and the `columnVisibility` line were both cleared as innoc
 
 `composedSorting` was rebuilt as a brand-new array on every render and handed to `state.sorting`,
 while `onSortingChange` stripped the pinned key back out and the next render re-added it — so
-TanStack saw a different sorting-state identity every pass. Fixed in **`5c6ae5b8`** by storing the
+TanStack saw a different sorting-state identity every pass. Fixed in **`03f457cf`** by storing the
 composed sorting in state (stable reference) and normalizing through a functional updater.
 Operator confirmed all three actions respond after the fix.
 
@@ -343,7 +343,7 @@ Operator confirmed all three actions respond after the fix.
 1. **The suite was 475/475 green over a defect that made `/roster` unusable.** The existing row-
    action test wired every handler to a bare `vi.fn()`, so clicking one changed nothing and
    `PlayerTable` never re-rendered — the real `RosterPage` handlers call `setState`. That
-   re-render path had zero coverage. `5c6ae5b8` adds 3 regression tests for it.
+   re-render path had zero coverage. `03f457cf` adds 3 regression tests for it.
 2. **jsdom structurally cannot observe this class of defect** (no layout, no focus trap, no
    scroll-lock measurement). The regression tests guard the re-render path, NOT the symptom.
    Any future ROST-11 change needs real-browser verification.

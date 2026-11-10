@@ -127,7 +127,7 @@ coverage:
 
 ## Performance
 
-- **Duration:** ~28 min (a1f000b 00:12:38 → eebfb45 00:40:03; lower bound — task 1 investigation preceded its first commit)
+- **Duration:** ~28 min (05da540 00:12:38 → 41a7746 00:40:03; lower bound — task 1 investigation preceded its first commit)
 - **Started:** 2026-08-27T04:12:38Z (approx, first commit after 84-09 completion)
 - **Completed:** 2026-08-27T04:40:03Z
 - **Tasks:** 3
@@ -143,9 +143,9 @@ coverage:
 
 ## Task Commits
 
-1. **Task 1: Every pom rule becomes a parsed-document query** - `281ae90` (feat)
-2. **Task 2: Every workflow rule becomes a parsed-document query** - `2f51382` (feat)
-3. **Task 3: Make the D-08 rule self-enforcing, then sweep** - `eebfb45` (test)
+1. **Task 1: Every pom rule becomes a parsed-document query** - `14d386f` (feat)
+2. **Task 2: Every workflow rule becomes a parsed-document query** - `d0cdc10` (feat)
+3. **Task 3: Make the D-08 rule self-enforcing, then sweep** - `41a7746` (test)
 
 ## Files Created/Modified
 
@@ -154,7 +154,7 @@ coverage:
 
 ## Assertion-Count Accounting: 50 → 19 (why the drop is consolidation, not lost coverage)
 
-Traced against `git diff a1f000b..eebfb45 -- scripts/__tests__/failsafe-binding.test.sh` and a live run of the current suite (`Results: 19 passed, 0 failed`, all 19 lines PASS — orchestrator-verified figure confirmed independently in this session). Every one of the 50 pre-84-10 checks is accounted for below; **none are dropped.**
+Traced against `git diff 05da540..41a7746 -- scripts/__tests__/failsafe-binding.test.sh` and a live run of the current suite (`Results: 19 passed, 0 failed`, all 19 lines PASS — orchestrator-verified figure confirmed independently in this session). Every one of the 50 pre-84-10 checks is accounted for below; **none are dropped.**
 
 **Unchanged 1:1 (13 of the 50 old checks → 13 of the 19 new assertions):**
 `[binding] backend/pom.xml exists`, `[binding] parser anchor`, the three `[its]` IT-enumeration checks (non-vacuity floor, `MatchControllerIT.java` named anchor, D-03 ledger label), all seven `[its] D-03 ledger fixture` checks, and `[test-backend] the classifier script ... exists on disk`.
@@ -228,9 +228,9 @@ None — no external service configuration required. `mikefarah yq v4` (establis
 
 - `[ -f scripts/__tests__/failsafe-binding.test.sh ]` — FOUND
 - `[ -f scripts/__tests__/README.md ]` — FOUND
-- `git log --oneline --all | grep -q 281ae90` — FOUND
-- `git log --oneline --all | grep -q 2f51382` — FOUND
-- `git log --oneline --all | grep -q eebfb45` — FOUND
+- `git log --oneline --all | grep -q 14d386f` — FOUND
+- `git log --oneline --all | grep -q d0cdc10` — FOUND
+- `git log --oneline --all | grep -q 41a7746` — FOUND
 - Live run in this session: `bash scripts/__tests__/failsafe-binding.test.sh` → `Results: 19 passed, 0 failed`, all 19 lines PASS (matches README's "19 assertions.")
 - `grep -n "extract_test_backend_job\|extract_named_step\|extract_build_plugins\|extract_failsafe_block\|strip_xml_comments" scripts/__tests__/failsafe-binding.test.sh` — 3 hits, all inside explanatory comments describing the deletion, zero call sites.
 - `grep -n "Phase 84" .planning/ROADMAP.md` — still `[ ]` (unchanged, as required).

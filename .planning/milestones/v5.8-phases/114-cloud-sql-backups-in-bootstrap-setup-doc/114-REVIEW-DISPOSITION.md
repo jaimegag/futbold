@@ -20,8 +20,8 @@ recorded: 2026-10-04T13:09:27.083Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | fixed | 624ed061 |
-| IN-01 | info | fixed | 624ed061 |
+| WR-01 | warning | fixed | 37ad4e4f |
+| IN-01 | info | fixed | 37ad4e4f |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

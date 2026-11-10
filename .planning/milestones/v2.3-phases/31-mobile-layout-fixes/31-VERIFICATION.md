@@ -93,11 +93,11 @@ Note: REQUIREMENTS.md checkboxes for MOB-05 through MOB-08 still show `[ ]` — 
 
 The PLAN's Task 1 specified `<SelectTrigger className="w-full md:w-48">` and `<SelectTrigger className="w-full md:w-64">`. During human UAT (Task 2, checks 8 and 9), the selectors were not full-width on mobile because Radix Select's root renders inline — the trigger had no block-level container to fill. The fix moved the responsive width to the existing `div.mb-4` wrapper (making it `div.mb-4.w-full.md:w-48` / `div.mb-4.w-full.md:w-64`) and set both SelectTriggers to unconditional `w-full`. User confirmed visually approved after fix. This is a compliant deviation: the goal (full-width selectors on mobile) is achieved; the implementation approach differed from the initial plan class placement.
 
-SUMMARY documents commit hashes `c9b3c9c` and `d8dfc7d`. The actual git history shows commits `06c63ea` (feat: apply mobile responsive CSS fixes) and `cb06b17` (fix: fix Season/Tournament selectors not full-width on mobile) — the hashes differ because the code was cherry-picked from a worktree branch onto the main branch. The code changes are confirmed present in the current codebase.
+SUMMARY documents commit hashes `c9b3c9c` and `d8dfc7d`. The actual git history shows commits `0cd51c0` (feat: apply mobile responsive CSS fixes) and `524c812` (fix: fix Season/Tournament selectors not full-width on mobile) — the hashes differ because the code was cherry-picked from a worktree branch onto the main branch. The code changes are confirmed present in the current codebase.
 
 ### Human Verification Required
 
-SUMMARY records that the user ran through all 21 UAT checks from Task 2, initially approved 19/21, then confirmed fix for checks 8 and 9 (selector width) after `cb06b17`. Per the prompt context, human UAT is complete. The items below are listed per protocol as they cannot be verified programmatically:
+SUMMARY records that the user ran through all 21 UAT checks from Task 2, initially approved 19/21, then confirmed fix for checks 8 and 9 (selector width) after `524c812`. Per the prompt context, human UAT is complete. The items below are listed per protocol as they cannot be verified programmatically:
 
 #### 1. Roster player table horizontal scroll (mobile)
 
@@ -115,7 +115,7 @@ SUMMARY records that the user ran through all 21 UAT checks from Task 2, initial
 
 **Test:** Open `/stats` at 375px. Switch to By Season tab, inspect Season selector width. Switch to By Tournament tab, inspect Tournament selector width.
 **Expected:** Both selectors span full container width (no fixed 192px or 256px visible on phone).
-**Why human:** Radix Select inline rendering quirk — static code shows correct wrapper pattern but visual confirmation required. SUMMARY records user confirmed approved after cb06b17 fix.
+**Why human:** Radix Select inline rendering quirk — static code shows correct wrapper pattern but visual confirmation required. SUMMARY records user confirmed approved after 524c812 fix.
 
 #### 4. Desktop regression check (all four pages at 1280px)
 

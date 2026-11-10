@@ -138,8 +138,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Rewrite TopPerformersTable as a stat-card row with ties stacked as rows and a rendered empty state** - `d064a48` (feat)
-2. **Task 2: Rewrite TopPerformersTable.test.tsx for tie stacking, the empty state, and the D-12 negative structural assertion** - `e8bc937` (test)
+1. **Task 1: Rewrite TopPerformersTable as a stat-card row with ties stacked as rows and a rendered empty state** - `1d2ee28` (feat)
+2. **Task 2: Rewrite TopPerformersTable.test.tsx for tie stacking, the empty state, and the D-12 negative structural assertion** - `b024968` (test)
 
 ## Files Created/Modified
 
@@ -163,7 +163,7 @@ Each task was committed atomically:
 - **Fix:** Introduced a separate `GoalLeader` player (goals: 10) so the three assist-tied players (`P1`/`P2`/`P3`, goals: 2/2/1) do not also lead goals, eliminating the name collision.
 - **Files modified:** `frontend/src/features/stats/TopPerformersTable.test.tsx`
 - **Verification:** `npm run test -- --no-file-parallelism src/features/stats/TopPerformersTable.test.tsx` — 8/8 passed after the fix.
-- **Committed in:** `e8bc937` (Task 2 commit)
+- **Committed in:** `b024968` (Task 2 commit)
 
 **2. [Rule 1 - Bug] Acceptance-criteria literal missing from the test file**
 - **Found during:** Task 2 (acceptance-criteria verification gate)
@@ -171,7 +171,7 @@ Each task was committed atomically:
 - **Fix:** Replaced the constant-based assertion with the literal string directly in the test (`screen.getByText('No goals or assists recorded yet.')`), dropping the now-unused import.
 - **Files modified:** `frontend/src/features/stats/TopPerformersTable.test.tsx`
 - **Verification:** `grep -c` now returns 1; full test/lint/build gate re-run green.
-- **Committed in:** `e8bc937` (Task 2 commit)
+- **Committed in:** `b024968` (Task 2 commit)
 
 ---
 
@@ -202,6 +202,6 @@ None - no external service configuration required.
 - FOUND: frontend/src/components/ui/brand-table.tsx
 - FOUND: frontend/src/features/stats/TopPerformersTable.tsx
 - FOUND: frontend/src/features/stats/TopPerformersTable.test.tsx
-- FOUND commit d064a48 (git log --oneline --all)
-- FOUND commit e8bc937 (git log --oneline --all)
+- FOUND commit 1d2ee28 (git log --oneline --all)
+- FOUND commit b024968 (git log --oneline --all)
 - Re-ran plan-level `<verification>`: `grep -rn '8b1c1c\|fdecec' frontend/src/features/stats/` prints nothing; `grep -c "join(', ')" TopPerformersTable.tsx` prints 0; lint clean; test 36 files/332 tests passed; build green (2,375 modules, no `error TS`); `git diff` of `brand-table.tsx` across the two commits shows only added lines.

@@ -21,9 +21,9 @@ score: 7/7 must-haves verified
 | 1  | Frontend API calls use VITE_API_URL prefix so they work in both Vite dev proxy and Docker separate-ports  | VERIFIED   | `frontend/src/api/config.ts` exports `API_BASE = import.meta.env.VITE_API_URL ?? ''`; all 7 API files import and use it |
 | 2  | Frontend fetch calls include credentials so JSESSIONID cookie is sent cross-origin in Docker              | VERIFIED   | 50 occurrences of `credentials: 'include'` across all 7 API files                    |
 | 3  | Backend CORS allows http://localhost origin with credentials for Docker local dev                         | VERIFIED   | `SecurityConfig.java` has `.cors()` with `setAllowedOrigins(["http://localhost","http://localhost:80"])` and `setAllowCredentials(true)` |
-| 4  | Backend Docker image builds successfully and runs a Spring Boot app that responds on port 8080            | VERIFIED   | `backend/Dockerfile` — multi-stage Maven build to `eclipse-temurin:21-jre-alpine`; commit `903aa98` |
-| 5  | Frontend Docker image builds successfully and serves the React app via Nginx on port 80                  | VERIFIED   | `frontend/Dockerfile` — multi-stage Node build with VITE_* ARGs to `nginx:alpine`; commit `1e7ff83` |
-| 6  | docker compose up brings up postgres, backend, and frontend together                                     | VERIFIED   | `docker-compose.yml` defines all 3 services; `docker compose config --quiet` exits 0; commit `412994c` |
+| 4  | Backend Docker image builds successfully and runs a Spring Boot app that responds on port 8080            | VERIFIED   | `backend/Dockerfile` — multi-stage Maven build to `eclipse-temurin:21-jre-alpine`; commit `1f1f9b3` |
+| 5  | Frontend Docker image builds successfully and serves the React app via Nginx on port 80                  | VERIFIED   | `frontend/Dockerfile` — multi-stage Node build with VITE_* ARGs to `nginx:alpine`; commit `0c2e779` |
+| 6  | docker compose up brings up postgres, backend, and frontend together                                     | VERIFIED   | `docker-compose.yml` defines all 3 services; `docker compose config --quiet` exits 0; commit `22e31bf` |
 | 7  | Manager can open http://localhost, log in, and use the app end-to-end                                     | HUMAN      | Human checkpoint was included in plan 02 Task 4; SUMMARY confirms user approved ("approved" received, team name confirmed in JS bundle) |
 
 **Score:** 6/7 automated + 1 human-confirmed = 7/7 truths verified
@@ -72,14 +72,14 @@ Not applicable — this phase produces infrastructure artifacts (Dockerfiles, ng
 | No hardcoded inline `/api/` in playerView | `grep "'/api/" frontend/src/api/playerView.ts`          | 0 matches | PASS  |
 | All 7 API files import API_BASE     | count of files with `import { API_BASE }`                       | 7 files  | PASS    |
 | credentials:include on all fetches  | count of occurrences across API files                           | 50 occurrences across 7 files | PASS |
-| All 6 commits from summaries exist  | `git log --oneline fdd5dbd 4643c1a 903aa98 1e7ff83 412994c ac41036` | All 6 found | PASS |
+| All 6 commits from summaries exist  | `git log --oneline c081aa3 5a1518c 1f1f9b3 0c2e779 22e31bf 9619bf7` | All 6 found | PASS |
 
 ### Requirements Coverage
 
 | Requirement | Source Plan | Description                                                        | Status    | Evidence                                                                       |
 |-------------|-------------|--------------------------------------------------------------------|-----------|--------------------------------------------------------------------------------|
-| CONT-01     | 21-01, 21-02 | Backend can be built and run as a Docker container (multi-stage Dockerfile: Maven build → minimal JRE image) | SATISFIED | `backend/Dockerfile` exists with 2-stage Maven → `eclipse-temurin:21-jre-alpine` build; commit `903aa98` |
-| CONT-02     | 21-02       | Frontend can be built and served as a Docker container (multi-stage Dockerfile: Node build → Nginx static serving) | SATISFIED | `frontend/Dockerfile` exists with 2-stage Node → `nginx:alpine` build; commit `1e7ff83` |
+| CONT-01     | 21-01, 21-02 | Backend can be built and run as a Docker container (multi-stage Dockerfile: Maven build → minimal JRE image) | SATISFIED | `backend/Dockerfile` exists with 2-stage Maven → `eclipse-temurin:21-jre-alpine` build; commit `1f1f9b3` |
+| CONT-02     | 21-02       | Frontend can be built and served as a Docker container (multi-stage Dockerfile: Node build → Nginx static serving) | SATISFIED | `frontend/Dockerfile` exists with 2-stage Node → `nginx:alpine` build; commit `0c2e779` |
 | CONT-03     | 21-01, 21-02 | Both services can be run together locally via docker-compose for end-to-end verification | SATISFIED | `docker-compose.yml` defines postgres + backend + frontend; passes `docker compose config --quiet`; human checkpoint confirmed end-to-end login |
 
 **Orphaned requirements check:** REQUIREMENTS.md maps CONT-01, CONT-02, CONT-03 to Phase 21. All three are claimed in plan frontmatter. No orphaned requirements.
@@ -93,7 +93,7 @@ Not applicable — this phase produces infrastructure artifacts (Dockerfiles, ng
 
 No TODO/FIXME/placeholder comments found in phase artifacts. No stub patterns found. No hardcoded empty arrays or return null in infrastructure files.
 
-**Notable:** The SUMMARY documents a deviation fix (VITE_TEAM_NAME/VITE_TEAM_LOGO_URL build args missing initially). The fix was applied in commit `ac41036` and is verified present in `frontend/Dockerfile` (lines 7-11).
+**Notable:** The SUMMARY documents a deviation fix (VITE_TEAM_NAME/VITE_TEAM_LOGO_URL build args missing initially). The fix was applied in commit `9619bf7` and is verified present in `frontend/Dockerfile` (lines 7-11).
 
 ### Human Verification Required
 

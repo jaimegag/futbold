@@ -15,8 +15,8 @@ actuals:
   tokens: 4036
   tasks: 2
   commits: 2
-plan_head_before: c8cc52b41192beb67d56555f5f699f7e3be89440
-plan_head_after: e192ed97222f532e779ed94c1a98d90e6320be63
+plan_head_before: 75c490742de46757987c724472e5a6db558d2b07
+plan_head_after: f8cc4d6634278a6a2877e8ea4dd3affeee834011
 
 tech-stack:
   added: []
@@ -87,7 +87,7 @@ coverage:
         ref: "frontend/src/features/player-detail/PlayerPitchView.test.tsx (C1-C11, 11 tests)"
         status: pass
       - kind: other
-        ref: "git diff 29eb2c96 -- PlayerPitchView.test.tsx touches comment lines only, no line containing expect("
+        ref: "git diff 22401a68 -- PlayerPitchView.test.tsx touches comment lines only, no line containing expect("
         status: pass
     human_judgment: false
   - id: D5
@@ -95,7 +95,7 @@ coverage:
       pre-plan base, and the 98-03 floor tests stay green unchanged"
     verification:
       - kind: other
-        ref: "diff of the git show 29eb2c96 region (PHONE_PITCH_SIZING through PitchView) against the current file — empty output"
+        ref: "diff of the git show 22401a68 region (PHONE_PITCH_SIZING through PitchView) against the current file — empty output"
         status: pass
       - kind: unit
         ref: "frontend/src/features/stats/PositionBreakdownTable.test.tsx#'phone pitch sizing floor (STAT-17 gap closure)' (5 tests)"
@@ -172,7 +172,7 @@ status: complete
 Each task was committed atomically:
 
 1. **Task 1: Re-pin the /stats tests red-first, then give PositionPitchCard one cqw sizing and
-   delete the viewport gate, the sizing prop and the desktop px formula** - `e192ed97` (feat)
+   delete the viewport gate, the sizing prop and the desktop px formula** - `f8cc4d66` (feat)
 2. **Task 2: Run the full frontend gate, check scope, record IN-01 as dissolved, annotate the
    local sketch-findings sizing note, and queue the VIEW-18 browser checks for end-of-phase
    UAT** - no separate commit (verification-only; its one file change,
@@ -199,7 +199,7 @@ Each task was committed atomically:
 
 ## Red-First Evidence (D-09)
 
-Against the unchanged base (commit `29eb2c9657f4e55faaa8c9165ad6efbdd5900639`), running
+Against the unchanged base (commit `22401a68ce00c3d4baa46024ed067ad0ee22865c`), running
 `npm --prefix frontend run test -- src/features/stats/PositionBreakdownTable.test.tsx` gave:
 
 ```
@@ -270,7 +270,7 @@ must be confirmed by hand (CLAUDE.md: "Phase completion is NOT automatic"), and 
 - `[ -f frontend/src/features/player-detail/PlayerPitchView.tsx ]` — FOUND
 - `[ -f frontend/src/features/player-detail/PlayerPitchView.test.tsx ]` — FOUND
 - `[ -f .planning/phases/110-player-page-responsive-layout/110-REVIEW-DISPOSITION.md ]` — FOUND
-- `git log --oneline --all --grep="110-03"` — FOUND (`e192ed97`)
+- `git log --oneline --all --grep="110-03"` — FOUND (`f8cc4d66`)
 - Re-ran all acceptance criteria for both tasks — all PASS (see verify commands above and in the
   transcript: negative grep, sizing= grep, region diff, comment-only diff, IN-01 count, scope
   diff)

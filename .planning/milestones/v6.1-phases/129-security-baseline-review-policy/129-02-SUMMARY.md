@@ -13,8 +13,8 @@ provides:
   - "SEC-01 requirement text names fix (with carrier), not-affected with reason, and no-fix-upstream (D-02)"
 affects: [129-03, 130, 131, 132]
 
-plan_head_before: 592377de52c91eefd476ff0c2465674ea8cb3a77
-plan_head_after: 6e24b08ad6afe9da8f891e7b2147caa1484753da
+plan_head_before: cefa9dfad1d3d801e860a3d9d51c44281d4fc334
+plan_head_after: 370c691ed4efbc5f853db43abc9efb091378f5d6
 
 actuals:
   tokens: 17900   # chars/4 over the authored record (129-SCAN-BASELINE.md); the two trivy JSON files are generated tool output and excluded
@@ -118,14 +118,14 @@ status: complete
 
 ## VALUE-GATE lines printed before each commit
 
-- Task 1 commit `ef261f60`: `VALUE-GATE: clean (13 values checked)`
-- Task 2 commit `6e24b08a`: `VALUE-GATE: clean (13 values checked)`
+- Task 1 commit `f895fd8f`: `VALUE-GATE: clean (13 values checked)`
+- Task 2 commit `370c691e`: `VALUE-GATE: clean (13 values checked)`
 - SUMMARY commit: run immediately before it (line recorded in the completion message).
 
 ## Task Commits
 
-1. **Task 1 (tracer): backend-deps end to end** - `ef261f60` (docs)
-2. **Task 2: frontend-lockfile** - `6e24b08a` (docs)
+1. **Task 1 (tracer): backend-deps end to end** - `f895fd8f` (docs)
+2. **Task 2: frontend-lockfile** - `370c691e` (docs)
 
 Tracer gate: the `<verify>` is automated-only and re-ran green before expansion (`RECORD-CHECK backend-deps: PASS`, `WORKLIST DEP-01/02: PASS`, `HEADER-SCANNER-REQ-OK`), so Task 2 proceeded.
 
@@ -165,4 +165,4 @@ Ready for Plan 03: it adds the backend-image and frontend-image targets, records
 ## Self-Check: PASSED
 
 - FOUND: 129-SCAN-BASELINE.md, 129-trivy-backend-deps.json, 129-trivy-frontend-lockfile.json (all in the phase directory)
-- FOUND: commits `ef261f60` and `6e24b08a` (ancestors of HEAD)
+- FOUND: commits `f895fd8f` and `370c691e` (ancestors of HEAD)

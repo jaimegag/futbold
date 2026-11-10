@@ -231,8 +231,8 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
   the flag in the manual `create` fallback and a `patch` row (OPS-19, DOC-24)
 - A third `tsc -b` reference, `frontend/tsconfig.test.json`, type-checks all 46 frontend test files.
   The 17 latent errors in 7 files were fixed with intent-matching fixtures (TEST-24, TEST-25)
-- CI's `Type-check` step proven green on a cold runner, first at `9c6834bb` and again over the final
-  tree at `3a9b428d` (run 37257715183) (TEST-26)
+- CI's `Type-check` step proven green on a cold runner, first at `a5c3d33a` and again over the final
+  tree at `79929403` (run 37257715183) (TEST-26)
 
 ### What Worked
 - **Widening an existing gate instead of adding one.** The test-file check rides the `tsc -b` step
@@ -1106,12 +1106,12 @@ Position vocabulary expanded to 14 codes and centralized to one source per side 
 
 ### What Worked
 - The regression framing paid off: Phase 56 was scoped precisely as a v3.2 fallout (the global 401 redirect bounced token card filters), and reusing the manager services via thin token-auth entry points avoided a duplicated codepath — the explicit "no parallel token codepath" Out-of-Scope line held.
-- The milestone audit caught the one real gap the phase gates couldn't: A11Y-01 named "stats" tables but Phase 58 deliberately scoped only Match/Tournament/Player (CONTEXT.md D-05), so every phase passed its own verification while the milestone requirement was only partially met. The gap was closed inline (e05ebd8, AggregateStatsTable) before archive.
+- The milestone audit caught the one real gap the phase gates couldn't: A11Y-01 named "stats" tables but Phase 58 deliberately scoped only Match/Tournament/Player (CONTEXT.md D-05), so every phase passed its own verification while the milestone requirement was only partially met. The gap was closed inline (e8cdb73, AggregateStatsTable) before archive.
 
 ### What Was Inefficient
 - The sandbox blocked the Phase 56-01 executor's persistence steps; the orchestrator had to part-recover the plan inline (a recurring GSD-executor-permissions friction on this box, per CLAUDE.md).
 - `milestone.complete` again extracted poor/empty accomplishments ("MatchTable.tsx:") from SUMMARY one-liners — the MILESTONES.md entry was filled in manually (same failure noted in the v3.1 retrospective; the one-liner parse is still unreliable).
-- Two Phase 58 UAT scenarios were untestable via the manual UI (a dateless match isn't creatable — Date is a mandatory form field; nulls arrive only via CSV/external import), leaving them `blocked` and relying on automated coverage. The related CSV null-date crash surfaced during UAT and was fixed (e106692: descriptive 400 instead of a 500).
+- Two Phase 58 UAT scenarios were untestable via the manual UI (a dateless match isn't creatable — Date is a mandatory form field; nulls arrive only via CSV/external import), leaving them `blocked` and relying on automated coverage. The related CSV null-date crash surfaced during UAT and was fixed (f59ec17: descriptive 400 instead of a 500).
 
 ### Patterns Established
 - `SortableHeader` (button-in-th + `aria-sort`) is now the app-wide sortable-header contract; raw-`<table>` tables (AggregateStatsTable) mirror it inline rather than refactoring structure.
@@ -1276,7 +1276,7 @@ Position vocabulary expanded to 14 codes and centralized to one source per side 
 - **Mockup-first gate (Phase 40).** Building a throwaway HTML mockup before touching React locked all CSS values before a single component line was written. Phase 41 porting was mechanical — no design decisions made during implementation, no iteration. The HTML mockup was also a useful reference during code review to verify values matched.
 - **7-day milestone pace.** 3 phases, 6 plans, 61 files, 65 commits in 7 days. Documentation + a focused UI redesign is a naturally scoped milestone — concrete deliverables, clear done state.
 - **Phase 39-02 root README option A bug caught.** The `cp` command was missing the `frontend/` prefix. Phase 39 verification caught it. Verification prevents docs from shipping with broken onboarding steps.
-- **VITE_CARD_TEMPLATE_URL end-to-end wiring commit (6f17997).** Phase 41 added the var to all 7 downstream config files in a single commit. Clean artifact — one commit, all config surfaces updated.
+- **VITE_CARD_TEMPLATE_URL end-to-end wiring commit (95e2ca5).** Phase 41 added the var to all 7 downstream config files in a single commit. Clean artifact — one commit, all config surfaces updated.
 
 ### What Was Inefficient
 
@@ -2036,7 +2036,7 @@ overclaim into a real asymmetry between `milestone.cjs` (two accepted values) an
 - **Phase 100 closed without its coverage artifacts and nobody noticed for two days.** No
   `SECURITY.md` (a 10-threat register with two `high` entries, authored at plan time and never
   verified), no `VALIDATION.md`, and a `VERIFICATION.md` measured against a tree that commit
-  `0b404a4b` had already replaced. Three separate gaps on the one phase that shipped frontend code.
+  `cf2c6623` had already replaced. Three separate gaps on the one phase that shipped frontend code.
 - **STATE.md actively pointed the wrong way.** It listed "TWO OPEN ITEMS before
   `/gsd-complete-milestone`" and **both were about Phase 101**. A reader checking STATE.md before
   the close — the intended use — would have concluded everything else was clean.

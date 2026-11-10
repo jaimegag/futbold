@@ -31,15 +31,15 @@ register lists only realistic failure modes, as authored in the three plans.
 
 | Threat ID | Category | Component | Severity | Disposition | Mitigation | Status |
 |-----------|----------|-----------|----------|-------------|------------|--------|
-| T-124-01 | Information disclosure | player-view API (token links) | medium | mitigate | `PlayerViewDto.PlayerInfo(id, name, jerseyNumber, photoUrl)` unchanged, `git diff 049f240a HEAD -- backend/.../playerview` empty; `PlayerViewControllerIT.getStats_validToken_returns200WithAggregates` asserts no `lastAppeared`/`joinedSeason` key (commit `f254eb66`) | closed |
+| T-124-01 | Information disclosure | player-view API (token links) | medium | mitigate | `PlayerViewDto.PlayerInfo(id, name, jerseyNumber, photoUrl)` unchanged, `git diff 6bcfea3f HEAD -- backend/.../playerview` empty; `PlayerViewControllerIT.getStats_validToken_returns200WithAggregates` asserts no `lastAppeared`/`joinedSeason` key (commit `b3a9e6f5`) | closed |
 | T-124-02 | Tampering (data integrity) | lastAppeared / joinedSeason semantics | low | mitigate | `PlayerControllerIT` fixture covers squad-only, 0-minute, SCHEDULED, null-season and never-played players on raw JSON (13/13 green) | closed |
 | T-124-03 | Denial of service | GET /api/players query count | low | mitigate | `PlayerService.loadActivity` calls `findLastAppearedDates` and `findJoinedSeasons` once per request (`PlayerService.java:130,134`), mapped by id | closed |
 | T-124-04 | Denial of service | Last appeared cell, mobile line | low | mitigate | Null/undefined takes the dash branch before `parseISO` (`columns.tsx:85-106`, `PlayerTable.tsx:167-171`); R1 renders a null value | closed |
 | T-124-05 | Tampering (integrity) | roster sort grouping | low | mitigate | Pinned `ACTIVE_GROUP_SORT` unchanged; S1–S4 assert deactivated rows below active in both renderers | closed |
-| T-124-06 | Tampering (accidental data loss) | Delete and Deactivate pills | medium | mitigate | `RosterPage.tsx`/`usePlayerMutations.ts` unchanged since `049f240a`; `confirm(` at `RosterPage.tsx:66,76`; RosterPage.test.tsx "destructive actions stay confirm()-guarded" (red-checked, commit `f254eb66`); UAT test 5 passed | closed |
+| T-124-06 | Tampering (accidental data loss) | Delete and Deactivate pills | medium | mitigate | `RosterPage.tsx`/`usePlayerMutations.ts` unchanged since `6bcfea3f`; `confirm(` at `RosterPage.tsx:66,76`; RosterPage.test.tsx "destructive actions stay confirm()-guarded" (red-checked, commit `b3a9e6f5`); UAT test 5 passed | closed |
 | T-124-07 | Elevation of privilege (UI reachability) | deactivated player's name | low | mitigate | Rendered as a `<span>` with no link role or tabindex; N1 asserts the negative in both renderers; UAT test 4 passed | closed |
 | T-124-08 | Denial of service (broken build) | deleted badge file, removed badge prop | low | mitigate | `git grep ActualRoleBadge -- frontend/src` empty; `npm run build` (tsc -b) green | closed |
-| T-124-SC | Tampering | package installs | low | accept | No package added: `package.json`, `package-lock.json`, `pom.xml` unchanged since `049f240a` | closed |
+| T-124-SC | Tampering | package installs | low | accept | No package added: `package.json`, `package-lock.json`, `pom.xml` unchanged since `6bcfea3f` | closed |
 
 *Status: open · closed · open — below high threshold (non-blocking)*
 *Severity: critical > high > medium > low — only open threats at or above workflow.security_block_on count toward threats_open*

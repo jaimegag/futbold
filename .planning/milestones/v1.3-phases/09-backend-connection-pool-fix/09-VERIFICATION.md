@@ -58,7 +58,7 @@ Additional criteria:
 
 | Commit     | Message                                           | Files Changed                                     | Status     |
 | ---------- | ------------------------------------------------- | ------------------------------------------------- | ---------- |
-| `d993a00`  | chore(09-01): add explicit HikariCP pool config   | `backend/src/main/resources/application.yml` (+9) | ✓ EXISTS   |
+| `4c6ff18`  | chore(09-01): add explicit HikariCP pool config   | `backend/src/main/resources/application.yml` (+9) | ✓ EXISTS   |
 
 ### Requirements Coverage
 

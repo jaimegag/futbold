@@ -66,8 +66,8 @@ completed: 2026-03-16
 
 Each task was committed atomically:
 
-1. **Task 1: Narrow round types in match.ts** - `e02a114` (feat)
-2. **Task 2: Replace round Input with conditional CUP Select in MatchForm.tsx** - `9b29688` (feat)
+1. **Task 1: Narrow round types in match.ts** - `870b9c6` (feat)
+2. **Task 2: Replace round Input with conditional CUP Select in MatchForm.tsx** - `80ca951` (feat)
 3. **Task 3: Verify round dropdown UX in the browser** - checkpoint (human-approved)
 
 ## Files Created/Modified

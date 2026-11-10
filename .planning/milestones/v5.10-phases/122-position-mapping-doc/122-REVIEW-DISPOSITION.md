@@ -40,15 +40,15 @@ recorded: 2026-10-16T00:00:00.000Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | fixed | 200dadc6 — wording fix (CLAUDE.md rule 2, cheap prose fix) |
-| WR-02 | warning | fixed | 200dadc6 |
-| WR-03 | warning | fixed | 200dadc6 |
-| IN-01 | info | fixed | 200dadc6 |
-| IN-02 | info | fixed | 200dadc6 |
-| IN-03 | info | fixed | 200dadc6 |
-| IN-04 | info | fixed | 200dadc6 |
+| WR-01 | warning | fixed | aadebd7a — wording fix (CLAUDE.md rule 2, cheap prose fix) |
+| WR-02 | warning | fixed | aadebd7a |
+| WR-03 | warning | fixed | aadebd7a |
+| IN-01 | info | fixed | aadebd7a |
+| IN-02 | info | fixed | aadebd7a |
+| IN-03 | info | fixed | aadebd7a |
+| IN-04 | info | fixed | aadebd7a |
 
-All seven were fixed by the orchestrator in one commit, and no table row changed. Afterwards, all six of the plan's `<automated>` checks were re-run green against `200dadc6`: TRACER_ROWS_OK, TABLES_OK, MESSAGES_OK, CONTENT_OK, SCOPE_OK, and DOCLINKS_OK in a clean worktree.
+All seven were fixed by the orchestrator in one commit, and no table row changed. Afterwards, all six of the plan's `<automated>` checks were re-run green against `aadebd7a`: TRACER_ROWS_OK, TABLES_OK, MESSAGES_OK, CONTENT_OK, SCOPE_OK, and DOCLINKS_OK in a clean worktree.
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

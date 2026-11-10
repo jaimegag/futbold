@@ -14,7 +14,7 @@ resolved:
   critical: 1
   warning: 2
   info: 1
-fix_commit: e7f62ef
+fix_commit: 9742f75
   total: 5
 status: resolved
 ---
@@ -26,7 +26,7 @@ status: resolved
 **Files Reviewed:** 2
 **Status:** issues_found
 
-## Resolution (2026-07-25, commit `e7f62ef`)
+## Resolution (2026-07-25, commit `9742f75`)
 
 All Critical and Warning findings are fixed in `scripts/seed-demo.sh`; the orchestrator
 independently reproduced CR-01 before fixing it, and found one further bypass the review

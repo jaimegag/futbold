@@ -36,7 +36,7 @@ status: issues_found
 
 ## Summary
 
-I reviewed the diff from `015634a5^` to HEAD across all 15 files. The core mechanics hold up when
+I reviewed the diff from `7b171d88^` to HEAD across all 15 files. The core mechanics hold up when
 traced:
 
 - **`PositionLabelTranslator.translate`** matches the D-116-02 table cell for cell. It is

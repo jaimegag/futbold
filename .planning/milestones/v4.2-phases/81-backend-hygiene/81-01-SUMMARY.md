@@ -198,8 +198,8 @@ byte-clean, and `mvn --batch-mode test -Dtest=NoDeprecatedMockAnnotationsTest` r
 
 Each task was committed atomically:
 
-1. **Task 1: Migrate ViewerAuthorizationTest to `@MockitoBean` via the D-01 ladder** - `85b53b9` (feat)
-2. **Task 2: Add the exclusion-free source-tree scanner and teeth-prove it** - `f25e8fd` (test)
+1. **Task 1: Migrate ViewerAuthorizationTest to `@MockitoBean` via the D-01 ladder** - `de6409e` (feat)
+2. **Task 2: Add the exclusion-free source-tree scanner and teeth-prove it** - `4da4d54` (test)
 
 _Note: Task 2 carries `tdd="true"` but the deliverable is itself a test artifact (a repo-wide
 invariant scanner), not application code guarded by a test. There is no natural pre-write RED state —
@@ -262,5 +262,5 @@ None - no external service configuration required.
 - FOUND: backend/src/test/java/com/futbold/hygiene/NoDeprecatedMockAnnotationsTest.java
 - FOUND: backend/src/test/java/com/futbold/auth/ViewerAuthorizationTest.java
 - FOUND: .planning/phases/81-backend-hygiene/81-01-SUMMARY.md
-- FOUND commit: 85b53b9
-- FOUND commit: f25e8fd
+- FOUND commit: de6409e
+- FOUND commit: 4da4d54

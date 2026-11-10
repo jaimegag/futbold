@@ -1,7 +1,7 @@
 # Phase 77 — DB Import Guard Extraction — Security Audit
 
 **Audited:** 2026-08-02
-**Re-audited:** 2026-08-02 (targeted re-check of T-77-04 (77-02) only, against commit `ad12770`)
+**Re-audited:** 2026-08-02 (targeted re-check of T-77-04 (77-02) only, against commit `d5e6f8e`)
 **ASVS Level:** 1
 **Block on:** high
 **Register source:** `<threat_model>` blocks in 77-01/02/03/04-PLAN.md (25 entries, disambiguated per ID collisions below)
@@ -20,7 +20,7 @@ neither 77-VERIFICATION.md nor 77-REVIEW.md surfaced.
 77-01 vs 77-02. Disambiguated below as `T-77-04 (77-01)` / `T-77-04 (77-02)` and
 `T-77-05 (77-01)` / `T-77-05 (77-02)`.
 
-**Re-audit scope (2026-08-02):** commit `ad12770` renamed `assert_not_grep_re` to
+**Re-audit scope (2026-08-02):** commit `d5e6f8e` renamed `assert_not_grep_re` to
 `assert_not_grep_re_flat` and added a `tr '\n' ' '` flatten step before the `grep -qE`, closing
 the exact multi-line bypass Finding F-1 (below) demonstrated. Per instructions, this re-audit
 does not re-verify the other 24 already-closed entries; it (1) confirms F-1's specific
@@ -47,13 +47,13 @@ wrong database name.
 | T-77-03 | Spoofing | mitigate | CLOSED (superseded by stronger control) | Wave-1's tolerant `[PROV]` block was replaced in 77-03 by the suite sourcing `scripts/lib/confirm-target.sh` **directly** (`source "${SUBJECT_LIB}"`, line 43) — a strictly stronger guarantee than a provenance grep, since the assertions now bind to the real implementation, not a copy that merely contains the same literal. |
 | T-77-04 (77-01) | Denial of Service | mitigate | CLOSED | `run_confirm()` (line 166-169) and `run_confirm_eof()` (line 216-218) both wrap the guard call in a subshell `( confirm_target_db ... )` before capturing — `exit 1` inside cannot kill the outer suite. Suite ran end-to-end (77/0) confirming no early termination. |
 | T-77-05 (77-01) | Repudiation | accept | CLOSED | Declared as a one-wave interim risk pending 77-03's re-point. Verified 77-03 completed: `grep -c 'mirror_' scripts/__tests__/confirm-target.test.sh` = 0, `source "${SUBJECT_LIB}"` present once. The accepted risk period has actually ended — the suite now binds to real code, exceeding the original acceptance. |
-| T-77-SC | Tampering (supply chain) | accept | CLOSED | Verified no `package.json`/`requirements.txt`/`Cargo.toml` touched by this phase's commits (`cfe4603`, `a287332`, `ce2dce6`, `ff2eb24`, `3d4cb99`, `15a8f54`, `26d5633`, `596a72c`, `65266c6`, `e402d9d`, `0c70604`, `3bd686f`, `d4f2aee`, `d299c0d`) — all touch only `scripts/`, `.github/workflows/`, `docs/`, `.planning/todos/`. Claim holds. |
+| T-77-SC | Tampering (supply chain) | accept | CLOSED | Verified no `package.json`/`requirements.txt`/`Cargo.toml` touched by this phase's commits (`ba433d2`, `6330d4c`, `b3dfe06`, `7a1ed18`, `72231d0`, `a749ca3`, `b99a485`, `2101018`, `500f5f1`, `e49406f`, `a2f1654`, `31cb32a`, `5b7f9cc`, `6a02a8f`) — all touch only `scripts/`, `.github/workflows/`, `docs/`, `.planning/todos/`. Claim holds. |
 
 ### Plan 77-02 (the extraction — highest-severity plan)
 
 | Threat ID | Category | Disposition | Status | Evidence |
 |---|---|---|---|---|
-| T-77-04 (77-02) | **Elevation of Privilege — highest-severity threat in the phase** | accept (was `mitigate`; changed by operator 2026-08-02, see AR-01) | **CLOSED as accepted risk — F-1 fixed in `ad12770`; F-2 detection gap accepted with documented scope in AR-01** | Both importers still call `confirm_target_db "${...}"` as a bare statement (railway.sh:44, cloudsql.sh:67 — confirmed no `$(...)` wrapping in the shipped code). Commit `ad12770` renamed the checker to `assert_not_grep_re_flat` (confirm-target.test.sh:366-376) and flattens the file with `tr '\n' ' '` before `grep -qE` — **verified this closes the original F-1 reproduction**: `TARGET_DB=$(\n  confirm_target_db "${URL}"\n)` now matches the pattern (re-ran the exact F-1 repro against the fixed checker; also re-ran the real suite unmodified: 77/0). **However**, actively attacking the fixed pattern (per this re-audit's brief) found a second, independently working bypass: any non-whitespace token interposed between `$(` and `confirm_target_db` — e.g. a `#` comment on its own line inside the substitution — breaks the regex's `[[:space:]]*` adjacency requirement and evades `assert_not_grep_re_flat` even after flattening, **and**, when the substitution is followed by `&& true` (a well-known bash gotcha the test file's own EOF-case comments at confirm-target.test.sh:205-215 already document — errexit does not fire for a command that is the operand of a following `&&`/`\|\|`), this is not just a detection gap but an empirically confirmed fail-open: the reproduction below reaches the post-guard `TRUNCATE` line with the operator's typed name wrong and exit code 0. See Finding F-2. |
+| T-77-04 (77-02) | **Elevation of Privilege — highest-severity threat in the phase** | accept (was `mitigate`; changed by operator 2026-08-02, see AR-01) | **CLOSED as accepted risk — F-1 fixed in `d5e6f8e`; F-2 detection gap accepted with documented scope in AR-01** | Both importers still call `confirm_target_db "${...}"` as a bare statement (railway.sh:44, cloudsql.sh:67 — confirmed no `$(...)` wrapping in the shipped code). Commit `d5e6f8e` renamed the checker to `assert_not_grep_re_flat` (confirm-target.test.sh:366-376) and flattens the file with `tr '\n' ' '` before `grep -qE` — **verified this closes the original F-1 reproduction**: `TARGET_DB=$(\n  confirm_target_db "${URL}"\n)` now matches the pattern (re-ran the exact F-1 repro against the fixed checker; also re-ran the real suite unmodified: 77/0). **However**, actively attacking the fixed pattern (per this re-audit's brief) found a second, independently working bypass: any non-whitespace token interposed between `$(` and `confirm_target_db` — e.g. a `#` comment on its own line inside the substitution — breaks the regex's `[[:space:]]*` adjacency requirement and evades `assert_not_grep_re_flat` even after flattening, **and**, when the substitution is followed by `&& true` (a well-known bash gotcha the test file's own EOF-case comments at confirm-target.test.sh:205-215 already document — errexit does not fire for a command that is the operand of a following `&&`/`\|\|`), this is not just a detection gap but an empirically confirmed fail-open: the reproduction below reaches the post-guard `TRUNCATE` line with the operator's typed name wrong and exit code 0. See Finding F-2. |
 | T-77-05 (77-02) | Denial of Service / Tampering | mitigate | CLOSED | Both importers: `SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"` then `source "${SCRIPT_DIR}/lib/confirm-target.sh"` (railway.sh:6-7, cloudsql.sh:6-7), placed before any other logic, under `set -euo pipefail`. `[D-12]` block in the test suite (lines 430-457) proves a lone copy of each importer (no `lib/` sibling) aborts citing `confirm-target.sh` before reaching `DESTRUCTIVE WARNING` — verified present and asserted. |
 | T-77-06 | Information Disclosure | accept | CLOSED | Documented in `docs/DB-MIGRATION.md:146-149` ("sanitize_db_url has a related, separate gap... raw, unencoded `/`..."), pinned as `KNOWN LIMITATION` case 9 in the test suite (confirm-target.test.sh:86-94), tracked in `.planning/todos/pending/2026-08-02-importer-url-derivation-degenerate-shapes.md` item 4. See ASVS-L1 judgment below. |
 | T-77-07 | Information Disclosure | accept | CLOSED | Documented in `docs/DB-MIGRATION.md:139-144`, pinned as `KNOWN LIMITATION` derive-matrix cases 8/9/10 (confirm-target.test.sh:127-151), tracked in the same todo file, items 1-3. See ASVS-L1 judgment below. |
@@ -65,12 +65,12 @@ wrong database name.
 
 | Threat ID | Category | Disposition | Status | Evidence |
 |---|---|---|---|---|
-| T-77-10 | Tampering (future re-inlining) | mitigate | CLOSED, with a documented residual gap (WR-01, accepted) | `[D-09]` block: 5 negative assertions per importer (sed literals, read prompt, abort message, fail-open call shape) run in a loop over both `SUBJECT_RAILWAY` and `SUBJECT_CLOUDSQL` (confirm-target.test.sh:377-409) — confirmed this applies to **both** entry points, not just one. Teeth verified per 77-03-SUMMARY.md: temporary re-inline of the derive sed dropped the suite from 77/0 to 76/1. WR-01 (77-REVIEW.md) notes the sibling literal-string checks (sed/prompt/abort-message) would miss a reformatted-but-functionally-identical re-inline; deliberately not hardened, rationale in commit `d299c0d` ("an accidental re-inline is more likely to be literal copy-paste, which these would catch") — judged sound for this specific sub-class (copy-paste is the dominant re-inlining vector for literal text, unlike the call-shape check covered by F-1). |
+| T-77-10 | Tampering (future re-inlining) | mitigate | CLOSED, with a documented residual gap (WR-01, accepted) | `[D-09]` block: 5 negative assertions per importer (sed literals, read prompt, abort message, fail-open call shape) run in a loop over both `SUBJECT_RAILWAY` and `SUBJECT_CLOUDSQL` (confirm-target.test.sh:377-409) — confirmed this applies to **both** entry points, not just one. Teeth verified per 77-03-SUMMARY.md: temporary re-inline of the derive sed dropped the suite from 77/0 to 76/1. WR-01 (77-REVIEW.md) notes the sibling literal-string checks (sed/prompt/abort-message) would miss a reformatted-but-functionally-identical re-inline; deliberately not hardened, rationale in commit `6a02a8f` ("an accidental re-inline is more likely to be literal copy-paste, which these would catch") — judged sound for this specific sub-class (copy-paste is the dominant re-inlining vector for literal text, unlike the call-shape check covered by F-1). |
 | T-77-11 | Repudiation | mitigate | CLOSED | Confirmed directly: `grep -c 'bash scripts/__tests__/confirm-target.test.sh'` = 1 in `.github/workflows/ci-cloudrun.yml` (line 58) and `ci-railway.yml` (line 58), each preceding the integration-test step (line 60). `needs: [test-backend, test-frontend, test-scripts]` present in both (line 64). |
 | T-77-12 | Spoofing (quietly-adjusted expected values) | mitigate | CLOSED | 77-03-SUMMARY.md documents a Python quote-pair extraction proving all 30 `assert_eq` expected literals are byte-identical pre/post re-point. Corroborated: current suite (re-read in full) still carries every `KNOWN LIMITATION`/case value the wave-1 SUMMARY.md originally reported (9 sanitize + 10 derive + 7 typed-name cases, values unchanged on inspection). |
 | T-77-13 | Denial of Service (guard silently absent) | mitigate | CLOSED | `[D-12]` block (confirm-target.test.sh:430-457): lone-copy fail-loudly check for both importers, asserting non-zero exit, `confirm-target.sh` cited in output, and `DESTRUCTIVE WARNING` never reached. Present and structurally sound on read. |
 | T-77-14 | Information Disclosure (scratch files in repo) | mitigate | CLOSED | `mktemp -d` used exclusively (lines 273, 434-435), single consolidated `EXIT` trap cleans all three temp dirs (line 436). `git status --porcelain` (re-run during this audit) is empty — no stray scratch directories. |
-| T-77-SC | Tampering (supply chain) | accept | CLOSED | No package manifests touched by 77-03's commits (`26d5633`, `596a72c`, `65266c6`). |
+| T-77-SC | Tampering (supply chain) | accept | CLOSED | No package manifests touched by 77-03's commits (`b99a485`, `2101018`, `500f5f1`). |
 
 ### Plan 77-04 (the live manual run and its documentation)
 
@@ -88,7 +88,7 @@ wrong database name.
 ## Finding F-1 — FIXED (verified 2026-08-02): T-77-04 (77-02)'s "permanent CI assertion" had a demonstrated multi-line bypass
 
 **Severity:** High (matches the severity class of the already-fixed CR-01; same threat, same declared mitigation, one variant not covered)
-**Status:** CLOSED — fixed in commit `ad12770`, re-verified in this re-audit. See **Finding F-2** below for a *different*, newly discovered bypass of the same checker that remains open — F-1's closure does not close T-77-04 (77-02) itself.
+**Status:** CLOSED — fixed in commit `d5e6f8e`, re-verified in this re-audit. See **Finding F-2** below for a *different*, newly discovered bypass of the same checker that remains open — F-1's closure does not close T-77-04 (77-02) itself.
 **Affected threat:** T-77-04 (77-02), Elevation of Privilege, explicitly labeled "the phase's highest-severity threat" in the plan's own register.
 
 **Re-audit verification (2026-08-02):** re-ran the exact reproduction below — `assert_not_grep_re_flat`
@@ -101,7 +101,7 @@ own reported before/after (77/0 → 76/1 → 77/0 when the bypass is injected/re
 The original code review (77-REVIEW.md, CR-01) found the anti-fail-open assertion had **three**
 bypass variants: whitespace-after-paren (`$( confirm_target_db`), backtick substitution
 (`` `confirm_target_db` ``), and a multi-line command substitution. The fix landed in commit
-`d299c0d` addresses the first two via a regex:
+`6a02a8f` addresses the first two via a regex:
 
 ```
 '(\$\(|`)[[:space:]]*confirm_target_db'
@@ -139,7 +139,7 @@ assertion as making this "a permanent CI assertion" against reintroduction, and
 `docs/DB-MIGRATION.md:129-131` still asserts (accurately, as far as it goes, but incompletely)
 that the check "scans both importers for the fail-open call shape and fails the build if either
 ever adds it" — that guarantee does not hold for the multi-line form. Neither 77-REVIEW.md's
-close-out nor 77-VERIFICATION.md's "RESOLVED in commit d299c0d" note flagged that only 2 of the
+close-out nor 77-VERIFICATION.md's "RESOLVED in commit 6a02a8f" note flagged that only 2 of the
 3 originally-identified variants were closed.
 
 **Recommended fix:** flatten the file content before matching (e.g. `tr '\n' ' ' < "${file}"`
@@ -155,11 +155,11 @@ standalone statement, no trailing `&&`/`||`) under `set -euo pipefail`: bash's `
 fire on a bare `var=$(...)` assignment when the substitution's command exits non-zero, so this
 exact shape, if it had shipped, would still have aborted the script (verified: it does not reach
 any code after the assignment). The **detection gap** F-1 identified was real and correctly fixed
-by `ad12770`, but the specific fail-open *consequence* attributed to it was not reproducible in
+by `d5e6f8e`, but the specific fail-open *consequence* attributed to it was not reproducible in
 isolation — it requires an additional ingredient (the substitution being the operand of a
 following `&&`/`\|\|`, which suppresses errexit per POSIX/bash semantics) that F-1's own
 reproduction did not include. That additional ingredient is exactly what Finding F-2 (below)
-supplies, alongside a bypass shape that is not fixed by `ad12770`. This correction does not
+supplies, alongside a bypass shape that is not fixed by `d5e6f8e`. This correction does not
 reopen F-1 (the regex gap it identified is fixed); it re-attributes the "worked backwards from
 this finding" fail-open severity claim to F-2, where it is actually demonstrated end-to-end.
 
@@ -175,7 +175,7 @@ F-1 this variant is demonstrated to actually reach the post-guard destructive co
 **Status:** OPEN
 **Affected threat:** T-77-04 (77-02), Elevation of Privilege, "the phase's highest-severity threat."
 
-`assert_not_grep_re_flat` (confirm-target.test.sh:366-376, commit `ad12770`) fixed F-1 by
+`assert_not_grep_re_flat` (confirm-target.test.sh:366-376, commit `d5e6f8e`) fixed F-1 by
 flattening the file (`tr '\n' ' '`) before matching
 `(\$\(|`)[[:space:]]*confirm_target_db` with `grep -qE`. Flattening converts a bare newline into a
 literal space, which the pattern's `[[:space:]]*` absorbs — but the pattern still requires the
@@ -324,7 +324,7 @@ issue — a completion log misattributing which database was actually modified i
 of record a future incident review would rely on and be misled by — and it does not map to any
 `T-77-*` ID in the pre-authored register.
 
-**Status: fixed and verified closed.** Commit `3bd686f` changed line 75 to
+**Status: fixed and verified closed.** Commit `31cb32a` changed line 75 to
 `echo "Import complete: loaded ${SQL_FILE} into ${TARGET_DB}."` and removed the vestigial
 `SQL_DATABASE` variable. Confirmed on direct read of the current file (line 75) — no
 `SQL_DATABASE` token remains anywhere in `db-import-cloudsql.sh`. `docs/DB-MIGRATION.md`'s D-15
@@ -345,7 +345,7 @@ AR-01 below).
 **Threats Open:** 0
 
 **Re-audit (2026-08-02) outcome:** Finding F-1 (multi-line bypass) is **CLOSED** — commit
-`ad12770`'s flatten-before-match fix (`assert_not_grep_re_flat`) was independently re-verified to
+`d5e6f8e`'s flatten-before-match fix (`assert_not_grep_re_flat`) was independently re-verified to
 catch it, and the real suite passes unmodified (77/0). Attacking the fix further (per this
 re-audit's explicit brief, rather than accepting the two-variant fix as complete) found a new,
 independently reproducible bypass — **Finding F-2** — that is strictly worse than F-1: a comment
@@ -373,9 +373,9 @@ non-whitespace token interposed between `$(`/`` ` `` and the call (F-2).
 | Shape | Caught | Closed by |
 |---|---|---|
 | `$(confirm_target_db` | yes | original assertion |
-| `$( confirm_target_db` (whitespace) | yes | `d299c0d` (CR-01) |
-| `` `confirm_target_db `` (backticks) | yes | `d299c0d` (CR-01) |
-| `$(` + newline + call | yes | `ad12770` (F-1) |
+| `$( confirm_target_db` (whitespace) | yes | `6a02a8f` (CR-01) |
+| `` `confirm_target_db `` (backticks) | yes | `6a02a8f` (CR-01) |
+| `$(` + newline + call | yes | `d5e6f8e` (F-1) |
 | `$(` + comment/token + call | **no** | accepted here |
 
 **Why accept is defensible at ASVS L1:**

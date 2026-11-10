@@ -154,10 +154,10 @@ All commits documented in SUMMARY files confirmed present in git history:
 
 | Commit | Description |
 |--------|-------------|
-| `6534204` | test(07-01): add failing integration tests for CupRound (TOUR-05) |
-| `b199eb6` | feat(07-01): add CupRound enum and wire into Match entity/DTO/service |
-| `e02a114` | feat(07-02): narrow round type to CupRound in match.ts |
-| `9b29688` | feat(07-02): replace round Input with conditional CUP Select in MatchForm |
+| `3c446d0` | test(07-01): add failing integration tests for CupRound (TOUR-05) |
+| `f398fb8` | feat(07-01): add CupRound enum and wire into Match entity/DTO/service |
+| `870b9c6` | feat(07-02): narrow round type to CupRound in match.ts |
+| `80ca951` | feat(07-02): replace round Input with conditional CUP Select in MatchForm |
 
 ---
 
@@ -165,7 +165,7 @@ All commits documented in SUMMARY files confirmed present in git history:
 
 **Migration naming:** Research anticipated V7 filename but the actual file is `V8__cup_round_enum.sql` — this is correct because `V7__rename_lw_rw_positions.sql` was added (position rename fix) after the research was written. Plan-01 correctly uses V8 in its artifact list.
 
-**TournamentService fix:** The SUMMARY documents an unplanned fix to `TournamentService.java` (changed `m.getRound()` usages to `m.getRound().name()` for the bracket grouping). This was a necessary compile-time fix when `Match.round` changed from `String` to `CupRound`. The fix is correct and was committed in `b199eb6`.
+**TournamentService fix:** The SUMMARY documents an unplanned fix to `TournamentService.java` (changed `m.getRound()` usages to `m.getRound().name()` for the bracket grouping). This was a necessary compile-time fix when `Match.round` changed from `String` to `CupRound`. The fix is correct and was committed in `f398fb8`.
 
 **Dynamic unlocking:** REQUIREMENTS.md TOUR-05 mentions "available options are determined dynamically." This behavior was explicitly descoped in the CONTEXT.md locked decisions: "No dynamic round-unlocking logic is required — all 4 rounds are always available in the dropdown." The implementation correctly delivers static 4-option dropdown per the agreed scope.
 

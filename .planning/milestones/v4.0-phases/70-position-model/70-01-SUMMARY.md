@@ -70,9 +70,9 @@ completed: 2026-07-19
 
 ## Task Commits
 
-1. **Task 1: Add LWB and RWB to the Position enum** - `4845dff` (feat)
-2. **Task 2: Add the backend vocabulary drift-guard test (POS-06 backend half)** - `1bd5407` (test)
-3. **Task 3: V13 squad_size migration + wire squadSize through tournament CRUD with validation** - `9e78f75` (feat)
+1. **Task 1: Add LWB and RWB to the Position enum** - `4a3fe61` (feat)
+2. **Task 2: Add the backend vocabulary drift-guard test (POS-06 backend half)** - `3dd6a2b` (test)
+3. **Task 3: V13 squad_size migration + wire squadSize through tournament CRUD with validation** - `1e1dc6c` (feat)
 
 **Plan metadata:** pending (docs: complete plan)
 
@@ -104,7 +104,7 @@ _Note: Task 2 was marked `tdd="true"` in the plan, but Task 1 (which implements 
 - **Fix:** Added a `squadSize` argument (7, 9, or 11 as contextually appropriate) to every existing constructor call; added `.squadSize()` assertions to `createTournament_returnsCreated` and `updateTournament_updatesFields`; added three new tests (`createTournament_missingSquadSize_returns400`, `createTournament_invalidSquadSize_returns400`, `updateTournament_missingSquadSize_returns400`) covering the new validation path.
 - **Files modified:** `backend/src/test/java/com/futbold/tournament/TournamentControllerIT.java`, `backend/src/test/java/com/futbold/match/MatchControllerIT.java`
 - **Verification:** `mvn -B test` compiles cleanly; explicit run of `TournamentControllerIT`/`MatchControllerIT`/`PlayerControllerIT`/`PlayerViewControllerIT`/`PlayerViewDeactivatedResolutionIT`/`AggregateStatsControllerIT` with Docker running passes 61/61 (Flyway confirms "Successfully applied 13 migrations... now at version v13").
-- **Committed in:** `9e78f75` (part of Task 3 commit)
+- **Committed in:** `1e1dc6c` (part of Task 3 commit)
 
 ---
 
@@ -129,4 +129,4 @@ None - no external service configuration required.
 
 ## Self-Check: PASSED
 
-All 9 claimed files verified present on disk; all 4 claimed commit hashes (4845dff, 1bd5407, 9e78f75, d366782) verified present in git log.
+All 9 claimed files verified present on disk; all 4 claimed commit hashes (4a3fe61, 3dd6a2b, 1e1dc6c, 387be14) verified present in git log.

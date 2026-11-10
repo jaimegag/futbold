@@ -36,8 +36,8 @@ key-decisions:
 
 requirements-completed: [PRIV-03, SEC-05]
 
-plan_head_before: 76bb63a9f3ea196484131b82ba5dda58da4ddaa9
-plan_head_after: a032076d8522131d1b054d8b45078fa820f8b98a
+plan_head_before: 0400c4a8c2178b50546d38852a8011bcad71e3fd
+plan_head_after: 4705bb4abc699f329b3224f10f371b07b6ad15eb
 status: complete
 completed: 2026-11-08
 
@@ -64,7 +64,7 @@ coverage:
 
 **Every untracked input the history rewrite needs now exists and is proven on today's HEAD: a 196-line expressions list (10 GCP literals, longest first, then the 186 Phase 134 lines), the filter-repo callback with its lockfile shield, a 6-path substitution map and a HEAD-tree prediction. The nonzero pre-rewrite baseline is committed as counts.**
 
-Duration: about 25 minutes (2026-11-08). Tasks: 2. Tracked files: 1 (the record). Commit: `a032076d`.
+Duration: about 25 minutes (2026-11-08). Tasks: 2. Tracked files: 1 (the record). Commit: `4705bb4a`.
 
 ## What was built
 
@@ -76,7 +76,7 @@ Duration: about 25 minutes (2026-11-08). Tasks: 2. Tracked files: 1 (the record)
 ## Headline counts
 
 - `GEN: gcp_lines=10 kept=3 regex_lines=186 measure_cfg_lines=184 subst_paths=6 order=desc-length compounds=ok shapes=ok`
-- `PREDICT: rev=76bb63a9 entries=2308 changed=78 outside_planning=0 d01_changed=0 lockfile_changed=no subst_changed=0 name_files_after=0 team_files_after=0 gcp_files_after=0 changed_equals_ten_value_set=yes` (74 changed files under `.planning/milestones/`, 4 elsewhere under `.planning/`)
+- `PREDICT: rev=0400c4a8 entries=2308 changed=78 outside_planning=0 d01_changed=0 lockfile_changed=no subst_changed=0 name_files_after=0 team_files_after=0 gcp_files_after=0 changed_equals_ten_value_set=yes` (74 changed files under `.planning/milestones/`, 4 elsewhere under `.planning/`)
 - Ten-label baseline, scope all: GCP 78 HEAD files, 471 blobs, 105 commits, 3 messages; NAME 76 blobs, 55 commits, 4 messages; TEAM 411 blobs, 68 commits, 1 message; every HEAD NAME and TEAM count 0.
 - Kept labels at HEAD (head_files): `SQL_INSTANCE` 81, `WIF_POOL` 16, `WIF_PROVIDER` 16.
 - `ABBR integrity_blobs=7 integrity_hits=12 off_integrity_blobs=0 off_integrity_hits=0 binary_blobs=22 binary_hits=70`
@@ -106,6 +106,6 @@ Ready for 135-02 (backup, restore proof, the rewrite itself behind a human check
 
 ## Self-Check: PASSED
 
-- `.planning/phases/135-history-rewrite-reference-repoint/135-MEASUREMENT.md` exists and is committed in `a032076d`.
+- `.planning/phases/135-history-rewrite-reference-repoint/135-MEASUREMENT.md` exists and is committed in `4705bb4a`.
 - All `local/135*` files exist and are gitignored; `git ls-files -- local` prints nothing.
 - `T1-INPUTS-OK`, `T2-BASELINE-OK` and `T2-RECORD-OK` all printed; the value gate was clean before and after the task commit.

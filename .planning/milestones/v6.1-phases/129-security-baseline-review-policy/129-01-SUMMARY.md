@@ -11,8 +11,8 @@ provides:
   - "local/seed-001-values.txt (13 real identity values as LABEL=value) and local/129-value-gate.sh (red-checked pre-commit gate)"
 affects: [129-02, 129-03, 129-04]
 
-plan_head_before: 29b83c80eb99c521f0b0047630bdb72ff83ba3b0
-plan_head_after: 2e1285f5121bcf1ce7665dc140d892be7e0c448b
+plan_head_before: c7757edc355a5c2f4a393af0334799c75018b42d
+plan_head_after: 62a1f9309922514ad6c36251b864d5c8dc6df30d
 
 actuals:
   tokens: 900
@@ -46,7 +46,7 @@ coverage:
         ref: "Task 2 verify 2: single hunk inside old lines 32-40, scripts/.github/backend/frontend unchanged"
         status: pass
       - kind: integration
-        ref: "bash scripts/__tests__/doc-links.test.sh in a clean worktree at 2e1285f5"
+        ref: "bash scripts/__tests__/doc-links.test.sh in a clean worktree at 62a1f930"
         status: pass
     human_judgment: true
     rationale: "Whether the two-part wording says what the operator intends is a prose judgment no test asserts"
@@ -93,7 +93,7 @@ status: complete
 | `local/129-pre-phase/revs.txt` | `git rev-list --all`, C-locale sorted | 3488 | `670b171b5bf659274e590f4ed6abcdf0a9336cf58aba5511dba92c4ad62079c2` |
 | `local/129-pre-phase/tags.txt` | `git show-ref --tags` | 42 | `f51c18821a8ac4d4b98ed987abbfeb1ce2beb29c0e0614491c5300b405b242d2` |
 
-Pre-phase HEAD: `29b83c80eb99c521f0b0047630bdb72ff83ba3b0`.
+Pre-phase HEAD: `c7757edc355a5c2f4a393af0334799c75018b42d`.
 
 ## Value gate
 
@@ -120,7 +120,7 @@ Extra passes for IAM `user:` members, `serviceAccount:` members, Secret Manager 
 ## Task Commits
 
 1. **Task 1 (tracer): phase-start safeguards** - no commit by design (everything lives untracked under `local/`)
-2. **Task 2: CLAUDE.md rule 2 split in two** - `2e1285f5` (docs)
+2. **Task 2: CLAUDE.md rule 2 split in two** - `62a1f930` (docs)
 
 **Plan metadata:** recorded in the SUMMARY commit that follows this file.
 
@@ -134,7 +134,7 @@ Extra passes for IAM `user:` members, `serviceAccount:` members, Secret Manager 
 ## Verification results
 
 - `RULE2-OK` (required phrases present, stale sentence absent); `CLAUDE.md hunks 1, outside rule 2 (old lines 32-40): 0`; `OTHER-RULES-AND-CODE-UNCHANGED`.
-- Clean-worktree doc-links at `2e1285f5`: `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`.
+- Clean-worktree doc-links at `62a1f930`: `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`.
 - `SAFEGUARDS-OK` and `MISSING-FILE-RED-OK` printed by the Task 1 verify commands.
 - Tracer gate: `<verify>` is automated-only and re-ran green, so expansion to Task 2 proceeded.
 
@@ -173,5 +173,5 @@ Ready for Plan 02. Every later commit in this phase runs `bash local/129-value-g
 
 ## Self-Check: PASSED
 
-- FOUND: CLAUDE.md (modified, commit `2e1285f5` is an ancestor of HEAD)
+- FOUND: CLAUDE.md (modified, commit `62a1f930` is an ancestor of HEAD)
 - FOUND: `local/129-pre-phase/head.txt`, `revs.txt`, `tags.txt`, `local/seed-001-values.txt`, `local/129-value-gate.sh` (all gitignored)

@@ -26,7 +26,7 @@ status: all_fixed
 ### WR-01: Tournament select `onValueChange` produces `NaN` in uncontrolled mode
 
 **Files modified:** `frontend/src/features/player-detail/PlayerTradingCard.tsx`
-**Commit:** f711cbe — fix(32): WR-01 WR-02 fix tournament NaN and controlled-null fallback in PlayerTradingCard
+**Commit:** ba560f3 — fix(32): WR-01 WR-02 fix tournament NaN and controlled-null fallback in PlayerTradingCard
 **Fix applied:** Already applied in prior pass. Changed `onValueChange={(v) => setSelectedTournamentId(Number(v))}` to `onValueChange={(v) => setSelectedTournamentId(v ? Number(v) : null)}`, matching the defensive pattern already used in CardsPage.tsx.
 
 ---
@@ -34,7 +34,7 @@ status: all_fixed
 ### WR-02: Controlled `null` prop falls back to first item instead of "no filter"
 
 **Files modified:** `frontend/src/features/player-detail/PlayerTradingCard.tsx`
-**Commit:** f711cbe — fix(32): WR-01 WR-02 fix tournament NaN and controlled-null fallback in PlayerTradingCard
+**Commit:** ba560f3 — fix(32): WR-01 WR-02 fix tournament NaN and controlled-null fallback in PlayerTradingCard
 **Fix applied:** Already applied in prior pass. `effectiveSeason` and `effectiveTournamentId` in the controlled branch now use `controlledSeason ?? null` and `controlledTournamentId ?? null` directly, rather than falling back to `sortedSeasons[0]` / `tournaments[0]?.id`. The uncontrolled branch retains its local-default behaviour.
 
 ---
@@ -42,7 +42,7 @@ status: all_fixed
 ### WR-03: `isLoading` guard hides the filter bar while seasons/tournaments are still fetching
 
 **Files modified:** `frontend/src/features/cards/CardsPage.tsx`
-**Commit:** 82eb3a7 — fix(32): WR-03 combine loading states so filter bar waits for all three queries
+**Commit:** 949e7f1 — fix(32): WR-03 combine loading states so filter bar waits for all three queries
 **Fix applied:** Already applied in prior pass. Destructured `isLoading: playersLoading`, `isLoading: seasonsLoading`, and `isLoading: tournamentsLoading` from each query, then derived `const isLoading = playersLoading || seasonsLoading || tournamentsLoading`. The existing `if (isLoading)` skeleton block now covers all three queries.
 
 ---
@@ -57,7 +57,7 @@ status: all_fixed
 ### IN-02: `POSITION_ORDER` list in `PlayerTradingCard` duplicates the canonical `POSITIONS` constant
 
 **Files modified:** `frontend/src/features/player-detail/PlayerTradingCard.tsx`
-**Commit:** 4ab4f35 — fix(32): IN-02 reuse shared POSITIONS constant in PlayerTradingCard
+**Commit:** f2df70e — fix(32): IN-02 reuse shared POSITIONS constant in PlayerTradingCard
 **Fix applied:** Removed the inline `const POSITION_ORDER = ['GK', 'CB', 'LB', 'RB', 'CDM', 'CM', 'CAM', 'LM', 'RM', 'ST'];` declaration. Added `import { POSITIONS } from '@/types/player';`. Replaced both `.indexOf(a.position)` / `.indexOf(b.position)` calls in the sort comparator with `POSITIONS.indexOf(a.position as typeof POSITIONS[number])` and `POSITIONS.indexOf(b.position as typeof POSITIONS[number])`. TypeScript type-check (`npx tsc --noEmit`) passed cleanly with zero errors.
 
 ---

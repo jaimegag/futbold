@@ -34,7 +34,7 @@ Frontend skip event filtering and guest player support: updated TypeScript types
 
 ## What Was Built
 
-### Task 1: Types + ImportPreviewTable + ImportDialog skip/guest logic (c0b857f)
+### Task 1: Types + ImportPreviewTable + ImportDialog skip/guest logic (eea94a1)
 
 - **import.ts ParsedGoalDto** gains `scorerGuestName` and `assisterGuestName` optional fields
 - **import.ts ParsedSubDto** gains `playerInGuestName` and `playerOutGuestName` optional fields
@@ -42,7 +42,7 @@ Frontend skip event filtering and guest player support: updated TypeScript types
 - **ImportPreviewTable**: both MATCHED and AMBIGUOUS/UNRECOGNIZED Select dropdowns now include `-- Guest (keep events, no stats) --` option; `onValueChange` and `currentValue` handle `'guest'` sentinel; prop types updated to `Record<string, number | null | 'guest'>`
 - **ImportDialog**: `resolvedOverrides` state typed as `Record<string, number | null | 'guest'>`; `handleOverrideChange` accepts `'guest'`; `players[]` array excludes both null (skip) and 'guest' overrides; `handleConfirm` uses `isSkipped`/`isGuest`/`getGuestName` helpers to filter and annotate goals/subs; `resolveNameToId` returns null for 'guest' overrides
 
-### Task 2: MatchEventTable guest name display (33f650e)
+### Task 2: MatchEventTable guest name display (2ac958a)
 
 - **EventRow type** extended with `guestPlayerName`, `assistGuestName`, `playerOutGuestName` fields
 - **useEffect** maps guest fields from `existingEvents`; `isOpponentGoal` updated to exclude rows with `guestPlayerName` set (guest scorer has `playerId=null` but is not an opponent goal)
@@ -66,6 +66,6 @@ None — plan executed exactly as written.
 - FOUND: frontend/src/features/import/ImportPreviewTable.tsx (contains guest SelectItem)
 - FOUND: frontend/src/features/import/ImportDialog.tsx (contains isSkipped filter + scorerGuestName)
 - FOUND: frontend/src/features/match/MatchEventTable.tsx (contains GuestLabel + (guest) text)
-- FOUND: commit c0b857f (Task 1)
-- FOUND: commit 33f650e (Task 2)
+- FOUND: commit eea94a1 (Task 1)
+- FOUND: commit 2ac958a (Task 2)
 - TypeScript compiles with no errors

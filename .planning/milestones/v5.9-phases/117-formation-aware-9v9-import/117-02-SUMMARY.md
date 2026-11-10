@@ -22,9 +22,9 @@ actuals:
   tokens: 10200
   tasks: 3
   commits: 3
-plan_head_before: a947b9dd09d7021b4b202ecb3af527f196a63816
+plan_head_before: 71bf10fa14e853caa973c4a9293db2f12b51106b
 commits: 3
-plan_head_after: 5fff4526ee127572aca5fc80748a13785e9e1d89
+plan_head_after: 67500c369b085f7a8eb629210e9abc5ae126cb22
 
 tech-stack:
   added: []
@@ -102,9 +102,9 @@ coverage:
 
 ## Task Commits
 
-1. Task 1 (tracer): `3e6fabff` feat(117-02): formation-aware confirm and the D-117-04 role table (tracer)
-2. Task 2: `1c11bf34` feat(117-02): keep-stored formation, formation 400s, and the 1-3-2-3 LM+RM merge
-3. Task 3: `5fff4526` test(117-02): D-117-04 matrix, (squadSize, formation) service matrix, 1-3-2-3 fixture round trip
+1. Task 1 (tracer): `d3451fe6` feat(117-02): formation-aware confirm and the D-117-04 role table (tracer)
+2. Task 2: `f1144270` feat(117-02): keep-stored formation, formation 400s, and the 1-3-2-3 LM+RM merge
+3. Task 3: `67500c36` test(117-02): D-117-04 matrix, (squadSize, formation) service matrix, 1-3-2-3 fixture round trip
 
 ## Deviations from Plan
 
@@ -115,10 +115,10 @@ coverage:
 - **Issue:** The plan's check requires `grep -c '@Transactional'` to be 1, but an existing comment in the collision branch also contains the token (base count was already 2), so the check could not pass without a text change.
 - **Fix:** Reworded the comment to "transactional (the annotation below)". No behavior change.
 - **Files modified:** backend/src/main/java/com/futbold/csvimport/CsvImportService.java
-- **Commit:** 3e6fabff
+- **Commit:** d3451fe6
 
 **2. [Check-text mismatch, no code change] EDGE_TESTS_PRESENT_OK's last clause**
-- The plan's `grep -qF` for the Phase 116 exact-string line uses a literal em dash, but the test source writes it as `—`, so that one clause cannot match. The assertion is unedited: `git diff 1441e7bd` over `CsvImportServiceTest.java` shows no removed line from it (only the three constructor lines and the `stubAttachMode` builder line). All eleven edge-test names are present exactly once.
+- The plan's `grep -qF` for the Phase 116 exact-string line uses a literal em dash, but the test source writes it as `—`, so that one clause cannot match. The assertion is unedited: `git diff af4f3008` over `CsvImportServiceTest.java` shows no removed line from it (only the three constructor lines and the `stubAttachMode` builder line). All eleven edge-test names are present exactly once.
 - Also, the fixture is 11 lines (`wc -l` prints 11), inside the accepted 10 or 11.
 
 No other deviations.
@@ -148,4 +148,4 @@ Ready for 117-04 (real database and browser verification).
 
 ## Self-Check: PASSED
 
-- `test-game-9v9-1323.csv` present; commits `3e6fabff`, `1c11bf34`, `5fff4526` in `git log`; `git status --porcelain -- backend` empty; `commits: 3` measured from the persisted ledger.
+- `test-game-9v9-1323.csv` present; commits `d3451fe6`, `f1144270`, `67500c36` in `git log`; `git status --porcelain -- backend` empty; `commits: 3` measured from the persisted ledger.

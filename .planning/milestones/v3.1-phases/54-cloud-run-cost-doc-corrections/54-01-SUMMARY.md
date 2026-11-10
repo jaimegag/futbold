@@ -34,9 +34,9 @@ metrics:
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | Swap Scenario C and D section bodies (D-01, D-01a) | 83bce58 | docs/CLOUD-RUN-COST.md |
-| 2 | Correct section 8 flag block to Scenario D flags (D-04) | 6545542 | docs/CLOUD-RUN-COST.md |
-| 3 | Fix Console step 5 and Scenario B variant note (D-02, D-03) | b1a67dd | docs/CLOUD-RUN-COST.md |
+| 1 | Swap Scenario C and D section bodies (D-01, D-01a) | 03e5a33 | docs/CLOUD-RUN-COST.md |
+| 2 | Correct section 8 flag block to Scenario D flags (D-04) | 15bff4a | docs/CLOUD-RUN-COST.md |
+| 3 | Fix Console step 5 and Scenario B variant note (D-02, D-03) | 3b76e28 | docs/CLOUD-RUN-COST.md |
 
 ## Verification Results
 
@@ -56,7 +56,7 @@ All whole-file checks passed after all three tasks:
 - **Issue:** The appendix paragraph still referenced "fill in the 'Measured — TBD' row in §6" after the swap moved Scenario D to §7
 - **Fix:** Updated the cross-reference from "§6" to "§7" to match the new section number
 - **Files modified:** docs/CLOUD-RUN-COST.md
-- **Commit:** 83bce58 (included in Task 1 commit)
+- **Commit:** 03e5a33 (included in Task 1 commit)
 
 ## Known Stubs
 
@@ -69,7 +69,7 @@ None — documentation-only edit, no executable surface, no new network endpoint
 ## Self-Check: PASSED
 
 - [x] `docs/CLOUD-RUN-COST.md` exists and contains all expected content
-- [x] Commit 83bce58 exists (Task 1 - swap sections)
-- [x] Commit 6545542 exists (Task 2 - fix section 8 flag block)
-- [x] Commit b1a67dd exists (Task 3 - fix Console step 5 and B variant note)
+- [x] Commit 03e5a33 exists (Task 1 - swap sections)
+- [x] Commit 15bff4a exists (Task 2 - fix section 8 flag block)
+- [x] Commit 3b76e28 exists (Task 3 - fix Console step 5 and B variant note)
 - [x] No deploy files modified

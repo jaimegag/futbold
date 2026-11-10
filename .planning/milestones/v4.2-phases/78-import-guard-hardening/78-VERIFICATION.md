@@ -9,8 +9,8 @@ re_verification:
   previous_status: gaps_found
   previous_score: 27/29
   gaps_closed:
-    - "78-03 must-have: test-coverage split states the current, accurate assertion count [D-13] — doc corrected 105 -> 107 in commit 92d6e90, independently re-run and confirmed 107 passed, 0 failed."
-    - "docs/DB-MIGRATION.md's 'Degenerate connection URLs' section overstated the WR-01 fix's scope [T-78-14] — commit 92d6e90 narrowed the 'fifth shape closed' paragraph to the query-string case only (independently re-verified fixed) and added an explicit 'KNOWN LIMITATION (open as of v4.2)' block disclosing the database-name-path-segment '@' case as still open, with the exact abort message, the fail-closed disposition, and a %40 workaround — independently re-verified accurate on every point."
+    - "78-03 must-have: test-coverage split states the current, accurate assertion count [D-13] — doc corrected 105 -> 107 in commit d4ea7c1, independently re-run and confirmed 107 passed, 0 failed."
+    - "docs/DB-MIGRATION.md's 'Degenerate connection URLs' section overstated the WR-01 fix's scope [T-78-14] — commit d4ea7c1 narrowed the 'fifth shape closed' paragraph to the query-string case only (independently re-verified fixed) and added an explicit 'KNOWN LIMITATION (open as of v4.2)' block disclosing the database-name-path-segment '@' case as still open, with the exact abort message, the fail-closed disposition, and a %40 workaround — independently re-verified accurate on every point."
   gaps_remaining: []
   regressions: []
 ---
@@ -18,9 +18,9 @@ re_verification:
 # Phase 78: Import Guard Hardening Verification Report
 
 **Phase Goal:** Fix all four degenerate-URL shapes in `confirm-target.sh` and close AR-01 with a structural anti-re-inlining check
-**Verified:** 2026-08-06T03:52:00Z (initial pass 2026-08-06T03:34:29Z; re-verified after commit `92d6e90`)
+**Verified:** 2026-08-06T03:52:00Z (initial pass 2026-08-06T03:34:29Z; re-verified after commit `d4ea7c1`)
 **Status:** passed
-**Re-verification:** Yes — after gap closure (commit `92d6e90`)
+**Re-verification:** Yes — after gap closure (commit `d4ea7c1`)
 
 ## Goal Achievement
 
@@ -32,7 +32,7 @@ code-review-fix cycle: a stale assertion count (105 vs actual 107), and a paragr
 the WR-01 fix's scope by claiming a database-name-path-segment `@` shape was fixed when it was not
 (verified directly against the doc's own literal example).
 
-Commit `92d6e90` fixes both. This re-verification re-executed every relevant check from scratch
+Commit `d4ea7c1` fixes both. This re-verification re-executed every relevant check from scratch
 against the current tree — not against the coordinator's description of the fix — and confirms both
 gaps are closed with no regressions.
 

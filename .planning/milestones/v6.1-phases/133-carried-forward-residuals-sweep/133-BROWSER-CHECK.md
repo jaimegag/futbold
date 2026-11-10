@@ -2,7 +2,7 @@
 
 ## Setup
 
-- HEAD: `668a1219` (the C8 test fix; `GetLinkDialog.tsx` is unchanged from the plan base).
+- HEAD: `4343ef64` (the C8 test fix; `GetLinkDialog.tsx` is unchanged from the plan base).
 - Dev server: Vite dev on :5173, pid 15283 (`vite --port 5173 --strictPort`, not `preview`). The
   :5173 process found at the start was a stale `vite preview` from Phase 131, so it was stopped and
   restarted in place as the dev server. Backend: :8080, pid 28101, local `futbold` database.

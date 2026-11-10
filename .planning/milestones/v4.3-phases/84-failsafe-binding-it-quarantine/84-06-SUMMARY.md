@@ -119,8 +119,8 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1: Extract the ledger and observe all three of its verdicts** - `957e6c1` (test)
-2. **Task 2: Restore count parity and record the discharge** - `a919155` (docs)
+1. **Task 1: Extract the ledger and observe all three of its verdicts** - `eb89012` (test)
+2. **Task 2: Restore count parity and record the discharge** - `89ac91e` (docs)
 
 ## Files Created/Modified
 
@@ -275,7 +275,7 @@ None - no external service configuration required.
 
 ## Self-Check: PASSED
 
-Both key-files (`scripts/__tests__/failsafe-binding.test.sh`, `scripts/__tests__/README.md`) confirmed present on disk. Both task commits (`957e6c1`, `a919155`) confirmed present in `git log --oneline --all`. Suite re-run on the final committed tree: `Results: 49 passed, 0 failed`.
+Both key-files (`scripts/__tests__/failsafe-binding.test.sh`, `scripts/__tests__/README.md`) confirmed present on disk. Both task commits (`eb89012`, `89ac91e`) confirmed present in `git log --oneline --all`. Suite re-run on the final committed tree: `Results: 49 passed, 0 failed`.
 
 ---
 *Phase: 84-failsafe-binding-it-quarantine*

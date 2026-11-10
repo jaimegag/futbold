@@ -36,7 +36,7 @@ Backend security core for the viewer role: optional ROLE_VIEWER account register
 
 ## What Was Built
 
-### Task 1: SecurityConfig — optional viewer + method/role matchers (GREEN: `2b2cf23`)
+### Task 1: SecurityConfig — optional viewer + method/role matchers (GREEN: `ff58f64`)
 
 - Added `@Value("${viewer.username:}")` / `@Value("${viewer.password:}")` with empty defaults (D-06)
 - `userDetailsService` adds ROLE_VIEWER user only when both creds are non-blank — unset = no viewer account, app starts fine
@@ -44,7 +44,7 @@ Backend security core for the viewer role: optional ROLE_VIEWER account register
 - `/api/player/**` permitAll remains above all method matchers — public share-link POST (`/api/player/{id}/token`) stays accessible (T-50-03)
 - Added `viewer:` block to `application.yml` with `${VIEWER_USERNAME:}` / `${VIEWER_PASSWORD:}` empty defaults
 
-### Task 2: AuthController role + ViewerAuthorizationTest (GREEN: `a0dbf3f`)
+### Task 2: AuthController role + ViewerAuthorizationTest (GREEN: `d7924d9`)
 
 - `extractRole(Authentication)` helper: streams authorities, filters `ROLE_*`, strips prefix, `orElse("VIEWER")` fail-safe (T-50-04)
 - `/me` and `/login` responses now return `{username, role}` instead of `{username}`
@@ -76,8 +76,8 @@ Backend security core for the viewer role: optional ROLE_VIEWER account register
 
 | Gate | Commit | Status |
 |------|--------|--------|
-| RED (test) | `c9dd6a4` | test(50-01): all 10 assertions failing before implementation |
-| GREEN (feat) | `2b2cf23`, `a0dbf3f` | feat(50-01): all 10 assertions passing |
+| RED (test) | `f330808` | test(50-01): all 10 assertions failing before implementation |
+| GREEN (feat) | `ff58f64`, `d7924d9` | feat(50-01): all 10 assertions passing |
 | REFACTOR | — | No structural cleanup needed |
 
 ## Deviations from Plan
@@ -89,28 +89,28 @@ Backend security core for the viewer role: optional ROLE_VIEWER account register
 - **Issue:** Plan stated `spring-security-test` was "available transitively via spring-boot-starter-test" but it was absent from `mvn dependency:list` output. Without it, `@WithMockUser` annotations cannot compile.
 - **Fix:** Added explicit `spring-security-test` test-scoped dependency to `pom.xml`.
 - **Files modified:** `backend/pom.xml`
-- **Commit:** `c9dd6a4`
+- **Commit:** `f330808`
 
 **2. [Rule 3 - Blocking issue] @WebMvcTest slice missing AuthenticationManager bean**
 - **Found during:** Initial RED test run
 - **Issue:** `AuthController` requires `AuthenticationManager` in its constructor; the SecurityConfig-provided bean depends on `AuthenticationConfiguration` which isn't wired in the slice.
 - **Fix:** Added `@MockBean AuthenticationManager` to the test class; authorization tests use `@WithMockUser` (not `/login`).
 - **Files modified:** `ViewerAuthorizationTest.java`
-- **Commit:** `c9dd6a4`
+- **Commit:** `f330808`
 
 **3. [Rule 3 - Blocking issue] @WebMvcTest slice missing PlayerAccessTokenRepository bean**
 - **Found during:** Initial RED test run (second error batch)
 - **Issue:** `WebConfig` (a `WebMvcConfigurer` loaded by the slice) autowires `PlayerViewInterceptor`, which needs `PlayerAccessTokenRepository` — a JPA repo not available in the web slice.
 - **Fix:** Added `@MockBean PlayerAccessTokenRepository` to the test class.
 - **Files modified:** `ViewerAuthorizationTest.java`
-- **Commit:** `c9dd6a4`
+- **Commit:** `f330808`
 
 **4. [Rule 3 - Blocking issue] it profile active by default in @WebMvcTest, defeating @Profile("!it") guard**
 - **Found during:** First RED test run — MANAGER was getting 403 on POST despite current SecurityConfig having only `.authenticated()` (because SecurityConfig was not loaded at all)
 - **Issue:** `src/test/resources/application.properties` sets `spring.profiles.active=local,it`. The `it` profile activates `TestSecurityConfig` (permit-all) and deactivates `SecurityConfig` (`@Profile("!it")`). `@Import(SecurityConfig.class)` does not bypass the `@Profile` condition — the bean is still skipped when `it` is active. Result: default Spring Security (block all) was enforced instead of the real rules.
 - **Fix:** Added `@ActiveProfiles("authz-test")` to the test class to replace the default profiles and ensure `SecurityConfig` (`@Profile("!it")`) is active.
 - **Files modified:** `ViewerAuthorizationTest.java`
-- **Commit:** `c9dd6a4`
+- **Commit:** `f330808`
 
 ## Threat Mitigations Applied
 
@@ -134,6 +134,6 @@ Files verified:
 - `backend/src/main/resources/application.yml` — FOUND (contains `viewer:` block)
 - `backend/src/test/java/com/futbold/auth/ViewerAuthorizationTest.java` — FOUND
 
-Commits verified: `c9dd6a4`, `2b2cf23`, `a0dbf3f` — all in `git log`
+Commits verified: `f330808`, `ff58f64`, `d7924d9` — all in `git log`
 
 Backend test suite: 35/35 PASS (`mvn -B test`)

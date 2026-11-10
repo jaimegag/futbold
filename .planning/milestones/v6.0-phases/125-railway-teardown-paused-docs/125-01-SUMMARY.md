@@ -12,8 +12,8 @@ provides:
 affects: [125-02 operator teardown checkpoint]
 status: complete
 commits: 3
-plan_head_before: 2532de224aae43c8cbd84d8a0da6c450e14003e3
-plan_head_after: 1dc4d48db3f76054988f0f8231f0628bae614bc8
+plan_head_before: 285008cb7a23829580e1f5291c468657490a4154
+plan_head_after: b6d624d1ef2baa9a84a89e7d300b4ae9aba9bc9d
 actuals:
   tokens: 7440
   tasks: 3
@@ -45,23 +45,23 @@ A script-free Railway teardown runbook (dashboard project delete, `gh secret del
 
 ## Accomplishments
 
-- **Task 1 (tracer), `f15e59de`:** wrote `docs/RAILWAY-TEARDOWN.md` with the seven required headings, each step ending in a check; added the seven-line PAUSED header (E1) to `ci-railway.yml`; replaced the README Railway section with the paused section (E2). Guards green on the committed HEAD.
-- **Task 2, `599ae647`:** README badge removed and lines 29/139/158/162/164 reworded (E3 to E7); RAILWAY-SETUP paused banner at lines 3-7 (E8); CLAUDE.md `**Deploy:**` bullet, test-frontend gating clause and Railway frontend-port line (E9 to E11, numstat `3 2`); PROJECT.md Railway-off bullet corrected (E12).
-- **Task 3, `1dc4d48d`:** paused notes and corrected intro lines in DB-MIGRATION, CLOUDFLARE-R2-SETUP, frontend/README and backend/README (E13 to E24c); all headings unchanged.
+- **Task 1 (tracer), `169c6d56`:** wrote `docs/RAILWAY-TEARDOWN.md` with the seven required headings, each step ending in a check; added the seven-line PAUSED header (E1) to `ci-railway.yml`; replaced the README Railway section with the paused section (E2). Guards green on the committed HEAD.
+- **Task 2, `1299044d`:** README badge removed and lines 29/139/158/162/164 reworded (E3 to E7); RAILWAY-SETUP paused banner at lines 3-7 (E8); CLAUDE.md `**Deploy:**` bullet, test-frontend gating clause and Railway frontend-port line (E9 to E11, numstat `3 2`); PROJECT.md Railway-off bullet corrected (E12).
+- **Task 3, `b6d624d1`:** paused notes and corrected intro lines in DB-MIGRATION, CLOUDFLARE-R2-SETUP, frontend/README and backend/README (E13 to E24c); all headings unchanged.
 
 ## Gates
 
-Task 1 (after commit `f15e59de`):
+Task 1 (after commit `169c6d56`):
 - Runbook/header/README checks: `TRACER_DOCS_OK`
 - `failsafe-binding`: `Results: 31 passed, 0 failed`; `ci-wiring`: `Results: 41 passed, 0 failed`; `CI_GUARDS_OK`
 - Clean-worktree doc-links: `PASS: all 128 checkable cited paths resolve`, `Results: 6 passed, 0 failed`, `DOCLINKS_OK`
 
-Task 2 (after commit `599ae647`):
+Task 2 (after commit `1299044d`):
 - `PAUSED_WORDING_OK`
 - `seed-demo`: `Results: 55 passed, 0 failed`; `archive-policy`: `Results: 11 passed, 0 failed`; `README_CLAUDE_GUARDS_OK`
 - Clean-worktree doc-links: 128 checkable paths, `Results: 6 passed, 0 failed`, `DOCLINKS_OK`
 
-Task 3 (after commit `1dc4d48d`):
+Task 3 (after commit `b6d624d1`):
 - `OTHER_DOCS_OK` (numstats `6 2`, `8 4`, `3 1`, `4 2`; headings unchanged)
 - `identity-scrub`: `Results: 45 passed, 0 failed`; `IDENTITY_SCRUB_OK`
 - Frontend gate: `npm run lint`, `npm run build` and `npm run test -- --no-file-parallelism` all exit 0; `Test Files 50 passed (50)`, `Tests 652 passed (652)`
@@ -69,7 +69,7 @@ Task 3 (after commit `1dc4d48d`):
 
 ## Scope
 
-`git diff --numstat 0b5a7ac6bfda553b46a11ce7b719d81b0f72f54a HEAD -- . ':(exclude).planning'`:
+`git diff --numstat b9665c77574450ed3ac29d686596be6a384ff6b1 HEAD -- . ':(exclude).planning'`:
 
 ```
 7	0	.github/workflows/ci-railway.yml
@@ -89,7 +89,7 @@ Exactly the nine non-planning files in `files_modified`. No script, test, guard 
 
 1. Discretion choice: the RAILWAY-SETUP banner does not mention the architecture diagram. The README paused section and the runbook's Restart section do.
 2. Two items were added beyond D-03's list: step 0's record-the-domains pre-flight (D-04 needs it, because the dashboard stops showing the domains once the project is deleted), and step 2's removal of the Railway GitHub App's repository access.
-3. The planning-time baseline commit `0b5a7ac6` is the diff base for all byte-identity checks; the only commits between it and this plan's start touched `.planning/` only.
+3. The planning-time baseline commit `b9665c77` is the diff base for all byte-identity checks; the only commits between it and this plan's start touched `.planning/` only.
 
 ## Deviations from Plan
 
@@ -110,4 +110,4 @@ Open `docs/RAILWAY-TEARDOWN.md` on GitHub or locally and read it top to bottom. 
 ## Self-Check: PASSED
 
 - FOUND: docs/RAILWAY-TEARDOWN.md
-- FOUND commits: f15e59de, 599ae647, 1dc4d48d (all ancestors of HEAD)
+- FOUND commits: 169c6d56, 1299044d, b6d624d1 (all ancestors of HEAD)

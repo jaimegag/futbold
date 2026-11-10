@@ -49,9 +49,9 @@ Three surgical changes to prepare the backend for Railway deployment:
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | Inject allowed-origin via @Value in SecurityConfig | 0177d03 | SecurityConfig.java |
-| 2 | Add app.allowed-origin to application-local.yml | 5e4a52a | application-local.yml |
-| 3 | Create application-prod.yml with env-var-only config | dbb67d3 | application-prod.yml |
+| 1 | Inject allowed-origin via @Value in SecurityConfig | 4f02df2 | SecurityConfig.java |
+| 2 | Add app.allowed-origin to application-local.yml | 0ec045a | application-local.yml |
+| 3 | Create application-prod.yml with env-var-only config | 4284458 | application-prod.yml |
 
 ## Verification Results
 
@@ -76,6 +76,6 @@ Files verified:
 - FOUND: backend/src/main/resources/application-local.yml (modified)
 
 Commits verified:
-- FOUND: 0177d03 feat(22-01): inject allowed-origin via @Value in SecurityConfig
-- FOUND: 5e4a52a chore(22-01): add app.allowed-origin to application-local.yml
-- FOUND: dbb67d3 chore(22-01): create application-prod.yml with env-var-only config
+- FOUND: 4f02df2 feat(22-01): inject allowed-origin via @Value in SecurityConfig
+- FOUND: 0ec045a chore(22-01): add app.allowed-origin to application-local.yml
+- FOUND: 4284458 chore(22-01): create application-prod.yml with env-var-only config

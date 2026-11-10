@@ -43,8 +43,8 @@ metrics:
 
 | # | Task | Commit | Files |
 |---|------|--------|-------|
-| 1 | Backend manager-view endpoints + frontend API | 61825c7 | PlayerViewController.java, PlayerViewService.java, playerView.ts |
-| 2 | Unified PlayerDetailPage + routing + roster links + GetLink URL | 18a0f69 | PlayerDetailPage.tsx (new), App.tsx, columns.tsx, GetLinkDialog.tsx |
+| 1 | Backend manager-view endpoints + frontend API | c5e0f25 | PlayerViewController.java, PlayerViewService.java, playerView.ts |
+| 2 | Unified PlayerDetailPage + routing + roster links + GetLink URL | 048999d | PlayerDetailPage.tsx (new), App.tsx, columns.tsx, GetLinkDialog.tsx |
 
 ## What Was Built
 
@@ -97,7 +97,7 @@ metrics:
 - **Issue:** Plan specified `<PlayerForm player={playerQuery.data} open={editOpen} onOpenChange={setEditOpen} />` but actual `PlayerForm` uses `editingPlayer` (not `player`) and `onClose` (not `onOpenChange`)
 - **Fix:** Used correct props: `editingPlayer={playerQuery.data}` and `onClose={() => setEditOpen(false)}`
 - **Files modified:** frontend/src/features/player-detail/PlayerDetailPage.tsx
-- **Commit:** 18a0f69
+- **Commit:** 048999d
 
 ### tabContent refactor
 
@@ -106,7 +106,7 @@ metrics:
 - **Issue:** Manager and external layouts share identical Tabs JSX — duplicating it would create drift risk
 - **Fix:** Extracted `const tabContent = <Tabs>...</Tabs>` used by both render branches
 - **Files modified:** frontend/src/features/player-detail/PlayerDetailPage.tsx
-- **Commit:** 18a0f69
+- **Commit:** 048999d
 
 ## Known Stubs
 

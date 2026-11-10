@@ -133,9 +133,9 @@ coverage:
 
 ## Task Commits
 
-1. **Task 1: End-to-end parsed verdict — one pom path and one workflow path, both open bypasses closed** - `6e5290b` (feat)
-2. **Task 2: Make the parser's absence visible at the top of the CI job, in both workflows** - `90ce31d` (feat)
-3. **Task 3: Bookkeeping and a full DB-free gate sweep on the tracer state** - `ce8c7f5` (docs)
+1. **Task 1: End-to-end parsed verdict — one pom path and one workflow path, both open bypasses closed** - `3234c34` (feat)
+2. **Task 2: Make the parser's absence visible at the top of the CI job, in both workflows** - `aa642b7` (feat)
+3. **Task 3: Bookkeeping and a full DB-free gate sweep on the tracer state** - `0653f49` (docs)
 
 ## Files Created/Modified
 
@@ -233,9 +233,9 @@ None.
 - `[ -f .github/workflows/ci-cloudrun.yml ]` — FOUND
 - `[ -f .github/workflows/ci-railway.yml ]` — FOUND
 - `[ -f scripts/__tests__/README.md ]` — FOUND
-- `git log --oneline --all | grep -q 6e5290b` — FOUND
-- `git log --oneline --all | grep -q 90ce31d` — FOUND
-- `git log --oneline --all | grep -q ce8c7f5` — FOUND
+- `git log --oneline --all | grep -q 3234c34` — FOUND
+- `git log --oneline --all | grep -q aa642b7` — FOUND
+- `git log --oneline --all | grep -q 0653f49` — FOUND
 - Re-ran plan-level `<verification>`: all four bullets hold (parsed decisions for pom/workflow; both bypasses closed and reverted cleanly; absent-parser RED under both `CI` states; mangled pom caught via anchor; README/`[D-14]` parity; all four DB-free suites green).
 
 ---

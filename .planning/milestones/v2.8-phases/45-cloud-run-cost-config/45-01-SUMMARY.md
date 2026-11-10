@@ -32,7 +32,7 @@ New self-contained reference doc `docs/CLOUD-RUN-COST.md` quantifying the backen
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | Write docs/CLOUD-RUN-COST.md cost re-estimate and decision record | 6a3ad16 | docs/CLOUD-RUN-COST.md (created, 141 lines) |
+| 1 | Write docs/CLOUD-RUN-COST.md cost re-estimate and decision record | e18ffc0 | docs/CLOUD-RUN-COST.md (created, 141 lines) |
 | 2 | Verify both deploy files keep the backend at min-instances=0 (no drift) | — (verification-only, no edits) | scripts/deploy-cloudrun.sh, .github/workflows/ci-cloudrun.yml |
 
 ## Decisions Made
@@ -66,5 +66,5 @@ None — the doc is complete and self-contained. No placeholder text or TODOs th
 ## Self-Check: PASSED
 
 - `[ -f docs/CLOUD-RUN-COST.md ]` → FOUND
-- `git log --oneline | grep 6a3ad16` → FOUND (Task 1 commit)
+- `git log --oneline | grep e18ffc0` → FOUND (Task 1 commit)
 - Both deploy files at `--min-instances=0` (2 each), `--cpu-boost` (1 each), no `--no-cpu-throttling` (0 each) → VERIFIED

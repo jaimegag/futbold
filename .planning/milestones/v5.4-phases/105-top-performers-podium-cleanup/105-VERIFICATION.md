@@ -18,7 +18,7 @@ overrides_applied: 0
 re_verification:
   previous_status: passed
   previous_score: 4/4
-  reason: "Prior report (verified 2026-09-24T17:24:36Z, digest d135cedf...) went stale when code-review fix commits 223c1268 (IN-02, TopPerformersTable.tsx) and 0b4216cf (IN-01, TopPerformersTable.test.tsx) changed both source files"
+  reason: "Prior report (verified 2026-09-24T17:24:36Z, digest d135cedf...) went stale when code-review fix commits 30dc4591 (IN-02, TopPerformersTable.tsx) and 153193f3 (IN-01, TopPerformersTable.test.tsx) changed both source files"
   gaps_closed: []
   gaps_remaining: []
   regressions: []
@@ -35,8 +35,8 @@ re_verification:
 
 | Commit | File | Change | Behaviour impact |
 |---|---|---|---|
-| `223c1268` (IN-02) | `TopPerformersTable.tsx` | `toggleLabel` is now `undefined` when `hiddenCount <= 0`. Otherwise it uses the same two template strings as before. | None. The `<button>` is still rendered only under the unchanged `{hiddenCount > 0 && (...)}` guard (`tsx:146`), so no rendered toggle can get `undefined`. For every rank that has a toggle, the `Show less, …` and `Show N more …` strings are the same as before. The visible text (`tsx:158`) and `aria-expanded={isExpanded}` (`tsx:153`) are unchanged. |
-| `0b4216cf` (IN-01) | `TopPerformersTable.test.tsx` | `expect(new Set(labels).size).toBe(3)` became `expect(labels).toHaveLength(3)` followed by `expect(new Set(labels).size).toBe(labels.length)` (`test.tsx:447-448`). | Test-only. It is stricter than before: the toggle count and uniqueness are now pinned separately. |
+| `30dc4591` (IN-02) | `TopPerformersTable.tsx` | `toggleLabel` is now `undefined` when `hiddenCount <= 0`. Otherwise it uses the same two template strings as before. | None. The `<button>` is still rendered only under the unchanged `{hiddenCount > 0 && (...)}` guard (`tsx:146`), so no rendered toggle can get `undefined`. For every rank that has a toggle, the `Show less, …` and `Show N more …` strings are the same as before. The visible text (`tsx:158`) and `aria-expanded={isExpanded}` (`tsx:153`) are unchanged. |
+| `153193f3` (IN-01) | `TopPerformersTable.test.tsx` | `expect(new Set(labels).size).toBe(3)` became `expect(labels).toHaveLength(3)` followed by `expect(new Set(labels).size).toBe(labels.length)` (`test.tsx:447-448`). | Test-only. It is stricter than before: the toggle count and uniqueness are now pinned separately. |
 
 ## Goal Achievement
 
@@ -45,7 +45,7 @@ re_verification:
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
 | 1 | Each podium "+N more"/"Show less" button has an `aria-label` naming its card and rank (e.g. "Show 4 more top scorers tied at 5 goals"), and `aria-expanded` matches its open/closed state | ✓ VERIFIED | `tsx:110-115` builds `toggleLabel` from `card.noun`/`card.unit` plus `rank.value`/`hiddenCount`, and builds it only when `hiddenCount > 0`. `tsx:153-154` sets `aria-expanded={isExpanded}` and `aria-label={toggleLabel}`. The STAT-20 test (`test.tsx:520-536`) asserts the exact label, the `textContent` of '+4 more', '+2 more' and 'Show less', and `aria-expanded` 'false' then 'true'. **Red-check re-run on the current HEAD** in a throwaway detached worktree: deleting only the `aria-label={toggleLabel}` line gave 7 failed and 19 passed. The 7 failures were the STAT-20 test and the six expansion behaviour tests. The worktree was then removed and the main tree is untouched. |
-| 2 | `PerformerRank` has no `place`, `rankPlayers` does not compute it, the tests that read `place` assert on rendered output instead, and nothing visible changes | ✓ VERIFIED | The `PerformerRank` interface (`tsx:18-22`) contains only `ordinal`, `value` and `players`. `rankPlayers` (`tsx:32-46`) returns `{ ordinal, value, players }`. Grepping `frontend/src` for `.place` or `place:` finds nothing related (the only matches are `replace:` in unrelated files). The rendered ordinal is asserted by the unedited STAT-18 render test. D-06 is the operator-locked reading of "asserts on rendered output". Scope check: `git diff --name-only e729091a HEAD -- frontend backend` lists only the two TopPerformersTable files. |
+| 2 | `PerformerRank` has no `place`, `rankPlayers` does not compute it, the tests that read `place` assert on rendered output instead, and nothing visible changes | ✓ VERIFIED | The `PerformerRank` interface (`tsx:18-22`) contains only `ordinal`, `value` and `players`. `rankPlayers` (`tsx:32-46`) returns `{ ordinal, value, players }`. Grepping `frontend/src` for `.place` or `place:` finds nothing related (the only matches are `replace:` in unrelated files). The rendered ordinal is asserted by the unedited STAT-18 render test. D-06 is the operator-locked reading of "asserts on rendered output". Scope check: `git diff --name-only 9303c848 HEAD -- frontend backend` lists only the two TopPerformersTable files. |
 | 3 | The name-sort test title describes what the test proves, no longer says "case-insensitive", and the comparator is unchanged | ✓ VERIFIED | `test.tsx:77` reads "sorts tied players by name with localeCompare (locale-aware, not code-unit order) and ascending playerId as the tiebreak for identical names". `grep -c case-insensitive` returns 0. The comparator at `tsx:44` is still `a.playerName.localeCompare(b.playerName) \|\| a.playerId - b.playerId`. Neither fix commit touched it. |
 | 4 | `cd frontend && npm run lint && npm run test && npm run build` is green | ✓ VERIFIED | The orchestrator ran the full gate after both fixes: lint clean, vitest 44 files / 524 tests passed, build green. I re-ran the targeted checks here: `npx vitest run src/features/stats/TopPerformersTable.test.tsx` passed 26/26, and `npx eslint` on both files exited 0. |
 
@@ -91,10 +91,10 @@ The plan's 15 detailed must_haves.truths fold into the four rows above. I re-che
 
 | Behavior | Command | Result | Status |
 |---|---|---|---|
-| Podium tests pass on HEAD `c66d71c2` | `npx vitest run src/features/stats/TopPerformersTable.test.tsx` | 26 passed (26) | ✓ PASS |
+| Podium tests pass on HEAD `e2bfa3ab` | `npx vitest run src/features/stats/TopPerformersTable.test.tsx` | 26 passed (26) | ✓ PASS |
 | Label tests depend on the implementation (HEAD) | same command in a detached scratch worktree with the `aria-label` line deleted | 7 failed, 19 passed: STAT-20 plus the 6 expansion tests | ✓ PASS (red-check) |
 | Lint on both files | `npx eslint TopPerformersTable.tsx TopPerformersTable.test.tsx` | exit 0, no output | ✓ PASS |
-| Phase scope | `git diff --name-only e729091a HEAD -- frontend backend` | only the two TopPerformersTable files | ✓ PASS |
+| Phase scope | `git diff --name-only 9303c848 HEAD -- frontend backend` | only the two TopPerformersTable files | ✓ PASS |
 
 ### Probe Execution
 
@@ -124,7 +124,7 @@ None needed for this verdict. The change is a static `aria-label` on a native `<
 
 ### Gaps Summary
 
-None. The fix commits changed no rendered behaviour: the visible text, the aria-label wording on rendered toggles and `aria-expanded` are all unchanged. All four roadmap success criteria hold on HEAD `c66d71c2`, and the label tests were red-checked again against the current code.
+None. The fix commits changed no rendered behaviour: the visible text, the aria-label wording on rendered toggles and `aria-expanded` are all unchanged. All four roadmap success criteria hold on HEAD `e2bfa3ab`, and the label tests were red-checked again against the current code.
 
 Housekeeping for the orchestrator, not a gap: the three folded todos in `.planning/todos/pending/` still need closing at phase completion.
 

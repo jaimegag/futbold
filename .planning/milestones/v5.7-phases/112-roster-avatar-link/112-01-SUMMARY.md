@@ -17,8 +17,8 @@ actuals:
   tokens: 3034
   tasks: 2
   commits: 4
-plan_head_before: c9f79c3b043b69a7046f474abd8722cba9d10daa
-plan_head_after: 2a23a3ca02f2f89cb35f50e43ec673c36f4b28ca
+plan_head_before: 3b2cd279f860d400567b82ba8a745a555a968a39
+plan_head_after: 9290b21ee1de4229a76597d4c5dae7fdd0f3de77
 
 tech-stack:
   added: []
@@ -110,8 +110,8 @@ status: complete
 
 TDD cycle for both tasks, committed RED then GREEN:
 
-1. **Task 1 (tracer, desktop):** `0ad908d0` (test) then `1b606d32` (feat)
-2. **Task 2 (phone cards and negatives):** `2d29c798` (test) then `2a23a3ca` (feat)
+1. **Task 1 (tracer, desktop):** `03bfab2e` (test) then `fa052276` (feat)
+2. **Task 2 (phone cards and negatives):** `1a2df84d` (test) then `9290b21e` (feat)
 
 **Plan metadata:** committed separately (docs: complete plan)
 
@@ -136,14 +136,14 @@ TDD cycle for both tasks, committed RED then GREEN:
 
 **M1 (D-03 teeth)**, active condition removed at both call sites: `Tests 2 failed | 29 passed (31)`, failing A4 and A5. Restored with `git checkout --`, `git diff --quiet` clean.
 
-**Base red-check**, `columns.tsx` and `PlayerTable.tsx` overwritten from `80fb6d3e`: `Tests 4 failed | 27 passed (31)`, failing A1, A2, A3, A4. Restored, back to `31 passed`.
+**Base red-check**, `columns.tsx` and `PlayerTable.tsx` overwritten from `f6dc2a7e`: `Tests 4 failed | 27 passed (31)`, failing A1, A2, A3, A4. Restored, back to `31 passed`.
 
 ## Verification (full gate)
 - `npm run lint`: clean (exit 0)
 - `npm run test` (default parallelism, final result, no flake): `Test Files 46 passed (46)`, `Tests 590 passed (590)`. The `--no-file-parallelism` rerun was not needed.
 - `npm run build`: green, no `error TS`
 - Built-CSS grep for the hover ring rule: 1
-- `git diff --name-only 80fb6d3e -- frontend backend` lists exactly the four planned files
+- `git diff --name-only f6dc2a7e -- frontend backend` lists exactly the four planned files
 - Name-link class strings: 1 match each, unchanged. No `group-hover` in the three roster files.
 
 ## Decisions Made
@@ -179,4 +179,4 @@ Plan complete. Phase 112 still needs verification and the end-of-phase browser U
 
 ## Self-Check: PASSED
 - FOUND: frontend/src/features/roster/PlayerAvatarLink.tsx
-- FOUND commits: 0ad908d0, 1b606d32, 2d29c798, 2a23a3ca
+- FOUND commits: 03bfab2e, fa052276, 1a2df84d, 9290b21e

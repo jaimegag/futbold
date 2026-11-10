@@ -53,7 +53,7 @@ quoting the original wording and the concrete reason the named mechanism was dec
 did not build — and `PageShell` was *already* applied at `ImportPage.tsx:18`, so half the criterion
 was true before the phase began. Following the Phase 85/86 precedent beats letting the roadmap
 record work nobody did.
-**Source:** 87-CONTEXT.md (D-05), 87-02-SUMMARY.md, commit `555dda8`
+**Source:** 87-CONTEXT.md (D-05), 87-02-SUMMARY.md, commit `9ff2569`
 
 ### Test scope capped at thin styling assertions; no import-flow characterization coverage
 Exactly 4 and exactly 3 tests, asserting only that rows carry the imported class constants plus the
@@ -88,7 +88,7 @@ real browser render.
 **Context:** This is the single most transferable finding of the phase. jsdom has no layout engine,
 so *no* vitest test in this repo can observe truncation painting. When a threat's failure mode is
 unobservable to the framework you are mitigating it with, the mitigation is circular.
-**Source:** 87-REVIEW.md (CR-01), 87-SECURITY.md § Audit Trail, commit `c63af0c`
+**Source:** 87-REVIEW.md (CR-01), 87-SECURITY.md § Audit Trail, commit `db6edbc`
 
 ### Reason about CSS from computed `display`, not from the element's tag
 D-07 argued: "Badge renders a `<span>`, not a `<button>`, so the ordinary `text-ellipsis` route works
@@ -155,7 +155,7 @@ concrete reason the named mechanism was declined, and a pointer to shipped evide
 **When to use:** Whenever a phase deliberately declines a mechanism its own requirement names. Applied
 three times this phase — criterion 3 and UX-13 for the `BrandTable` carve-out, then the 87-01
 plan-line and must_haves after CR-01 superseded the badge mechanism.
-**Source:** 87-02-SUMMARY.md tech-stack.patterns, commits `555dda8` and `5e5afc6`
+**Source:** 87-02-SUMMARY.md tech-stack.patterns, commits `9ff2569` and `4378729`
 
 ### Invert the element-identity assertion: assert which element must NOT carry the behavior
 The original D-08 test asserted the truncating element *is* the Badge. The fixed test asserts it is
@@ -204,7 +204,7 @@ the badge." That inner-span pattern was exactly the fix required, and is what sh
 **Impact:** The prohibition was withdrawn in-phase rather than quietly dropped, so a future reader
 sees why it was wrong. A prohibition derived from reasoning rather than from a measurement can
 actively steer execution into the failure it was written to prevent.
-**Source:** 87-01-PLAN.md prohibitions (status: withdrawn), commit `5e5afc6`
+**Source:** 87-01-PLAN.md prohibitions (status: withdrawn), commit `4378729`
 
 ### A component growing during its own restyle silently broke a size-ratio must_have
 `ImportHistoryTable.tsx` was 46 lines when the plan was written and 54 after the restyle the plan

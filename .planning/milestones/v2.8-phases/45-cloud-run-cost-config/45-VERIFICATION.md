@@ -71,7 +71,7 @@ Not applicable — this phase produces a static documentation artifact (docs/CLO
 | cpu-boost present in workflow | `grep -c -- '--cpu-boost' .github/workflows/ci-cloudrun.yml` | 1 | PASS |
 | No no-cpu-throttling in script | `grep -c -- '--no-cpu-throttling' scripts/deploy-cloudrun.sh` | 0 | PASS |
 | No no-cpu-throttling in workflow | `grep -c -- '--no-cpu-throttling' .github/workflows/ci-cloudrun.yml` | 0 | PASS |
-| Task 1 commit exists in git log | `git log --oneline \| grep 6a3ad16` | found | PASS |
+| Task 1 commit exists in git log | `git log --oneline \| grep e18ffc0` | found | PASS |
 
 ---
 

@@ -26,7 +26,7 @@ status: all_fixed
 ### WR-01: D-05 "no unit word" test cannot fail on a realistic regression
 
 **Files modified:** `frontend/src/features/stats/TopPerformersTable.test.tsx`
-**Commit:** 401ee71e
+**Commit:** bc9c98b0
 **Applied fix:** The D-05 test used to call `screen.queryByText('goals')`, an exact full-node match. It now checks the rank rows of both populated cards, found with the existing `rankGroupsIn(cardFor(title))` helpers. The card titles and the "Top Performers" heading are therefore never part of the checked text. The test asserts that each card has at least one rank row, so the check can't pass on an empty set. It then matches `/\bgoals?\b/i` and `/\bassists?\b/i` against the rows' text.
 
 **I changed the reviewer's suggested fix.** It used `container.textContent`, and the red-check showed that form still misses the defect. `textContent` joins adjacent nodes with no separator, so a regressed row reads `"1st5 goalsAAlice"`. Because `goalsA` is one run of word characters, the trailing `\b` never matches, and the test stayed green against the injected `{rank.value} {card.stat}`. The test now walks the text nodes with a `TreeWalker` and joins them with a space (`"1st 5   goals A Alice"`), so the word boundary works.

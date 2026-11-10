@@ -124,7 +124,7 @@ accepts only an exact `Complete`. A cell matching neither is reported in **no** 
 concludes success, while the row can never be moved by tooling again. This is not a gsd-core defect:
 the allowlist is deliberately fail-closed so a `Blocked` row is never silently flipped. Fixed by
 normalising the cells and adding a CLAUDE.md rule covering all four GSD-parsed planning tables.
-**Source:** 85-05-SUMMARY.md (line 129), commit `c9167bc`, CLAUDE.md
+**Source:** 85-05-SUMMARY.md (line 129), commit `5c7682a`, CLAUDE.md
 
 ---
 
@@ -136,7 +136,7 @@ failed and `.planning/REQUIREMENTS.md` was edited by hand instead.
 wrote it into the SUMMARY's Deviations section. The SUMMARY is the durable artifact; the return
 message is not. A reader six months from now would conclude the plan ran clean. When an executor
 narrates a deviation only in conversation, the orchestrator has to land it in the artifact.
-**Source:** 85-05-SUMMARY.md (Deviations section) vs commit `c9167bc`
+**Source:** 85-05-SUMMARY.md (Deviations section) vs commit `5c7682a`
 
 ---
 
@@ -258,4 +258,4 @@ the STATE/ROADMAP update.
 commits it before narrating. The work and its evidence were durable; only two tracking files needed
 finishing by hand. Had the ordering been reversed, the same interruption would have lost the record of
 completed work — this is the `#2070` "Write SUMMARY → commit → then narrate" rule paying off.
-**Source:** 85-04-SUMMARY.md, commit `4082a1c`
+**Source:** 85-04-SUMMARY.md, commit `c9e1319`

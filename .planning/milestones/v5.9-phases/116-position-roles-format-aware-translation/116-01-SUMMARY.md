@@ -17,8 +17,8 @@ actuals:
   tokens: 5660
   tasks: 3
   commits: 3
-plan_head_before: 44df335a691a9cfe6943f81048ab7fa1891cdcdf
-plan_head_after: 566149dac346ae211413cce56e027923add3e450
+plan_head_before: c1346971fe8fdbb07d10e5f24575abc2224e0416
+plan_head_after: 98f660309b4321b4ebb06edcb5720a51886bc292
 
 tech-stack:
   added: []
@@ -82,9 +82,9 @@ Collisions was 0, so V16 was written. No 11v11 rows exist, and no NULL-format to
 ## Task Commits
 
 1. Task 1: D-116-04 gate, operator action, no commit
-2. Task 2 (tracer): `9306da44` feat(116-01): V16 format-aware match-history position rewrite (tracer)
-3. Task 3: `82c8c8fc` docs(116-01): V17 is next; eight ITs incl. V16PositionRewriteMigrationIT
-4. Task 3: `566149da` fix(116-01): demo seed position minutes in post-V16 codes
+2. Task 2 (tracer): `a541fb94` feat(116-01): V16 format-aware match-history position rewrite (tracer)
+3. Task 3: `86b78078` docs(116-01): V17 is next; eight ITs incl. V16PositionRewriteMigrationIT
+4. Task 3: `98f66030` fix(116-01): demo seed position minutes in post-V16 codes
 
 ## Verification evidence
 
@@ -150,4 +150,4 @@ None. The plan takes no untrusted input; V16 touches one table, and the shape ch
 
 - FOUND: backend/src/main/resources/db/migration/V16__format_aware_position_rewrite.sql
 - FOUND: backend/src/test/java/com/futbold/stats/V16PositionRewriteMigrationIT.java
-- FOUND commits: 9306da44, 82c8c8fc, 566149da
+- FOUND commits: a541fb94, 86b78078, 98f66030

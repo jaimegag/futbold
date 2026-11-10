@@ -180,11 +180,11 @@ status: complete
 ## Task Commits
 
 1. **Task 1 (tracer): End-to-end origin-aware back navigation for one path — tournament detail desktop row into match detail and back**
-   - `cbbf304` (feat) — resolveBackTarget resolver + both back links wired; MatchTable desktop row click carries origin; MatchDetailPage.test.tsx mock factory gains useLocation + href-rendering Link stub; MatchTable.test.tsx gains UX-10 origin state block (desktop-only + ordering case)
+   - `cd3eb1c` (feat) — resolveBackTarget resolver + both back links wired; MatchTable desktop row click carries origin; MatchDetailPage.test.tsx mock factory gains useLocation + href-rendering Link stub; MatchTable.test.tsx gains UX-10 origin state block (desktop-only + ordering case)
 2. **Task 2: Expand the origin channel to the remaining three entry paths from the D-10 checklist**
-   - `e5b3caa` (feat) — mobile card click gains origin state; stopPropagation-guard test updated for the two-argument navigate call; CupBracketSection's MatchCard reads useLocation and passes state on the View link (new CupBracketSection.test.tsx proves it end-to-end on the destination route); ImportDialog applies the generic D-03 rule; Rule 1 fix to TournamentDetailPage.test.tsx's react-router-dom mock (missing useLocation, now required because it renders the real MatchTable)
+   - `74d3cf4` (feat) — mobile card click gains origin state; stopPropagation-guard test updated for the two-argument navigate call; CupBracketSection's MatchCard reads useLocation and passes state on the View link (new CupBracketSection.test.tsx proves it end-to-end on the destination route); ImportDialog applies the generic D-03 rule; Rule 1 fix to TournamentDetailPage.test.tsx's react-router-dom mock (missing useLocation, now required because it renders the real MatchTable)
 3. **Task 3: Bound the mobile match-card metadata line and prove the tournament card is already bounded**
-   - `81a7572` (feat) — `truncate min-w-0` added to MatchTable's mobile card metadata div; UX-09 mobile card overflow test block (5 cases); UX-09 tournament card D-01 proof test block in TournamentTable.test.tsx (passed unmodified)
+   - `2e38141` (feat) — `truncate min-w-0` added to MatchTable's mobile card metadata div; UX-09 mobile card overflow test block (5 cases); UX-09 tournament card D-01 proof test block in TournamentTable.test.tsx (passed unmodified)
 
 **Plan metadata:** committed separately (see `<final_commit>` in the execute-plan workflow).
 
@@ -219,7 +219,7 @@ Each task carried `tdd="true"` in the plan, and the canonical `<tdd_execution>` 
 - **Issue:** `TournamentDetailPage.test.tsx` wholesale-mocks `react-router-dom` (no `importActual`) and renders the real `MatchTable`, which as of Task 1 calls `useLocation()`. The mock had no `useLocation` export, so 6 tests in that file threw `[vitest] No "useLocation" export is defined on the "react-router-dom" mock`.
 - **Fix:** Added `useLocation: () => ({ pathname: '/tournaments/1', state: null })` to the mock factory.
 - **Files modified:** `frontend/src/features/tournament/TournamentDetailPage.test.tsx`
-- **Commit:** `e5b3caa`
+- **Commit:** `74d3cf4`
 
 No other deviations — the implementation matches the plan's `<action>` blocks exactly: same files, same resolver behavior, same class change, same test coverage.
 
@@ -243,4 +243,4 @@ None — no external service configuration required.
 
 ## Self-Check: PASSED
 
-All 9 modified/created source files confirmed present on disk; all 3 task commit hashes (`cbbf304`, `e5b3caa`, `81a7572`) confirmed present in `git log --all`.
+All 9 modified/created source files confirmed present on disk; all 3 task commit hashes (`cd3eb1c`, `74d3cf4`, `2e38141`) confirmed present in `git log --all`.

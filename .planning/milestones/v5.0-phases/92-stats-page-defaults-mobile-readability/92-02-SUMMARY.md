@@ -20,7 +20,7 @@ actuals:
   tokens: 1050
   tasks: 3
   commits: 1
-  plan_head_before: cbb84eb
+  plan_head_before: 19c9741
 
 # Tech tracking
 tech-stack:
@@ -127,7 +127,7 @@ Each task was committed atomically:
 1. **Task 1: Reproduce the gap against the live dev database (D-09)** — no source files modified;
    evidence recorded in this SUMMARY's § Diagnosis section below.
 2. **Task 2: Re-source the season list from tournaments (D-10) and pin it with a regression IT** -
-   `098bb5a` (feat)
+   `a676dad` (feat)
 3. **Task 3: Confirm against live data, remove the staging row, close the backend gate** — no
    source files modified; confirmation, cleanup, and full-gate evidence recorded below.
 
@@ -302,7 +302,7 @@ None — no external service configuration required.
 
 ## Self-Check: PASSED
 
-All 4 key-files confirmed present on disk with `[ -f ]`. Task 2's commit (`098bb5a`) confirmed
+All 4 key-files confirmed present on disk with `[ -f ]`. Task 2's commit (`a676dad`) confirmed
 present in `git log --oneline --all`. `mvn -B verify` confirmed green (67/67, 0 failures, 7 IT
 classes). Dev database confirmed to hold zero `ZZ-STAGING-92-02%` rows.
 

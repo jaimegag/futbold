@@ -116,9 +116,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Correct both signature families, proven on real captured logs in both directions** - `262046c` (fix)
-2. **Task 2: Give the classifier's fixtures the realism that would have caught this** - `8f0d376` (test)
-3. **Task 3: Close the D-03 ledger's annotation-shape blind spot** - `f7d2ff1` (fix)
+1. **Task 1: Correct both signature families, proven on real captured logs in both directions** - `f4f2c8d` (fix)
+2. **Task 2: Give the classifier's fixtures the realism that would have caught this** - `c0a5038` (test)
+3. **Task 3: Close the D-03 ledger's annotation-shape blind spot** - `c0bdef2` (fix)
 
 **Plan metadata:** this commit (docs: complete plan) — see final commit below.
 
@@ -355,7 +355,7 @@ anticipated and required by the plan itself ("if a suggestion is wrong, say so a
 - **Files modified:** `scripts/__tests__/failsafe-binding.test.sh`
 - **Verification:** The isolated pre-fix/post-fix probe above shows the post-fix run correctly
   routes to the "no filed todo" offense (not "no reason string") for the fully-qualified fixture.
-- **Committed in:** `f7d2ff1` (Task 3 commit)
+- **Committed in:** `c0bdef2` (Task 3 commit)
 
 ---
 
@@ -397,5 +397,5 @@ None - no external service configuration required.
 
 ## Self-Check: PASSED
 
-All claimed created/modified files exist on disk; all three task commit hashes (`262046c`,
-`8f0d376`, `f7d2ff1`) are present in `git log`.
+All claimed created/modified files exist on disk; all three task commit hashes (`f4f2c8d`,
+`c0a5038`, `c0bdef2`) are present in `git log`.

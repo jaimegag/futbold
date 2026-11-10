@@ -35,7 +35,7 @@ threat flags.
 | T-121-02 | Denial of service | PlayerTradingCard badge row (labels pushed down and clipped) | low | mitigate | Real-browser proof at 357×476 (PROOF_OK, plus a control run that sees the wrap); `flex-wrap` kept as the safety net (`PlayerTradingCard.tsx`, `justify-center flex-wrap`). Residual A-04 (non-macOS font headroom) checked by hand in `121-UAT.md` test 3 — passed | closed |
 | T-121-03 | Information disclosure | public token view (`/players/:id?token=`) | low | accept | See R-121-01 | closed |
 | T-121-04 | Tampering | scratch harness and local `.claude/` edits | low | mitigate | `frontend/local/card-proof` absent; `git ls-files -- .claude` empty (re-checked 2026-10-16) | closed |
-| T-121-SC | Tampering | npm / pip / cargo installs | low | accept | See R-121-02; `git diff 840f6aa0 -- frontend/package.json frontend/package-lock.json` is empty | closed |
+| T-121-SC | Tampering | npm / pip / cargo installs | low | accept | See R-121-02; `git diff f7fd22aa -- frontend/package.json frontend/package-lock.json` is empty | closed |
 
 *Status: open · closed · open — below high threshold (non-blocking)*
 *Severity: critical > high > medium > low — only open threats at or above workflow.security_block_on count toward threats_open*

@@ -10,7 +10,7 @@ and the same lists, row for row.
 
 ## Setup
 
-- Measured at: commit `76bb63a9` on `main`, 2026-11-08 (HEAD tree: 2,308 entries). Plan 04's repoint maps
+- Measured at: commit `0400c4a8` on `main`, 2026-11-08 (HEAD tree: 2,308 entries). Plan 04's repoint maps
   this short sha to its rewritten counterpart.
 - Refs measured (`--scope all`): heads 22, remotes 2, tags 43, stash 0, notes 0, other 0.
 - Rewrite list `local/135-expressions.txt`: 196 lines = the 10 `literal:` GCP lines first, longest real
@@ -120,7 +120,7 @@ substituted.
 
 ## Predicted HEAD change
 
-`PREDICT: rev=76bb63a9 entries=2308 changed=78 outside_planning=0 d01_changed=0 lockfile_changed=no subst_changed=0 name_files_after=0 team_files_after=0 gcp_files_after=0 changed_equals_ten_value_set=yes`
+`PREDICT: rev=0400c4a8 entries=2308 changed=78 outside_planning=0 d01_changed=0 lockfile_changed=no subst_changed=0 name_files_after=0 team_files_after=0 gcp_files_after=0 changed_equals_ten_value_set=yes`
 
 The real callback file, run over all 2,308 HEAD tree entries, changes 78 files: 74 under
 `.planning/milestones/` and 4 elsewhere under `.planning/`, and the changed set equals the set of HEAD

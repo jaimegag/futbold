@@ -34,7 +34,7 @@ is closed, and the fix is proven by observed before/after, not by assertion.**
 
 ## Task Commits
 
-1. **Task 1: Bind Failsafe + tracer proof** — `9f9c200` (feat)
+1. **Task 1: Bind Failsafe + tracer proof** — `a38b281` (feat)
 2. **Tasks 2–3 + summary** — this commit (docs)
 
 ## Task 1 — acceptance criteria, observed
@@ -119,10 +119,10 @@ The dispatched executor stalled twice on long-running maven builds (backgroundin
 ending its turn instead of polling it to completion). After the second stall the orchestrator judged
 it wedged and continued the plan inline. **That judgement was wrong: the executor was resumable, and
 it later resumed and completed the same plan concurrently.** Both actors finished 84-01
-independently, which is why two summary commits exist (`7078e5e` executor, `2915e4f` orchestrator —
+independently, which is why two summary commits exist (`5f9afd9` executor, `b445c41` orchestrator —
 the latter's file content is what survives).
 
-**This directly explains the "anomaly" recorded in `7078e5e`'s summary**, which stated that
+**This directly explains the "anomaly" recorded in `5f9afd9`'s summary**, which stated that
 `AggregateStatsControllerIT.java` "briefly showed as modified again with different injection wording
 ... No stray process, lock, or second git actor was found ... root cause not established."
 
@@ -133,7 +133,7 @@ before/after evidence first-hand for this summary rather than relaying a claim f
 could not read. There is no unexplained behaviour here and nothing to investigate. Recorded plainly
 so a future reader does not go hunting a ghost.
 
-**Nothing was lost or corrupted.** Verified after the fact: no commit in `65d11f9..HEAD` contains the
+**Nothing was lost or corrupted.** Verified after the fact: no commit in `b9fdd23..HEAD` contains the
 string `999` in that file, the working tree is clean, Failsafe is bound once, and the seven-IT result
 is identical from both actors' runs.
 

@@ -28,8 +28,8 @@ decision_coverage:
 re_verification:
   previous_status: human_needed
   previous_score: 13/13
-  previous_commit: de32c0a9
-  reason: "Regenerated against HEAD. Commit a9298e35 (WR-01 fix) modified CsvParser.java and CsvParserTest.java — both inside the prior report's covered_files — so its covered_digest no longer matched HEAD. The three previously-deferred real-browser checks also completed and passed (97-UAT.md, commit aa1a89c0), plus a fourth (UC-5/D10) that had been missing from the UAT file entirely."
+  previous_commit: ef49a486
+  reason: "Regenerated against HEAD. Commit cae9a060 (WR-01 fix) modified CsvParser.java and CsvParserTest.java — both inside the prior report's covered_files — so its covered_digest no longer matched HEAD. The three previously-deferred real-browser checks also completed and passed (97-UAT.md, commit 67406b4e), plus a fourth (UC-5/D10) that had been missing from the UAT file entirely."
   gaps_closed: []
   gaps_remaining: []
   regressions: []
@@ -57,7 +57,7 @@ advisory: # Non-blocking named residuals — NOT gaps, NOT grounds for another g
     evidence_status: "none provided — no reachable failing input identified"
   - finding: "97-01-SUMMARY.md cites CsvParserTest as 23/23; HEAD is 26/26"
     category: other
-    reason: "Not an error in the SUMMARY — it was accurate at its own commit, before a9298e35 added the three WR-01 regression tests. Recorded so a later reader does not mistake the drift for a lost test. No SUMMARY edit was made (verification pass only)."
+    reason: "Not an error in the SUMMARY — it was accurate at its own commit, before cae9a060 added the three WR-01 regression tests. Recorded so a later reader does not mistake the drift for a lost test. No SUMMARY edit was made (verification pass only)."
     evidence_status: "n/a — bookkeeping note"
 ---
 
@@ -66,10 +66,10 @@ advisory: # Non-blocking named residuals — NOT gaps, NOT grounds for another g
 **Phase Goal:** A manager can import a SubTime CSV containing a substitution line with only an
 outgoing player, and see that player leave the match in the timeline instead of hitting an import
 error.
-**Verified:** 2026-09-18T02:55:00Z (against HEAD `4536048e`, working tree clean)
+**Verified:** 2026-09-18T02:55:00Z (against HEAD `5e7e1afe`, working tree clean)
 **Status:** passed
 **Re-verification:** Yes — regenerated against current HEAD. Every truth below was re-checked
-against the code as it exists now, including the WR-01 hardening in `a9298e35`; no claim is
+against the code as it exists now, including the WR-01 hardening in `cae9a060`; no claim is
 carried over from the superseded report or from either SUMMARY.
 
 ## Goal Achievement
@@ -119,7 +119,7 @@ had its one gap-closure round (WR-01); none of these justifies a second.
 | 2 | Subs loop has three exit points with duplicated `j++` (IN-02, left open by decision) | architectural | functionally correct today (26/26 green); maintenance risk only |
 | 3 | All-caps **multi-word** outgoing name (`MARTIN Smith`) is rejected by `hasResidualSubMarker` | other | known documented tradeoff; fails loud, never corrupts. Single all-caps surname (`MARTIN`) unaffected — glued check gated on a multi-word candidate |
 | 4 | Empty-candidate path (`Sub:  OUT`) has no test | other | doubly guarded (`:246` suffix match on a trimmed string, `:248` `isEmpty()`); no reachable failing input found |
-| 5 | 97-01-SUMMARY cites 23/23 for `CsvParserTest`; HEAD is 26/26 | other | SUMMARY was accurate at its own commit, predating `a9298e35`; noted so the drift is not misread as a lost test |
+| 5 | 97-01-SUMMARY cites 23/23 for `CsvParserTest`; HEAD is 26/26 | other | SUMMARY was accurate at its own commit, predating `cae9a060`; noted so the drift is not misread as a lost test |
 
 ### Required Artifacts
 
@@ -221,11 +221,11 @@ Both plans author their prohibitions descriptor-less (`status: unverified`, `fla
 enforcement evidence re-derived at HEAD, and each has been through the end-of-phase human
 checkpoint: the UAT pass completed (`97-UAT.md`, 4/4 passed, 0 issues) and the code review's one
 warning against these very prohibitions (WR-01 / threat T-97-01) was reproduced, fixed, and the
-resolution accepted by the developer (`9b4ebb5d`). None is silently passed.
+resolution accepted by the developer (`c5358a3f`). None is silently passed.
 
 | Statement | Plan | Status | Enforcement evidence at HEAD |
 |-----------|------|--------|------------------------------|
-| MUST NOT convert a malformed Subs line into a silent half-event | 97-01 | ✓ Resolved (wired enforcement) | Four passing tests, all message-asserting: `missingInSeparatorThrowsIllegalArgument` plus the three WR-01 lookalike shapes (glued `IN`, lowercase `In`, double `OUT`). This prohibition was **materially violated** by the code the prior report verified — the ` OUT` suffix alone was the gate — and is enforced only as of `a9298e35`. |
+| MUST NOT convert a malformed Subs line into a silent half-event | 97-01 | ✓ Resolved (wired enforcement) | Four passing tests, all message-asserting: `missingInSeparatorThrowsIllegalArgument` plus the three WR-01 lookalike shapes (glued `IN`, lowercase `In`, double `OUT`). This prohibition was **materially violated** by the code the prior report verified — the ` OUT` suffix alone was the gate — and is enforced only as of `cae9a060`. |
 | MUST NOT fabricate an incoming player name or id for an OUT-only line | 97-01 | ✓ Resolved (wired enforcement) | `new SubEvent(minute, null, playerOut)` (`:249`) → `CsvImportService.java:102` maps straight through → `CsvImportServiceTest:239` asserts `playerInCsvName` is null on the located entry. |
 | MUST NOT render an OUT-only substitution with an exchange glyph or a half-empty arrow pair | 97-01 | ✓ Resolved (wired enforcement) | `SubstitutionLine:172-178` emits the name alone; jsdom test asserts `'←'` absent and `.lucide-arrow-left-right` absent. |
 | MUST NOT commit real player names from the gitignored `local/` captures into a repo fixture | 97-01 | ✓ Resolved (evidence) | The committed line uses `Bruno`, an identity **already present** in the fixture before this phase (lines 5, 21, 46, 55, 60, 67, 69, 84) under the Phase 96 mapping — so the phase introduced no new name at all. No `local/` path is referenced by any committed file in `csvimport/` or `features/match/` (grep: no matches). |
@@ -241,7 +241,7 @@ pattern is present; `EventIcon`, `SubstitutionLine` and `validate()` all return 
 ### Human Verification Required
 
 **None outstanding.** All four human checkpoints ran in a real browser on 2026-09-17 and passed
-with zero issues (`97-UAT.md`, commit `aa1a89c0`):
+with zero issues (`97-UAT.md`, commit `67406b4e`):
 
 1. **UC-3 / coverage D8** — 55-char lone outgoing name at ~400px wraps; no ellipsis, no clipping, no horizontal scroll. **PASS**
 2. **UC-4 / coverage D9** — long guest name renders `{name} (guest)`, italic and muted, and wraps. **PASS**
@@ -272,7 +272,7 @@ closed and pinned in 97-02.
 prior report verified a parser whose OUT-only gate was the trailing ` OUT` suffix *alone*. That code
 violated this phase's own first prohibition: `BobIN Alice OUT`, `Bob In Alice OUT` and
 `Bob OUT Alice OUT` were all silently imported as one-sided subs with corrupted outgoing names —
-threat T-97-01, reproduced red before the fix. `a9298e35` closed it with `hasResidualSubMarker`, and
+threat T-97-01, reproduced red before the fix. `cae9a060` closed it with `hasResidualSubMarker`, and
 this pass re-derived that behavior from three RED-proven tests rather than from the review's
 narrative. Separately, the three checks the prior report deferred to a human have now been performed
 and passed, and a fourth that had gone missing from the UAT file was restored and tested. The score

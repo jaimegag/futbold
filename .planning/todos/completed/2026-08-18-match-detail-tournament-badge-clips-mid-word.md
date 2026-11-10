@@ -21,7 +21,7 @@ mid-word with no ellipsis, rather than being truncated deliberately.
 
 Found during Phase 82 UAT (2026-08-18) as `G-82-A` in
 `.planning/milestones/v4.2-phases/82-frontend-ux-fixes/82-UAT.md`. **Pre-existing, not a Phase 82 regression** —
-`git diff e52aed3..HEAD` shows Phase 82 never touched this markup. Filed rather than fixed in-phase
+`git diff 67f0361..HEAD` shows Phase 82 never touched this markup. Filed rather than fixed in-phase
 because UX-09 names the mobile *card-stacks* on `/matches` and `/tournaments`, not the match detail
 page, and Phase 82's fence was "no new product surface".
 

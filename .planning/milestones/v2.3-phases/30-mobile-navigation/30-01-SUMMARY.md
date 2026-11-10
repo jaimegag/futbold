@@ -48,7 +48,7 @@ The generated file:
 
 | Task | Description | Status | Commit |
 |------|-------------|--------|--------|
-| 1 | Install shadcn Sheet primitive | Done | ceb59c9 |
+| 1 | Install shadcn Sheet primitive | Done | cf06bee |
 | 2 | Verify type-check and build still pass | Done | (no files modified — build verification only) |
 
 ## Verification
@@ -82,4 +82,4 @@ None — `sheet.tsx` is a pure UI primitive with no network endpoints, auth logi
 ## Self-Check: PASSED
 
 - `frontend/src/components/ui/sheet.tsx` — FOUND
-- Commit `ceb59c9` — FOUND
+- Commit `cf06bee` — FOUND

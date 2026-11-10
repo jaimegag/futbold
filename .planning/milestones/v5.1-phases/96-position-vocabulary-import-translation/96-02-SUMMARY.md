@@ -100,7 +100,7 @@ status: complete
 
 ## Performance
 
-- **Task 1** (prior executor, already committed): `277ce692` — 9v9 fixture + fixture-backed translation test.
+- **Task 1** (prior executor, already committed): `3a18184b` — 9v9 fixture + fixture-backed translation test.
 - **Task 2** (checkpoint, resolved by the developer): Option A selected — refresh `test-game.csv` and add a requirement line.
 - **Task 3** (this session): `test-game.csv` refresh + `CsvParserTest` re-key, TEST-21 requirement line, full verify block.
 - **Tasks:** 3 (1 auto, 1 checkpoint:decision, 1 auto)
@@ -118,7 +118,7 @@ this executor treated it as final and did not re-present the checkpoint.
 
 ## Accomplishments
 
-- **Task 1 (already committed, `277ce692`):** Authored `backend/src/test/resources/csvimport/test-game-9v9.csv` from the operator's real 9v9 export (`local/Home-Ironbound-09132026_2.csv`), substituting 6 identifying fields (team, opponent, date, 14 player names, 14 jersey numbers) while preserving every structural quirk — including PD-01's deliberately-unnormalized `Fabian.S` no-space Subs-line spelling. Extended `CsvImportServiceTest` with 4 fixture-backed assertions proving the translation end-to-end against real-shaped data.
+- **Task 1 (already committed, `3a18184b`):** Authored `backend/src/test/resources/csvimport/test-game-9v9.csv` from the operator's real 9v9 export (`local/Home-Ironbound-09132026_2.csv`), substituting 6 identifying fields (team, opponent, date, 14 player names, 14 jersey numbers) while preserving every structural quirk — including PD-01's deliberately-unnormalized `Fabian.S` no-space Subs-line spelling. Extended `CsvImportServiceTest` with 4 fixture-backed assertions proving the translation end-to-end against real-shaped data.
 - **Task 3 (this session):** Replaced `backend/src/test/resources/csvimport/test-game.csv` in place with anonymized data derived from the operator's real current-format 7v7 export (`local/GreenAsphalt.csv`), scripted via a deterministic Python substitution (never hand-retyped, to eliminate whitespace/trailing-space transcription risk on a whitespace-sensitive parser format). Moved the canonical header from the old 5-code/no-Number format to the current 7-code header (`GK,LB,RB,LM,CM,RM,ST`) with the `Number` column correctly confined to the whitespace-indented verbose block (D-96-10).
 - Re-keyed all 9 fixture-keyed tests in `CsvParserTest` (`parseMetadata` through `parseOppGoal`) to the refreshed data; confirmed via `git diff` hunk ranges that the highest touched original line (138) sits well above the inline-synthetic test boundary (line 143/`missingDateThrowsIllegalArgument`), so every inline-synthetic error-path test is untouched.
 - Re-derived the Subs/Swap counts directly from the authored fixture (13 Sub lines, 6 Swap lines) rather than trusting the plan's prose — **matched exactly**, no discrepancy to reconcile.
@@ -129,9 +129,9 @@ this executor treated it as final and did not re-present the checkpoint.
 
 ## Task Commits
 
-1. **Task 1: Anonymized 9v9 fixture and fixture-backed translation test** — `277ce692` (test) — prior executor, verified independently by the orchestrator before this session.
+1. **Task 1: Anonymized 9v9 fixture and fixture-backed translation test** — `3a18184b` (test) — prior executor, verified independently by the orchestrator before this session.
 2. **Task 2: Checkpoint decision** — resolved by the developer (Option A), no code commit.
-3. **Task 3: Refresh test-game.csv and re-key CsvParserTest** — `3af5c057` (test)
+3. **Task 3: Refresh test-game.csv and re-key CsvParserTest** — `947cdf80` (test)
 
 **Plan metadata:** committed with this SUMMARY (see below).
 
@@ -180,7 +180,7 @@ than normalizing it away.
 ## Self-Check: PASSED
 
 - All 4 key-files confirmed present on disk with `[ -f ]`: `test-game-9v9.csv`, `CsvImportServiceTest.java`, `test-game.csv`, `CsvParserTest.java`.
-- `git log --oneline --all --grep="96-02"` returns 2 commits: `277ce692`, `3af5c057`.
+- `git log --oneline --all --grep="96-02"` returns 2 commits: `3a18184b`, `947cdf80`.
 - Re-ran the plan-level `<verification>` block in full: `mvn -B test` → 69/69 pass; `mvn -B verify` → 90/90 pass (all seven ITs executed, none skipped); `npm run lint && npm run test -- --no-file-parallelism && npm run build` → lint clean, 440/440 tests, build succeeds at 2,377 modules; `git status --porcelain local/` → empty; `git check-ignore -q local/GreenAsphalt.csv` and `local/Home-Ironbound-09132026_2.csv` → both ignored.
 - `git diff HEAD~1 -- backend/src/test/java/com/futbold/csvimport/CsvParserTest.java` (against the pre-Task-3 commit) confirmed no hunk touches any line at or below `missingDateThrowsIllegalArgument` (highest touched original line: 138 of 337).
 - `grep -nE` for all 10 real 7v7 player names, the real opponent (`Green Asphalt`), the real team line (`riverbendfc Kearny`), and the real match date (`2026-06-13`) against the committed `test-game.csv` — zero matches.

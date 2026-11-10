@@ -33,7 +33,7 @@ created: "2026-09-30"
 | T-112-03 | Information disclosure | `/players/{id}` reached from the avatar | low | accept | See Accepted Risks Log AR-112-01 | closed |
 | T-112-04 | Tampering (local roster data) | the end-of-phase deactivated-player check | low | mitigate | UAT test 5 was driven by hand; no browser automation was used in the verify session and Delete was not clicked | closed |
 | T-112-05 | Information disclosure (minors' names) | the end-of-phase browser checks | low | mitigate | `112-UAT.md` records results only (UAT test 7 passed); no image files are tracked under the phase directory | closed |
-| T-112-SC | Tampering | npm / pip / cargo installs | low | accept | See Accepted Risks Log AR-112-02; `git diff --name-only 80fb6d3e -- frontend/package.json frontend/package-lock.json` is empty | closed |
+| T-112-SC | Tampering | npm / pip / cargo installs | low | accept | See Accepted Risks Log AR-112-02; `git diff --name-only f6dc2a7e -- frontend/package.json frontend/package-lock.json` is empty | closed |
 
 *Status: open · closed · open — below high threshold (non-blocking)*
 *Severity: critical > high > medium > low — only open threats at or above workflow.security_block_on count toward threats_open*

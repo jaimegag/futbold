@@ -93,17 +93,17 @@ file was gitignored alongside `.planning/state.json`.
 through it keeps `ALLOW_ABSENT` at four entries and describes the file honestly: machine-owned
 transient state, like the `state.json` directly above it. Allow-list growth would have recorded the
 same fact in the weaker of the two places.
-**Source:** commit `e5f4e5f`; 91-SECURITY.md (T-91-01/T-91-06 closure)
+**Source:** commit `3824352`; 91-SECURITY.md (T-91-01/T-91-06 closure)
 
 ### `.planning/REQUIREMENTS.md` was given its own `delete (per-milestone)` row
 Split out of the "stays live" bucket after the re-review caught the contradiction.
 
-**Rationale:** The file is `git rm`'d at every close (commits `d5b5446`, `0d21699`, `4864548`) and
+**Rationale:** The file is `git rm`'d at every close (commits `455f2d2`, `2822434`, `20c70a9`) and
 recreated by the next `/gsd-new-milestone`; `doc-links.test.sh:93` states this in the same diff that
 called it "stays live". It is genuinely neither `archive` nor an ordinary `delete` — it is deleted
 and recreated, and its absence between milestones is by design — so it needed its own verdict rather
 than being folded into a neighbouring one.
-**Source:** 91-REVIEW.md (CR-01); 91-REVIEW-FIX.md; commit `88ceb8a`
+**Source:** 91-REVIEW.md (CR-01); 91-REVIEW-FIX.md; commit `cff03e1`
 
 ---
 
@@ -118,9 +118,9 @@ tripped over it anyway.
 **Context:** CLAUDE.md's new policy table cited `.planning/milestone.lock`, an untracked runtime
 lock that was not gitignored either. The gate returned 6 passed / 0 failed in the working tree and
 5 passed / 1 failed in a clean checkout at the same commit. `doc-links.test.sh` gates `test-scripts`,
-which gates `deploy` in both workflows, so this was a red CI on push. The fix landed in `e5f4e5f`
+which gates `deploy` in both workflows, so this was a red CI on push. The fix landed in `3824352`
 and the close procedure's step 4 now demands a throwaway worktree and says why.
-**Source:** 91-VERIFICATION.md (first run, 2/3); 91-SECURITY.md § Materialized Threats; commit `db33528`
+**Source:** 91-VERIFICATION.md (first run, 2/3); 91-SECURITY.md § Materialized Threats; commit `3e5088d`
 
 ### A "closed enumeration" written from a working-tree listing is not closed over tracked state
 The executor added `.planning/milestone.lock` to the table specifically to honour D-05, reasoning
@@ -141,7 +141,7 @@ files and disagreed.
 
 **Context:** Caught only on a deliberate read-back after the fixer ran; it was in neither review's
 findings. A lesson lands when the procedure changes, not when the retrospective is written.
-**Source:** 91-SECURITY.md; commit `db33528`
+**Source:** 91-SECURITY.md; commit `3e5088d`
 
 ### `gsd_run query commit --files` silently drops staged deletions and renames
 It scopes the underlying `git commit` to a pathspec. Staged deletions of paths not named in the list
@@ -152,7 +152,7 @@ directory reproduces it too.
 required single commit, and once in the orchestrator's own todo-close commit after a `git mv`. Both
 recovered with `git commit --amend --no-edit`, which picks up the whole index. Verify with
 `git show --stat HEAD` before declaring a same-commit requirement met.
-**Source:** 91-02-SUMMARY.md § Deviations; this session's `a74b277`
+**Source:** 91-02-SUMMARY.md § Deviations; this session's `7e5ee60`
 
 ### A green gate can be a vacuous pass for the criterion it appears to satisfy
 DOC-16 required STATE.md's quick-task links to resolve after the move. Those links use a `./quick/`
@@ -214,7 +214,7 @@ work from one that is decorative — and a decorative entry is a silently disabl
 **When to use:** Any check whose verdict depends on which files exist — doc-link gates, clean-build
 checks, packaging checks. This phase's whole defect, and both missed reviews, reduce to not having
 done this.
-**Source:** 91-VERIFICATION.md; 91-SECURITY.md; commit `db33528`
+**Source:** 91-VERIFICATION.md; 91-SECURITY.md; commit `3e5088d`
 
 ### Gate an irreversible untracked deletion on a human answer plus a measured pre-state
 Halt with the exact figures — 4 directories, 21 files, 1.0 MB, zero tracked — say plainly why it
@@ -239,7 +239,7 @@ a clean checkout" through `.gitignore`. The rule then maintains itself as `.giti
 
 **When to use:** For machine-owned, regenerated, or transient files. Reserve the allow-list for paths
 git genuinely cannot represent — an empty directory, a file deleted by design at close.
-**Source:** commit `e5f4e5f`; doc-links.test.sh header comment
+**Source:** commit `3824352`; doc-links.test.sh header comment
 
 ### Point a comment at output the suite prints, rather than embedding a number that rots
 "The scan finds ~88 concrete paths today — the figure drifts with the docs and the suite prints it on
@@ -247,7 +247,7 @@ every run, so read that line rather than trusting this one."
 
 **When to use:** Any comment tempted to carry a live count. The previous form said 71 and had drifted
 by 16; a straight correction to 88 would have started the same clock again.
-**Source:** commit `db33528`; 91-REVIEW.md (IN-01)
+**Source:** commit `3e5088d`; 91-REVIEW.md (IN-01)
 
 ---
 
@@ -285,7 +285,7 @@ differed did so because it changed where it ran, not how carefully.
 **Source:** 91-01-SUMMARY.md; 91-REVIEW.md (first run); 91-VERIFICATION.md
 
 ### Fixing the gap grew the review scope and surfaced a second, unrelated defect
-`e5f4e5f` was scoped `fix(91):`, which brought `.gitignore` into the phase's commit set and therefore
+`3824352` was scoped `fix(91):`, which brought `.gitignore` into the phase's commit set and therefore
 into the code-review file scope. The re-review that followed found CR-01 — the
 `.planning/REQUIREMENTS.md` verdict contradiction — which had been present since the first commit and
 had nothing to do with the gitignore change.
@@ -293,7 +293,7 @@ had nothing to do with the gitignore change.
 **Impact:** A critical finding in the phase's primary artifact was recovered incidentally, because a
 fix commit changed what got looked at again. Worth noting how much of the outcome hinged on a
 re-review nobody planned.
-**Source:** 91-REVIEW.md (re-run); commit `b749570`
+**Source:** 91-REVIEW.md (re-run); commit `dd93074`
 
 ### The policy contradicted a fact stated in its own diff
 The table called `.planning/REQUIREMENTS.md` "stays live" while
@@ -303,4 +303,4 @@ close by design", which is precisely why it is an `ALLOW_ABSENT` entry.
 **Impact:** Both statements were written in one sitting by the same executor. The classification
 table was composed from what the directory looks like today rather than from what the close workflow
 does to it, and a reader following step 2 literally would have skipped a required `git rm`.
-**Source:** 91-REVIEW.md (CR-01); commit `88ceb8a`
+**Source:** 91-REVIEW.md (CR-01); commit `cff03e1`

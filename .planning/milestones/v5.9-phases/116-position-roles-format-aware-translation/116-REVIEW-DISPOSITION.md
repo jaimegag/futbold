@@ -32,10 +32,10 @@ recorded: 2026-10-07T02:02:19.044Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | fixed | fixed in 7b9018a0 (v5.9 audit cleanup, operator chose the import-step format note over a 409 that would contradict Phase 117's 9->7->9 correction decision) |
-| IN-01 | info | fixed | fixed in e12dc657 (v5.9 audit cleanup; also scripts/__tests__/README.md) |
-| IN-02 | info | fixed | fixed in e12dc657 (v5.9 audit cleanup) |
-| IN-03 | info | fixed | fixed in e12dc657 (v5.9 audit cleanup) |
+| WR-01 | warning | fixed | fixed in 884a672a (v5.9 audit cleanup, operator chose the import-step format note over a 409 that would contradict Phase 117's 9->7->9 correction decision) |
+| IN-01 | info | fixed | fixed in 614a0f6b (v5.9 audit cleanup; also scripts/__tests__/README.md) |
+| IN-02 | info | fixed | fixed in 614a0f6b (v5.9 audit cleanup) |
+| IN-03 | info | fixed | fixed in 614a0f6b (v5.9 audit cleanup) |
 | IN-04 | info | skipped | review: no fix required (designed fail-loud); local dev DB since verified V16+V17 applied successfully (2026-10-09); Railway still unmeasured |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.

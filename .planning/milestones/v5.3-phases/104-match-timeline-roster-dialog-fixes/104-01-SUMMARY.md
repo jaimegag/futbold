@@ -114,10 +114,10 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: End-to-end substitution toggle (tracer)** - `8b4e5830` (feat)
-2. **Task 2 RED: hidden-state feedback tests** - `6fa405a3` (test)
-2. **Task 2 GREEN: hidden count label + D-08 empty-state line** - `18cdaaad` (feat)
-3. **Task 3: edit round trip, refetch, cache-integrity, full gate** - `8083d83e` (test)
+1. **Task 1: End-to-end substitution toggle (tracer)** - `01908246` (feat)
+2. **Task 2 RED: hidden-state feedback tests** - `67e11498` (test)
+2. **Task 2 GREEN: hidden count label + D-08 empty-state line** - `0cb95f2e` (feat)
+3. **Task 3: edit round trip, refetch, cache-integrity, full gate** - `9f0f702c` (test)
 
 **Plan metadata:** commit pending (this SUMMARY + STATE/ROADMAP/REQUIREMENTS update)
 
@@ -195,9 +195,9 @@ Plan 01 (MATCH-12) is complete and the full frontend gate is green. Plan 02 (ROS
 ## Self-Check: PASSED
 
 - All 4 key files confirmed present on disk (`[ -f ]`): `MatchEventTimeline.tsx`, `MatchEventsSection.tsx`, `MatchEventTimeline.test.tsx`, `MatchEventsSection.test.tsx`.
-- All 4 task commit hashes confirmed in `git log --oneline --all`: `8b4e5830`, `6fa405a3`, `18cdaaad`, `8083d83e`.
+- All 4 task commit hashes confirmed in `git log --oneline --all`: `01908246`, `67e11498`, `0cb95f2e`, `9f0f702c`.
 - Re-ran plan-level `<verification>`: `npm --prefix frontend run lint` exit 0; `npm --prefix frontend run test` — 44 files / 523 tests passed (no `--no-file-parallelism` re-run needed, green on the default run); `npm --prefix frontend run build` exit 0, no `error TS`.
-- `git log --oneline 863e7b53b2066e0f917d2d48d406bdac189eeceb..HEAD -- backend/` printed nothing — no backend file touched in this phase.
+- `git log --oneline cce2a4b24f7cae33c63e679f81ae774170cb377a..HEAD -- backend/` printed nothing — no backend file touched in this phase.
 - Acceptance-criteria greps for all three tasks re-verified: `isSubstitution` single definition, `=== 'SUBSTITUTION'` count 3, `sortEventsForTimeline(visibleEvents)` present, `useState(true)`/`onShowSubstitutionsChange={setShowSubstitutions}` each present once in `MatchEventsSection.tsx`, `id="show-substitutions"`/`htmlFor="show-substitutions"` each present once, D-08 copy grep (exact plan string) matches once.
 
 ---

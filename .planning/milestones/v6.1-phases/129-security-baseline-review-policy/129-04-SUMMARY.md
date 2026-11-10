@@ -14,8 +14,8 @@ provides:
   - "One pointer line under SEED-001 Related; SEED-001 stays dormant"
 affects: [133-milestone-close]
 
-plan_head_before: 26bf1b0b85b24124f2724f7d7bb17b8bbb4130dc
-plan_head_after: 35f9263a859b77f63c3dcd53e6b0343c2e0164fa
+plan_head_before: ae93974fd74c7af28d9872b6c46fe4739157b553
+plan_head_after: f1faaa093ad41f8872742d6484093c9ebf89a061
 
 actuals:
   tokens: 11800
@@ -35,7 +35,7 @@ key-files:
 
 key-decisions:
   - "Decision: NO-GO — going public is fine as-is for the 13 identifiers, subject to a seven-item precondition list; no remedy in the Options table earns its cost"
-  - "Measured at commit 26bf1b0b85b24124f2724f7d7bb17b8bbb4130dc and kept there; the inventory check recomputes every label against that sha"
+  - "Measured at commit ae93974fd74c7af28d9872b6c46fe4739157b553 and kept there; the inventory check recomputes every label against that sha"
   - "SQL_INSTANCE, WIF_POOL and WIF_PROVIDER keep their rows but are noted as bootstrap-default literals; SQL_CONNECTION is the identity-bearing row for the Cloud SQL class"
 
 requirements-completed: [SEC-04]
@@ -74,7 +74,7 @@ coverage:
         ref: "NO-REWRITE: PASS and PHASE-VALUE-CHECK: PASS after the final task commit; VALUE-GATE: clean before every commit"
         status: pass
       - kind: integration
-        ref: "bash scripts/__tests__/doc-links.test.sh in a clean worktree at 35f9263a"
+        ref: "bash scripts/__tests__/doc-links.test.sh in a clean worktree at f1faaa09"
         status: pass
     human_judgment: false
 
@@ -96,7 +96,7 @@ status: complete
 
 ## Accomplishments
 
-- `129-SEED-001-ASSESSMENT.md` holds the inventory by label only, with the exact lines `Measured at commit: 26bf1b0b85b24124f2724f7d7bb17b8bbb4130dc`, `Measured on: 2026-10-24` and `History scope: git log --all — 22 local branches, 2 remote-tracking refs, 42 tags (D-09)`. It documents how to recreate `local/seed-001-values.txt` and gives two copy-paste blocks that re-run every count from it.
+- `129-SEED-001-ASSESSMENT.md` holds the inventory by label only, with the exact lines `Measured at commit: ae93974fd74c7af28d9872b6c46fe4739157b553`, `Measured on: 2026-10-24` and `History scope: git log --all — 22 local branches, 2 remote-tracking refs, 42 tags (D-09)`. It documents how to recreate `local/seed-001-values.txt` and gives two copy-paste blocks that re-run every count from it.
 - All 13 labels re-measure exactly (13 PASS, paths in C-locale order). The union of files holding any value is 116 at the measured commit (101 under `.planning/milestones/`, 7 outside `.planning/`).
 - Task 2 discovery (P1 to P8) found no identifier missing from the values file, so no label was added and the file and gate are unchanged. P7 found no bucket.
 - The doc records the Options table, one Decision line and the preconditions, and ends with the no-rewrite proof and the snapshot fingerprints.
@@ -133,9 +133,9 @@ P1 4/8/6/2/0, P2 3/3/1/2/0, P3 2/2/1/1/0, P4 3/3/1/2/0, P5 2/3/2/1/0, P6 4/7/3/4
 
 ## Task Commits
 
-1. **Task 1 (tracer): PROJECT_ID end to end** - `7eb571cb` (docs)
-2. **Task 2: full inventory and discovery** - `9745dee9` (docs)
-3. **Task 3: options, go/no-go, no-rewrite proof, seed pointer** - `35f9263a` (docs)
+1. **Task 1 (tracer): PROJECT_ID end to end** - `7c54a522` (docs)
+2. **Task 2: full inventory and discovery** - `a007a420` (docs)
+3. **Task 3: options, go/no-go, no-rewrite proof, seed pointer** - `f1faaa09` (docs)
 
 **VALUE-GATE lines printed before each commit:** `VALUE-GATE: clean (13 values checked)` before Task 1, Task 2 and Task 3 (and again, by the same gate run, before the SUMMARY commit).
 
@@ -144,8 +144,8 @@ P1 4/8/6/2/0, P2 3/3/1/2/0, P3 2/2/1/1/0, P4 3/3/1/2/0, P5 2/3/2/1/0, P6 4/7/3/4
 - Tracer gate: Task 1 `<verify>` is automated-only and re-ran green (`INVENTORY PROJECT_ID: PASS`, `TRACER-DOC-OK`), so expansion proceeded. The re-run block, executed as written, printed the same PROJECT_ID counts as the Inventory row. `grep -ciFf` of the needles against the doc printed 0.
 - Task 2: 13 of 13 `INVENTORY <label>: PASS`, no `PATHS-UNSORTED`, `INVENTORY-SECTIONS-OK`.
 - Task 3 (pre-commit): option rows, exactly one Decision line, one Question line, 7 preconditions, `## No history rewrite (SEC-04)`, seed pointer present, `status: dormant`. After the commit the seed diff against the pre-phase HEAD is `1 added, 0 removed`.
-- **Post-commit, after the final task commit (`35f9263a`):** `pre-phase commits missing: 0; tags: same; pre-phase HEAD is ancestor: yes` then `NO-REWRITE: PASS`; `phase-added lines with a real value: 0; phase-directory files containing a real value: 0` then `PHASE-VALUE-CHECK: PASS`.
-- **Clean-worktree doc-links at `35f9263a`:** `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`. The throwaway worktree was removed; `git worktree list` shows one entry.
+- **Post-commit, after the final task commit (`f1faaa09`):** `pre-phase commits missing: 0; tags: same; pre-phase HEAD is ancestor: yes` then `NO-REWRITE: PASS`; `phase-added lines with a real value: 0; phase-directory files containing a real value: 0` then `PHASE-VALUE-CHECK: PASS`.
+- **Clean-worktree doc-links at `f1faaa09`:** `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`. The throwaway worktree was removed; `git worktree list` shows one entry.
 - No `git filter-repo`, `filter-branch`, push, tag move, rebase or mutating `gcloud` command was run. `git-filter-repo` was only checked for (`command -v`, not installed). Three public documentation pages (GitHub sensitive-data removal, GCP service-account undelete, GCP project management) were read with `curl` for the options table; no `gh` call was made (D-10).
 
 ## Deviations from Plan
@@ -179,4 +179,4 @@ Plan 04 is the last plan of Phase 129. The phase is ready for verification. Phas
 
 - FOUND: `.planning/phases/129-security-baseline-review-policy/129-SEED-001-ASSESSMENT.md`
 - FOUND: `.planning/seeds/SEED-001-gcp-identity-history-scrub.md` (one added line, `status: dormant`)
-- FOUND commits `7eb571cb`, `9745dee9`, `35f9263a` (all ancestors of HEAD)
+- FOUND commits `7c54a522`, `a007a420`, `f1faaa09` (all ancestors of HEAD)

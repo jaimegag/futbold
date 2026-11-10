@@ -60,7 +60,7 @@ completed: 2026-06-11
 
 Each task was committed atomically:
 
-1. **Task 1: Create db-export.sh with env validation and data-only pg_dump** - `a719e2e` (feat)
+1. **Task 1: Create db-export.sh with env validation and data-only pg_dump** - `7a2218c` (feat)
 
 ## Files Created/Modified
 - `scripts/db-export.sh` - Standalone bash ops script: validates env, runs data-only pg_dump, writes timestamped .sql output

@@ -51,7 +51,7 @@ human_verification:
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | Clicking an active player's avatar opens `/players/{id}` (same as name) on desktop and in the phone card stack | VERIFIED | `columns.tsx:37-42` and `PlayerTable.tsx:130-134` branch on `active` and render `PlayerAvatarLink`, which builds `to={`/players/${props.id}`}`. Route `/players/:id` exists at `App.tsx:43`; `/roster` renders `RosterPage` -> `PlayerTable`. Tests A1/A3 assert the href equals the name link's href; A2/A3 click through MemoryRouter and assert the location becomes `/players/7`. Verifier reproduced the base red-check: with `columns.tsx`/`PlayerTable.tsx` restored from `80fb6d3e`, A1-A4 fail (4 failed, 27 passed). |
+| 1 | Clicking an active player's avatar opens `/players/{id}` (same as name) on desktop and in the phone card stack | VERIFIED | `columns.tsx:37-42` and `PlayerTable.tsx:130-134` branch on `active` and render `PlayerAvatarLink`, which builds `to={`/players/${props.id}`}`. Route `/players/:id` exists at `App.tsx:43`; `/roster` renders `RosterPage` -> `PlayerTable`. Tests A1/A3 assert the href equals the name link's href; A2/A3 click through MemoryRouter and assert the location becomes `/players/7`. Verifier reproduced the base red-check: with `columns.tsx`/`PlayerTable.tsx` restored from `f6dc2a7e`, A1-A4 fail (4 failed, 27 passed). |
 | 2 | Exactly one tab stop / AT link per player (the name); avatar link hidden from AT | VERIFIED | `PlayerAvatarLink.tsx` sets `aria-hidden="true"` and `tabIndex={-1}`, and gives the link no text or label. A1/A3/A4 assert both attributes and that `getAllByRole('link')` returns exactly the names in row order, after proving the avatar anchors exist, so the check cannot pass vacuously. Verifier mutation run (aria-hidden and tabIndex removed): A1, A3, A4 **and** the five pre-existing ROST-11 order tests plus both StatefulHarness tests go red, so the one-link guarantee is enforced by both the old and the new tests. A real-browser Tab/VoiceOver pass is queued as a UAT confirmation. |
 | 3 | Deactivated player's avatar is not a link; clicking does nothing | VERIFIED | The call sites render the bare `PlayerAvatar` when `!active`, so there is no anchor at all (not a pointer-disabled one). A5 asserts no `closest('a')` on two deactivated avatars in both renderers, plus a click that leaves the location at `/roster`. Verifier reproduced M1 (active ternary forced true): A4 and A5 fail (2 failed, 29 passed). |
 | 4 | Hover cue visible, avatar stays a circle, row height/layout unchanged at 1280px and 360-390px incl. long names, confirmed in a real browser | UNCERTAIN (human) | Static evidence only. The wrapper class list is `inline-flex shrink-0 rounded-full align-middle cursor-pointer` plus a descendant ring-colour hover. There is no size, padding, margin, border or offset change, and `PlayerAvatar.tsx` is byte-identical to base. The production build emits `:hover [data-slot=avatar]{--tw-ring-color:#8b1c1c}` (grep count 1 in `dist/assets/index-BD5tNuEO.css`) inside `@media (hover:hover)`, and also the `motion-reduce` rule. No dev server was running (`lsof :5173 :8080` empty), so the verifier gathered **no real-browser evidence**. The roadmap SC itself requires the browser check. Routed to human verification. |
@@ -63,10 +63,10 @@ human_verification:
 
 | Plan truth | Status | Evidence |
 |------------|--------|----------|
-| D-01: `PlayerAvatar.tsx` byte-identical to base, so other screens gain no link | VERIFIED | `git diff --quiet 80fb6d3e HEAD -- PlayerAvatar.tsx App.tsx package.json package-lock.json` exits 0 |
+| D-01: `PlayerAvatar.tsx` byte-identical to base, so other screens gain no link | VERIFIED | `git diff --quiet f6dc2a7e HEAD -- PlayerAvatar.tsx App.tsx package.json package-lock.json` exits 0 |
 | D-04/D-05 class contract + emitted hover rule | VERIFIED (static) | Class string read from source; built-CSS grep = 1 |
 | D-06: name-link classes unchanged; no shared hover utility | VERIFIED | Exact-string grep: 1 match each in `columns.tsx`/`PlayerTable.tsx`; no `group-hover`/`peer-hover` in the three roster files |
-| Only the four planned files changed under `frontend`/`backend` | VERIFIED | `git diff --stat 80fb6d3e HEAD -- frontend backend` lists exactly PlayerAvatarLink.tsx, PlayerTable.test.tsx, PlayerTable.tsx, columns.tsx; backend empty |
+| Only the four planned files changed under `frontend`/`backend` | VERIFIED | `git diff --stat f6dc2a7e HEAD -- frontend backend` lists exactly PlayerAvatarLink.tsx, PlayerTable.test.tsx, PlayerTable.tsx, columns.tsx; backend empty |
 | Empty-roster edge (A6), mixed active/deactivated (A4), initials fallback linked like photo | VERIFIED | Tests present and green. See note IN-02 below: the photoUrl fixtures render initials under jsdom, so the **photo** path is covered only by the browser UAT |
 | Layout/overflow/hover truths (UC overflow, ROST-16 row layout, backstop hover truth) | UNCERTAIN (human) | Same as SC-4 |
 
@@ -118,7 +118,7 @@ human_verification:
 | Frontend unit suite (single full run) | `npm run test` | 46 files / 590 tests passed | PASS |
 | Type-check + build | `npm run build` | exit 0, 0 `error TS` | PASS |
 | Hover rule emitted | `grep -o -F ':hover [data-slot=avatar]{--tw-ring-color:#8b1c1c}' dist/assets/index-*.css` | 1 | PASS |
-| Base red-check (scratch worktree) | call sites from `80fb6d3e`, `vitest run PlayerTable.test.tsx` | 4 failed (A1-A4) / 27 passed | PASS (tests have teeth) |
+| Base red-check (scratch worktree) | call sites from `f6dc2a7e`, `vitest run PlayerTable.test.tsx` | 4 failed (A1-A4) / 27 passed | PASS (tests have teeth) |
 | M1 (scratch worktree) | active ternary -> `true` at both sites | 2 failed (A4, A5) / 29 passed | PASS |
 | AT mutation (scratch worktree) | drop `aria-hidden`/`tabIndex` | A1, A3, A4 + 5 ROST-11 order tests + 2 StatefulHarness tests fail | PASS |
 

@@ -76,8 +76,8 @@ completed: 2026-04-25
 
 Each task was committed atomically:
 
-1. **Task 1: Implement mobile hamburger + slide-in drawer in AppNav.tsx** - `e824618` (feat)
-2. **Task 1b (deviation fix): Suppress Radix aria-describedby warning on SheetContent** - `1e90ad8` (fix)
+1. **Task 1: Implement mobile hamburger + slide-in drawer in AppNav.tsx** - `32a9ebd` (feat)
+2. **Task 1b (deviation fix): Suppress Radix aria-describedby warning on SheetContent** - `dfb84e2` (fix)
 3. **Task 2: Manual mobile-nav verification** - approved by human verifier (no code changes)
 
 **Plan metadata:** (this commit — docs)
@@ -102,7 +102,7 @@ Each task was committed atomically:
 - **Fix:** Added `aria-describedby={undefined}` to the SheetContent element. SheetTitle (sr-only) satisfies the accessible name requirement; the description is intentionally omitted.
 - **Files modified:** `frontend/src/components/layout/AppNav.tsx`
 - **Verification:** Warning no longer appears in browser console during drawer interactions.
-- **Committed in:** `1e90ad8`
+- **Committed in:** `dfb84e2`
 
 ---
 

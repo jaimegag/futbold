@@ -32,11 +32,11 @@ recorded: 2026-10-18T04:06:28.902Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | fixed | 16ae13e2 (prose fix) |
-| IN-01 | info | fixed | 16ae13e2 (prose fix) |
-| IN-02 | info | fixed | 16ae13e2 (prose fix) |
-| IN-03 | info | fixed | 16ae13e2 (prose fix) |
-| IN-04 | info | fixed | 16ae13e2 (prose fix) |
+| WR-01 | warning | fixed | 5da120b9 (prose fix) |
+| IN-01 | info | fixed | 5da120b9 (prose fix) |
+| IN-02 | info | fixed | 5da120b9 (prose fix) |
+| IN-03 | info | fixed | 5da120b9 (prose fix) |
+| IN-04 | info | fixed | 5da120b9 (prose fix) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

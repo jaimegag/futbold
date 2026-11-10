@@ -62,8 +62,8 @@ completed: 2026-03-07
 
 ## Task Commits
 
-1. **Task 1: MatchEvent source field + repository methods** — `a37d6c3` (feat)
-2. **Task 2: CsvImportService.confirm() + confirm endpoint** — `a421911` (feat)
+1. **Task 1: MatchEvent source field + repository methods** — `5735e6b` (feat)
+2. **Task 2: CsvImportService.confirm() + confirm endpoint** — `8e1ca75` (feat)
 
 ## Files Created/Modified
 - `backend/src/main/java/com/futbold/match/MatchEvent.java` — source field with @Builder.Default = "MANUAL"

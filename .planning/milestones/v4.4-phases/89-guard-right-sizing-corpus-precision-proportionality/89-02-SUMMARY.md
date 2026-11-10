@@ -236,8 +236,8 @@ retirements.
 
 Each task was committed atomically:
 
-1. **Task 1: Retire the measured duplicate ids, exact-pin the floor, record the rule** - `541e63a` (feat)
-2. **Task 2: Delete the D-08 self-discipline block and move the README figure in the same commit** - `9e6ba56` (fix)
+1. **Task 1: Retire the measured duplicate ids, exact-pin the floor, record the rule** - `3de578e` (feat)
+2. **Task 2: Delete the D-08 self-discipline block and move the README figure in the same commit** - `672d4d7` (fix)
 
 **Plan metadata:** committed separately below.
 
@@ -294,7 +294,7 @@ None - no external service configuration required.
 
 - `[ -f scripts/__tests__/failsafe-binding.test.sh ]` — FOUND
 - `[ -f scripts/__tests__/README.md ]` — FOUND
-- `git log --oneline --all --grep="(89-02)"` returns 2 commits (`541e63a`, `9e6ba56`)
+- `git log --oneline --all --grep="(89-02)"` returns 2 commits (`3de578e`, `672d4d7`)
 - All plan-level `<verification>` commands re-run and green: `failsafe-binding.test.sh` (bash and
   `/bin/bash`), `ci-wiring.test.sh`, `doc-links.test.sh`
 - `git status --porcelain -- scripts/` clean; no untracked repo-root `scratchpad/`; all scratch

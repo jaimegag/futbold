@@ -20,8 +20,8 @@ actuals:
   tokens: 3850
   tasks: 3
   commits: 4
-plan_head_before: c82fa195f67574afe2a1bee406c4e35588f6ee28
-plan_head_after: e3a258b0ac4338a23153f03b5bc33c21c365aeb4
+plan_head_before: 1acfc75c04ece095a0a74277a3669a2cd64df7f5
+plan_head_after: 16758a76ff19d9d0612c04d7f7ee358997cb2495
 commits: 4
 
 tech-stack:
@@ -65,7 +65,7 @@ coverage:
     description: "Tier comparator comment says order is effectively by minutes; comparator line byte-identical (126 IN-02, D-128-09)"
     verification:
       - kind: other
-        ref: "git diff 9b0677e9 -- PlayerTradingCard.tsx shows only comment lines changed (non-comment diff count 0)"
+        ref: "git diff e88fbfc7 -- PlayerTradingCard.tsx shows only comment lines changed (non-comment diff count 0)"
         status: pass
     human_judgment: false
   - id: D4
@@ -112,10 +112,10 @@ status: complete
 
 Commit subjects carrying the finding ids (for 128-04):
 
-1. **Task 1 (tracer): empty activity snapshot** - `c777ca49` (`refactor(128-03): empty activity snapshot on player create (124 IN-02)`)
-2. **Task 2: generated-id IT seeds** - `5f490250` (`test(128-03): seed player IT tournaments and matches on database-assigned ids (124 IN-03)`)
-3. **Task 3a: tier comparator comment** - `6390b29f` (`docs(128-03): say the tier comparator orders effectively by minutes (126 IN-02)`)
-4. **Task 3b: lock note and 409 message** - `e3a258b0` (`fix(128-03): make the squad-size lock note and the 409 message one sentence (126 IN-03)`)
+1. **Task 1 (tracer): empty activity snapshot** - `14382de5` (`refactor(128-03): empty activity snapshot on player create (124 IN-02)`)
+2. **Task 2: generated-id IT seeds** - `b11b2c90` (`test(128-03): seed player IT tournaments and matches on database-assigned ids (124 IN-03)`)
+3. **Task 3a: tier comparator comment** - `22a8b2f3` (`docs(128-03): say the tier comparator orders effectively by minutes (126 IN-02)`)
+4. **Task 3b: lock note and 409 message** - `16758a76` (`fix(128-03): make the squad-size lock note and the 409 message one sentence (126 IN-03)`)
 
 ## Verification results
 
@@ -127,7 +127,7 @@ Commit subjects carrying the finding ids (for 128-04):
 
 - Task 1: `NO_ACTIVITY` occurrences 2; `loadActivity()` inside `create` 0; `loadActivity()` total 7 (six calls plus the declaration); `lastSeasonPositionMinutes()).isNotNull().isEmpty()` present.
 - Task 2: `INSERT INTO (tournaments|matches) (id` 0; `insertStat([0-9]` 0; `(N, ?` literal-beside-placeholder 0; `RETURNING id` 3; both helpers present.
-- Task 3: the lock sentence appears once in each of `TournamentForm.tsx` and `TournamentService.java`; no `change it$` line in the form; node byte-identity check exits 0; `D-128-10` present in both; `LOCK_NOTE` has the period and no `LOCK_NOTE}.` remains; comparator line byte-identical and `D-128-09` present; non-comment diff lines in `PlayerTradingCard.tsx` against `9b0677e9`: 0.
+- Task 3: the lock sentence appears once in each of `TournamentForm.tsx` and `TournamentService.java`; no `change it$` line in the form; node byte-identity check exits 0; `D-128-10` present in both; `LOCK_NOTE` has the period and no `LOCK_NOTE}.` remains; comparator line byte-identical and `D-128-09` present; non-comment diff lines in `PlayerTradingCard.tsx` against `e88fbfc7`: 0.
 
 ## Deviations from Plan
 
@@ -144,4 +144,4 @@ None. No new network surface, auth path or schema change; T-128-05 and T-128-06 
 ## Self-Check: PASSED
 
 - All six modified files exist and are committed (`git status --short` clean before this SUMMARY).
-- Commits `c777ca49`, `5f490250`, `6390b29f`, `e3a258b0` are ancestors of HEAD.
+- Commits `14382de5`, `b11b2c90`, `22a8b2f3`, `16758a76` are ancestors of HEAD.

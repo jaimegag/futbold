@@ -20,8 +20,8 @@ actuals:
   tokens: 1168
   tasks: 3
   commits: 2
-plan_head_before: a762d687c4364b405cc2cd681e8d268ba467b22d
-plan_head_after: cc15bd0779937251b4e24e154edd55d6ff395cf0
+plan_head_before: 68a5169d668ae6481db9c9ebc4a52cb3bc6204a3
+plan_head_after: b189f5a2b0ecc6c525d8fcb112f5ef9f8cb89d84
 
 tech-stack:
   added: []
@@ -149,13 +149,13 @@ New:
 - **Node.js 24** — what CI and the frontend Docker image use. Node 20.19+ and 22.13+ are also supported; Node 21 and 23 are not, because the toolchain's engine ranges exclude them; [nvm](https://github.com/nvm-sh/nvm) or direct install
 ```
 
-DOC-31 (`.planning/REQUIREMENTS.md`) and Phase 131 success criterion 4 (`.planning/ROADMAP.md`) already state 20.19+ / 22.13+ with 21 and 23 excluded, so **neither changed**. Verifies: `README-NODE-OK`, `DOC31-ROADMAP-OK`, `DOCLINKS-CLEAN-OK` (doc-links `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`, run in a throwaway worktree at the README commit, removed afterwards). The README commit follows the last `frontend/package.json` / lockfile commit (66c5c0df).
+DOC-31 (`.planning/REQUIREMENTS.md`) and Phase 131 success criterion 4 (`.planning/ROADMAP.md`) already state 20.19+ / 22.13+ with 21 and 23 excluded, so **neither changed**. Verifies: `README-NODE-OK`, `DOC31-ROADMAP-OK`, `DOCLINKS-CLEAN-OK` (doc-links `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`, run in a throwaway worktree at the README commit, removed afterwards). The README commit follows the last `frontend/package.json` / lockfile commit (57e34fad).
 
 ## Task Commits
 
 1. **Task 1 (tracer)** - no commit (logs only under `local/131/`); ran in the orchestrator session
-2. **Task 2** - `e60dfc6c` (docs: record post-upgrade browser check); ran in the orchestrator session
-3. **Task 3** - `cc15bd07` (docs: README Node prerequisite leads with 24, DOC-31)
+2. **Task 2** - `6ba51850` (docs: record post-upgrade browser check); ran in the orchestrator session
+3. **Task 3** - `b189f5a2` (docs: README Node prerequisite leads with 24, DOC-31)
 
 **Plan metadata:** the commit that adds this SUMMARY (docs(131-04): complete plan)
 
@@ -198,7 +198,7 @@ Plan 05 (push, Cloud Run dispatch, live-site check, todo closing) remains. The p
 
 ## Self-Check: PASSED
 
-- README.md edit present (`**Node.js 24**` bullet), commit `cc15bd07` and `e60dfc6c` reachable from HEAD
+- README.md edit present (`**Node.js 24**` bullet), commit `b189f5a2` and `6ba51850` reachable from HEAD
 - `local/131/node-ranges.cjs` gitignored and untracked
 
 ---
@@ -212,7 +212,7 @@ Plan 05 (push, Cloud Run dispatch, live-site check, todo closing) remains. The p
 - **Test:** `MatchDetailPage.test.tsx`, "the header group holding the tournament Badge is allowed to shrink: no shrink-0, has min-w-0 (390px overflow regression)". Asserts in the negative form: the Badge's parent group does not carry `shrink-0` and does carry `min-w-0`; the Edit button is inside it and carries `shrink-0`. jsdom has no layout, so real overflow is not observable here.
 - **Red-check:** with the fix reverted (`shrink-0` restored, Button class removed) the new test failed (`AssertionError: expected true to be false`; 1 failed, 30 passed); with the fix restored it passes (31 passed).
 - **Gate** (`FORCE_COLOR=0 NO_COLOR=1`): `npm run lint` clean, `npm run test` 53 files / 674 tests passed, `npm run build` green.
-- **Commit:** `5c9a34a1` `fix(131-04): match header no longer overflows at 390px (tournament badge truncates)`.
+- **Commit:** `56db46a1` `fix(131-04): match header no longer overflows at 390px (tournament badge truncates)`.
 - **Browser re-check at 390 (orchestrator): the first fix FAILED.** On the rebuilt dist,
   `/matches/17` at 390 read scrollWidth **480**, worse than the 407 before. The group shrank to
   186px, but the Badge stayed 164px wide, because `badgeVariants` (`components/ui/badge.tsx`) itself

@@ -26,7 +26,7 @@ status: issues_found
 
 This is a re-review of the same three files (`.gitignore`, `CLAUDE.md`,
 `scripts/__tests__/doc-links.test.sh`). The `.gitignore` addition (`.planning/milestone.lock`,
-commit `e5f4e5f`) genuinely fixes the gap the prior review missed: verified by running
+commit `3824352`) genuinely fixes the gap the prior review missed: verified by running
 `bash scripts/__tests__/doc-links.test.sh` inside a disposable `git worktree add --detach`
 checkout of `HEAD` (never the live tree, per this phase's own lesson) — it now reports
 `6 passed, 0 failed`, `87` concrete paths extracted, `4` allow-listed, and `78` checkable paths all
@@ -37,7 +37,7 @@ independently-flagged stale `ALLOW_ABSENT` comment (now IN-02, confirmed still p
 also surfaces a new, more consequential defect: the new classification table misclassifies
 `.planning/REQUIREMENTS.md` as `stays live`, directly contradicting behavior the same commit's
 sibling file (`doc-links.test.sh`) documents correctly one paragraph away, and contradicting git
-history (commit `d5b5446`, `chore: remove REQUIREMENTS.md for v4.3 milestone`, and the fact that
+history (commit `455f2d2`, `chore: remove REQUIREMENTS.md for v4.3 milestone`, and the fact that
 `.planning/REQUIREMENTS.md` is absent from the repo today, between milestones). Since this table's
 stated purpose is to be a decision already made — read literally at the next close, with no row
 requiring judgment — an incorrect "stays live" verdict for a file that is in fact deleted at every
@@ -55,7 +55,7 @@ state," and states "none of these are ever archived as a unit." This is false fo
 - `scripts/__tests__/doc-links.test.sh:92` (part of this same phase's diff) correctly documents
   the opposite: `.planning/REQUIREMENTS.md` is `git rm`'d at close by design`, and lists it in
   `ALLOW_ABSENT` precisely because a clean checkout between milestones cannot have it.
-- Git history confirms this is real, repeated behavior, not a one-off: commit `d5b5446`
+- Git history confirms this is real, repeated behavior, not a one-off: commit `455f2d2`
   (`chore: remove REQUIREMENTS.md for v4.3 milestone`) deletes the file; a later commit
   (`docs: define milestone v4.4 requirements`) recreates it for the next milestone.
 - The user's own memory record (loaded into this session) states: "No active milestone —

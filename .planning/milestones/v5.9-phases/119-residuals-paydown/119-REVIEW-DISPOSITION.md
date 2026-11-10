@@ -44,14 +44,14 @@ recorded: 2026-10-09T02:33:12.433Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | fixed | fixed in c0ef8123 (119-04) |
-| WR-02 | warning | fixed | fixed in 04b7ce00 (post-verification, operator-approved) |
-| WR-03 | warning | fixed | fixed in 83951b6c (119-04) |
-| IN-01 | info | fixed | fixed in c0ef8123 (119-04) |
-| IN-02 | info | fixed | fixed in 04b7ce00 (post-verification, operator-approved) |
+| WR-01 | warning | fixed | fixed in 2411dea7 (119-04) |
+| WR-02 | warning | fixed | fixed in 3f0a963a (post-verification, operator-approved) |
+| WR-03 | warning | fixed | fixed in 29887ddb (119-04) |
+| IN-01 | info | fixed | fixed in 2411dea7 (119-04) |
+| IN-02 | info | fixed | fixed in 3f0a963a (post-verification, operator-approved) |
 | IN-03 | info | skipped | review: no fix required; the hold is acceptable for D-09 |
-| IN-04 | info | fixed | fixed in 186300f2 (post-verification, operator-approved) |
-| IN-05 | info | fixed | fixed in c5d5e4f0 (119-04) |
+| IN-04 | info | fixed | fixed in cc9e15b5 (post-verification, operator-approved) |
+| IN-05 | info | fixed | fixed in 973f18f6 (119-04) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved.

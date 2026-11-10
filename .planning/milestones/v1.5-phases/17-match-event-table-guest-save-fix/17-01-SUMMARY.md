@@ -58,8 +58,8 @@ Phase 16 introduced guest player support for CSV imports but left the manual "Sa
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | Backend DTO, service validation, entity builder | a698c10 | MatchDto.java, MatchService.java, MatchControllerIT.java |
-| 2 | Frontend type, mutation hook, validate(), rowToRequest() | 53789bb | match.ts, useMatchMutations.ts, MatchEventTable.tsx |
+| 1 | Backend DTO, service validation, entity builder | 1f2e01d | MatchDto.java, MatchService.java, MatchControllerIT.java |
+| 2 | Frontend type, mutation hook, validate(), rowToRequest() | 0ad9fbb | match.ts, useMatchMutations.ts, MatchEventTable.tsx |
 
 ## Verification
 
@@ -78,5 +78,5 @@ None — all guest name fields are now wired end-to-end through the manual save 
 ## Self-Check: PASSED
 
 - FOUND: .planning/phases/17-match-event-table-guest-save-fix/17-01-SUMMARY.md
-- FOUND: commit a698c10 (backend DTO + service + IT)
-- FOUND: commit 53789bb (frontend types + mutations + component)
+- FOUND: commit 1f2e01d (backend DTO + service + IT)
+- FOUND: commit 0ad9fbb (frontend types + mutations + component)

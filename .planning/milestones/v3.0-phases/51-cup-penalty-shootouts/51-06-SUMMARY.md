@@ -47,9 +47,9 @@ When the regulation score is tied and both penalty fields are empty, renders a m
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| TDD RED | Penalty guard tests | 71e0db3 | CupBracketSection.test.ts |
-| TDD GREEN (Task 1) | Half-filled guard — all three forms | 25344fd | CupBracketSection.tsx |
-| Task 2 | Readable inputs + G6 hint | 3ed0148 | CupBracketSection.tsx |
+| TDD RED | Penalty guard tests | 06b1ce9 | CupBracketSection.test.ts |
+| TDD GREEN (Task 1) | Half-filled guard — all three forms | cf5c4aa | CupBracketSection.tsx |
+| Task 2 | Readable inputs + G6 hint | 98ffbab | CupBracketSection.tsx |
 
 ## Deviations from Plan
 
@@ -77,6 +77,6 @@ None — changes are pure client-side form validation and display. No new API su
 
 - [x] frontend/src/features/tournament/CupBracketSection.tsx exists and modified
 - [x] frontend/src/features/tournament/CupBracketSection.test.ts exists with 10 tests (5 new penalty guard + 5 existing)
-- [x] Commits 71e0db3, 25344fd, 3ed0148 present in git log
+- [x] Commits 06b1ce9, cf5c4aa, 98ffbab present in git log
 - [x] G6 hint does NOT disable Save/Add (D-04 compliant)
 - [x] All three forms updated identically

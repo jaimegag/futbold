@@ -24,8 +24,8 @@ actuals:
   tokens: 2600   # chars/4 over the +/- lines of the backend diff (10254 chars)
   tasks: 2
   commits: 3
-plan_head_before: c25fc08015e26a6e6c49d12abf0911b988d8b779
-plan_head_after: ee79cada4dd29d47b91f5516bc689c5707ae34ff
+plan_head_before: 2f98fa34e6c042e817c75db50789e26009a1147c
+plan_head_after: 77139a7af82f878f621f91034653053fd840ddc7
 ---
 
 # Phase 120 Plan 01: Import guard for 7v7 tournaments Summary
@@ -40,7 +40,7 @@ A 9v9 SubTime CSV confirmed into a 7v7 tournament is now refused with a 400 befo
 
 ## TDD record
 
-**RED** (`38c701fa`, test only). `mvn -B test -Dtest='CsvImportServiceTest#confirm_7v7_9v9ExportColumns_isA400BeforeAnyWrite'`, 2 tests, 2 failures, both rows:
+**RED** (`b56c159f`, test only). `mvn -B test -Dtest='CsvImportServiceTest#confirm_7v7_9v9ExportColumns_isA400BeforeAnyWrite'`, 2 tests, 2 failures, both rows:
 
 ```
 CsvImportServiceTest.confirm_7v7_9v9ExportColumns_isA400BeforeAnyWrite:951
@@ -51,9 +51,9 @@ Expecting actual throwable to be an instance of:
 
 Semantic assessment: the target test executed and failed on the planned assertion (the unfixed service ran past the check into the unstubbed match save, so the exception was not the expected 400). Not a compile, fixture or discovery fault. The gsd `check tdd-red-evidence` classifier was not run: the plan is `type: execute`, not `type: tdd`, and the evidence was read directly from the Surefire output.
 
-**GREEN** (`c37582d7`). Check added and wired, three overturned tests amended. `CsvImportServiceTest` 58/58 and `PositionLabelTranslatorTest` 73/73 green; WIRING_OK printed. No other test went red.
+**GREEN** (`c610f3f9`). Check added and wired, three overturned tests amended. `CsvImportServiceTest` 58/58 and `PositionLabelTranslatorTest` 73/73 green; WIRING_OK printed. No other test went red.
 
-**Expansion** (`ee79cada`). Remaining D-120-07 cases added; full `mvn -B test`: 201 tests, 0 failures.
+**Expansion** (`77139a7a`). Remaining D-120-07 cases added; full `mvn -B test`: 201 tests, 0 failures.
 
 No REFACTOR commit (none needed).
 
@@ -96,5 +96,5 @@ None. No new endpoint, input or trust boundary; the check only adds a refusal in
 ## Self-Check: PASSED
 
 - `CsvImportService.java` and `CsvImportServiceTest.java` exist and are committed.
-- Commits `38c701fa` (test), `c37582d7` (feat), `ee79cada` (test) are ancestors of HEAD.
-- `git rev-list --count c25fc080..HEAD` printed 3, matching `commits: 3`.
+- Commits `b56c159f` (test), `c610f3f9` (feat), `77139a7a` (test) are ancestors of HEAD.
+- `git rev-list --count 2f98fa34..HEAD` printed 3, matching `commits: 3`.

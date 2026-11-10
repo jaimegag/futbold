@@ -59,7 +59,7 @@ completed: 2026-07-04
 - **Files modified:** 2 (package.json, package-lock.json) — the spike harness in PlayerTradingCard.tsx was reverted per plan
 
 ## Accomplishments
-- `html-to-image@^1.11.13` installed; `npm run build` confirmed clean with it present (Task 1, commit `b395fc8`)
+- `html-to-image@^1.11.13` installed; `npm run build` confirmed clean with it present (Task 1, commit `2b07343`)
 - Human ran a live spike button against the real `PlayerTradingCard` (real Cloudinary background/logo + real R2 photo) and locked three decisions the implementation plan depends on: pixelRatio, warm-up necessity, and fidelity scope
 - Discovered and corrected a load-bearing RESEARCH error: the card background is NOT on R2 (it's Cloudinary), which changes the CORS story for 61-03
 - Identified the exact fix (`cacheBust: true`) for the CORS/taint error observed during the spike
@@ -69,15 +69,15 @@ completed: 2026-07-04
 
 Each task was committed atomically:
 
-1. **Task 1: Install html-to-image and confirm the build** - `b395fc8` (chore)
+1. **Task 1: Install html-to-image and confirm the build** - `2b07343` (chore)
 2. **Task 2: Add a temporary spike harness on the real card** - included in working tree only, never committed as a standalone commit (reverted per Task 3 action, no durable commit)
 3. **Task 3: Run the spike, lock the decisions, revert the harness** - human-performed checkpoint (spike run + decisions reported); harness reverted via `git checkout -- frontend/src/features/player-detail/PlayerTradingCard.tsx` (no code change persists)
 
 **Plan metadata:** (this commit) `docs: complete plan`
 
 ## Files Created/Modified
-- `frontend/package.json` - added `html-to-image` at `^1.11.13` (Task 1, commit `b395fc8`)
-- `frontend/package-lock.json` - resolved html-to-image dependency tree (Task 1, commit `b395fc8`)
+- `frontend/package.json` - added `html-to-image` at `^1.11.13` (Task 1, commit `2b07343`)
+- `frontend/package-lock.json` - resolved html-to-image dependency tree (Task 1, commit `2b07343`)
 
 ## Decisions Made
 

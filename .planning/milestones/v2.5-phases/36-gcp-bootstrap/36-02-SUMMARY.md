@@ -36,7 +36,7 @@ metrics:
 
 Updated `scripts/bootstrap-gcp.sh` to add `--edition=ENTERPRISE` to the Cloud SQL instance creation command. GCP now requires `ENTERPRISE` edition for all new `db-f1-micro` Postgres 16 instances.
 
-Commit: `2346e47` — `fix(36-01): add --edition=ENTERPRISE to Cloud SQL instance creation (db-f1-micro GCP requirement)`
+Commit: `b7f69b8` — `fix(36-01): add --edition=ENTERPRISE to Cloud SQL instance creation (db-f1-micro GCP requirement)`
 
 ### Step 2: Cloud SQL Instance Created
 
@@ -199,7 +199,7 @@ All 5 Phase 36 success criteria met. Image round-trip test confirmed after Docke
 **2. D-03 Update: --edition=ENTERPRISE required**
 - **Context:** Plan 01 bootstrap script failed at Cloud SQL creation because `db-f1-micro` now requires `--edition=ENTERPRISE` for new Postgres 16 instances (GCP enforcement, late 2024)
 - **Resolution:** User chose Option A (db-f1-micro + ENTERPRISE). Bootstrap script updated. Cloud SQL instance created with `--edition=ENTERPRISE`.
-- **Commit:** `2346e47`
+- **Commit:** `b7f69b8`
 
 **3. gcloud beta component installation**
 - **Found during:** Step 4, domain-mapping check
@@ -229,7 +229,7 @@ None — no new application endpoints, auth paths, or schema changes introduced.
 ## Self-Check: PASSED
 
 - [x] `scripts/bootstrap-gcp.sh` exists and contains `--edition=ENTERPRISE`
-- [x] Commit `2346e47` exists
+- [x] Commit `b7f69b8` exists
 - [x] Cloud SQL instance `futbold-db` state: RUNNABLE
 - [x] All 5 Phase 36 success criteria confirmed via actual gcloud output
 - [x] Image round-trip test complete (push + pull + cleanup confirmed after Docker restart)

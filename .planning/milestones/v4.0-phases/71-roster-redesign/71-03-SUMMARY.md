@@ -67,10 +67,10 @@ completed: 2026-07-22
 
 Each task was committed atomically:
 
-1. **Task 1: Bigger platinum-ringed avatar seeded by player id** - `f93c91d` (feat)
-2. **Task 2: Approved row-action presentation with destructive Delete + confirm() guards** - `2fa4648` (feat)
-3. **Task 3: Restyle the two position columns without regressing badge conventions** - `ecb8522` (feat)
-4. **Mobile seam completion: full Compact A card-stack layout** - `078b32d` (feat, authorized deviation — see Deviations)
+1. **Task 1: Bigger platinum-ringed avatar seeded by player id** - `d0e1b70` (feat)
+2. **Task 2: Approved row-action presentation with destructive Delete + confirm() guards** - `61aed08` (feat)
+3. **Task 3: Restyle the two position columns without regressing badge conventions** - `4f04284` (feat)
+4. **Mobile seam completion: full Compact A card-stack layout** - `dec62b6` (feat, authorized deviation — see Deviations)
 
 **Plan metadata:** (this commit) `docs(71-03): complete roster cell-level redesign plan`
 
@@ -92,7 +92,7 @@ See `key-decisions` in frontmatter for the `id` prop naming, icon size-variant c
 - **Fix:** Per the executor's explicit `mobile_seam_authority` instruction, replaced the `md:hidden` placeholder (stacked existing table cells) in `PlayerTable.tsx` with the full approved Compact A layout: avatar+name+jersey+inline action icons in the top row, `Pref`/`Actual` labeled position rows underneath, ~identical icon set/handlers/aria-labels/dimming convention to the desktop actions column.
 - **Files modified:** `frontend/src/features/roster/PlayerTable.tsx`
 - **Verification:** `npm run lint`, `npx vitest run src/features/roster`, `npm run build` all green after the change; full gate re-run confirmed 156/156 tests passing.
-- **Committed in:** `078b32d`
+- **Committed in:** `dec62b6`
 
 **2. [Rule 2] ActualRoleBadge.tsx left unchanged (no restyle needed)**
 - **Found during:** Task 3
@@ -141,7 +141,7 @@ Authoritative green: the default `npm run test` run itself (all files, all green
 - FOUND: frontend/src/features/roster/columns.tsx
 - FOUND: frontend/src/features/roster/PlayerTable.tsx
 - FOUND: .planning/phases/71-roster-redesign/71-03-SUMMARY.md
-- FOUND commit: f93c91d
-- FOUND commit: 2fa4648
-- FOUND commit: ecb8522
-- FOUND commit: 078b32d
+- FOUND commit: d0e1b70
+- FOUND commit: 61aed08
+- FOUND commit: 4f04284
+- FOUND commit: dec62b6

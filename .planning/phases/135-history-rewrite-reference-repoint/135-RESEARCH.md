@@ -537,7 +537,7 @@ Compared the older blob (`4434be71`, 108 lines) with the HEAD blob (`a629d8ea`, 
 | A1 | The Homebrew bottle's `git filter-repo --version` prints the same string (`a40bce548d2c`) as the PyPI 2.47.0 sdist I ran, and the bottle's script is byte-compatible with the source I read | Standard Stack | Low. If the string differs, re-read the installed script for the three code paths quoted in Pattern 1 before the run; the rehearsal numbers are for the sdist script |
 | A2 | The final expressions will include the Phase 134 `TEAM_ABBR` rows and rely on the callback shield (not on removing them) | Pattern 1 | Low. Removing the two rows would give an identical result on this repo (no legitimate text hit exists), but it changes the frozen list |
 | A3 | Local `main` ahead of `origin/main` is not a problem because filter-repo deletes `origin/main` after migrating (source shows a warning only in sensitive-data mode) | Runtime State | Low; the rehearsal clone had them equal, the synthetic test had them equal. Planner can confirm with the first dry look at `git for-each-ref` |
-| A4 | Counts such as 78 changed files, 4,729 citations and 783 edit targets are as of HEAD `5ec5eb6d`; planning commits made before the rewrite will move them slightly | Code Examples | Low; recompute at execution |
+| A4 | Counts such as 78 changed files, 4,729 citations and 783 edit targets are as of HEAD `faac29b1`; planning commits made before the rewrite will move them slightly | Code Examples | Low; recompute at execution |
 
 ## Open Questions
 

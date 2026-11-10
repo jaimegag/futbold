@@ -157,9 +157,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: The four token GETs, the per-tournament match read, and their Testcontainers proof** — `d5ca529` (feat)
-2. **Task 2: Dual-auth tournament detail — token branches on all three sections, token-carrying back links, and the two read-only copy fixes** — `ccf0ef0` (feat)
-3. **Task 3: Bring the detail page's suite up to the dual-auth shape and run both gates** — `deee256` (test)
+1. **Task 1: The four token GETs, the per-tournament match read, and their Testcontainers proof** — `563cab1` (feat)
+2. **Task 2: Dual-auth tournament detail — token branches on all three sections, token-carrying back links, and the two read-only copy fixes** — `f0590d5` (feat)
+3. **Task 3: Bring the detail page's suite up to the dual-auth shape and run both gates** — `ff8b5ae` (test)
 
 ## Files Created/Modified
 
@@ -188,7 +188,7 @@ See `key-decisions` in frontmatter — followed 93-CONTEXT.md D-06 through D-14 
 - **Fix:** `AppNav` (manager branch) / `PlayerViewHeader` (token branch, once identity resolves) is now rendered at every early return — loading, not-found, and the populated body — mirroring `TournamentPage`'s own D-11 fix from Plan 01.
 - **Files modified:** `frontend/src/features/tournament/TournamentDetailPage.tsx`
 - **Verification:** Covered by `TournamentDetailPage.test.tsx`'s manager-branch and token-branch cases (`app-nav-stub`/`player-view-header-stub` presence); `npm run build`/`lint`/`test` all green.
-- **Committed in:** `ccf0ef0` (Task 2 commit)
+- **Committed in:** `f0590d5` (Task 2 commit)
 
 ---
 

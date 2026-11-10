@@ -33,8 +33,8 @@ Fixed two UAT gaps: null homeAway in cup bracket now sets isHome=true so fronten
 
 | Task | Description | Commit | Files |
 |------|-------------|--------|-------|
-| 1 | Fix cup bracket isHome for null homeAway | ac1b170 | TournamentService.java |
-| 2 | Rename roster column header to "Main Positions" | 81c57bc | columns.tsx |
+| 1 | Fix cup bracket isHome for null homeAway | e0fd6fa | TournamentService.java |
+| 2 | Rename roster column header to "Main Positions" | 01e7e01 | columns.tsx |
 
 ## What Was Built
 
@@ -59,5 +59,5 @@ None — plan executed exactly as written.
 
 - [x] `backend/src/main/java/com/futbold/tournament/TournamentService.java` — modified
 - [x] `frontend/src/features/roster/columns.tsx` — modified
-- [x] Commit ac1b170 exists
-- [x] Commit 81c57bc exists
+- [x] Commit e0fd6fa exists
+- [x] Commit 01e7e01 exists

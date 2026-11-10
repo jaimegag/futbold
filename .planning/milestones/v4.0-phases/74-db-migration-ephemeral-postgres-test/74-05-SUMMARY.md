@@ -73,9 +73,9 @@ No commit across the entire Phase 74 range touched any of the five scripts under
 
 Each task was committed atomically:
 
-1. **Task 1: Add the test-scripts job to ci-railway.yml** — `43378f2` (feat)
-2. **Task 2: Add the test-scripts job and the first deploy gate to ci-cloudrun.yml** — `b60e2d5` (feat)
-3. **Task 3: Closing gate — full green run, D-13 unmodified proof, todo closure** — `332495b` (test) + `e977c2c` (docs, folding in a content edit that was made after the first commit's `git add` had already run — see Deviations)
+1. **Task 1: Add the test-scripts job to ci-railway.yml** — `e981155` (feat)
+2. **Task 2: Add the test-scripts job and the first deploy gate to ci-cloudrun.yml** — `41163cb` (feat)
+3. **Task 3: Closing gate — full green run, D-13 unmodified proof, todo closure** — `3cc99bb` (test) + `9b91282` (docs, folding in a content edit that was made after the first commit's `git add` had already run — see Deviations)
 
 **Plan metadata:** (this commit, following SUMMARY.md write)
 
@@ -99,7 +99,7 @@ None — no bugs, missing functionality, or blocking issues were encountered in 
 
 ### Process note (not a deviation from the plan's substance)
 
-Task 3's `git commit` for the todo-move ran before an in-place `Edit` to the just-moved file's content had been staged, so the first Task 3 commit (`332495b`) captured only the rename with no content change, and the closing note plus the `REQUIREMENTS.md`/`deferred-items.md` changes landed unstaged. Caught immediately by the post-commit clean-tree check; folded into a second commit (`e977c2c`) in the same task rather than amending, per the "always create NEW commits" rule. No content was lost and both commits are part of Task 3's atomic unit of work.
+Task 3's `git commit` for the todo-move ran before an in-place `Edit` to the just-moved file's content had been staged, so the first Task 3 commit (`3cc99bb`) captured only the rename with no content change, and the closing note plus the `REQUIREMENTS.md`/`deferred-items.md` changes landed unstaged. Caught immediately by the post-commit clean-tree check; folded into a second commit (`9b91282`) in the same task rather than amending, per the "always create NEW commits" rule. No content was lost and both commits are part of Task 3's atomic unit of work.
 
 ### Out-of-Scope Discovery (logged, not fixed)
 
@@ -139,7 +139,7 @@ None — no external service configuration required. Note for a human maintainer
 - FOUND: .planning/todos/completed/2026-07-16-integration-test-db-migration-scripts-ephemeral-postgres.md
 - FOUND: .planning/REQUIREMENTS.md
 - FOUND: .planning/phases/74-db-migration-ephemeral-postgres-test/deferred-items.md
-- FOUND commit: 43378f2
-- FOUND commit: b60e2d5
-- FOUND commit: 332495b
-- FOUND commit: e977c2c
+- FOUND commit: e981155
+- FOUND commit: 41163cb
+- FOUND commit: 3cc99bb
+- FOUND commit: 9b91282

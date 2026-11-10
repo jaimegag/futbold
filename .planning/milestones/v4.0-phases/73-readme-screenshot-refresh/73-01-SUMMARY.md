@@ -65,8 +65,8 @@ completed: 2026-07-25
 
 ## Task Commits
 
-1. **Task 1: Write the synthetic dataset scripts/seed-demo.sql** - `a39df63` (feat)
-2. **Task 2: Write the guarded runner scripts/seed-demo.sh** - `910f76d` (feat)
+1. **Task 1: Write the synthetic dataset scripts/seed-demo.sql** - `68e2ba7` (feat)
+2. **Task 2: Write the guarded runner scripts/seed-demo.sh** - `38119b7` (feat)
 3. **Task 3: Apply the seed to a fresh futbold_demo database and assert the dataset** - no commit (verification-only task per plan; no files modified)
 
 **Plan metadata:** (this commit)
@@ -126,6 +126,6 @@ No blockers. `git status --porcelain backend/ frontend/ .github/` confirmed empt
 - FOUND: scripts/seed-demo.sql
 - FOUND: scripts/seed-demo.sh
 - FOUND: .planning/phases/73-readme-screenshot-refresh/73-01-SUMMARY.md
-- FOUND: a39df63 (Task 1 commit)
-- FOUND: 910f76d (Task 2 commit)
-- FOUND: 6898cab (SUMMARY commit)
+- FOUND: 68e2ba7 (Task 1 commit)
+- FOUND: 38119b7 (Task 2 commit)
+- FOUND: 549a542 (SUMMARY commit)

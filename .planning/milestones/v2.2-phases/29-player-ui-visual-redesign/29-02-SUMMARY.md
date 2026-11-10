@@ -62,8 +62,8 @@ completed: 2026-04-18
 
 ## Task Commits
 
-1. **Task 1: Apply red gradient, colors, badge clamp** — `68acfb4` (feat)
-2. **Task 2: Add SVG wave divider** — `82a3337` (feat)
+1. **Task 1: Apply red gradient, colors, badge clamp** — `e9848e1` (feat)
+2. **Task 2: Add SVG wave divider** — `ff33257` (feat)
 
 ## Files Created/Modified
 - `frontend/src/features/player-detail/PlayerTradingCard.tsx` — restyle with gradient, white text, gold jersey, red photo border, badge clamp, SVG wave divider

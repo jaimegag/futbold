@@ -170,8 +170,8 @@ status: complete
 Each task with a code/doc change was committed atomically; Task 3 is measurement-only and produced
 no commit:
 
-1. **Task 1: Rewrite ROADMAP criteria 3 and 4 in-phase (D-11)** - `19270e3` (docs)
-2. **Task 2: Retire both folded todos on D-07's recorded evidence** - `908b7bc` (docs)
+1. **Task 1: Rewrite ROADMAP criteria 3 and 4 in-phase (D-11)** - `1edc48f` (docs)
+2. **Task 2: Retire both folded todos on D-07's recorded evidence** - `54c9b4f` (docs)
 3. **Task 3: Enforce the D-09 line budget and sweep all 12 suites** - no commit (measurement only, no file changes)
 
 **Plan metadata:** committed alongside this SUMMARY.
@@ -232,8 +232,8 @@ None - no external service configuration required.
 - FOUND: .planning/ROADMAP.md (Phase 85 criteria 3/4 rewritten, verified via awk extract + grep)
 - FOUND: .planning/todos/completed/2026-08-02-orphaned-bash-test-files-not-in-ci.md
 - FOUND: .planning/todos/completed/2026-08-08-new-test-suites-missing-exec-bit.md
-- FOUND: 19270e3 (Task 1 commit)
-- FOUND: 908b7bc (Task 2 commit)
+- FOUND: 1edc48f (Task 1 commit)
+- FOUND: 54c9b4f (Task 2 commit)
 - CONFIRMED: bash scripts/__tests__/doc-links.test.sh exits 0 (Results: 6 passed, 0 failed)
 - CONFIRMED: all 12 scripts/__tests__/*.test.sh suites exit 0 (BUDGET_AND_SWEEP_OK)
 - CONFIRMED: ls .planning/phases/85-ci-wiring-integrity/ | grep -c 'REVIEW-GAPS' returns 0

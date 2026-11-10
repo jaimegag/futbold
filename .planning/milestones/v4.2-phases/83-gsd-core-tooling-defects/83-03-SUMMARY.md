@@ -110,9 +110,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Record defect 1's route end-to-end in the source todo** — `34ae044` (docs)
+1. **Task 1: Record defect 1's route end-to-end in the source todo** — `125b198` (docs)
 2. **Task 2: Operator decision — file upstream, or defer** — resolved at checkpoint, no commit (decision: `file-none`, 2026-08-20)
-3. **Task 3: Execute the filing decision and finish the phase record** — `cada233` (docs)
+3. **Task 3: Execute the filing decision and finish the phase record** — `67f79b8` (docs)
 
 _This plan carried no `frontend/`/`backend/` changes, so the CLAUDE.md frontend/backend test gates do not apply._
 
@@ -151,4 +151,4 @@ Phase 83 is fully closed out: TOOL-01 (local patch, verified) and TOOL-02 (per-d
 ## Self-Check: PASSED
 
 All claimed files exist on disk (`83-03-SUMMARY.md`, `83-TRIAGE.md`, the todo, `CLAUDE.md`) and all
-claimed commits (`34ae044`, `cada233`, `f2c482f`) are present in `git log --oneline --all`.
+claimed commits (`125b198`, `67f79b8`, `d9e2d12`) are present in `git log --oneline --all`.

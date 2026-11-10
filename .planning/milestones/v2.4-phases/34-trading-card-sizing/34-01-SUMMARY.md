@@ -88,9 +88,9 @@ Tasks 1 and 2 applied targeted Tailwind class and SVG attribute edits to `Player
 
 | Task | Commit | Message |
 |------|--------|---------|
-| Task 1: Photo area resize | `48b9eb6` | feat(34-01): resize player photo area from 144px to 176px square |
-| Task 2: Stats section resize | `17c3199` | feat(34-01): resize stats section icons, numbers, labels, and box padding |
-| Task 3: Font balance tuning | `6dc5523` | feat(34-01): tune badge/stats font balance — badge 18/15px, stat numbers text-2xl |
+| Task 1: Photo area resize | `bc44cf2` | feat(34-01): resize player photo area from 144px to 176px square |
+| Task 2: Stats section resize | `3d0eab6` | feat(34-01): resize stats section icons, numbers, labels, and box padding |
+| Task 3: Font balance tuning | `4405092` | feat(34-01): tune badge/stats font balance — badge 18/15px, stat numbers text-2xl |
 
 ## Human Verification (Task 3) — Passed
 
@@ -118,5 +118,5 @@ Human visual confirmation (Task 3 checkpoint) passed. All three breakpoints and 
 ## Self-Check: PASSED
 
 - `frontend/src/features/player-detail/PlayerTradingCard.tsx` — modified file exists and contains correct values
-- Commit `48b9eb6` — found in git log
-- Commit `17c3199` — found in git log
+- Commit `bc44cf2` — found in git log
+- Commit `3d0eab6` — found in git log

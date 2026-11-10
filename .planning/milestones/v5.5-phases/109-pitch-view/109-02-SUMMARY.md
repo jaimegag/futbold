@@ -84,10 +84,10 @@ coverage:
         ref: "npm run lint && npm run test (46 files, 558 tests) && npm run build — all exit 0, first full run, no --no-file-parallelism rerun needed"
         status: pass
       - kind: other
-        ref: "git diff --name-only d5c3880cfb8315ef3eb1b9ac450d99291022fefd -- frontend backend — lists exactly the eight phase files"
+        ref: "git diff --name-only 4d8a50aa9894f390c2b40a628cd5c4dd71d743ef -- frontend backend — lists exactly the eight phase files"
         status: pass
       - kind: other
-        ref: "Page base restore (10 failed: P1,P2,P3,P5,P6,P7,S1,S2,S3,S4 / 7 passed) and StatsTab base restore (1 failed: ST1 / 4 passed), both against phase base d5c3880c, both restored to HEAD before continuing"
+        ref: "Page base restore (10 failed: P1,P2,P3,P5,P6,P7,S1,S2,S3,S4 / 7 passed) and StatsTab base restore (1 failed: ST1 / 4 passed), both against phase base 4d8a50aa, both restored to HEAD before continuing"
         status: pass
     human_judgment: false
 
@@ -119,8 +119,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: End-to-end VIEW-15 tracer — Stats on the shared filter** - `3ffb1422` (feat)
-2. **Task 2: D-01 persistence proof + phase-wide red-check + full gate** - `4abce3c8` (test)
+1. **Task 1: End-to-end VIEW-15 tracer — Stats on the shared filter** - `14b0ec60` (feat)
+2. **Task 2: D-01 persistence proof + phase-wide red-check + full gate** - `eea10202` (test)
 
 **Plan metadata:** (this commit, docs)
 
@@ -168,7 +168,7 @@ After implementation: StatsTab.test.tsx 5 passed, PlayerDetailPage.test.tsx 16 p
 
 **Task 2 red-checks (D-15), each restored to HEAD before the next:**
 
-- **Page base restore** (`PlayerDetailPage.tsx` replaced with the phase-base commit `d5c3880c` version, test file at its final Task 2 state): `Tests  10 failed | 7 passed (17)` — failing P1, P2, P3, P5, P6, P7, S1, S2, S3, S4; passing the 6 pre-existing tests plus P4 (a property the base already had). S3 failed at the Stats step (`screen.getByRole('combobox')` throws — no filter row exists on the base page), not earlier, as required.
+- **Page base restore** (`PlayerDetailPage.tsx` replaced with the phase-base commit `4d8a50aa` version, test file at its final Task 2 state): `Tests  10 failed | 7 passed (17)` — failing P1, P2, P3, P5, P6, P7, S1, S2, S3, S4; passing the 6 pre-existing tests plus P4 (a property the base already had). S3 failed at the Stats step (`screen.getByRole('combobox')` throws — no filter row exists on the base page), not earlier, as required.
 - **StatsTab base restore** (`StatsTab.tsx` replaced with the phase-base version): `Tests  1 failed | 4 passed (5)` — failing ST1 only; ST2 pins pre-existing real-zero behaviour by design.
 
 `git diff --quiet HEAD -- frontend/src/features/player-detail/PlayerDetailPage.tsx frontend/src/features/player-view/StatsTab.tsx` exits 0 after both restores — no mutation or base-restore state was left behind.
@@ -178,7 +178,7 @@ After implementation: StatsTab.test.tsx 5 passed, PlayerDetailPage.test.tsx 16 p
 - `npm run lint` — exits 0, no errors.
 - `npm run test` — 46 files, 558 tests, all passed on the first full run (no `--no-file-parallelism` rerun was needed).
 - `npm run build` — `tsc -b && vite build` exits 0, no `error TS`.
-- `git diff --name-only d5c3880cfb8315ef3eb1b9ac450d99291022fefd -- frontend backend` lists exactly the eight phase files: `PositionBreakdownTable.tsx`, `usePlayerStatsFilter.ts`, `PlayerPitchView.tsx`, `PlayerPitchView.test.tsx`, `PlayerDetailPage.tsx`, `PlayerDetailPage.test.tsx`, `StatsTab.tsx`, `StatsTab.test.tsx`.
+- `git diff --name-only 4d8a50aa9894f390c2b40a628cd5c4dd71d743ef -- frontend backend` lists exactly the eight phase files: `PositionBreakdownTable.tsx`, `usePlayerStatsFilter.ts`, `PlayerPitchView.tsx`, `PlayerPitchView.test.tsx`, `PlayerDetailPage.tsx`, `PlayerDetailPage.test.tsx`, `StatsTab.tsx`, `StatsTab.test.tsx`.
 
 ## D-15 Real-Browser Pass
 
@@ -196,6 +196,6 @@ After implementation: StatsTab.test.tsx 5 passed, PlayerDetailPage.test.tsx 16 p
 ## Self-Check: PASSED
 
 - Both modified files under `key-files.modified` (plus their test files) confirmed present on disk.
-- `git log --oneline -5` confirms commits `3ffb1422` and `4abce3c8` exist on `main`, following `e4df8d57` (109-01 plan-metadata commit).
-- `git diff --name-only d5c3880cfb8315ef3eb1b9ac450d99291022fefd -- frontend backend` returns exactly the eight phase files.
+- `git log --oneline -5` confirms commits `14b0ec60` and `eea10202` exist on `main`, following `f1a3234d` (109-01 plan-metadata commit).
+- `git diff --name-only 4d8a50aa9894f390c2b40a628cd5c4dd71d743ef -- frontend backend` returns exactly the eight phase files.
 - Re-ran `npm run lint`, `npm run test` (558 passed) and `npm run build` after all red-checks were restored — all exit 0.

@@ -38,5 +38,5 @@ None. The `43-01-SUMMARY.md` contains no `## Threat Flags` section.
 ## Audit Notes
 
 - ASVS Level 1 applied (developer-local tool, no network exposure, no user data at rest).
-- All four registered threats verified against exact source lines in `scripts/csv-cleanup.sh` (81 lines, committed at `28ba94b` and `ce9ef56`).
+- All four registered threats verified against exact source lines in `scripts/csv-cleanup.sh` (81 lines, committed at `795880a` and `6610c2f`).
 - Implementation files were not modified during this audit.

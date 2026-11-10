@@ -27,7 +27,7 @@ human_verification:
 87-01-PLAN.md's must_haves and text still describe the ORIGINAL (pre-CR-01) mechanism —
 `className="max-w-[12rem] text-ellipsis"` directly on the `<Badge>`, with the truncating element
 asserted to be the Badge's own `SPAN` carrying `data-slot="badge"`. That mechanism was proven not to
-truncate in a real browser (`87-REVIEW.md` CR-01) and was superseded in commit `c63af0c`. The
+truncate in a real browser (`87-REVIEW.md` CR-01) and was superseded in commit `db6edbc`. The
 CURRENT, shipped shape is:
 
 ```tsx

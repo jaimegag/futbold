@@ -50,7 +50,7 @@ changed, so the frontend and backend gates do not apply. Reconstructed from arti
 | 113-02-01 | 02 | 1 | DOC-21 | T-113-07 | N/A | grep | `FEATURES_SHAPE_OK`, `FEATURE_MARKERS_OK`, `INTRO_AND_STALE_OK` | ✅ | ✅ green (re-run) |
 | 113-02-02 | 02 | 1 | DOC-22 | T-113-05 | N/A | grep | `PREREQS_LINKS_OK`, `TESTING_OK` | ✅ | ✅ green (re-run) |
 | 113-02-03 | 02 | 1 | DOC-23 | T-113-06 | N/A | grep + suite | `CLAUDE_MD_OK`, `FACTS_OK`, `doc-links` 6/0, `archive-policy` 11/0 | ✅ | ✅ green (re-run) |
-| 113-03-01 | 03 | 2 | DOC-19, DOC-20 | T-113-11 | Commit holds exactly 7 paths | grep + git | `GRID_COMMIT_OK` (re-run against `bf121053`, since HEAD has moved past it), `seed-demo` 55/0, `doc-links` 6/0 | ✅ | ✅ green (re-run) |
+| 113-03-01 | 03 | 2 | DOC-19, DOC-20 | T-113-11 | Commit holds exactly 7 paths | grep + git | `GRID_COMMIT_OK` (re-run against `aacbfc89`, since HEAD has moved past it), `seed-demo` 55/0, `doc-links` 6/0 | ✅ | ✅ green (re-run) |
 | 113-03-02 | 03 | 2 | DOC-19, DOC-20 | T-113-08 | Clean-checkout green | suite | clean-worktree run: `6/0 \| 11/0 \| 55/0`; `SCOPE_OK` | ✅ | ✅ green (re-run) |
 | 113-03-03 | 03 | 2 | DOC-19 | T-113-09, T-113-10 | `futbold_demo` dropped; dev servers restored | live-state | `TEARDOWN_OK`, `RESTORED_OK` | ✅ | ✅ green (re-run) |
 

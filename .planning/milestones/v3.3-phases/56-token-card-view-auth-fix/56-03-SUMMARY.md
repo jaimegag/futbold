@@ -40,8 +40,8 @@ Three outcomes:
 
 | # | Task | Commit | Files |
 |---|------|--------|-------|
-| 1 | Rewrite stats-error branch as three-way message keyed on ApiError.message | dfee8cc | frontend/src/features/player-detail/PlayerDetailPage.tsx |
-| 2 | Run full frontend gate (lint + test + build) | dfee8cc | (verification only — no source changes) |
+| 1 | Rewrite stats-error branch as three-way message keyed on ApiError.message | 129103b | frontend/src/features/player-detail/PlayerDetailPage.tsx |
+| 2 | Run full frontend gate (lint + test + build) | 129103b | (verification only — no source changes) |
 
 ## Deviations from Plan
 
@@ -66,6 +66,6 @@ No new security surface introduced. This plan contains pure string/branch logic 
 ## Self-Check: PASSED
 
 - [x] `frontend/src/features/player-detail/PlayerDetailPage.tsx` modified and committed
-- [x] Commit dfee8cc exists in git log
+- [x] Commit 129103b exists in git log
 - [x] Frontend gate (lint + test + build) all green
 - [x] Three-way error branch present in modified file

@@ -144,9 +144,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: End-to-end "mark this tournament active" — one path only** — `2800678` (feat, tracer)
-2. **Task 2: Complete the surface — deactivate verb, StarOff branch, mobile card badge** — `8b304c8` (feat)
-3. **Task 3: Prove the at-most-one invariant, then run both full gates** — `8595293` (test)
+1. **Task 1: End-to-end "mark this tournament active" — one path only** — `556f3a6` (feat, tracer)
+2. **Task 2: Complete the surface — deactivate verb, StarOff branch, mobile card badge** — `00a4c74` (feat)
+3. **Task 3: Prove the at-most-one invariant, then run both full gates** — `de70c18` (test)
 
 _Task 3's commit also carries the Rule 1 `TournamentService.activate` flush-ordering fix found
 while adding the invariant test — see Deviations below._
@@ -218,7 +218,7 @@ while adding the invariant test — see Deviations below._
 - **Verification:** `mvn -B verify -Dit.test=TournamentControllerIT` — 19/19 pass after the fix (was
   18/19 before, with `activateTournament_clearsPreviouslyActive` failing on a stale-active-id
   assertion caused by the underlying 409/race). Full `mvn -B verify` afterward: 66/66, 7 IT classes.
-- **Committed in:** `8595293` (Task 3 commit)
+- **Committed in:** `de70c18` (Task 3 commit)
 
 ---
 
@@ -267,4 +267,4 @@ None — no external service configuration required.
 ## Self-Check: PASSED
 
 All 14 key-files and the SUMMARY.md itself confirmed present on disk with `[ -f ]`. All 3 task
-commits (`2800678`, `8b304c8`, `8595293`) confirmed present in `git log --oneline --all`.
+commits (`556f3a6`, `00a4c74`, `de70c18`) confirmed present in `git log --oneline --all`.

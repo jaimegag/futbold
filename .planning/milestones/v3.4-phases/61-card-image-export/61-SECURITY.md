@@ -66,7 +66,7 @@ created: 2026-07-04
 
 ## Unregistered Flags
 
-None. No `## Threat Flags` section was found in any of the 61-01..61-04 SUMMARY.md files. The one behavioral defect surfaced during implementation — the desktop `navigator.canShare({files})` false positive (fixed in commit `e9b8a95`, 61-04) — was a functional regression against D-02's intended UX, not a new attack surface; it does not introduce a new trust boundary or information-disclosure vector beyond what T-61-03a/T-61-04a already cover, and the fix is captured as evidence under T-61-04a.
+None. No `## Threat Flags` section was found in any of the 61-01..61-04 SUMMARY.md files. The one behavioral defect surfaced during implementation — the desktop `navigator.canShare({files})` false positive (fixed in commit `075a613`, 61-04) — was a functional regression against D-02's intended UX, not a new attack surface; it does not introduce a new trust boundary or information-disclosure vector beyond what T-61-03a/T-61-04a already cover, and the fix is captured as evidence under T-61-04a.
 
 ---
 

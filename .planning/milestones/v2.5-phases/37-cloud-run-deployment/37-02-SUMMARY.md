@@ -67,8 +67,8 @@ completed: 2026-05-23
 
 ## Task Commits
 
-1. **Task 1: Author variable block + Sections 1-3** - `f0dc5ea` (feat) — previously committed
-2. **Task 2: Append deploy+URL sections 4-6** - `735b04d` (feat)
+1. **Task 1: Author variable block + Sections 1-3** - `e0e615d` (feat) — previously committed
+2. **Task 2: Append deploy+URL sections 4-6** - `60702a5` (feat)
 
 ## Files Created/Modified
 
@@ -89,7 +89,7 @@ completed: 2026-05-23
 - **Fix:** Rewrote comments to use prose descriptions without the literal flag strings. Actual gcloud flags are unchanged.
 - **Files modified:** `scripts/deploy-cloudrun.sh`
 - **Verification:** All 22 acceptance criteria now pass
-- **Committed in:** `735b04d` (Task 2 commit)
+- **Committed in:** `60702a5` (Task 2 commit)
 
 ---
 

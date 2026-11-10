@@ -186,9 +186,9 @@ reconciled to match reality, closing TEST-18 and TEST-19.**
 
 Each task was committed atomically:
 
-1. **Task 1: Rewrite CLAUDE.md calibration rule 3, sweep the TEST-08-guard section** - `082102b` (docs)
-2. **Task 2: Sweep global-ceiling claims out of the live planning documents** - `b91c4b6` (docs)
-3. **Task 3: Close TEST-19 — reconcile NR-87-01, both counts re-derived** - `61690b4` (docs)
+1. **Task 1: Rewrite CLAUDE.md calibration rule 3, sweep the TEST-08-guard section** - `6a1e7a9` (docs)
+2. **Task 2: Sweep global-ceiling claims out of the live planning documents** - `f8d7918` (docs)
+3. **Task 3: Close TEST-19 — reconcile NR-87-01, both counts re-derived** - `cc212cd` (docs)
 
 **Plan metadata:** committed separately below.
 
@@ -280,7 +280,7 @@ None - no external service configuration required.
 - Phase 89 is now fully executed: all three plans (corpus precision, corpus reduction, proportionality
   doc reconciliation) have SUMMARYs. Ready for `/gsd-verify-work 89` and phase completion.
 - `failsafe-binding.test.sh` was not touched by this plan (confirmed via `git log` — last modified
-  by Plan 02's `9e6ba56`) and remains green at 31 assertions, self-count OK.
+  by Plan 02's `672d4d7`) and remains green at 31 assertions, self-count OK.
 - `.planning/WINDOWS.md` now exists with one open `deviation` entry (the Task 1 verify-gate
   imprecision above) — the next phase or a future doc-pass should judge whether to fix the literal
   grep in the (now-executed) `89-03-PLAN.md`, which is optional since the plan has already run.
@@ -289,7 +289,7 @@ None - no external service configuration required.
 
 - `[ -f CLAUDE.md ]`, `[ -f .planning/STATE.md ]`, `[ -f .planning/MILESTONES.md ]`,
   `[ -f .planning/PROJECT.md ]`, `[ -f .planning/REQUIREMENTS.md ]` — all FOUND
-- `git log --oneline --all --grep="89-03"` returns 3 commits (`082102b`, `b91c4b6`, `61690b4`)
+- `git log --oneline --all --grep="89-03"` returns 3 commits (`6a1e7a9`, `f8d7918`, `cc212cd`)
 - All plan-level `<verification>` commands re-run and green: `doc-links.test.sh` (6/6),
   `failsafe-binding.test.sh` (31/31, untouched by this plan), `ci-wiring.test.sh` (41/41),
   `node gsd-tools.cjs query progress` (exit 0), `wc -l` on both `ImportHistoryTable` files

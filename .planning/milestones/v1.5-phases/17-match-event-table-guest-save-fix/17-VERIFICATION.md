@@ -101,7 +101,7 @@ No gaps found. All five bugs identified in the plan are fixed and verified:
 4. Java `MatchDto.MatchEventRequest` record — three nullable `String` fields added as trailing components.
 5. Java `MatchService.bulkReplaceEvents` — substitution validation relaxed and entity builder extended.
 
-Both commits (a698c10, 53789bb) verified present in git history. Backend and frontend compile clean. IMPT-10 satisfied.
+Both commits (1f2e01d, 0ad9fbb) verified present in git history. Backend and frontend compile clean. IMPT-10 satisfied.
 
 ---
 

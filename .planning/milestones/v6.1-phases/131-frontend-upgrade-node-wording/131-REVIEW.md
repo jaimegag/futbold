@@ -28,7 +28,7 @@ status: issues_found
 
 ### Summary
 
-The review covered `git diff b3f56993 HEAD` for the five listed files. I found no blocker and no warning. All four findings are Info. Three are cheap prose or comment corrections, which CLAUDE.md rule 2(b) says to fix rather than carry forward. One is a redundant class whose test assertion cannot fail.
+The review covered `git diff 3676e806 HEAD` for the five listed files. I found no blocker and no warning. All four findings are Info. Three are cheap prose or comment corrections, which CLAUDE.md rule 2(b) says to fix rather than carry forward. One is a redundant class whose test assertion cannot fail.
 
 Checked and found correct:
 
@@ -49,7 +49,7 @@ Checked and found correct:
   - `cn()` runs through tailwind-merge, so `shrink` correctly evicts `badgeVariants`' `shrink-0`; the test asserts this.
   - With `flex-wrap`, the right-hand group (button plus a Badge capped at 12rem, about 305px) wraps onto its own line at 390px. Its minimum width is the button, the gap and the Badge padding, because the Badge and its inner span both carry `min-w-0`. So nothing overflows down to 320px.
   - Lint is clean on both files, and `vitest run src/features/match/MatchDetailPage.test.tsx` passes 31/31.
-  - Against the pre-fix code, the new test fails on the group `shrink-0` assertion. Against the half-fix (commit `5c9a34a1`), it fails on the Badge `shrink-0` assertion. Both are real red-checks.
+  - Against the pre-fix code, the new test fails on the group `shrink-0` assertion. Against the half-fix (commit `56db46a1`), it fails on the Badge `shrink-0` assertion. Both are real red-checks.
 
 ## Info
 
@@ -85,7 +85,7 @@ The assertion pins real behavior, but the test frames it as part of this fix ("i
 ### IN-04: The wrapped right-hand group keeps `mt-1`, which was meant for side-by-side alignment
 
 **File:** `frontend/src/features/match/MatchDetailPage.tsx:257`
-**Issue:** `mt-1` vertically aligned the group with the date text when both sat on one line. Once the row wraps at phone width, `mt-1` adds to the new `gap-y-2`, which gives a 12px gap instead of 8px. Also, `justify-between` with a single item on a line places the group at the start, so on phones it moves from right-aligned to left-aligned. The comment at lines 239-240 ("drops under the date") implies this, and the browser-verified commit `0c5909a4` accepted it, so it is cosmetic only.
+**Issue:** `mt-1` vertically aligned the group with the date text when both sat on one line. Once the row wraps at phone width, `mt-1` adds to the new `gap-y-2`, which gives a 12px gap instead of 8px. Also, `justify-between` with a single item on a line places the group at the start, so on phones it moves from right-aligned to left-aligned. The comment at lines 239-240 ("drops under the date") implies this, and the browser-verified commit `80c28b24` accepted it, so it is cosmetic only.
 **Fix:** If the 12px gap is unwanted, use `gap-y-1` on the row (giving 4px plus `mt-1` = 8px), or leave as is and note the left alignment in the comment at line 239.
 
 ---

@@ -35,7 +35,7 @@ threat flags.
 | T-120-02 | Denial of service | the same check (false reject) | medium | mitigate | Zero minutes skipped (`pm.minutes() != 0`); the guard returns early unless `squadSize == 7`. Pinned by `confirm_real7v7ExportColumns_importsWithThe7v7Translation` and `confirm_7v7_zeroMinuteLfAndRf_isNotRefused`, both green | closed |
 | T-120-03 | Tampering | confirm transaction (partial write) | low | mitigate | Call at `CsvImportService.java:347`, before the first `matchRepository.save` (`:360`); `confirm` stays `@Transactional` (`:318`); `verifyNothingWritten()` asserted in both refusal tests | closed |
 | T-120-04 | Tampering | 11v11 tournaments (unguarded) | low | accept | See R-120-02 | closed |
-| T-120-SC | Tampering | npm / pip / cargo installs | low | accept | See R-120-03; `git diff c25fc080 -- backend/pom.xml frontend/package.json` is empty | closed |
+| T-120-SC | Tampering | npm / pip / cargo installs | low | accept | See R-120-03; `git diff 2f98fa34 -- backend/pom.xml frontend/package.json` is empty | closed |
 
 *Status: open · closed · open — below high threshold (non-blocking)*
 *Severity: critical > high > medium > low — only open threats at or above workflow.security_block_on count toward threats_open*

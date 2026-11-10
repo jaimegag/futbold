@@ -18,8 +18,8 @@ actuals:
   tokens: 4000
   tasks: 2
   commits: 2
-plan_head_before: 9d7b585017815811a9de27e382340aebd2e7eca3
-plan_head_after: 67d138f078a53c01de7348ff4652b41ffa5e04d6
+plan_head_before: 7144748f61c818c941931e68fc1499b18197ac43
+plan_head_after: ac52347ec37054b6fb8f69eafa980d26589d8a54
 
 key-files:
   created:
@@ -42,8 +42,8 @@ requirements-completed: [PRIV-02]
 
 | Task | Commit | Subject |
 |---|---|---|
-| 1 | `0c0bfca9` | docs(134-06): file todo for stale archived verification reports (D-19) |
-| 2 | `67d138f0` | docs(134-06): record after measurement and phase gates |
+| 1 | `880561d1` | docs(134-06): file todo for stale archived verification reports (D-19) |
+| 2 | `ac52347e` | docs(134-06): record after measurement and phase gates |
 
 Each passed `bash local/134-value-gate.sh` before and `--last-commit` after (clean, 186 needles, 13 values). `git ls-files -- local` is empty.
 
@@ -53,7 +53,7 @@ Each passed `bash local/134-value-gate.sh` before and `--last-commit` after (cle
 - The `covered_digest:` lines of the phase 97, 100, 112 and 124 reports are byte-identical to the baseline commit.
 - Todo: `.planning/todos/pending/2026-11-05-fix-stale-archived-verification-reports.md` (`resolves_phase: null` with the D-19 reason; names the four reports by path; depends on Phase 135). It carries the line `Fingerprinted archived reports: 42; stale before the scrub: 42; eligible for the D-16 carve-out: 0.`
 
-## Task 2: after-measurement (HEAD `0c0bfca9`, scope all, `VALIDATE: ok (186 expressions, 22 labels, 28 exclusion rows)`)
+## Task 2: after-measurement (HEAD `880561d1`, scope all, `VALIDATE: ok (186 expressions, 22 labels, 28 exclusion rows)`)
 
 Category x scope, baseline to after (precise run):
 
@@ -68,7 +68,7 @@ ref_names, paths and stash/notes read 0 before and after for all three categorie
 - NAME P01..P18: 0 files, 0 hits each. TEAM_FULL 0, TEAM_W12 0, TEAM_SLUG 0. TEAM_ABBR 1 file / 1 hit (`frontend/package-lock.json`, inside an `integrity` value) plus 12 HEAD binary files.
 - Broad run: HEAD NAME 0, TEAM 1 file + 12 binary, EXCL 28 MATCH / 0 EXCESS / 0 SHORT.
 - History invariants: NAME and TEAM blobs, binary blobs, messages, tag messages, ref names, paths and stash/notes equal the baseline; GCP HEAD files, binary files, commits, messages and tag messages equal the baseline (22 of 22 compared cells equal, diff empty). All 13 GCP labels keep their baseline HEAD files, hits, commits, messages and tag messages.
-- Deltas, explained: commits +2 (NAME) and +3 (TEAM) are the scrub commits removing matches (the commits that changed HEAD content are `a14e7d7b`, `9ec66e5c`, `e95ffdaf`, `be982ed2`, `60d7aec8`); GCP blobs +34 (583 to 617) and broad NAME blobs +8 (141 to 149) are new blob versions of swapped files that still carry an identity value or an excluded coincidence, as the plan anticipated.
+- Deltas, explained: commits +2 (NAME) and +3 (TEAM) are the scrub commits removing matches (the commits that changed HEAD content are `7a157d1b`, `ba598722`, `2d458334`, `1d25c27f`, `065ce4ab`); GCP blobs +34 (583 to 617) and broad NAME blobs +8 (141 to 149) are new blob versions of swapped files that still carry an identity value or an excluded coincidence, as the plan anticipated.
 - Full tables are in 134-MEASUREMENT.md `## After`.
 
 ### Gates against `local/134/gate-baseline.txt`
@@ -116,4 +116,4 @@ None. No new network, auth or schema surface.
 
 - `.planning/todos/pending/2026-11-05-fix-stale-archived-verification-reports.md`: FOUND
 - 134-MEASUREMENT.md `## After`: FOUND
-- Commits `0c0bfca9` and `67d138f0`: FOUND (ancestors of HEAD)
+- Commits `880561d1` and `ac52347e`: FOUND (ancestors of HEAD)

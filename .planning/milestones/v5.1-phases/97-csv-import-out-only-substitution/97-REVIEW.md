@@ -115,7 +115,7 @@ Add a `CsvParserTest` case for at least the double-`OUT` shape (`"Sub: Bruno OUT
 and the missing-space-before-IN shape (`"Sub: BrunoIN Marcus OUT"`), asserting both still throw
 `IllegalArgumentException` rather than importing a corrupted name.
 
-**Resolution (2026-09-17) — FIXED in `a9298e35`.** The finding is valid and was reproduced
+**Resolution (2026-09-17) — FIXED in `cae9a060`.** The finding is valid and was reproduced
 against the real parser before any change: all three cited shapes were accepted silently.
 
 **The suggested fix above was NOT applied — it is incorrect.** Evaluated against its own three

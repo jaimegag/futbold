@@ -81,7 +81,7 @@ No gaps found. Both artifacts exist, are substantive, and are correctly wired:
 
 - `minimum-idle: 0` is in the right YAML path (`spring.datasource.hikari`) with an accurate comment, replacing the previous value of 2 with no conflicting overrides in any profile.
 - `.claude/` is present in `.gitignore` and `git status` confirms the directory is fully ignored.
-- Commits `dc60c7c` and `125b219` verified to exist in git history.
+- Commits `bb9e6a4` and `e98cef2` verified to exist in git history.
 - Both requirement IDs (BACK-02, DEV-01) are accounted for in REQUIREMENTS.md and marked complete.
 
 The only item requiring human confirmation is observing that server logs are silent after an idle period — this is inherent to runtime behavior and cannot be verified statically.

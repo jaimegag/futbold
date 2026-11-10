@@ -76,7 +76,7 @@ re_verification: false
 
 | Behavior | Check | Status |
 |----------|-------|--------|
-| Backend compiles | Referenced in SUMMARY — commit `61825c7` exists and passes `mvn compile -q` per plan task verify step | PASS (per summary) |
+| Backend compiles | Referenced in SUMMARY — commit `c5e0f25` exists and passes `mvn compile -q` per plan task verify step | PASS (per summary) |
 | Frontend type-checks | Referenced in SUMMARY — both plans confirmed `tsc --noEmit` clean | PASS (per summary) |
 | Frontend tests (6/6) | SUMMARY 19-01 and 19-02 both report "6/6 tests pass" | PASS (per summary) |
 | Old `/p/:token` route absent | `grep -rn "/p/:token"` across `frontend/src/` — no matches | PASS (verified) |

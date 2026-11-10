@@ -227,9 +227,9 @@ routes those allow-sets structurally cannot see.**
 
 ## Task Commits
 
-1. **Task 1: Close the Failsafe element's key sets at all three of its levels** - `212a5ee` (feat)
-2. **Task 2: Net the maven property route the closed sets cannot see** - `c6abcf8` (feat)
-3. **Task 3: Lock this round's pom spellings in the corpus** - `63ebea3` (test)
+1. **Task 1: Close the Failsafe element's key sets at all three of its levels** - `e475216` (feat)
+2. **Task 2: Net the maven property route the closed sets cannot see** - `e9053bb` (feat)
+3. **Task 3: Lock this round's pom spellings in the corpus** - `c0af931` (test)
 
 ## Files Created/Modified
 
@@ -293,9 +293,9 @@ None — no external service configuration required. No new package/tool depende
 ## Self-Check: PASSED
 
 - `[ -f scripts/__tests__/failsafe-binding.test.sh ]` — FOUND
-- `git log --oneline --all | grep -q 212a5ee` — FOUND
-- `git log --oneline --all | grep -q c6abcf8` — FOUND
-- `git log --oneline --all | grep -q 63ebea3` — FOUND
+- `git log --oneline --all | grep -q e475216` — FOUND
+- `git log --oneline --all | grep -q e9053bb` — FOUND
+- `git log --oneline --all | grep -q c0af931` — FOUND
 - Live run in this session: `bash scripts/__tests__/failsafe-binding.test.sh` → `Results: 30
   passed, 0 failed`
 - `bash scripts/__tests__/ci-wiring.test.sh` → `Results: 52 passed, 0 failed`

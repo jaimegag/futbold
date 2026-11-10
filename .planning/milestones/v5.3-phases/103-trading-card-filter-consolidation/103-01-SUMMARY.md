@@ -110,9 +110,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: End-to-end cached-player-switch fix through the shared hook, red-checked** - `a1d1c8e9` (feat)
-2. **Task 2: /cards and /stats seed from the shared hook, /stats renders STATS_FILTER_OPTIONS (D-04)** - `88e1691c` (feat)
-3. **Task 3: Pin the hook's contract, repoint stale comments, run the full frontend gate** - `704f41dd` (test)
+1. **Task 1: End-to-end cached-player-switch fix through the shared hook, red-checked** - `028db26d` (feat)
+2. **Task 2: /cards and /stats seed from the shared hook, /stats renders STATS_FILTER_OPTIONS (D-04)** - `b59024f5` (feat)
+3. **Task 3: Pin the hook's contract, repoint stale comments, run the full frontend gate** - `331c2bca` (test)
 
 _No plan-metadata commit yet — STATE.md/ROADMAP.md updates follow this SUMMARY._
 
@@ -146,7 +146,7 @@ See `key-decisions` in frontmatter. The one notable in-flight decision: the WR-0
 - **Failing assertion lines quoted (deferred-player-1 harness, pre-fix card):**
   - Test A: `AssertionError: expected 'Tournament Select one or more…' to contain 'Winter Cup'` (line 888 at the time of the red-check)
   - Test B: `AssertionError: expected 'All Time' to be 'By Tournament'` (line 909 at the time of the red-check)
-- **Committed in:** `a1d1c8e9` (Task 1 commit)
+- **Committed in:** `028db26d` (Task 1 commit)
 
 ---
 
@@ -176,4 +176,4 @@ None - no external service configuration required.
 ## Self-Check: PASSED
 
 All 10 key files (9 code files + this SUMMARY.md) confirmed present on disk. All 3 task
-commits (`a1d1c8e9`, `88e1691c`, `704f41dd`) confirmed in `git log`.
+commits (`028db26d`, `b59024f5`, `331c2bca`) confirmed in `git log`.

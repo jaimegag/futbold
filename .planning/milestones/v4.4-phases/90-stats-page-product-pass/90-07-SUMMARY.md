@@ -130,9 +130,9 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1: One definition of the avatar colour rule, and two tidy-ups (WR-01, IN-01, IN-02)** - `602199d` (fix)
-2. **Task 2 (RED): failing tests for mobile card keyboard activation and D-12 role assertion (WR-02)** - `70a8b64` (test)
-2. **Task 2 (GREEN): keyboard path for the mobile stat card (WR-02)** - `c82e4c4` (feat)
+1. **Task 1: One definition of the avatar colour rule, and two tidy-ups (WR-01, IN-01, IN-02)** - `3e75dea` (fix)
+2. **Task 2 (RED): failing tests for mobile card keyboard activation and D-12 role assertion (WR-02)** - `4cb3c21` (test)
+2. **Task 2 (GREEN): keyboard path for the mobile stat card (WR-02)** - `851f04b` (feat)
 3. **Task 3: Re-verify all four gaps at phone width — environment set up and automated checks passed, live-browser observation deferred** - no code changes; verification results recorded in this SUMMARY, committed with the plan-metadata commit below.
 
 **Plan metadata:** committed alongside this SUMMARY (see final commit).
@@ -161,7 +161,7 @@ status: complete
 - **Fix:** Added the same `eslint-disable-next-line react-refresh/only-export-components` comment used by the file's other two non-component exports.
 - **Files modified:** `frontend/src/features/roster/PlayerAvatar.tsx`
 - **Verification:** `npm run lint` clean (exit 0).
-- **Committed in:** `c82e4c4` (Task 2 GREEN commit)
+- **Committed in:** `851f04b` (Task 2 GREEN commit)
 
 ### Named Residuals (calibration rule 2 — no further gap-closure round)
 
@@ -201,9 +201,9 @@ None - no external service configuration required. The `futbold_demo` database, 
 - FOUND: frontend/src/features/stats/TopPerformersTable.tsx (modified)
 - FOUND: frontend/src/features/stats/AggregateStatsTable.tsx (modified)
 - FOUND: frontend/src/features/stats/AggregateStatsTable.test.tsx (modified)
-- FOUND: commit 602199d (Task 1)
-- FOUND: commit 70a8b64 (Task 2 RED)
-- FOUND: commit c82e4c4 (Task 2 GREEN)
+- FOUND: commit 3e75dea (Task 1)
+- FOUND: commit 4cb3c21 (Task 2 RED)
+- FOUND: commit 851f04b (Task 2 GREEN)
 - All acceptance criteria for Tasks 1-2 re-verified passing per the coverage block above.
 - Task 3's automated acceptance criteria (frontend gate, environment assertions) verified passing; the human-check acceptance criteria are explicitly NOT met — see Next Phase Readiness.
 

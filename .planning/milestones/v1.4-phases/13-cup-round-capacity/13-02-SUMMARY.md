@@ -66,8 +66,8 @@ completed: 2026-03-25
 
 Each task was committed atomically:
 
-1. **Task 1: Hide add-match button in bracket when round is at capacity** - `05a4d9b` (feat)
-2. **Task 2: Disable at-capacity rounds in MatchForm dropdown** - `6123006` (feat)
+1. **Task 1: Hide add-match button in bracket when round is at capacity** - `2889b91` (feat)
+2. **Task 2: Disable at-capacity rounds in MatchForm dropdown** - `3a44d57` (feat)
 
 **Plan metadata:** (see final commit below)
 
@@ -104,8 +104,8 @@ None - no external service configuration required.
 - CupBracketSection.tsx: FOUND
 - MatchForm.tsx: FOUND
 - 13-02-SUMMARY.md: FOUND
-- Commit 05a4d9b: FOUND
-- Commit 6123006: FOUND
+- Commit 2889b91: FOUND
+- Commit 3a44d57: FOUND
 
 ---
 *Phase: 13-cup-round-capacity*

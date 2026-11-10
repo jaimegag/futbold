@@ -37,20 +37,20 @@ covered_files:
   - frontend/src/features/tournament/TournamentRowActions.tsx
   - frontend/src/types/player.ts
 covered_digest: "v3:sha256:c5511410440064eef7cbf52901f744c958c33d468f414e2ab134d0bdb568be3a"
-covered_files_note: "Same 32-file set as the 2026-10-23T14:06 report; no covered file was renamed or deleted. Only two covered files changed since that report (commit d5e065c4): frontend/src/features/roster/columns.tsx and PlayerTable.tsx, by Phase 128 review-fix commits b3ea027a, ad967817 and d5c9e122. CLAUDE.md, REQUIREMENTS.md, ROADMAP.md and STATE.md stay out, per CLAUDE.md § Verification fingerprints."
+covered_files_note: "Same 32-file set as the 2026-10-23T14:06 report; no covered file was renamed or deleted. Only two covered files changed since that report (commit 414b204d): frontend/src/features/roster/columns.tsx and PlayerTable.tsx, by Phase 128 review-fix commits 3d1ce9a9, bf5ad6ca and 785875d1. CLAUDE.md, REQUIREMENTS.md, ROADMAP.md and STATE.md stay out, per CLAUDE.md § Verification fingerprints."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
   previous_status: passed
   previous_score: 8/8
-  reason: "The 2026-10-23T14:06 report went stale. Phase 128's second review-fix round edited two covered files: columns.tsx and PlayerTable.tsx. Every truth was re-checked against HEAD e697ecc9. The two changed files were re-read in full where the truths cite them."
+  reason: "The 2026-10-23T14:06 report went stale. Phase 128's second review-fix round edited two covered files: columns.tsx and PlayerTable.tsx. Every truth was re-checked against HEAD aa2b8751. The two changed files were re-read in full where the truths cite them."
   gaps_closed: []
   gaps_remaining: []
   regressions: []
   intended_later_changes:
-    - "Phase 128 b3ea027a (128 IN-01): comment-only rewording of the nullsLastSortingFn doc block in columns.tsx (undefined handling). The comparator body at columns.tsx:35-47 is unchanged."
-    - "Phase 128 ad967817 (128 IN-02): comment-only. The jersey tiebreak comments in columns.tsx (jerseyTiebreak column) and PlayerTable.tsx (JERSEY_TIEBREAK_SORT) now say they also cover equal present values. Behaviour is unchanged."
-    - "Phase 128 d5c9e122 (128 IN-03): buildColumns' `sorting` parameter lost its `= []` default and is now required. Its only call site, PlayerTable.tsx:74, already passes `sorting`. The type-check exits 0."
+    - "Phase 128 3d1ce9a9 (128 IN-01): comment-only rewording of the nullsLastSortingFn doc block in columns.tsx (undefined handling). The comparator body at columns.tsx:35-47 is unchanged."
+    - "Phase 128 bf5ad6ca (128 IN-02): comment-only. The jersey tiebreak comments in columns.tsx (jerseyTiebreak column) and PlayerTable.tsx (JERSEY_TIEBREAK_SORT) now say they also cover equal present values. Behaviour is unchanged."
+    - "Phase 128 785875d1 (128 IN-03): buildColumns' `sorting` parameter lost its `= []` default and is now required. Its only call site, PlayerTable.tsx:74, already passes `sorting`. The type-check exits 0."
     - "Carried forward from the prior report: Phase 127 (ROST-25) moved the badge source to lastSeasonPositionMinutes. Phase 128 (124 IN-01..IN-04) replaced sortUndefined with nullsLastSortingFn plus a jersey tiebreak, added the create-path NO_ACTIVITY shortcut, and grouped the divider with Delete (headless Chrome measured the same geometry). Phase 127 also appended lastSeasonPositionMinutes to PlayerResponse."
 ---
 
@@ -59,11 +59,11 @@ re_verification:
 **Phase Goal:** `/roster` is built around the positions a player has actually played. The width preferred positions freed holds labeled action pills and two new columns, so a manager sees at a glance who plays where, who played last, and which season a player joined.
 **Verified:** 2026-10-23T21:45:00Z
 **Status:** passed
-**Re-verification:** Yes. The prior report (passed, 8/8, 2026-10-23T14:06) went stale when Phase 128 commits b3ea027a, ad967817 and d5c9e122 edited `columns.tsx` and `PlayerTable.tsx`. This run re-checks every truth against HEAD `e697ecc9`.
+**Re-verification:** Yes. The prior report (passed, 8/8, 2026-10-23T14:06) went stale when Phase 128 commits 3d1ce9a9, bf5ad6ca and 785875d1 edited `columns.tsx` and `PlayerTable.tsx`. This run re-checks every truth against HEAD `aa2b8751`.
 
 ## What changed since the prior report
 
-`git diff d5e065c4 HEAD` over the 32 covered files touches exactly two files, both small:
+`git diff 414b204d HEAD` over the 32 covered files touches exactly two files, both small:
 
 - `frontend/src/features/roster/columns.tsx`. There are two comment rewordings: the `nullsLastSortingFn` doc block, and the `jerseyTiebreak` column comment. The one code change is that `buildColumns(..., sorting: SortingState = [])` became `sorting: SortingState`, a required parameter.
 - `frontend/src/features/roster/PlayerTable.tsx`. One comment was reworded above `JERSEY_TIEBREAK_SORT`.
@@ -105,7 +105,7 @@ Two plan truths are tagged `verification: backstop`: header centring, and the re
 | `backend/.../player/PlayerRepository.java` | two aggregate queries | ✓ VERIFIED | unchanged |
 | `backend/.../player/PlayerControllerIT.java` | `seedActivity` raw-JSON cases | ✓ VERIFIED | unchanged; green at HEAD |
 | `frontend/src/types/player.ts` | `joinedSeason: string \| null` | ✓ VERIFIED | unchanged |
-| `frontend/src/features/roster/columns.tsx` | new column definitions with null-last sorting | ✓ VERIFIED (pattern superseded) | `verify.artifacts` 124-02 still reports `Missing pattern: sortUndefined: 'last'` (3/4), the same result as the prior report. Phase 128 commit `75e781db` (124 IN-01) removed that literal on purpose. `nullsLastSortingFn` replaces it and delivers the planned behaviour, which tests S1-S6 prove. This is a stale grep proxy, not a missing artifact |
+| `frontend/src/features/roster/columns.tsx` | new column definitions with null-last sorting | ✓ VERIFIED (pattern superseded) | `verify.artifacts` 124-02 still reports `Missing pattern: sortUndefined: 'last'` (3/4), the same result as the prior report. Phase 128 commit `5c06c0ff` (124 IN-01) removed that literal on purpose. `nullsLastSortingFn` replaces it and delivers the planned behaviour, which tests S1-S6 prove. This is a stale grep proxy, not a missing artifact |
 | `frontend/src/features/roster/PlayerTable.tsx` | `player-activity` line, pills, span name | ✓ VERIFIED | Only a comment changed |
 | `frontend/src/features/roster/RosterPage.test.tsx` | tracer and confirm-guard tests | ✓ VERIFIED | 5 tests pass |
 | `frontend/src/features/roster/PlayerRowActions.tsx` | `rounded-full` pill row | ✓ VERIFIED | unchanged |
@@ -139,7 +139,7 @@ Two plan truths are tagged `verification: backstop`: header centring, and the re
 |----------|---------|--------|--------|
 | Roster unit and tracer tests | `npx vitest run --no-file-parallelism src/features/roster/PlayerTable.test.tsx src/features/roster/RosterPage.test.tsx` | 2 files, 57 tests passed | ✓ PASS |
 | Required `sorting` parameter type-checks at its only call site | `npx tsc -b --noEmit` (frontend) | exit 0 | ✓ PASS |
-| Change scope since the prior report | `git diff --stat d5e065c4 HEAD -- <32 covered files>` | 2 files: `columns.tsx` (13 lines, comments plus the default removal), `PlayerTable.tsx` (6 lines, comment) | ✓ PASS |
+| Change scope since the prior report | `git diff --stat 414b204d HEAD -- <32 covered files>` | 2 files: `columns.tsx` (13 lines, comments plus the default removal), `PlayerTable.tsx` (6 lines, comment) | ✓ PASS |
 | Plan artifact and link checks | `verify.artifacts` / `verify.key-links` on 124-01, 02, 03 | 3/3, 2/2; 3/4, 1/2 (both misses are the superseded `sortUndefined` literal); 4/4, 3/3. Identical to the prior report | ✓ PASS (explained) |
 
 ### Probe Execution
@@ -182,7 +182,7 @@ None outstanding. All seven 124-UAT.md tests passed (7/7, 0 issues). This round 
 
 ### Gaps Summary
 
-No gaps. All the Phase 124 deliverables still hold at HEAD `e697ecc9`:
+No gaps. All the Phase 124 deliverables still hold at HEAD `aa2b8751`:
 
 - the group-coloured actual-position badges
 - the labeled pills under a centred header

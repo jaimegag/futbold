@@ -65,8 +65,8 @@ completed: 2026-07-02
 
 Each task was committed atomically:
 
-1. **Task 1: Migrate match pages (MatchesPage, MatchDetailPage, MatchForm)** - `6724b70` (refactor)
-2. **Task 2: Migrate match tables/pickers (MatchEventTable, PlayerStatsTable, SquadPicker)** - `bb639a7` (refactor)
+1. **Task 1: Migrate match pages (MatchesPage, MatchDetailPage, MatchForm)** - `42d1fb7` (refactor)
+2. **Task 2: Migrate match tables/pickers (MatchEventTable, PlayerStatsTable, SquadPicker)** - `1dabb22` (refactor)
 3. **Task 3: Frontend gate** - no code change; verification only (lint + test + build green)
 
 ## Files Created/Modified
@@ -110,7 +110,7 @@ None — internal frontend refactor; cache keys are client-only compile-time con
 
 ## Self-Check: PASSED
 
-All six modified files present; all three commits (6724b70, bb639a7, 24919d3) exist in git history.
+All six modified files present; all three commits (42d1fb7, 1dabb22, 24919d3) exist in git history.
 
 ---
 *Phase: 60-centralize-frontend-query-keys*

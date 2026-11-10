@@ -58,9 +58,9 @@ created: "2026-10-23"
 Notes: 128-03-01 changes no observable output by design (D-128-05), so the IT pins the POST response's
 empty activity fields rather than a red-checked behaviour change. 126 IN-02 is a comment-only edit;
 the comparator line is byte-identical and covered by the existing `PlayerTradingCard.test.tsx`.
-Last green runs, with all Phase 128 code in place: the full `mvn -B verify` at `f97bf314` (no
+Last green runs, with all Phase 128 code in place: the full `mvn -B verify` at `3a98b51d` (no
 `backend/` file changed after it), and the frontend gate (673 tests) after the review-fix round's
-last code commit `6903e25c`, re-run at HEAD by the 128 verifier. The review-fix round added the
+last code commit `5d7c7cfd`, re-run at HEAD by the 128 verifier. The review-fix round added the
 128 WR-01 spy cases in `useMatchMutations.test.ts` and the 128 IN-05 test in
 `TournamentTable.test.tsx`, both red-checked.
 

@@ -32,7 +32,7 @@ consistent with this project's `branching_strategy: "none"` (`.planning/config.j
 both of REVIEW.md's findings.
 
 **Files modified:** `frontend/src/lib/queryKeys.ts`
-**Commit:** 40bfabd5
+**Commit:** a6ef0924
 **Applied fix:** `queryKeys.ts` declared a hand-written `type Tab = 'all-time' | 'by-season' |
 'by-tournament';` duplicating the canonical `StatsFilterTab` union already exported by
 `frontend/src/lib/statsFilterOptions.ts`. Replaced with a one-line alias importing the canonical
@@ -52,7 +52,7 @@ Verified via `tsc --noEmit -p .` (project-wide, zero errors) before committing. 
 ### IN-01: Render-phase reset in `useStatsFilterDefaults` doesn't gate on `enabled`
 
 **Files modified:** `frontend/src/lib/statsFilterOptions.ts`, `frontend/src/lib/statsFilterOptions.test.ts`
-**Commit:** 3c2abd65
+**Commit:** 4e25e392
 **Applied fix:**
 
 Read the current source at the cited lines (80-86) and confirmed it matched the review's
@@ -116,7 +116,7 @@ confirming the gate doesn't disturb the phase's existing WR-02 fix.
   green).
 - Committed after verification passed.
 
-**Note on commit message:** this commit (`3c2abd65`) is missing the `Co-Authored-By: Claude Sonnet
+**Note on commit message:** this commit (`4e25e392`) is missing the `Co-Authored-By: Claude Sonnet
 5 <noreply@anthropic.com>` trailer the session's attribution instructions call for — an oversight
 in the positional commit-message string passed to `gsd_run query commit`. Per this agent's
 git-safety rules, commits are never amended outside an explicit user request or a failed-hook
@@ -130,7 +130,7 @@ after the semantic analysis above; no alternative or "unnecessary" conclusion wa
 
 ## Post-fix full verification (required by the orchestrator prompt, run after all fixes)
 
-Ran in the main checkout (`frontend/`), after both commits above (40bfabd5, 3c2abd65):
+Ran in the main checkout (`frontend/`), after both commits above (a6ef0924, 4e25e392):
 
 - `npm run lint` — clean, zero errors/warnings.
 - `npm run build` (`tsc -b && vite build`) — clean, zero type errors; production bundle built

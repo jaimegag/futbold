@@ -27,8 +27,8 @@ actuals:
   tokens: 8000
   tasks: 3
   commits: 2
-plan_head_before: 0d094c04aa5a2bbe49ab96c082ba82261e38ea73
-plan_head_after: 165c52cf094e309e8b61ace7b42de109d5d27d32
+plan_head_before: 51073a5fdf46b5ef028d2fc6e6c2461cbf3ce76b
+plan_head_after: 0a301d599a9007127db93d59d53ea639d4feba57
 ---
 
 # Phase 118 Plan 01: gsd-core 1.16.0 upgrade and standing probes Summary
@@ -307,7 +307,7 @@ The installer printed no local-patches notice (see `Local-patches notice: not pr
 Throwaway worktree: `W="$(mktemp -d)/probe"; git worktree add --detach "$W" v5.8`. Removed afterwards with `git worktree remove --force` and `git worktree prune`; `git worktree list` then showed only the main worktree.
 
 ```
-rev: fc6338a5b0d2b1f75b3732b79cd28b9a5a4b6567
+rev: bf4feb810931a0a8871ce4ca67542ab9846133d8
 REQUIREMENTS: absent
 ```
 
@@ -367,10 +367,10 @@ Sentences deleted from CLAUDE.md, each paired with its ledger row:
 `git show --stat --name-status --first-parent --pretty=oneline` for each:
 
 ```
-27e80ce0 docs(118-01): re-run audit-count sweep on gsd-core 1.16.0
+3f3b484d docs(118-01): re-run audit-count sweep on gsd-core 1.16.0
 M	CLAUDE.md
 
-165c52cf docs(118-01): re-probe init.phase-op, hooks and defect 2 on gsd-core 1.16.0
+0a301d59 docs(118-01): re-probe init.phase-op, hooks and defect 2 on gsd-core 1.16.0
 M	.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md
 M	CLAUDE.md
 ```
@@ -411,6 +411,6 @@ None. No new network endpoint, auth path or schema change; the executor wrote no
 ## Self-Check: PASSED
 
 - FOUND: `/Users/jaime/workspace/futbold/CLAUDE.md`, the todo file in `.planning/todos/pending/`, this SUMMARY.
-- FOUND commits: 27e80ce0, 165c52cf (`git merge-base --is-ancestor` against HEAD).
+- FOUND commits: 3f3b484d, 0a301d59 (`git merge-base --is-ancestor` against HEAD).
 - Live ROADMAP Phase 118 row and the TOOL-03 / TOOL-04 rows still unchecked (D-01). Only the main worktree is registered.
 - Frontend and backend suites do not apply: nothing under `frontend/` or `backend/` changed.

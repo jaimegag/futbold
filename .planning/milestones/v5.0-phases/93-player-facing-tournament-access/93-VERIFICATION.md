@@ -73,8 +73,8 @@ to **62/62**.
 - `MatchService.java:40-51` (read directly): `findByTournamentId` now calls
   `tournamentRepository.existsById(tournamentId)` and throws `404 NOT_FOUND` before querying
   matches — matching the `TournamentService.findOrThrow` pattern the three sibling endpoints use.
-  Commit `986dcc2` diff confirmed the change is exactly this 7-line addition, nothing else.
-- `PlayerViewControllerIT.java` (read directly, commit `986dcc2` diff): 5 new test methods —
+  Commit `58a3487` diff confirmed the change is exactly this 7-line addition, nothing else.
+- `PlayerViewControllerIT.java` (read directly, commit `58a3487` diff): 5 new test methods —
   4 pin `404` for an unknown tournament id across all four token endpoints
   (`getTournamentDetail/Standings/Bracket/Matches`), and 1 pins the paired `200` + `[]` case for a
   real tournament with zero matches, guarding against the 404 fix over-rejecting.
@@ -145,7 +145,7 @@ Re-Verification Summary above.
 | `PlayerViewInterceptor` | `PlayerViewController` handlers | `resolvedPlayer` request attribute | ✓ WIRED | Unchanged since initial pass |
 | `App.tsx` routes | `TournamentPage`/`TournamentDetailPage` | standalone `<Route>`, no `ProtectedRoute` ancestor | ✓ WIRED | Unchanged since initial pass |
 | `TournamentTable`/`PlayerViewHeader`/back-links | tournament routes | `buildTokenHref` | ✓ WIRED | Unchanged since initial pass |
-| `TournamentDetailPage` | `MatchTable`/`CupBracketSection` | `disableNavigation={!isManager}`, `token={effectiveToken}` | ✓ WIRED | WR-01 fix (`0d7cde1`), confirmed present in both files |
+| `TournamentDetailPage` | `MatchTable`/`CupBracketSection` | `disableNavigation={!isManager}`, `token={effectiveToken}` | ✓ WIRED | WR-01 fix (`488b2be`), confirmed present in both files |
 | `MatchService.findByTournamentId` | `TournamentRepository.existsById` | new IN-01 404 guard | ✓ WIRED | Confirmed at `MatchService.java:45`; exercised by 5 new ITs, all green |
 
 ### Behavioral Spot-Checks (re-run this round, not evidence-on-record)
@@ -178,8 +178,8 @@ yet run; a workflow-ordering fact, not a gap.
 
 ### Anti-Patterns Found
 
-None found in the phase's changed files, including the two gap-closure commits (`0d7cde1`,
-`986dcc2`, `be061b9`). No `TBD`/`FIXME`/`XXX`/`TODO`/`HACK`/`PLACEHOLDER` markers, no stub returns,
+None found in the phase's changed files, including the two gap-closure commits (`488b2be`,
+`58a3487`, `5385b49`). No `TBD`/`FIXME`/`XXX`/`TODO`/`HACK`/`PLACEHOLDER` markers, no stub returns,
 no hardcoded-empty props flowing to render.
 
 ### Human Verification Required

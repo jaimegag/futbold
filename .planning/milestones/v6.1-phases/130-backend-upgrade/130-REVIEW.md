@@ -26,7 +26,7 @@ status: issues_found
 
 ## Summary
 
-Scope: `git diff 50c2609b..HEAD` over the five files. That covers the Spring Boot 3.5.16 parent, the AWS SDK 2.57.3 and postgres-socket-factory 1.30.2 bumps, the `netty-nio-client` exclusion, the dropped `testcontainers-bom` import, six BOM property overrides, the Dockerfile `apk upgrade --no-cache brotli-libs` line, and rewording in comments and messages.
+Scope: `git diff a13e28cf..HEAD` over the five files. That covers the Spring Boot 3.5.16 parent, the AWS SDK 2.57.3 and postgres-socket-factory 1.30.2 bumps, the `netty-nio-client` exclusion, the dropped `testcontainers-bom` import, six BOM property overrides, the Dockerfile `apk upgrade --no-cache brotli-libs` line, and rewording in comments and messages.
 
 Checked against real artifacts, not taken on trust:
 

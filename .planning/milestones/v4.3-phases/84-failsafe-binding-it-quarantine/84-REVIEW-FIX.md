@@ -34,19 +34,19 @@ These three were fixed and committed in the first pass. I confirmed each commit 
 ### WR-01: Corpus dispatch functions have no default case
 
 **Files modified:** `scripts/__tests__/failsafe-binding.test.sh`
-**Commit:** `006d33d`
+**Commit:** `0c35a3f`
 **Status:** fixed (iteration 1, verified still present)
 
 ### WR-02: A workflow YAML parse failure double-counted
 
 **Files modified:** `scripts/__tests__/failsafe-binding.test.sh`
-**Commit:** `6f4a64f`
+**Commit:** `6933357`
 **Status:** fixed (iteration 1, verified still present)
 
 ### WR-03: D-03 quarantine ledger misses same-line `@Test @Disabled(...)` style
 
 **Files modified:** `scripts/__tests__/failsafe-binding.test.sh`, `scripts/__tests__/README.md`
-**Commit:** `971837e`
+**Commit:** `be7e60e`
 **Status:** fixed (iteration 1, verified still present)
 
 ## Fixed Issues (this pass)
@@ -54,7 +54,7 @@ These three were fixed and committed in the first pass. I confirmed each commit 
 ### IN-01: `ASSERT_PATTERN`'s "stack-frame anchor" comment overstated what the regex enforced
 
 **File:** `scripts/ci-classify-backend-failure.sh`
-**Commit:** `7d0422a`
+**Commit:** `0c0e211`
 
 **Route chosen: (a) — tightened the pattern to a real per-line stack-frame anchor**, not the softer
 comment-only route (b). Per the review's own guidance, I only took the behavioral route because I

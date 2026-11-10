@@ -102,8 +102,8 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1: Deploy job resolves its whole identity from repository secrets and variables** - `5cc3f2b` (feat)
-2. **Task 2: Fail the job before it builds anything when repository configuration is incomplete** - `f41ca2b` (feat)
+1. **Task 1: Deploy job resolves its whole identity from repository secrets and variables** - `05afc86` (feat)
+2. **Task 2: Fail the job before it builds anything when repository configuration is incomplete** - `ed75983` (feat)
 
 ## Files Created/Modified
 
@@ -140,8 +140,8 @@ Because `secrets.GCP_PROJECT_ID` is now a secret rather than a plaintext `vars.*
 ## Self-Check: PASSED
 
 - FOUND: .github/workflows/ci-cloudrun.yml (modified, present)
-- FOUND: commit 5cc3f2b (Task 1)
-- FOUND: commit f41ca2b (Task 2)
+- FOUND: commit 05afc86 (Task 1)
+- FOUND: commit ed75983 (Task 2)
 
 ---
 *Phase: 79-cloud-identity-de-hardcoding*

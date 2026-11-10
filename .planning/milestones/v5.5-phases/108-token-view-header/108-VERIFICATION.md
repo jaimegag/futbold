@@ -15,14 +15,14 @@ covered_files:
   - frontend/src/features/player-view/PlayerViewHeader.tsx
 
 covered_digest: "v1:sha256:7b661292d7145e28ec0d3423f1dcc52a15c25c6d447ebad36da19940388f07e3"
-covered_files_note: "REQUIREMENTS.md, ROADMAP.md and STATE.md are deliberately excluded per the CLAUDE.md fingerprint rule; requirement evidence is in the report body. Same covered_files list as the 2026-09-26 report; digest recomputed via `query verification.fingerprint` after a real re-verification, because Phase 109 changed two covered source files. Recomputed again via the CLI after 29a337c4 (WR-01 fix: two classes on the team-name span plus one test), verified directly with the full frontend gate and a 360px browser check rather than a full verifier re-run."
+covered_files_note: "REQUIREMENTS.md, ROADMAP.md and STATE.md are deliberately excluded per the CLAUDE.md fingerprint rule; requirement evidence is in the report body. Same covered_files list as the 2026-09-26 report; digest recomputed via `query verification.fingerprint` after a real re-verification, because Phase 109 changed two covered source files. Recomputed again via the CLI after fa05a1de (WR-01 fix: two classes on the team-name span plus one test), verified directly with the full frontend gate and a 360px browser check rather than a full verifier re-run."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
   previous_status: passed
   previous_verified: 2026-09-26T18:37:10Z
-  previous_commit: 58d96988
-  reason: "verification.status reported stale. Phase 109 legitimately modified two covered source files after 58d96988: frontend/src/features/player-detail/PlayerDetailPage.tsx (2 commits: dc51773a, 3ffb1422) and PlayerDetailPage.test.tsx (6 commits: dc51773a, 8f01c6fe, 3ffb1422, 4abce3c8, 779034e5, bbbc1fc9). PlayerViewHeader.tsx and its test are unchanged since 58d96988. Re-verified every Phase 108 truth, prohibition and key link against HEAD 4b7ce604."
+  previous_commit: 8c54120a
+  reason: "verification.status reported stale. Phase 109 legitimately modified two covered source files after 8c54120a: frontend/src/features/player-detail/PlayerDetailPage.tsx (2 commits: f7bf6ad4, 14b0ec60) and PlayerDetailPage.test.tsx (6 commits: f7bf6ad4, db8d5784, 14b0ec60, eea10202, 1f672d6e, 48e7dfe8). PlayerViewHeader.tsx and its test are unchanged since 8c54120a. Re-verified every Phase 108 truth, prohibition and key link against HEAD 05cd75b9."
   gaps_closed: []
   gaps_remaining: []
   regressions: []
@@ -46,31 +46,31 @@ human_verification_resolved:
 residuals:
   - id: WR-01
     finding: "The team-name <span> at PlayerViewHeader.tsx:46 has no min-w-0/break-words, so an unbroken team-name token wider than the row would overflow (horizontal scroll, not ellipsis)."
-    status: "CLOSED 2026-09-27 by 29a337c4: span now carries min-w-0 break-words; new test red-checked against the old class list; real-browser check at 360px with an unbroken name: row scrollWidth 468 before, 360 after"
+    status: "CLOSED 2026-09-27 by fa05a1de: span now carries min-w-0 break-words; new test red-checked against the old class list; real-browser check at 360px with an unbroken name: row scrollWidth 468 before, 360 after"
     why_not_a_gap: "SC-3 covers the configured, space-separated team name, which UAT items 1-2 proved wraps with no clipping or scroll. D-08 locked the change to removing truncate only."
 ---
 
 # Phase 108: Token View Header Verification Report
 
 **Phase Goal:** A token viewer sees a clear, prominent player identity in the header, and the Tournaments button no longer forces the team name to truncate.
-**Verified:** 2026-09-27T04:51:00Z (HEAD `4b7ce604`)
+**Verified:** 2026-09-27T04:51:00Z (HEAD `05cd75b9`)
 **Status:** passed
 **Re-verification:** Yes. Phase 109 changed two covered source files, so this report was re-checked in full, not just re-fingerprinted.
 
 ## Re-verification
 
-The 2026-09-26 report (commit `58d96988`) went stale because Phase 109 changed `PlayerDetailPage.tsx` and `PlayerDetailPage.test.tsx`. I re-checked every Phase 108 truth, prohibition and key link against HEAD `4b7ce604`, with most attention on what 109 changed.
+The 2026-09-26 report (commit `8c54120a`) went stale because Phase 109 changed `PlayerDetailPage.tsx` and `PlayerDetailPage.test.tsx`. I re-checked every Phase 108 truth, prohibition and key link against HEAD `05cd75b9`, with most attention on what 109 changed.
 
-- **What 109 changed in `PlayerDetailPage.tsx`:** it added the `usePlayerStatsFilter` hook, a third `Pitch` tab in `viewControls`, a page-level `filterRow` (Select plus MultiSelectDropdown) rendered under the toggle in both layouts, the `PlayerPitchView` branch, and a filtered `statsView`. It did not touch the `<PlayerViewHeader … asPageHeading />` call or either layout's header block. `git diff 58d96988 HEAD` shows no hunk in either header region.
+- **What 109 changed in `PlayerDetailPage.tsx`:** it added the `usePlayerStatsFilter` hook, a third `Pitch` tab in `viewControls`, a page-level `filterRow` (Select plus MultiSelectDropdown) rendered under the toggle in both layouts, the `PlayerPitchView` branch, and a filtered `statsView`. It did not touch the `<PlayerViewHeader … asPageHeading />` call or either layout's header block. `git diff 8c54120a HEAD` shows no hunk in either header region.
 - **Token branch still passes `asPageHeading`:** `PlayerDetailPage.tsx:328-334`. That is the only `PlayerViewHeader` call in the file.
 - **Still exactly one h1 on the token page:** `viewControls` (`:152-170`) renders only Tabs and a Button. `filterRow` (`:189-226`) renders only a Select and MultiSelectDropdowns. A grep for `<h1-6>`, `role="heading"` and `aria-level` across `PlayerPitchView.tsx`, `StatsTab.tsx`, `multi-select-dropdown.tsx` and `select.tsx` finds only `StatsTab`'s existing `<h3>` "Preferred Positions". `PlayerTradingCard`'s existing `<h2>` also predates the phase. None of this adds an h1.
 - **The page-level "only h1" test still exists and passes:** `PlayerDetailPage.test.tsx:296-300`, "token layout: the player name is the page's only h1 (VIEW-10, D-02)". It passed in the run below.
 - **The manager/session branch still does not render `PlayerViewHeader`:** the `if (isManager)` branch (`:244-323`) keeps its own `<h1 className="text-lg font-semibold">` (`:259`) and has no `PlayerViewHeader`.
-- **The tournament pages still omit `asPageHeading`:** `TournamentPage.tsx:187` and `TournamentDetailPage.tsx:165`. Both files are unchanged since `58d96988`, and so are `PlayerViewHeader.tsx` and `PlayerViewHeader.test.tsx`.
+- **The tournament pages still omit `asPageHeading`:** `TournamentPage.tsx:187` and `TournamentDetailPage.tsx:165`. Both files are unchanged since `8c54120a`, and so are `PlayerViewHeader.tsx` and `PlayerViewHeader.test.tsx`.
 - **Tests and lint at HEAD:** `npx vitest run --no-file-parallelism src/features/player-view src/features/player-detail src/features/tournament` gives **14 files / 155 tests passed**. The count is higher than the original 9/88 because 109 added suites and tests. `npx eslint` on the 4 covered source files exits 0 with no output.
 - **Human verification is resolved:** `108-UAT.md` has status complete, 5/5 pass. After 109's changes, `109-UAT.md` test 1 re-checked the token layout at 360px, 390px and desktop, and it passed.
 
-No regressions. No gaps opened or closed. WR-01 was later closed by `29a337c4` (see Anti-Patterns).
+No regressions. No gaps opened or closed. WR-01 was later closed by `fa05a1de` (see Anti-Patterns).
 
 ## Goal Achievement
 
@@ -82,10 +82,10 @@ No regressions. No gaps opened or closed. WR-01 was later closed by `29a337c4` (
 | 2 | SC-2: the Tournaments button is on the player row (right side), not the team row. The team row spans the full width | ✓ VERIFIED | `PlayerViewHeader.tsx:59-72` (unchanged): the nav branch is the last child of the second row. The first row (`:37-47`) holds only the logo and the team span. Tests T2 and T3 pass. |
 | 3 | SC-3 (backstop): at 360/390px in a real browser the configured team name shows in full, wraps, and is never clipped | ✓ VERIFIED (UAT) | The code evidence is unchanged: truncation was removed at `:46`, and T3 checks it. The behavior evidence is `108-UAT.md` items 1-3, all pass: the configured and stress names wrap with no ellipsis and no horizontal scroll at 360/390 on all three token pages, and there is exactly one h1 per page. After 109, `109-UAT.md` test 1 re-checked the token layout at 360/390/desktop and it passed. |
 | 4 | SC-4: the manager and session-viewer layouts are visually unchanged | ✓ VERIFIED | Phase 108's only production diff in `PlayerDetailPage.tsx` was the `asPageHeading` line in the token branch. The manager/session branch (`isManager = !!user`, `:36`; layout `:244-323`) never renders `PlayerViewHeader`. Phase 109 later changed the *body* of both layouts (Pitch tab, filter row). That is 109's own scope, verified in 109's UAT tests 2-3, and it does not touch either header. `108-UAT.md` item 4 passed. |
-| 5 | All three token pages use the one shared component with no old variant. The tournament pages render the name as a `<p>` with the identical class string, and each keeps exactly one h1 | ✓ VERIFIED | `TournamentPage.tsx:187` and `TournamentDetailPage.tsx:165` call `PlayerViewHeader` without `asPageHeading` (default false, `:32`). Both files are unchanged since `58d96988`. T5 passes. UAT item 1 confirmed one h1 per page. |
+| 5 | All three token pages use the one shared component with no old variant. The tournament pages render the name as a `<p>` with the identical class string, and each keeps exactly one h1 | ✓ VERIFIED | `TournamentPage.tsx:187` and `TournamentDetailPage.tsx:165` call `PlayerViewHeader` without `asPageHeading` (default false, `:32`). Both files are unchanged since `8c54120a`. T5 passes. UAT item 1 confirmed one h1 per page. |
 | 6 | The player row runs photo, then name block (`min-w-0 flex-1`), then nav. It uses `items-center`, the photo is `h-12 w-12 rounded-full` and appears only when set, and the name wraps and is never truncated | ✓ VERIFIED | `:48-58`, with T1, T2 and T8 passing. Real wrapping was confirmed by UAT item 3. |
 | 7 | The team row holds the logo (when set) and the name at `font-semibold text-lg`, with `items-center`, and nothing carries a truncation class | ✓ VERIFIED | `:37-47` and T3. |
-| 8 | The D-11 negative and role assertions exist, and each was proven red | ✓ VERIFIED | `PlayerViewHeader.test.tsx` is unchanged since `58d96988`, so the original red-check (7 failed / 7 against the base header, and 1 failed from the forced-h1 mutation) still applies to the same bytes. The suite is 7/7 green at HEAD. |
+| 8 | The D-11 negative and role assertions exist, and each was proven red | ✓ VERIFIED | `PlayerViewHeader.test.tsx` is unchanged since `8c54120a`, so the original red-check (7 failed / 7 against the base header, and 1 failed from the forced-h1 mutation) still applies to the same bytes. The suite is 7/7 green at HEAD. |
 | 9 | No UI-SPEC (D-12). The frontend gate is green and only the 4 planned files changed | ✓ VERIFIED | There is no `108-UI-SPEC.md`. `eslint` on the 4 files exits 0. The affected suites give 14 files / 155 tests passed at HEAD. Phase 108's own scope stays the 4 planned files. Later changes to two of them belong to 109. |
 | 10 | VIEW-10 boundary edge: #1/#99 and 2-char/100-char names render exactly | ✓ VERIFIED | T8 passes. |
 | 11 | VIEW-10 empty edge: no photo leaves name + nav, no navLink leaves the name only, and `#N` is unconditional | ✓ VERIFIED | T7. `:57` renders `#{jerseyNumber}` with no guard. |
@@ -107,7 +107,7 @@ No regressions. No gaps opened or closed. WR-01 was later closed by `29a337c4` (
 
 | Artifact | Expected | Status | Details |
 |---|---|---|---|
-| `frontend/src/features/player-view/PlayerViewHeader.tsx` | Two-row header with `asPageHeading` | ✓ VERIFIED | Unchanged since `58d96988`. Used by 3 call sites. |
+| `frontend/src/features/player-view/PlayerViewHeader.tsx` | Two-row header with `asPageHeading` | ✓ VERIFIED | Unchanged since `8c54120a`. Used by 3 call sites. |
 | `frontend/src/features/player-view/PlayerViewHeader.test.tsx` | 7 tests | ✓ VERIFIED | Unchanged. 7/7 pass. |
 | `frontend/src/features/player-detail/PlayerDetailPage.tsx` | Token call site passes `asPageHeading` | ✓ VERIFIED | `:328-334` (it was `:248` before 109 shifted the lines). |
 | `frontend/src/features/player-detail/PlayerDetailPage.test.tsx` | Page-level test for exactly one h1 | ✓ VERIFIED | `:296-300`, passes. |
@@ -154,7 +154,7 @@ No orphaned requirements. Only VIEW-10 and VIEW-11 map to Phase 108, and both ar
 
 | File | Line | Pattern | Severity | Impact |
 |---|---|---|---|---|
-| `PlayerViewHeader.tsx` | 46 | Team-name `<span>` had no `min-w-0` or `break-words` (review WR-01) | ✓ Closed | Fixed in `29a337c4` (2026-09-27): the span now carries `min-w-0 break-words`, matching the player name. New test "WR-01: the team name can shrink and break…" failed against the old class list and passes after. Real-browser check (scratch page, Tailwind CDN, 360px, name `SupercalifragilisticexpialidociousHobokenUnited FC`): row `scrollWidth` 468 with the old classes, 360 with the fix; the spaced stress name still wraps the same way. Frontend gate: lint clean, 563/563 tests, build clean. |
+| `PlayerViewHeader.tsx` | 46 | Team-name `<span>` had no `min-w-0` or `break-words` (review WR-01) | ✓ Closed | Fixed in `fa05a1de` (2026-09-27): the span now carries `min-w-0 break-words`, matching the player name. New test "WR-01: the team name can shrink and break…" failed against the old class list and passes after. Real-browser check (scratch page, Tailwind CDN, 360px, name `SupercalifragilisticexpialidociousHobokenUnited FC`): row `scrollWidth` 468 with the old classes, 360 with the fix; the spaced stress name still wraps the same way. Frontend gate: lint clean, 563/563 tests, build clean. |
 | — | — | Debt markers (TBD/FIXME/XXX/TODO/HACK) | none | — |
 
 ### Human Verification
@@ -163,7 +163,7 @@ No orphaned requirements. Only VIEW-10 and VIEW-11 map to Phase 108, and both ar
 
 ### Gaps Summary
 
-There are no gaps and no regressions. Phase 109's changes to `PlayerDetailPage.tsx` sit entirely in the page body (tabs, filter row, pitch view, filtered stats). None of them renders a heading or touches either layout's header, and the page-level only-h1 guard still passes. WR-01 is closed by `29a337c4`.
+There are no gaps and no regressions. Phase 109's changes to `PlayerDetailPage.tsx` sit entirely in the page body (tabs, filter row, pitch view, filtered stats). None of them renders a heading or touches either layout's header, and the page-level only-h1 guard still passes. WR-01 is closed by `fa05a1de`.
 
 ---
 

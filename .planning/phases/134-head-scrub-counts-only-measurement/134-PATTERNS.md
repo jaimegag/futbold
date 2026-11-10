@@ -108,7 +108,7 @@ area: ops
 resolves_phase: null  # <reason / operator call>
 ---
 ```
-Body sections used: `## Ask`, `## Shape of the work` (numbered), `## Depends on`. Content for D-19: phases 97, 100, 112, 124 by number and path only, all 42 fingerprinted archived reports found `stale` at `6cf2b7fc`, route is re-verify via `execute-phase`. Set `resolves_phase` to a later phase or `null` with a comment; do not tag 134. Keep the `.planning/todos/pending/` filename style `YYYY-MM-DD-slug.md`. `doc-links.test.sh` scans pending todos, so any cited path must resolve.
+Body sections used: `## Ask`, `## Shape of the work` (numbered), `## Depends on`. Content for D-19: phases 97, 100, 112, 124 by number and path only, all 42 fingerprinted archived reports found `stale` at `6cb829a5`, route is re-verify via `execute-phase`. Set `resolves_phase` to a later phase or `null` with a comment; do not tag 134. Keep the `.planning/todos/pending/` filename style `YYYY-MM-DD-slug.md`. `doc-links.test.sh` scans pending todos, so any cited path must resolve.
 
 ---
 

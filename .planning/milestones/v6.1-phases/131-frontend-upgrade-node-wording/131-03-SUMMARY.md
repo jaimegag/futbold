@@ -18,8 +18,8 @@ actuals:
   tokens: 203259
   tasks: 3
   commits: 4
-plan_head_before: ca47722a61622a1cba18c3140009c54c6092bb71
-plan_head_after: 2a808bb8db55c4e524dbe27cd4371b32c683f691
+plan_head_before: a973592b4aef4673c07e57dc38c2de9813cc0675
+plan_head_after: 04d3f11227c64a2af6d0e30532c3a2eaca240395
 
 tech-stack:
   added: []
@@ -50,7 +50,7 @@ coverage:
     requirement: DEP-03
     verification:
       - kind: other
-        ref: "Task 1 verifies: HEADER-RULES-OK, LOCKFILE-RECORD-OK (run in the earlier session, commit ced6d333)"
+        ref: "Task 1 verifies: HEADER-RULES-OK, LOCKFILE-RECORD-OK (run in the earlier session, commit 8f4222dd)"
         status: pass
     human_judgment: false
   - id: D2
@@ -95,10 +95,10 @@ status: complete
 
 ## Accomplishments
 
-- **Task 1 (earlier session, `ced6d333`):** lockfile scan committed and triaged, `HEADER-RULES-OK` and `LOCKFILE-RECORD-OK`. `Findings: 2 (CRITICAL 0, HIGH 1, MEDIUM 0, LOW 1, UNKNOWN 0)`: the shadcn-nested dev copy `zod 3.25.76` (CVE-2023-54404, not-affected) and `deepmerge 4.3.1` (CVE-2026-93753, LOW, no-fix-upstream, dev-only).
+- **Task 1 (earlier session, `8f4222dd`):** lockfile scan committed and triaged, `HEADER-RULES-OK` and `LOCKFILE-RECORD-OK`. `Findings: 2 (CRITICAL 0, HIGH 1, MEDIUM 0, LOW 1, UNKNOWN 0)`: the shadcn-nested dev copy `zod 3.25.76` (CVE-2023-54404, not-affected) and `deepmerge 4.3.1` (CVE-2026-93753, LOW, no-fix-upstream, dev-only).
 - **Task 2 (user answer, no commit):** fix-in-phase, applied in Task 3.
-- **Task 3 (`51868053`):** base images pulled and recorded, `futbold-frontend:rescan` built with `--pull`, scanned, triaged and recorded; Dockerfile line added; frontend gate run.
-- **Widening (`2a808bb8`, user's second decision):** the line became `RUN apk upgrade --no-cache brotli-libs curl libcurl`; rebuilt, rescanned (0 findings), record regenerated, verifies and gate re-run (`FRONTEND-IMAGE-OK`, `RECORD-OK`, `DOCKERFILE-LINE-AND-GATE-OK`, vitest 53 files / 673 tests).
+- **Task 3 (`2b072976`):** base images pulled and recorded, `futbold-frontend:rescan` built with `--pull`, scanned, triaged and recorded; Dockerfile line added; frontend gate run.
+- **Widening (`04d3f112`, user's second decision):** the line became `RUN apk upgrade --no-cache brotli-libs curl libcurl`; rebuilt, rescanned (0 findings), record regenerated, verifies and gate re-run (`FRONTEND-IMAGE-OK`, `RECORD-OK`, `DOCKERFILE-LINE-AND-GATE-OK`, vitest 53 files / 673 tests).
 
 ### Base images (Phase 129 digest equals Phase 131 digest for both)
 
@@ -148,7 +148,7 @@ None.
 - **First disposition (executor):** `not-affected` under R2 (curl is the only requirer of libcurl, nginx links no curl library, no entrypoint or repo file calls curl). Flagged for the user rather than fixed, because the authorized Dockerfile scope was one brotli-libs line.
 - **Final disposition (user):** fix. The user widened the line to `RUN apk upgrade --no-cache brotli-libs curl libcurl`. The record's image section, Findings line, Diff line, Version changes row and Worklist were regenerated from the new JSON; the six not-affected curl rows are gone because nothing remains to triage.
 - **Files modified:** `frontend/Dockerfile`, `131-RESCAN.md`, `131-trivy-frontend-image.json`
-- **Commit:** `2a808bb8`
+- **Commit:** `04d3f112`
 
 **Total deviations:** 0 auto-fixed, 1 user-decided scope extension (the curl and libcurl widening). **Impact:** none on the DEP-03 outcome: the image scan is clean and the worklist is empty without any not-affected reliance for the image target.
 

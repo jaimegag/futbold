@@ -113,7 +113,7 @@ predate the phase; no framework install or fixture scaffolding was needed.
   which has no observable signature in jsdom — no layout, no focus trap, no scroll-lock. A
   pre-existing row-action test also wired every handler to a bare `vi.fn()`, so `PlayerTable` never
   re-rendered under test.
-- **Found by:** 100-03's real-browser human verification. **Fixed in** `5c6ae5b8`.
+- **Found by:** 100-03's real-browser human verification. **Fixed in** `03f457cf`.
 - **Coverage added by the fix:** the `describe('row actions under a STATEFUL parent (UAT regression)')`
   block — 3 tests (`:494` Edit re-renders the parent without an update loop, `:513` survives repeated
   parent-driven re-renders, `:559` opening a Radix dialog does not hang or loop). These close the

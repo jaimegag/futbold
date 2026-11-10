@@ -37,8 +37,8 @@ human_verification: []
 | `sketch/tables-desktop.html`, `sketch/tables-mobile.html`, `sketch/APPROVED-SKETCH.md` | TBL-01 sketch gate | ✓ VERIFIED | All three exist; sketch renders every mandated variant set; contract has exact build-ready CSS values |
 | `frontend/src/components/ui/brand-table.tsx` | Shared `BrandTable` (D-01) | ✓ VERIFIED | Exists, exports `BRAND_TABLE_HEADER_CLASS`/`BRAND_TABLE_ROW_CLASS`/`BrandTable`; uses plain `.filter(Boolean).join(' ')`, never `cn()`, as documented |
 | `frontend/src/components/layout/PageShell.tsx` | Shared `PageShell` (D-03) | ✓ VERIFIED | Exists, exports `PAGE_TITLE_CLASS`/`PageShell`; `maxWidth` is a literal prop, not run through `cn()` |
-| `frontend/src/features/roster/PlayerTable.tsx`, `RosterPage.tsx` | Roster refactored onto shared components (D-02) | ✓ VERIFIED | Both consume `BrandTable`/`PageShell`; `PlayerTable.test.tsx` unmodified (last touched Phase 71, commit `8609c09`) and passes unmodified — byte-identical-output claim holds |
-| `frontend/src/features/stats/StatsPage.tsx`, `frontend/src/features/cards/CardsPage.tsx`, `frontend/src/features/import/ImportPage.tsx` | Shell-only (D-04) | ✓ VERIFIED | All three consume `PageShell`; `AggregateStatsTable`, `TopPerformersTable`, `PositionBreakdownTable`, `ImportHistoryTable`, `ImportPreviewTable` untouched — last-touch commits all predate `899b5a5` (phase 75 start) |
+| `frontend/src/features/roster/PlayerTable.tsx`, `RosterPage.tsx` | Roster refactored onto shared components (D-02) | ✓ VERIFIED | Both consume `BrandTable`/`PageShell`; `PlayerTable.test.tsx` unmodified (last touched Phase 71, commit `3b2453b`) and passes unmodified — byte-identical-output claim holds |
+| `frontend/src/features/stats/StatsPage.tsx`, `frontend/src/features/cards/CardsPage.tsx`, `frontend/src/features/import/ImportPage.tsx` | Shell-only (D-04) | ✓ VERIFIED | All three consume `PageShell`; `AggregateStatsTable`, `TopPerformersTable`, `PositionBreakdownTable`, `ImportHistoryTable`, `ImportPreviewTable` untouched — last-touch commits all predate `023ab58` (phase 75 start) |
 | `frontend/src/features/match/MatchTable.tsx`, `MatchRowActions.tsx`, `MatchesPage.tsx` | `/matches` restyle (TBL-02, TBL-05) | ✓ VERIFIED | See Truth #2/#5 evidence |
 | `frontend/src/features/tournament/TournamentTable.tsx`, `TournamentRowActions.tsx`, `TournamentPage.tsx` | `/tournaments` restyle (TBL-03, TBL-05) | ✓ VERIFIED | See Truth #3/#5 evidence |
 | `frontend/src/features/tournament/TournamentDetailPage.tsx`, `LeagueStandingsTable.tsx` | Tournament detail restyle (TBL-04) | ✓ VERIFIED | See Truth #4 evidence |
@@ -72,7 +72,7 @@ human_verification: []
 
 | Fence | Status | Evidence |
 |-------|--------|----------|
-| `AggregateStatsTable`/`TopPerformersTable`/`PositionBreakdownTable`/`ImportHistoryTable`/`ImportPreviewTable` unchanged | ✓ HELD | `git diff --stat 899b5a5^ HEAD -- frontend/` (18 files changed) does not include any of these 5 files; `git log` last-touch commits for all 5 predate phase 75's first commit |
+| `AggregateStatsTable`/`TopPerformersTable`/`PositionBreakdownTable`/`ImportHistoryTable`/`ImportPreviewTable` unchanged | ✓ HELD | `git diff --stat 023ab58^ HEAD -- frontend/` (18 files changed) does not include any of these 5 files; `git log` last-touch commits for all 5 predate phase 75's first commit |
 | `LeagueStandingsTable` stays raw `<table>`, does not adopt `BrandTable` | ✓ HELD | No `BrandTable` import/usage in the file; only `BRAND_TABLE_HEADER_CLASS` imported |
 | No Delete on tournament detail | ✓ HELD | `hideActions` passed to `<MatchTable>`; test proves it can't be bypassed via `canWrite=true` |
 | No backend/schema/API changes | ✓ HELD | `git diff --stat` for the phase touches only `frontend/` files |
@@ -83,7 +83,7 @@ human_verification: []
 | Concern | Status | Evidence |
 |---------|--------|----------|
 | Hand-rolled matches `<table>` in `TournamentDetailPage.tsx` gone | ✓ HELD | Replaced by `<MatchTable>`; diff shows 230 lines removed/restructured in that file |
-| `resultClass`/`resultBadgeClass` single definition for match-row-tint | ✓ HELD | `grep -rn "function resultClass"` returns exactly 2 hits in the repo: `MatchTable.tsx` (the row-tint helper, exported, single source) and `player-view/MatchHistoryTab.tsx` (a pre-existing, unrelated, differently-signed text-color helper from Phase 57, commit `3211d0c`, untouched by this phase) |
+| `resultClass`/`resultBadgeClass` single definition for match-row-tint | ✓ HELD | `grep -rn "function resultClass"` returns exactly 2 hits in the repo: `MatchTable.tsx` (the row-tint helper, exported, single source) and `player-view/MatchHistoryTab.tsx` (a pre-existing, unrelated, differently-signed text-color helper from Phase 57, commit `4417b7d`, untouched by this phase) |
 | Maroon header single definition | ✓ HELD | `BRAND_TABLE_HEADER_CLASS` defined once in `brand-table.tsx`; `LeagueStandingsTable.tsx` imports it rather than retyping the hex values |
 
 ### Regression Protection Verification
@@ -91,7 +91,7 @@ human_verification: []
 | Guard | Status | Evidence |
 |-------|--------|----------|
 | `TournamentDetailPage.test.tsx` UX-08 `compareDocumentPosition` assertions intact, unmodified | ✓ VERIFIED | Both assertions present verbatim (lines 79-81, 92-96); `git diff -U0` claim of zero deleted lines is consistent with the file only growing from 6 new test cases |
-| `PlayerTable.test.tsx` unmodified | ✓ VERIFIED | Last-touch commit `8609c09` predates phase 75 (`899b5a5`); 11 tests pass unmodified |
+| `PlayerTable.test.tsx` unmodified | ✓ VERIFIED | Last-touch commit `3b2453b` predates phase 75 (`023ab58`); 11 tests pass unmodified |
 | `hideActions` can only remove capability, never grant it | ✓ VERIFIED | Implemented as `canWrite && !hideActions` at every gate (table columns, table actions cell, card action cluster); `MatchTable.test.tsx` and `TournamentDetailPage.test.tsx` both include an explicit `canWrite=true`-with-`hideActions`-still-suppresses-Delete test |
 | Icon-only buttons carry `aria-label` | ✓ VERIFIED | `MatchRowActions.tsx` (`Delete match vs {opponent}`), `TournamentRowActions.tsx` (`Edit {name}`, `Delete {name}`) |
 
@@ -132,7 +132,7 @@ All three items were confirmed on the live app during UAT (`75-UAT.md`, 8/8 pass
 | 2 | Below-`md` card-stacks, no horizontal scroll, tappable actions on `/matches` and `/tournaments` | UAT tests 3 and 5 | ✓ pass |
 | 3 | Standings our-team row tint+bold with no stray marker/badge remnant | UAT test 6 | ✓ pass |
 
-**Caveat worth recording.** Item 2 covered `/matches` and `/tournaments` only — it did **not** cover the standings table's own mobile behavior, which D-16 keeps as a horizontally-scrolling table rather than a card-stack. That gap was real: `/gsd-ui-review` later found the table had no `min-width`, so it shrink-wrapped instead of scrolling and pushed the Delete control off-screen. Fixed in `e239f5a`, now guarded by a mutation-tested regression test in `LeagueStandingsTable.test.tsx`. See `75-UI-REVIEW.md`.
+**Caveat worth recording.** Item 2 covered `/matches` and `/tournaments` only — it did **not** cover the standings table's own mobile behavior, which D-16 keeps as a horizontally-scrolling table rather than a card-stack. That gap was real: `/gsd-ui-review` later found the table had no `min-width`, so it shrink-wrapped instead of scrolling and pushed the Delete control off-screen. Fixed in `2b71045`, now guarded by a mutation-tested regression test in `LeagueStandingsTable.test.tsx`. See `75-UI-REVIEW.md`.
 
 These are standard "visual appearance can't be judged from source" items for any UI-restyle phase; every underlying code value was independently verified to match the approved design contract exactly, and the automated gate (lint/build/206 tests) passed on an independent re-run by this verifier. Nothing in the code inspection suggests these checks will fail — they are included per the mandatory human-verification-for-visual-appearance rule, not because a specific defect was found.
 

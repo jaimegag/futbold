@@ -118,10 +118,10 @@ status: complete
 Each task was committed atomically:
 
 1. **Task 1: End-to-end tracer — crafted `?host=` URL rejected library-through-both-importers** —
-   `6416170` (feat)
+   `97e5c93` (feat)
 2. **Task 2: OPS-18 parameter matrix inside the +11 budget, README figure from a real run** —
-   `526f49e` (test)
-3. **Task 3: Correct docs/DB-MIGRATION.md** — `52e232e` (docs)
+   `e65fad1` (test)
+3. **Task 3: Correct docs/DB-MIGRATION.md** — `8725b48` (docs)
 
 ## Files Created/Modified
 
@@ -284,7 +284,7 @@ None — no external service configuration required.
 ## Self-Check: PASSED
 
 All key files confirmed present on disk (6 source files + this SUMMARY); all 3 task commits
-(`6416170`, `526f49e`, `52e232e`) confirmed present in `git log --oneline --all`.
+(`97e5c93`, `e65fad1`, `8725b48`) confirmed present in `git log --oneline --all`.
 
 ---
 *Phase: 86-deploy-path-consistency*

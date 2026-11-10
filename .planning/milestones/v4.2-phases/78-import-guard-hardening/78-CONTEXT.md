@@ -240,7 +240,7 @@ importer).
   dangerous — no enumeration of shell syntax required.
 
 - **Why negative→positive matters more than it sounds.** Three successive tightenings of the
-  negative regex (original → CR-01 → F-1's `ad12770`) each passed a review that believed it
+  negative regex (original → CR-01 → F-1's `d5e6f8e`) each passed a review that believed it
   complete, and each was defeated by a formatting variant. A positive "this line must exist"
   assertion has no such tail: absence is not expressible in more than one way.
 

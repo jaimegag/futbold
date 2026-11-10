@@ -25,14 +25,14 @@ actuals:
 
 ## Deploy (Task 1)
 
-pushed_sha: 0c5909a49b2384b54e7f968075f53b9550037c96
+pushed_sha: 80c28b24c68cc9f33ce2128de1b65330df0f0ac5
 
-- Push: `main` `f468e8a5..0c5909a4` (35 commits), not forced.
+- Push: `main` `d995a364..80c28b24` (35 commits), not forced.
 - Run: `ci-cloudrun.yml` via `workflow_dispatch`, id 40697017846, https://github.com/jaimegag/futbold/actions/runs/40697017846
 - Conclusions line, verbatim:
   `Cloud Run CI/CD|workflow_dispatch|success|deploy=success,test-backend=success,test-frontend=success,test-scripts=success`
 - DEPLOY_RUN_OK printed. No `ci-railway.yml` run exists for the pushed SHA (Railway paused).
-- D-15: this deploy also replaced the backend revision. The push carried Phase 130's post-deploy commits, including the WR-01 backend change (a209f9fc), so the backend now runs that code as well as the frontend upgrade.
+- D-15: this deploy also replaced the backend revision. The push carried Phase 130's post-deploy commits, including the WR-01 backend change (5ba11a9b), so the backend now runs that code as well as the frontend upgrade.
 
 ## Live check (Task 2)
 
@@ -63,14 +63,14 @@ The user's approval: "approved" (2026-10-28).
 ## Addendum: second deploy for the 320px matches fix
 
 Phase verification found that `/matches/:id` still overflowed at 320px (scrollWidth 336), and the
-user chose to fix it in Phase 131 (CLAUDE.md rule 2(b)). The fix (49676be8: the score form and the
+user chose to fix it in Phase 131 (CLAUDE.md rule 2(b)). The fix (dba44df1: the score form and the
 status row `flex-wrap`, with a red-checked regression test) passed the frontend gate (53 files,
 675 tests, lint and build green) and a local `vite preview` check. It then shipped through a second
 push and dispatch from the interactive session:
 
-pushed_sha_2: b70ddfb866b41749a718b47688ccf22a61128e6b
+pushed_sha_2: a281fdd2cad2730345b3cbe645b551fc8b1ce319
 
-- Push: `main` `0c5909a4..b70ddfb8`, not forced. It also carried the code-review fixes (IN-01 README, IN-02/IN-03 test comments) and the planning records.
+- Push: `main` `80c28b24..a281fdd2`, not forced. It also carried the code-review fixes (IN-01 README, IN-02/IN-03 test comments) and the planning records.
 - Run: `ci-cloudrun.yml` via `workflow_dispatch`, id 40876143719, https://github.com/jaimegag/futbold/actions/runs/40876143719
 - Conclusions line, verbatim: `Cloud Run CI/CD|workflow_dispatch|success|deploy=success,test-backend=success,test-frontend=success,test-scripts=success`. No `ci-railway.yml` run for this SHA.
 - Live re-check: the user logged in themselves; the check was read-only. It used same-origin iframes on `/matches/:id` with a new bundle hash.

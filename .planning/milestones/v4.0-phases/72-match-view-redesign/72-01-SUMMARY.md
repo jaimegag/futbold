@@ -55,10 +55,10 @@ completed: 2026-07-23
 - Recorded the approved direction + resolved discretion values + no-regress conventions in `APPROVED-SKETCH.md`. The D-11 gate is satisfied; 72-02 may proceed.
 
 ## Task Commits
-1. **Task 1: Build throwaway scoreboard sketch** — `fc8a62b` (feat)
-2. **(Iteration round 1) clearer maroon accent options, drop platinum** — `965bc61` (feat)
-3. **(Iteration round 2) score-anchor layout; badge/pens float** — `422a126` (feat)
-4. **Task 3: Record approved design contract** — `56247e0` (docs)
+1. **Task 1: Build throwaway scoreboard sketch** — `f47d63a` (feat)
+2. **(Iteration round 1) clearer maroon accent options, drop platinum** — `ec12b9f` (feat)
+3. **(Iteration round 2) score-anchor layout; badge/pens float** — `d4a6d65` (feat)
+4. **Task 3: Record approved design contract** — `25655ef` (docs)
 
 _Task 2 (checkpoint:human-verify) required no code commit — it was the blocking approval gate; the human iterated on the sketch between Task 1 and Task 3._
 

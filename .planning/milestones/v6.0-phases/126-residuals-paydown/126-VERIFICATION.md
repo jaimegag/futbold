@@ -42,42 +42,42 @@ covered_files:
   - "frontend/src/lib/statsFilterOptions.test.ts"
   - "frontend/src/types/tournament.ts"
 covered_digest: "v3:sha256:e9dcbb0b06e2f08a2d02c6be8d566d67509175064f7b33ffade490fdad097a6c"
-covered_files_note: "REQUIREMENTS.md, ROADMAP.md and STATE.md deliberately excluded per CLAUDE.md § Verification fingerprints; requirement evidence is in the report body. Phase review/UAT/security/validation docs are evidence, not covered inputs. Same 37-file covered set as the prior report (commit 2f7c222d); every file still exists, none renamed. Phase 128's useMatchMutations.ts, useImportMutations.ts and TournamentTable.tsx are cited as evidence but are not covered inputs, because no Phase 126 must-have rests on them."
+covered_files_note: "REQUIREMENTS.md, ROADMAP.md and STATE.md deliberately excluded per CLAUDE.md § Verification fingerprints; requirement evidence is in the report body. Phase review/UAT/security/validation docs are evidence, not covered inputs. Same 37-file covered set as the prior report (commit 7b133265); every file still exists, none renamed. Phase 128's useMatchMutations.ts, useImportMutations.ts and TournamentTable.tsx are cited as evidence but are not covered inputs, because no Phase 126 must-have rests on them."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
   previous_status: passed
   previous_score: "5/5 roadmap success criteria; 34/34 plan truths"
-  trigger: "Prior report (commit 2f7c222d) read stale after Phase 128 commit 6903e25c (128 IN-05) added a test to frontend/src/features/tournament/TournamentTable.test.tsx, the only covered file changed in 2f7c222d..HEAD"
+  trigger: "Prior report (commit 7b133265) read stale after Phase 128 commit 5d7c7cfd (128 IN-05) added a test to frontend/src/features/tournament/TournamentTable.test.tsx, the only covered file changed in 7b133265..HEAD"
   gaps_closed: []
   gaps_remaining: []
   regressions: []
   intended_later_changes:
-    - "128 / IN-05 (6903e25c): TournamentTable.test.tsx gained one test for the antisymmetric start-date sort with a name tiebreak (+55 lines, nothing removed). Phase 126's only stake in that file, the hasMatches: false fixture field (:16), is unchanged"
+    - "128 / IN-05 (5d7c7cfd): TournamentTable.test.tsx gained one test for the antisymmetric start-date sort with a name tiebreak (+55 lines, nothing removed). Phase 126's only stake in that file, the hasMatches: false fixture field (:16), is unchanged"
     - "Carried from the prior refresh: 128 D-128-10 (lock note period), D-128-09 (comparator comment), D-128-01 (tournaments.all invalidations closing 126 WR-01), 127 fixture follow-through"
 ---
 
 # Phase 126: Residuals Paydown Verification Report
 
 **Phase Goal:** The v5.9 and v5.10 named residuals this milestone took on are closed rather than carried forward, each with the smallest change that closes it and no new guard.
-**Verified:** 2026-10-24T01:40:16Z at HEAD `e697ecc9`
+**Verified:** 2026-10-24T01:40:16Z at HEAD `aa2b8751`
 **Status:** passed
-**Re-verification:** Yes. The prior report (passed, commit `2f7c222d`) went stale because Phase 128's review-fix commit `6903e25c` changed one covered file. All failed-item scrutiny is moot (the prior report had no gaps), so every passed must-have got a regression check against the current code, and the behavior-bearing ones were re-run.
+**Re-verification:** Yes. The prior report (passed, commit `7b133265`) went stale because Phase 128's review-fix commit `5d7c7cfd` changed one covered file. All failed-item scrutiny is moot (the prior report had no gaps), so every passed must-have got a regression check against the current code, and the behavior-bearing ones were re-run.
 
 ## What changed since the prior report
 
-`git diff --stat 2f7c222d HEAD` over all 37 covered files:
+`git diff --stat 7b133265 HEAD` over all 37 covered files:
 
 | File | Change | Source | Effect on Phase 126 evidence |
 |------|--------|--------|------------------------------|
 | `frontend/src/features/tournament/TournamentTable.test.tsx` | +55 lines: one new test, "orders tied start dates by name ascending, with missing dates last, in both directions" (:85) | 128 IN-05 | None. Phase 126 touched this file only to add `hasMatches: false` to the `makeTournament` fixture (126-04 Task 3). That field is still at :16. No existing assertion changed. 14/14 pass in my run. |
 
-Outside the covered set, `2f7c222d..HEAD` also changed:
+Outside the covered set, `7b133265..HEAD` also changed:
 
-- `TournamentTable.tsx` (128 IN-05): a `startDateSortingFn` comparator, and the accessor now maps a missing date to `null`. It does not read `hasMatches` or call any API. 126-04's "TournamentTable byte-identical to `5d502f77`" check was a phase-time diff assertion meaning "Phase 126 added no surface here". A later phase's sort fix does not reopen it, and the prohibition behind it ("MUST NOT add a client query") still holds, because a comparator is not a query.
+- `TournamentTable.tsx` (128 IN-05): a `startDateSortingFn` comparator, and the accessor now maps a missing date to `null`. It does not read `hasMatches` or call any API. 126-04's "TournamentTable byte-identical to `8d15103d`" check was a phase-time diff assertion meaning "Phase 126 added no surface here". A later phase's sort fix does not reopen it, and the prohibition behind it ("MUST NOT add a client query") still holds, because a comparator is not a query.
 - `useMatchMutations.ts` (128 WR-01): `stats.match` invalidations added to `useUpdateSquad` and `useBulkReplaceEvents`. The `tournaments.all` invalidations that close 126 WR-01 are still at :21 and :81, and in `useImportMutations.ts` at :38.
 - `roster/PlayerTable.tsx` and `roster/columns.tsx` (128 IN-03): not part of any Phase 126 must-have.
-- The backend, `docs/`, `.github/` and `scripts/` are unchanged (`git diff --quiet 2f7c222d HEAD -- backend` exits 0).
+- The backend, `docs/`, `.github/` and `scripts/` are unchanged (`git diff --quiet 7b133265 HEAD -- backend` exits 0).
 
 None of these changes reopens a residual Phase 126 closed.
 
@@ -95,7 +95,7 @@ None of these changes reopens a residual Phase 126 closed.
 
 **Score:** 5/5 roadmap criteria. Plan truths: 34/34. 0 present-but-behavior-unverified.
 
-**"No new guard" (goal clause):** `git diff --stat 2f7c222d HEAD -- backend docs .github scripts` is empty. The prior reports established the same back to the phase base `8db7dce3`. ✓
+**"No new guard" (goal clause):** `git diff --stat 7b133265 HEAD -- backend docs .github scripts` is empty. The prior reports established the same back to the phase base `0f33cfbc`. ✓
 **"Smallest change" (goal clause):** No migration, no endpoint and no new client query from Phase 126. ✓
 
 ### Plan must-have truths (summary)
@@ -145,7 +145,7 @@ None of these changes reopens a residual Phase 126 closed.
 |----------|---------------|--------|--------------------|--------|
 | TournamentForm `squadSizeLocked` | `editingTournament.hasMatches` | `GET /api/tournaments` → `toResponse` → `existsByTournamentId` | Yes. The IT proves false→true after a match insert, and the cache is invalidated on match create, delete and import | ✓ FLOWING |
 
-### Behavioral Spot-Checks (run by this verifier at HEAD `e697ecc9`)
+### Behavioral Spot-Checks (run by this verifier at HEAD `aa2b8751`)
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
@@ -196,7 +196,7 @@ None. 126-UAT.md (`status: complete`, 5/5 pass) still covers the browser behavio
 
 ### Gaps Summary
 
-No gaps. The staleness came from one file: Phase 128 commit `6903e25c` added a test to `TournamentTable.test.tsx`. Phase 126's only stake in that file, the `hasMatches` fixture field, is intact, and the suite passes. Every one of the seven residuals still has its fix in place and wired at HEAD. The targeted backend and frontend tests pass in this verifier's own runs. Report fingerprint regenerated over the same 37-file covered set.
+No gaps. The staleness came from one file: Phase 128 commit `5d7c7cfd` added a test to `TournamentTable.test.tsx`. Phase 126's only stake in that file, the `hasMatches` fixture field, is intact, and the suite passes. Every one of the seven residuals still has its fix in place and wired at HEAD. The targeted backend and frontend tests pass in this verifier's own runs. Report fingerprint regenerated over the same 37-file covered set.
 
 ---
 

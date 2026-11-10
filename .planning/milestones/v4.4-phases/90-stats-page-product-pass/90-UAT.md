@@ -43,7 +43,7 @@ result: pass
 reported: "Higher % makes the bubble bigger but also changes the color to a darker/bolder tone of the group color. On those darker/deeper colors, the font is harder to read. I'm wondering if we should keep the group color static, and just make the bubble bigger/smaller based on the %"
 severity: minor
 resolved: 2026-09-06
-resolution: "Closed by plan 90-08 (D-15, commit 9c897a4) — DOT_ALPHA = 0.55 static, size as the sole percentage encoding. Label contrast at max %: def 3.90 -> 8.44, fwd 4.17 -> 7.85 (AA small text bar is 4.5:1). Verified live at 386px: exactly four distinct fills page-wide, sizes still 22.9px-47px. Operator re-tested independently at http://localhost:5173/stats and replied: \'pitch bubble colors look good\'."
+resolution: "Closed by plan 90-08 (D-15, commit 8858957) — DOT_ALPHA = 0.55 static, size as the sole percentage encoding. Label contrast at max %: def 3.90 -> 8.44, fwd 4.17 -> 7.85 (AA small text bar is 4.5:1). Verified live at 386px: exactly four distinct fills page-wide, sizes still 22.9px-47px. Operator re-tested independently at http://localhost:5173/stats and replied: \'pitch bubble colors look good\'."
 
 ## Summary
 
@@ -98,7 +98,7 @@ blocked: 0
 - gap_id: G-90-3e
   truth: "A pitch bubble's position-code label stays readable at every percentage, including the player's primary position"
   status: resolved
-  resolved_by: "plan 90-08 (D-15), commit 9c897a4 — operator-confirmed in their own browser 2026-09-06"
+  resolved_by: "plan 90-08 (D-15), commit 8858957 — operator-confirmed in their own browser 2026-09-06"
   reason: "User reported: Higher % makes the bubble bigger but also changes the color to a darker/bolder tone of the group color. On those darker/deeper colors, the font is harder to read. I'm wondering if we should keep the group color static, and just make the bubble bigger/smaller based on the %"
   severity: minor
   test: 6

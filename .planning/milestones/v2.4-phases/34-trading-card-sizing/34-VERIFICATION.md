@@ -26,7 +26,7 @@ human_verification:
 | 1 | D-01: Photo div uses w-44 h-44 (176x176px), rounded-xl + border-2 border-red-300 mt-4 flex-shrink-0 | VERIFIED | `grep -c 'w-44 h-44 rounded-xl overflow-hidden border-2 border-red-300 mt-4 flex-shrink-0'` → 1; `w-36 h-36` count → 0 |
 | 2 | D-02: Initials fallback uses text-3xl font-bold text-white | VERIFIED | `grep -c 'text-3xl font-bold text-white">{initials(player.name)}'` → 1; `text-2xl` variant count → 0 |
 | 3 | D-03: Card outer dimensions unchanged — aspect-[3/4] and max-w-[357px] preserved | VERIFIED | `grep -c 'aspect-\[3/4\]'` → 1; `grep -c 'max-w-\[357px\]'` → 2 (uncontrolled wrapper + referenced class — both present, none removed) |
-| 4 | D-04: Stat icons render at width="20" height="20"; stat numbers at text-3xl; stat labels at text-sm | PARTIAL | Icons: `grep -c 'width="20" height="20" fill="none" stroke="rgb(234,179,8)"'` → 3 (VERIFIED). Labels: `text-sm font-bold uppercase tracking-wide` confirmed at line 297 (VERIFIED). Numbers: code shows `text-2xl` at line 294, NOT `text-3xl` — the third commit (6dc5523) deliberately pulled back from text-3xl to text-2xl after human visual balance review |
+| 4 | D-04: Stat icons render at width="20" height="20"; stat numbers at text-3xl; stat labels at text-sm | PARTIAL | Icons: `grep -c 'width="20" height="20" fill="none" stroke="rgb(234,179,8)"'` → 3 (VERIFIED). Labels: `text-sm font-bold uppercase tracking-wide` confirmed at line 297 (VERIFIED). Numbers: code shows `text-2xl` at line 294, NOT `text-3xl` — the third commit (4405092) deliberately pulled back from text-3xl to text-2xl after human visual balance review |
 | 5 | D-05: Stat box padding is py-3; px-4, gap-0.5, min-w-[54px] preserved | VERIFIED | `grep -c 'rounded-lg px-4 py-3 gap-0.5 min-w-\[54px\]'` → 1; `py-1.5` count → 0 |
 | 6 | D-06: Wave SVG and stats wrapper stay at mt-auto | VERIFIED | `grep -c 'mt-auto'` → 1; `grep -c 'viewBox="0 0 320 24"'` → 1; wave SVG and wrapper untouched |
 | 7 | Both /cards grid and /players/:id reflect the new sizing (single shared component) | VERIFIED | CardsPage.tsx imports and renders `<PlayerTradingCard` (line 158); PlayerDetailPage.tsx renders it at lines 166 and 213; no size-related props passed from either caller — internal-only changes reach both pages automatically |
@@ -38,7 +38,7 @@ human_verification:
 
 The PLAN must_have D-04 specifies `text-3xl font-bold text-white leading-none` for stat numbers. The PLAN acceptance criteria also requires `grep -c 'text-3xl font-bold text-white leading-none">{stat.value}'` → 1.
 
-Commit `17c3199` applied `text-3xl` as specified. Commit `6dc5523` (the third and final commit, titled "tune badge/stats font balance") then changed `text-3xl` back to `text-2xl`. The current code at line 294 shows:
+Commit `3d0eab6` applied `text-3xl` as specified. Commit `4405092` (the third and final commit, titled "tune badge/stats font balance") then changed `text-3xl` back to `text-2xl`. The current code at line 294 shows:
 
 ```
 <span className="text-2xl font-bold text-white leading-none">{stat.value}</span>

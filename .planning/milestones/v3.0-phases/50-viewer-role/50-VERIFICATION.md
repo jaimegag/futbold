@@ -4,7 +4,7 @@ verified: 2026-06-22T19:55:00Z
 status: passed
 score: 17/17 must-haves verified
 overrides_applied: 0
-human_uat: "All 4 items passed via /gsd-verify-work (50-HUMAN-UAT.md). One gap found and fixed during UAT: /players/:id Edit + Get Link were visible to viewers (commit 66c22b8). Pre-existing public /api/player/:id/token GET/POST auth gap noted for Phase 52 (CARD-05), out of scope here."
+human_uat: "All 4 items passed via /gsd-verify-work (50-HUMAN-UAT.md). One gap found and fixed during UAT: /players/:id Edit + Get Link were visible to viewers (commit 4dda76c). Pre-existing public /api/player/:id/token GET/POST auth gap noted for Phase 52 (CARD-05), out of scope here."
 human_verification:
   - test: "Log in as viewer (set VIEWER_USERNAME/VIEWER_PASSWORD, restart backend). Navigate every page: Roster, Tournaments, Tournament Detail, Matches, Match Detail, Stats, Cards."
     expected: "All add/edit/delete/deactivate/reactivate/action-menu controls are absent. Score and squad summary are visible. A 'Read-only' badge is present in both desktop nav and mobile nav drawer. Import nav item is absent."
@@ -44,7 +44,7 @@ human_verification:
 | 9  | Public endpoints (/api/auth/*, /api/player/**, /api/files/**) remain reachable without a manager session | VERIFIED | SecurityConfig lines 58-63: three permitAll matchers placed above all method/role rules; ordering confirmed |
 | 10 | The AuthUser type and AuthContext carry a role (MANAGER or VIEWER) read from /api/auth/me | VERIFIED | `auth.ts`: `UserRole = 'MANAGER' | 'VIEWER'` exported; `AuthUser.role: UserRole` field present; `authApi.me()` returns typed `AuthUser` |
 | 11 | useCanWrite() returns true for MANAGER and false for VIEWER | VERIFIED | `useCanWrite.ts`: `return user?.role === 'MANAGER'` — strict equality means VIEWER, missing role, and undefined all return false |
-| 12 | A viewer sees no add/edit/delete/deactivate/reactivate buttons or row action menus on any feature page | VERIFIED | All feature pages gate write controls with `{canWrite && (...)}`: RosterPage, TournamentPage, MatchesPage, MatchDetailPage (Edit match, score form, status select), SquadPicker (Unlock/Add all/Remove all/Save Squad), MatchEventTable (early return with read-only table when !canWrite), CupBracketSection/MatchCard/AddExternalMatchForm; columns.tsx buildColumns only pushes actions column when canWrite; PlayerStatsTable (CR-01 fixed in commit 201470e): goals/assists pencil+reset buttons, minutes input, position inputs, Add position, Save stats all gated |
+| 12 | A viewer sees no add/edit/delete/deactivate/reactivate buttons or row action menus on any feature page | VERIFIED | All feature pages gate write controls with `{canWrite && (...)}`: RosterPage, TournamentPage, MatchesPage, MatchDetailPage (Edit match, score form, status select), SquadPicker (Unlock/Add all/Remove all/Save Squad), MatchEventTable (early return with read-only table when !canWrite), CupBracketSection/MatchCard/AddExternalMatchForm; columns.tsx buildColumns only pushes actions column when canWrite; PlayerStatsTable (CR-01 fixed in commit b4cbf71): goals/assists pencil+reset buttons, minutes input, position inputs, Add position, Save stats all gated |
 | 13 | A viewer does not see the Import nav item and cannot reach the /import route (redirected to /roster) | VERIFIED | AppNav.tsx lines 38-40: `visibleNavItems = NAV_ITEMS.filter(item => item.to !== '/import' || canWrite)` applied to both desktop and mobile nav; App.tsx line 52: `<ManagerRoute><ImportPage /></ManagerRoute>` wraps /import route; ManagerRoute returns `<Navigate to="/roster" replace />` when `user?.role !== 'MANAGER'` |
 | 14 | A viewer sees a 'Read-only' badge in the nav bar (desktop and mobile) | VERIFIED | AppNav.tsx lines 75-79: desktop badge shown `{!canWrite && (...)`; lines 110-113: mobile Sheet header badge; AppNav.test.tsx viewer test asserts badge present and Import absent |
 | 15 | A viewer sees the same roster, tournament, match, stats, and cards data a manager sees | VERIFIED | No data-fetching is gated by role — all `useQuery` calls run unconditionally; only UI write controls are hidden. Read display paths (score display, squad summary, event read-only table, stat values, bracket scores) explicitly preserved in all gated components |
@@ -65,7 +65,7 @@ human_verification:
 | `frontend/src/api/auth.ts` | role on AuthUser | VERIFIED | `UserRole` type exported; `AuthUser.role: UserRole` field present |
 | `frontend/src/components/layout/AppNav.tsx` | Read-only badge + Import nav hidden for viewers | VERIFIED | visibleNavItems filter + badge in desktop ml-auto area and mobile Sheet header |
 | `frontend/src/App.tsx` | MANAGER-only /import route guard | VERIFIED | `ManagerRoute` component defined; wraps `/import` route element |
-| `frontend/src/features/match/PlayerStatsTable.tsx` | canWrite gating (CR-01 fix) | VERIFIED | Commit 201470e: `canWrite?: boolean` prop (default true) added; all edit inputs, pencil/reset buttons, Save stats gated |
+| `frontend/src/features/match/PlayerStatsTable.tsx` | canWrite gating (CR-01 fix) | VERIFIED | Commit b4cbf71: `canWrite?: boolean` prop (default true) added; all edit inputs, pencil/reset buttons, Save stats gated |
 
 ### Key Link Verification
 
@@ -102,7 +102,7 @@ No phase-declared probes. Conventional probe scripts not present. Skipped.
 |-------------|------------|-------------|--------|----------|
 | VIEW-01 | 50-01-PLAN | Viewer can log in with separate read-only credentials configured via env vars | SATISFIED | SecurityConfig optional viewer user; application.yml viewer block with VIEWER_USERNAME/VIEWER_PASSWORD; ViewerAuthorizationTest wiring confirmed |
 | VIEW-02 | 50-01-PLAN, 50-02-PLAN | Logged-in viewer browses all manager data screens with same data (Import excluded per D-01) | SATISFIED | All feature pages load data unconditionally; read displays preserved in all gated components; Import excluded per context decision D-01 |
-| VIEW-03 | 50-02-PLAN | Viewer sees no write controls — add/edit/delete/deactivate/reactivate/import buttons hidden | SATISFIED | All write controls gated with `{canWrite && (...)}` across all feature pages including PlayerStatsTable (CR-01 fix commit 201470e); no `disabled={!canWrite}` patterns found |
+| VIEW-03 | 50-02-PLAN | Viewer sees no write controls — add/edit/delete/deactivate/reactivate/import buttons hidden | SATISFIED | All write controls gated with `{canWrite && (...)}` across all feature pages including PlayerStatsTable (CR-01 fix commit b4cbf71); no `disabled={!canWrite}` patterns found |
 | VIEW-04 | 50-01-PLAN | Any write API call as viewer rejected with 403, enforced in Spring Security | SATISFIED | SecurityConfig method/role matchers; ViewerAuthorizationTest 10/10 pass including VIEWER POST→403, PATCH→403, DELETE→403, MANAGER POST→not 403 |
 | VIEW-05 | 50-02-PLAN | Viewer sees clear indication of read-only mode | SATISFIED | 'Read-only' badge in AppNav desktop ml-auto area and mobile Sheet header; AppNav test asserts badge presence for viewer variant |
 
@@ -147,7 +147,7 @@ No TBD/FIXME/XXX debt markers found. No stubs or placeholder returns. No disable
 
 ### Gaps Summary
 
-No gaps. All 17 must-have truths are verified, all required artifacts are substantive and wired, all key links are confirmed, backend suite is 35/35, frontend suite is 35/35, build is clean. The CR-01 (PlayerStatsTable) blocker found during code review was fixed in commit 201470e prior to this verification and is confirmed resolved.
+No gaps. All 17 must-have truths are verified, all required artifacts are substantive and wired, all key links are confirmed, backend suite is 35/35, frontend suite is 35/35, build is clean. The CR-01 (PlayerStatsTable) blocker found during code review was fixed in commit b4cbf71 prior to this verification and is confirmed resolved.
 
 Status is `human_needed` because four items require a live viewer session to fully confirm the goal: complete write-surface walkthrough, /import redirect behavior, end-to-end 403 confirmation with a real JSESSIONID, and optional-account startup verification.
 

@@ -14,8 +14,8 @@ created: 2026-08-06
 
 Register authored at plan time across all three PLAN.md `<threat_model>` blocks (18 unique
 threats after de-duplication). Verified against the current tree — which includes the
-code-review-fix cycle (`bdeab92`, `86be9d1`, `5afecf7`, `3420d5c`, `7850425`, `42a01c7`) and the
-verifier-driven doc corrections (`92d6e90`) — not against the tree as any SUMMARY described it.
+code-review-fix cycle (`ea47438`, `de999a7`, `b6e759f`, `d1ee744`, `4b5beeb`, `2ecf3c0`) and the
+verifier-driven doc corrections (`d4ea7c1`) — not against the tree as any SUMMARY described it.
 
 ---
 
@@ -41,8 +41,8 @@ verifier-driven doc corrections (`92d6e90`) — not against the tree as any SUMM
 | T-78-01 | Information Disclosure | `sanitize_db_url` / `derive_target_db` on trailing-slash, no-path, raw-slash-password URLs | high | mitigate | Shared fail-closed `_parse_db_url` at `confirm-target.sh:47-104`; golden-matrix cases 8/9/9/10 (`confirm-target.test.sh:179-213`) HARDENED. Re-executed live: all four correct or fail-closed | closed |
 | T-78-04 | Tampering (of the regression control itself) | `confirm-target.test.sh` `[D-09]` block | high | mitigate | Negative `assert_not_grep_re_flat` retained plus positive `assert_grep_flat` added (`:526-573`); 4-body teeth proof good/dropped/reordered/reformatted (`:676-768`) | closed |
 | T-78-05 | Spoofing (of the confirmation target) | `?query`-embedded slash making the derived name diverge from libpq's real target | high | mitigate | Query stripped before path is read (`confirm-target.sh:63`, `before_query`); case 10 (`confirm-target.test.sh:210-213`). Re-executed `?host=evil.example.com/x` — derives `futbold`, no hijack | closed |
-| T-78-08 | Repudiation | `db-migration.integration.test.sh` edited to accommodate the change | high | mitigate | D-14: `shasum -a 256` = `504216b0…31d1` (pinned, verified live) and `git log 0805619..HEAD` on that path is empty. File appears in no task's `<files>` | closed |
-| T-78-13 | Repudiation (silently adjusted expected values) | the four flipped golden-matrix cases | high | mitigate | D-11 + D-12 sanction block `confirm-target.test.sh:77-92`; git history confirms test-first commit `f60d7bb` precedes implementation `d9b8fbd`, each touching only its own file | closed |
+| T-78-08 | Repudiation | `db-migration.integration.test.sh` edited to accommodate the change | high | mitigate | D-14: `shasum -a 256` = `504216b0…31d1` (pinned, verified live) and `git log b81703b..HEAD` on that path is empty. File appears in no task's `<files>` | closed |
+| T-78-13 | Repudiation (silently adjusted expected values) | the four flipped golden-matrix cases | high | mitigate | D-11 + D-12 sanction block `confirm-target.test.sh:77-92`; git history confirms test-first commit `1a00993` precedes implementation `fe65fd5`, each touching only its own file | closed |
 | T-78-14 | Repudiation (doc overstating the mitigation) | `docs/DB-MIGRATION.md` | high | mitigate | Residual stated unsoftened at `DB-MIGRATION.md:147-156`; KNOWN LIMITATION block `:216-230` accurately scoped — auditor re-executed the `db@name` repro and matched the doc verbatim | closed |
 | T-78-02 | Information Disclosure | the new abort messages themselves | medium | mitigate | D-05: messages name problem and fix, interpolate nothing from input. `assert_not_contains` at `confirm-target.test.sh:143-146,200-201` | closed |
 | T-78-06 | Elevation of Privilege (residual) | `CONFIRM_TARGET_DB_OK` pre-set by the caller | medium | **accept** | See Accepted Risks Log — recorded, not closed. Narrowings verified present: ambient-clear at `confirm-target.sh:29`; CI assertion that neither importer self-assigns at `confirm-target.test.sh:622-623` | closed (accepted) |

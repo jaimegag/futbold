@@ -103,7 +103,7 @@ and README +605 / −34. No schema change, so V18 is still next. Git range: tag 
 **Requirements:** 6/6 satisfied: IMPT-19, IMPT-20 (Phase 120); CARD-25, CARD-26 (Phase 121);
 DOC-27, DOC-28 (Phase 122). The milestone audit returned **`tech_debt`** with 0 blockers (6/6
 requirements, 3/3 phases, 5/5 integration, 4/4 flows). The Phase 121 items from its first pass were
-resolved the same day: IN-01 docstring fixed (`a20758f2`), WR-01 closed by 121-UAT test 3, IN-03
+resolved the same day: IN-01 docstring fixed (`ae86828a`), WR-01 closed by 121-UAT test 3, IN-03
 skipped by the operator, and the stale verification header corrected and re-fingerprinted.
 
 **Closeout:** `verified_closeout`. `audit-open` was clear and all three phases read `passed`.
@@ -140,16 +140,16 @@ next. Git range: tag `v5.8` → tag `v5.9`.
 **Requirements:** 14/14 satisfied: POS-09..11, IMPT-15, IMPT-16 (Phase 116); IMPT-17, IMPT-18
 (Phase 117); TOOL-03, TOOL-04, DOC-25 (Phase 118); OPS-20, DOC-26, ROST-17, ROST-18 (Phase 119). The
 milestone audit first returned **`tech_debt`**. The operator chose cleanup option A the same day:
-116 WR-01 fixed (the import step now names the tournament's format, `7b9018a0`), IN-01..03 fixed
-(`e12dc657`), IN-04 skipped as designed fail-loud, and 116/117/118 **re-verified, not
-re-fingerprinted** (`f87d19c0`; 116 had gone stale on Phase 117's real source changes). The audit
+116 WR-01 fixed (the import step now names the tournament's format, `884a672a`), IN-01..03 fixed
+(`614a0f6b`), IN-04 skipped as designed fail-loud, and 116/117/118 **re-verified, not
+re-fingerprinted** (`69299759`; 116 had gone stale on Phase 117's real source changes). The audit
 was re-issued as **`passed`**: 14/14 requirements, 4/4 phases, 5/5 integration, 2/2 flows.
 
 **Closeout:** `verified_closeout`. `audit-open` was clear and all four phases read `passed`.
 Known verification overrides: 0 newly acknowledged, 2 carried forward from a prior close (see
 STATE.md Deferred Items). Before the scan could run, two archived reports (Phases 61 and 75) had
 their `status: verified` normalized to `passed`, because 1.16.0's `audit-open` rejects any value
-outside `passed | gaps_found | human_needed` (`37331620`).
+outside `passed | gaps_found | human_needed` (`57886748`).
 
 **Known gaps (non-blocking):** none against requirements. Accepted info-level residuals: a 60s
 `matches.all` cache window after a 9→7→9 edit (a mismatch is still refused loudly by D-117-14);
@@ -182,9 +182,9 @@ still free. Git range: tag `v5.7` → tag `v5.8`.
 **Requirements:** 5/5 satisfied: OPS-19, DOC-24 (Phase 114) and TEST-24..26 (Phase 115). The
 milestone audit returned **`tech_debt`** with 0 blockers: 5/5 requirements, 2/2 phases, 5/5
 integration, 2/2 flows, Nyquist compliant on both phases. Both pre-close items were resolved before
-the close. Phase 115 went stale after quick task 261004-5ta (`88c33638`, a real source change) and
+the close. Phase 115 went stale after quick task 261004-5ta (`8d08b31c`, a real source change) and
 was **re-verified** (16/16). ADV-1, a CI proof that predated that change, was closed by Cloud Run
-run 37257715183 at `3a9b428d`.
+run 37257715183 at `79929403`.
 
 **Closeout:** `verified_closeout`. `audit-open` was clear and both phases read `passed`.
 Known verification overrides: 0 newly acknowledged, 2 carried forward from a prior close (see
@@ -199,7 +199,7 @@ comment only, by design; IN-02's forward-compat `src/**/*.d.ts` glob was kept by
 
 - `bootstrap-gcp.sh` now creates `futbold-db` with `--backup-start-time=10:00` (daily automated backups, default 7 retained), and `CLOUD-RUN-SETUP.md` documents the setting, a describe/list verify step, the same flag in the manual create fallback, and a patch row for an existing instance with backups off.
 - New `frontend/tsconfig.test.json` (third `tsc -b` reference) type-checks all 46 frontend test files; the 17 latent errors it exposed in 7 files are fixed with intent-matching fixtures and double-casts, and the lint/test/build gate is green.
-- One Cloud Run CI/CD `workflow_dispatch` on pushed main (`9c6834bb`) ran `test-frontend` and its `Type-check` (`npx tsc -b`) step green on a real GitHub runner, over the tree that carries Plan 01's `tsconfig.test.json` (TEST-26). After quick task 261004-5ta removed a same-basename `.ts`/`.tsx` test pair, run 37257715183 at `3a9b428d` re-proved it on the final tree.
+- One Cloud Run CI/CD `workflow_dispatch` on pushed main (`a5c3d33a`) ran `test-frontend` and its `Type-check` (`npx tsc -b`) step green on a real GitHub runner, over the tree that carries Plan 01's `tsconfig.test.json` (TEST-26). After quick task 261004-5ta removed a same-basename `.ts`/`.tsx` test pair, run 37257715183 at `79929403` re-proved it on the final tree.
 
 ---
 
@@ -220,15 +220,15 @@ schema change, so V16 is still free. Git range: tag `v5.6` → tag `v5.7`.
 audit returned **`tech_debt`** with 0 blockers: 9/9 requirements, 2/2 phases, 5/5 integration, 4/4
 flows, Nyquist compliant on both phases. The debt was 5 README review warnings plus info notes. Quick
 task 261002-0rt paid all of it down before the close. WR-01's real defect was that CI's type-check
-checked zero files; it is now `npx tsc -b` in both workflows (`6b156903`). The README/CLAUDE.md
-fixes landed in `046f22b0`.
+checked zero files; it is now `npx tsc -b` in both workflows (`a1f4f8be`). The README/CLAUDE.md
+fixes landed in `276bb6c0`.
 
 **Closeout:** `override_closeout`. It comes **only** from one acknowledged pending todo,
 `2026-10-02-frontend-test-files-never-type-checked.md` (`resolves_phase: null`; filed after the
 audit as a next-milestone candidate). Verification freshness: 113 had gone `stale` because the quick
 task edited README.md/CLAUDE.md after verification. It was **re-verified, not just re-fingerprinted**
-(still 5/5, no regressions, `d28fef70`), so 112 and 113 both read `passed`. The same commit fixed a
-red `doc-links.test.sh` at `c129d298` (that todo cited a not-yet-existing file as a path).
+(still 5/5, no regressions, `766adf0f`), so 112 and 113 both read `passed`. The same commit fixed a
+red `doc-links.test.sh` at `12a779f3` (that todo cited a not-yet-existing file as a path).
 Known verification overrides: 1 newly acknowledged, 2 carried forward from a prior close (see
 STATE.md Deferred Items).
 
@@ -263,13 +263,13 @@ V16 is still free. Git range: tag `v5.5` → tag `v5.6`.
 Phase 110 UAT, when the operator reversed "/stats unchanged"). The first milestone audit returned
 **`tech_debt`**: Phase 111 was missing its VALIDATION, SECURITY and UI-REVIEW files, and 7 review
 notes were open. All of it was closed before the close: review IN-02/04/05/06/08 fixed in
-`9264ed54`, Nyquist tests C12–C16 added in `e5782147`, and the three files written. The re-audit
+`f0ab294f`, Nyquist tests C12–C16 added in `a272e582`, and the three files written. The re-audit
 returned **`passed`**: 4/4 requirements, 2/2 phases, 5/5 integration, 4/4 flows, Nyquist compliant
 on both phases.
 
 **Closeout:** `verified_closeout`. The pre-close audit found one open item: the G-111-4 debug
 session, still at `diagnosed` after its fix shipped. It was resolved and moved to
-`.planning/debug/resolved/` (`948b2bf8`) rather than acknowledged. **2 previously acknowledged items
+`.planning/debug/resolved/` (`e68bcb0c`) rather than acknowledged. **2 previously acknowledged items
 are carried forward** (one todo, one seed, from earlier closes). Verification freshness was clean:
 110 and 111 both read `passed`.
 
@@ -302,7 +302,7 @@ tag `v5.4` → tag `v5.5`.
 **Requirements:** 6/6 satisfied: VIEW-10 through VIEW-15 (VIEW-15 was added at Phase 109
 discussion). The milestone audit returned **`tech_debt`**: 6/6 requirements, 2/2 phases, 7/7
 integration, 4/4 flows, Nyquist compliant on both phases. Both 108 debt items were resolved before
-close (re-verified 14/14; WR-01 fixed in `29a337c4`).
+close (re-verified 14/14; WR-01 fixed in `fa05a1de`).
 
 **Closeout:** `override_closeout`. Known verification overrides: **1 newly acknowledged, 2 carried
 forward** (see STATE.md Deferred Items). The override comes only from the pending todo
@@ -342,8 +342,8 @@ The milestone audit returned **`passed`**: 7/7 requirements, 3/3 phases, 4/4 int
 forward** from prior closes (see STATE.md Deferred Items). The pre-close audit found two pending
 residual todos. The operator chose to resolve them rather than acknowledge them:
 
-- `f4c1098c` fixed two misleading MatchEventTimeline comments.
-- `ccc58b62` fixed four Phase 107 named residuals in CLAUDE.md.
+- `e1c4a147` fixed two misleading MatchEventTimeline comments.
+- `512746cb` fixed four Phase 107 named residuals in CLAUDE.md.
 
 These changes touched files covered by the 106 and 107 verifications, so both were re-verified
 against the diff and re-fingerprinted. The frontend suite passed 528/528. The doc-links check
@@ -377,7 +377,7 @@ voice-control user reports it.
 debt (CARD-F1) together with its known defects.
 
 **Stats:** 65 commits before the close commits, over 3 days (2026-09-22 → 2026-09-24). 16 non-planning files changed,
-+1,743 / −293. Git range `8aa9603f..HEAD` (tag `v5.2` → tag `v5.3`).
++1,743 / −293. Git range `71dc16cb..HEAD` (tag `v5.2` → tag `v5.3`).
 
 **Requirements:** 6/6 satisfied: STAT-18, STAT-19, CARD-23, CARD-24, MATCH-12, ROST-12. The milestone
 audit returned **`tech_debt`**: 6/6 requirements, 3/3 phases, 6/6 integration, 3/3 flows, Nyquist
@@ -385,10 +385,10 @@ compliant on all three phases, no blockers.
 
 **Closeout:** `override_closeout`. Known verification overrides: **6 newly acknowledged, 3 carried
 forward** from prior closes (see STATE.md Deferred Items). The override comes **only** from the six
-info-level audit residuals, which were filed as todos in `9ae198f9`. **Verification freshness was
+info-level audit residuals, which were filed as todos in `8d03f66c`. **Verification freshness was
 clean**, the first close since v4.4 where that holds. Phases 102 and 103 read `stale` at the start
 of the close. For each one, `git diff` against its verification commit was empty for every covered
-file except `.planning/REQUIREMENTS.md`, which later plan closes edit. `e31c6672` dropped that
+file except `.planning/REQUIREMENTS.md`, which later plan closes edit. `14f84866` dropped that
 file from all three reports' `covered_files`. It recomputed the digests with
 `verification.fingerprint` and recorded a `covered_files_note:` in each report. After that, all
 three read `passed`. **Prevention:** CLAUDE.md now has a "Verification fingerprints" rule telling
@@ -419,7 +419,7 @@ last is a maintainability note on `MatchEventTimeline`'s return paths.
 ledger carried forward since v4.2.
 
 **Stats:** 60 commits over 3 days (2026-09-20 → 2026-09-22), 9 non-planning files changed,
-+866 / −58 in code; 44 files and +7,556 / −142 counting planning. Git range `abbb483d..5e961579`.
++866 / −58 in code; 44 files and +7,556 / −142 counting planning. Git range `1c510023..16b3e11c`.
 
 **Requirements:** 5/5 satisfied — CARD-21, CARD-22, ROST-11, TEST-22, DOC-17. Milestone audit
 returned **`gaps_found`** with three `blocker`-severity entries, **all three on Phase 100 and all
@@ -429,7 +429,7 @@ closure: 5/5 requirements, 2/2 phases, 3/3 integration, 4/4 flows.
 **Closeout:** `override_closeout`. Known verification overrides: **3 newly acknowledged, 2 carried
 forward** from prior closes (see STATE.md Deferred Items). Phase 101 read `verification: stale` at
 close. Diagnosed, not re-stamped, and the cause is exact: the **only** commit since its digest was
-refreshed (`ab651145`) is `5e961579`, and the **only** file that commit touched is
+refreshed (`fab09a4b`) is `16b3e11c`, and the **only** file that commit touched is
 `.planning/v5.2-MILESTONE-AUDIT.md` — which sits in Phase 101's own `covered_files`. Zero source
 files, zero phase artifacts. Re-verification was considered and **declined on structure**, not
 convenience: `covered_files` also lists `.planning/STATE.md`, `ROADMAP.md`, `REQUIREMENTS.md` and
@@ -442,15 +442,15 @@ retroactive *coverage* gaps on Phase 100 — the phase that shipped the frontend
 
 | Blocker | Closed by | Evidence |
 |---|---|---|
-| `P100-SECURITY-MISSING` — a 10-threat register (2 `high`) authored at plan time, never verified | `/gsd-secure-phase 100` | `100-SECURITY.md`, `threats_open: 0` (`b1bb66b6`) |
-| `P100-VALIDATION-MISSING` — `nyquist_validation` active, classification MISSING | `/gsd-validate-phase 100` | `100-VALIDATION.md`, `status: validated` (`80e737aa`) |
-| `P100-VERIFICATION-STALE-ON-SOURCE` — verified against a tree `0b404a4b` had already replaced | verifier re-run at HEAD | `100-VERIFICATION.md`, `status: passed`, 5/5 (`42b636c2`) |
+| `P100-SECURITY-MISSING` — a 10-threat register (2 `high`) authored at plan time, never verified | `/gsd-secure-phase 100` | `100-SECURITY.md`, `threats_open: 0` (`0dca7da0`) |
+| `P100-VALIDATION-MISSING` — `nyquist_validation` active, classification MISSING | `/gsd-validate-phase 100` | `100-VALIDATION.md`, `status: validated` (`40f90cd2`) |
+| `P100-VERIFICATION-STALE-ON-SOURCE` — verified against a tree `cf2c6623` had already replaced | verifier re-run at HEAD | `100-VERIFICATION.md`, `status: passed`, 5/5 (`497fc92b`) |
 
 **What made them invisible:** `.planning/STATE.md` explicitly listed "TWO OPEN ITEMS before
 `/gsd-complete-milestone`" — and **both were about Phase 101**. Phase 100's identical pair was
 tracked nowhere: not in STATE.md, not in ROADMAP.md, not in its own VERIFICATION.md. No phase-level
 gate could see it; the milestone audit is the only layer that did. Phase 100 also closed with UAT
-13/13 (`bc8d86e4`) and a 6-pillar UI audit at 23/24 (`59a75841`).
+13/13 (`89bdd83e`) and a 6-pillar UI audit at 23/24 (`40a5b89a`).
 
 **Known gaps (non-blocking):** `nyquist_compliant: false` on **both** phases' `VALIDATION.md`,
 which classifies as PARTIAL per `audit-milestone` §5.5 — a reported distinction, not a gate.
@@ -479,7 +479,7 @@ untracked.
 of player- and manager-facing rough edges.
 
 **Stats:** 115 commits over 4 days (2026-09-16 → 2026-09-19), 34 non-planning files changed,
-+1,335 / −208. Git range `dbf1bb36..b5363e4c`.
++1,335 / −208. Git range `39e1ea9e..08c13d30`.
 
 **Requirements:** 8/8 satisfied — POS-07, POS-08, IMPT-13, IMPT-14, CARD-20, STAT-17, ROST-10,
 TEST-21. Milestone audit **tech_debt with 0 blockers** — 8/8 requirements satisfied, 4/4 phases
@@ -549,7 +549,7 @@ minutes are shown — and right-size the guard suite so a `brew upgrade` cannot 
 deploys.
 
 **Stats:** 137 commits over 7 days (2026-09-01 → 2026-09-07), 123 files changed,
-+21,556 / −1,960. Git range `e8c9643..a0f1a2a`.
++21,556 / −1,960. Git range `d241204..daec855`.
 
 **Requirements:** 12/12 satisfied — TEST-15..19, STAT-11..14, DOC-14..16. Milestone audit
 **passed**: 12/12 requirements cross-referenced across three sources, 4/4 phases verified with
@@ -563,7 +563,7 @@ forward from a prior close (see STATE.md Deferred Items).
 consequence of the calibration rules that bound guard growth and were Phase 89's entire subject;
 reporting them as coverage failures would invert the milestone's intent. Phase 90's was
 reconstructed from artifacts (7 PLAN/SUMMARY pairs + VERIFICATION.md) after the fact rather than
-written during the phase. Phase 91's was added post-audit (`7455b96`, `a0f1a2a`), closing the one
+written during the phase. Phase 91's was added post-audit (`2359ec6`, `daec855`), closing the one
 real gap the audit found.
 
 **Key accomplishments:**
@@ -689,7 +689,7 @@ record and close):
   not that check); and **`yq` v5 breaking the suite everywhere** via `require_parser()`'s hard v4
   pin — the one accident-class item in the set, and the cheapest thing carried into v4.4.
 - **No rule in the guard suite has ever executed on a cold CI runner.** The +78s D-01/D-02
-  measurement (30s → 108s for `test-backend`) is from commit `9d0f41c`, which predates every
+  measurement (30s → 108s for `test-backend`) is from commit `272d458`, which predates every
   hardening round. It evidences the binding runs all seven ITs and the build's wall-clock — nothing
   more.
 - **R-86-01-b / R-86-01-c** — percent-encoded key coverage is one asserted entry (`%68ost=`), not
@@ -898,7 +898,7 @@ scan archived phases.
 
 **Quality gates:** all 4 phases verified goal-backward; Phase 62 additionally UAT'd (4/4), threat-secured (0 open), and UI-audited. Milestone audit **passed** — 5/5 requirements satisfied, 5/5 cross-phase integration seams wired, 3/3 E2E flows intact. Frontend `lint + 144 tests + build` and backend `mvn -B test` green.
 
-**Post-completion fix:** the card-export PNG showed black/grey corners outside the rounded silver border (opaque export background + captured drop shadow); resolved by exporting with a transparent background and a shadow-stripped clone (commits `20e9459`, `86fd3c2`), with regression tests.
+**Post-completion fix:** the card-export PNG showed black/grey corners outside the rounded silver border (opaque export background + captured drop shadow); resolved by exporting with a transparent background and a shadow-stripped clone (commits `e192839`, `d5e66c5`), with regression tests.
 
 **Audit:** milestones/v3.4-MILESTONE-AUDIT.md — passed.
 
@@ -916,9 +916,9 @@ scan archived phases.
 - **Player view UX & penalty notation**: the player detail page defaults to the Card view with an explicit labeled Stats/Card toggle and Match History moved to its own separate collapsible control; `MatchHistoryTab` renders penalty scores via the shared `formatMatchScore` helper (`2 (4) : 2 (3)`), consistent with the matches table and tournament detail. (Phase 57 — UX-07, CUP-07)
 - **Table a11y & null-date sort**: a shared `SortableHeader` (button-in-`th` + `aria-sort`) makes sortable headers Tab-focusable and Enter/Space-operable across the Match, Tournament, Player, and Aggregate-stats tables; null/missing-date rows sort deterministically last on /matches and /tournaments regardless of direction. (Phase 58 — A11Y-01, SORT-01)
 
-**Quality gates:** all 3 phases verified (goal-backward) and UAT'd; milestone audit passed (6/6 requirements) after closing the A11Y-01 stats-table gap (commit e05ebd8). Frontend lint+test+build (93 tests) and backend `mvn -B test` green throughout.
+**Quality gates:** all 3 phases verified (goal-backward) and UAT'd; milestone audit passed (6/6 requirements) after closing the A11Y-01 stats-table gap (commit e8cdb73). Frontend lint+test+build (93 tests) and backend `mvn -B test` green throughout.
 
-**Known deferred items at close:** 2 (see STATE.md Deferred Items) — two Phase 58 UAT tests are `blocked` only because a dateless match can't be created through the manual UI; both are covered by automated tests and the associated CSV-import crash was resolved in commit e106692.
+**Known deferred items at close:** 2 (see STATE.md Deferred Items) — two Phase 58 UAT tests are `blocked` only because a dateless match can't be created through the manual UI; both are covered by automated tests and the associated CSV-import crash was resolved in commit f59ec17.
 
 ---
 

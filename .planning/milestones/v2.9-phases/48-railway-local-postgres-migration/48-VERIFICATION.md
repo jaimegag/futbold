@@ -22,7 +22,7 @@ overrides_applied: 0
 | 1 | scripts/db-export.sh is unchanged — same railway-export-YYYYMMDD.sql feeds both Cloud SQL and local imports | VERIFIED | File exists, executable, contains `railway-export` and `flyway_schema_history` exclusion; no modifications by this phase |
 | 2 | D-01: A manager can import a Railway export into a local Postgres DB with `./scripts/db-import-local.sh railway-export-YYYYMMDD.sql`, no Cloud SQL Proxy / ADC / instance connection name | VERIFIED | Script exists, executable, passes `bash -n`; no `cloud-sql-proxy`, `PROXY_PID`, `SQL_INSTANCE_CONN`, or `gcloud` references |
 | 3 | D-04: The local import targets LOCAL_DATABASE_URL, defaulting to `postgresql://futbold:futbold@localhost:5432/futbold` when unset | VERIFIED | Line 6: `LOCAL_DATABASE_URL="${LOCAL_DATABASE_URL:-postgresql://futbold:futbold@localhost:5432/futbold}"`; no `:?` required-var guard |
-| 4 | D-05: The local import shows the [y/N] TRUNCATE confirmation listing tables + target before wiping, and aborts on anything but y/Y | VERIFIED | `read -r -p "Continue? [y/N]: " CONFIRM` present; abort branch present; DISPLAY_TARGET derived from LOCAL_DATABASE_URL (CR-01 fix confirmed at commit 9a617f5) |
+| 4 | D-05: The local import shows the [y/N] TRUNCATE confirmation listing tables + target before wiping, and aborts on anything but y/Y | VERIFIED | `read -r -p "Continue? [y/N]: " CONFIRM` present; abort branch present; DISPLAY_TARGET derived from LOCAL_DATABASE_URL (CR-01 fix confirmed at commit 09470a2) |
 | 5 | D-06: The local import is idempotent — quote_ident, TRUNCATE RESTART IDENTITY CASCADE, ON_ERROR_STOP, empty-table guard, flyway_schema_history excluded | VERIFIED | All 5 mechanisms confirmed: `string_agg(quote_ident(tablename)`, `TRUNCATE ${TABLES} RESTART IDENTITY CASCADE;`, 2x `ON_ERROR_STOP=1`, `no tables found` guard, `flyway_schema_history` exclusion |
 | 6 | D-02 / D-03: Cloud SQL import renamed to scripts/db-import-cloudsql.sh; scripts/db-import.sh no longer exists; no stale references in .sh/.yml/.yaml files | VERIFIED | `test ! -e scripts/db-import.sh` passes; `db-import-cloudsql.sh` exists with `cloud-sql-proxy` and `CLOUDSQL_DATABASE_URL`; grep of scripts/ and .github/ finds no stale references |
 | 7 | D-07 / D-08: docs/DB-MIGRATION.md retitled for both targets; local Postgres section (Step 2b) with lighter prereqs, no proxy/ADC, LOCAL_DATABASE_URL default, idempotency, troubleshooting | VERIFIED | Title: "Railway → Cloud SQL / Local Postgres"; Step 2b present; LOCAL_DATABASE_URL default documented; idempotency stated twice; Cloud SQL-only prereqs explicitly scoped; troubleshooting covers both paths |
@@ -81,7 +81,7 @@ No blocking anti-patterns. The CR-02 review-tracking comment carried over from t
 
 ### CR-01 Fix Confirmation
 
-The code review (48-REVIEW.md) identified CR-01: the confirmation prompt hardcoded `futbold @ localhost:5432` regardless of the actual `LOCAL_DATABASE_URL` value. Commit 9a617f5 fixed this. Verified:
+The code review (48-REVIEW.md) identified CR-01: the confirmation prompt hardcoded `futbold @ localhost:5432` regardless of the actual `LOCAL_DATABASE_URL` value. Commit 09470a2 fixed this. Verified:
 
 - `DISPLAY_TARGET` variable present in db-import-local.sh (line 24)
 - `sed -E 's#^([a-zA-Z][a-zA-Z0-9+.-]*://)[^@/]*@#\1#'` strips credentials and derives target from the actual URL

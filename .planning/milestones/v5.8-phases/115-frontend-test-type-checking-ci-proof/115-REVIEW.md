@@ -31,7 +31,7 @@ status: issues_found
 
 ## Summary
 
-I reviewed the phase diff (`git diff d60ee5ce HEAD -- frontend`): one new tsconfig leaf, two edited
+I reviewed the phase diff (`git diff e21ffd22 HEAD -- frontend`): one new tsconfig leaf, two edited
 tsconfigs, and fixture/cast/import fixes in seven test files. I checked each claim against the
 compiler rather than trusting it:
 

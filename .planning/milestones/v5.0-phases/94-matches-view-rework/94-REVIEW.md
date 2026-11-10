@@ -2,7 +2,7 @@
 phase: 94-matches-view-rework
 reviewed: 2026-09-14T03:14:06Z
 depth: standard
-scope: gap-closure diff 0f5d6d0..HEAD (G-94-4 only) — the pre-0f5d6d0 review is at commit 92143ba
+scope: gap-closure diff 23055e8..HEAD (G-94-4 only) — the pre-23055e8 review is at commit 34486bb
 files_reviewed: 8
 files_reviewed_list:
   - frontend/src/components/ui/multi-select-dropdown.tsx
@@ -30,7 +30,7 @@ status: issues_found
 
 ## Summary
 
-This reviews only the `0f5d6d0..HEAD` gap-closure diff: `labelledBy` → required `fieldLabel`,
+This reviews only the `23055e8..HEAD` gap-closure diff: `labelledBy` → required `fieldLabel`,
 an `sr-only` field-identity span inside the trigger, and `htmlFor` removed from the two
 `/matches` captions.
 
@@ -46,7 +46,7 @@ an `sr-only` field-identity span inside the trigger, and `htmlFor` removed from 
   `toHaveTextContent` assertions, and no non-test `textContent`/`innerText`/clipboard read path
   anywhere in `frontend/src` — the only clipboard write is `GetLinkDialog.tsx:81` on a URL string.
 - **The new assertions genuinely go red on the pre-fix tree.** I reverted the five source files to
-  `0f5d6d0` in a throwaway worktree and ran the three touched suites: **7 of the 8 new assertions
+  `23055e8` in a throwaway worktree and ran the three touched suites: **7 of the 8 new assertions
   failed** (the 8th, MatchesPage Test 4, is a declared non-regression truth that correctly passes
   both ways). Test 3 failed with `expected <label data-slot="label" …> to be null`, i.e. it really
   does catch the surviving `label[for]`.
@@ -87,7 +87,7 @@ name-from-content and reverts the accessible name to the caption alone."
 
 The interface therefore tells a contributor, as the documented *purpose* of `id`, to do the one
 thing the file two paragraphs later calls a silent revert. This is not hypothetical: `htmlFor` on
-those captions is precisely what commit `bd35f1b` had and what this diff removed. Nothing else in
+those captions is precisely what commit `459de0f` had and what this diff removed. Nothing else in
 the codebase uses `id` for labelling any more — its only remaining consumers are `MatchesPage.tsx`
 (stable DOM handles) and `MatchesPage.test.tsx`'s `filterTrigger()` lookup.
 

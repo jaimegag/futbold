@@ -73,9 +73,9 @@ completed: 2026-07-28
 
 Each task was committed atomically:
 
-1. **Task 1: Create PageShell and migrate RosterPage onto it** - `d3f133e` (feat)
-2. **Task 2: Create the shared BrandTable components and refactor PlayerTable onto them** - `9c3e4b6` (feat)
-3. **Task 3: Apply PageShell to the shell-only pages (Stats, Cards, Import)** - `bd75a6d` (feat)
+1. **Task 1: Create PageShell and migrate RosterPage onto it** - `2ef1f15` (feat)
+2. **Task 2: Create the shared BrandTable components and refactor PlayerTable onto them** - `931344a` (feat)
+3. **Task 3: Apply PageShell to the shell-only pages (Stats, Cards, Import)** - `0085ca0` (feat)
 
 **Plan metadata:** (this commit, docs: complete plan)
 
@@ -116,5 +116,5 @@ None - no external service configuration required.
 ## Self-Check: PASSED
 
 All 8 claimed files verified present on disk; all 4 task/plan commit hashes
-(`d3f133e`, `9c3e4b6`, `bd75a6d`, and this summary's own commit) verified
+(`2ef1f15`, `931344a`, `0085ca0`, and this summary's own commit) verified
 present in git log.

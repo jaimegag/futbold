@@ -175,7 +175,7 @@ files on disk (WR-08), and closed the phase's gap round with a fully green final
   gap is closed and proven" sentence it previously carried, pointing instead at the new classifier
   paragraph above.
 - Added an explicit provenance caveat next to the cold-runner citation (Railway run `32923081416`):
-  it ran against commit `9d0f41c`, before every gap-closure plan (84-09 through 84-12), so it cannot
+  it ran against commit `272d458`, before every gap-closure plan (84-09 through 84-12), so it cannot
   evidence anything those plans changed — cross-referenced once rather than duplicated at the
   D-01/D-02 paragraph that reuses the same run.
 - Documented both new dev/CI prerequisites (`yq` for every parsed verdict, `perl` for the corpus's
@@ -195,8 +195,8 @@ files on disk (WR-08), and closed the phase's gap round with a fully green final
 
 ## Task Commits
 
-1. **Task 1: Reconcile CLAUDE.md against recorded evidence, deleting what is not proven** - `d657676` (docs)
-2. **Task 2: Complete the README's runnable block and run the final gate sweep** - `c523a92` (docs)
+1. **Task 1: Reconcile CLAUDE.md against recorded evidence, deleting what is not proven** - `d1583a7` (docs)
+2. **Task 2: Complete the README's runnable block and run the final gate sweep** - `c1b5c26` (docs)
 
 ## Files Created/Modified
 
@@ -302,8 +302,8 @@ down what was already true.
 
 - `[ -f CLAUDE.md ]` — FOUND
 - `[ -f scripts/__tests__/README.md ]` — FOUND
-- `git log --oneline --all | grep -q d657676` — FOUND
-- `git log --oneline --all | grep -q c523a92` — FOUND
+- `git log --oneline --all | grep -q d1583a7` — FOUND
+- `git log --oneline --all | grep -q c1b5c26` — FOUND
 - `bash scripts/__tests__/doc-links.test.sh` → `Results: 6 passed, 0 failed`
 - `bash scripts/__tests__/ci-wiring.test.sh` → `Results: 52 passed, 0 failed`
 - `bash scripts/__tests__/failsafe-binding.test.sh` → `Results: 28 passed, 0 failed`

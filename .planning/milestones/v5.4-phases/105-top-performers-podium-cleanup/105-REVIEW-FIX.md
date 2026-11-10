@@ -30,7 +30,7 @@ instruction. No worktree was created; no cleanup tail applies.
 ### IN-01: The toggle-uniqueness assertion compares against a literal, not against the number of toggles
 
 **Files modified:** `frontend/src/features/stats/TopPerformersTable.test.tsx`
-**Commit:** `0b4216cf`
+**Commit:** `153193f3`
 **Applied fix:** Replaced the single `expect(new Set(allToggleLabels).size).toBe(3)` assertion with
 two: `expect(allToggleLabels).toHaveLength(3)` followed by
 `expect(new Set(allToggleLabels).size).toBe(allToggleLabels.length)`. This pins the toggle count
@@ -60,7 +60,7 @@ still match a de-duplicated set of size 3 in that scenario).
 ### IN-02: A label is built for every rank, including ranks that have no toggle (negative `hiddenCount`)
 
 **Files modified:** `frontend/src/features/stats/TopPerformersTable.tsx`
-**Commit:** `223c1268`
+**Commit:** `30dc4591`
 **Applied fix:** `toggleLabel` is now `undefined` whenever `hiddenCount <= 0` (i.e. no toggle
 renders for that rank); the two label strings (`Show less, ...` / `Show N more ...`) are only
 built inside the `hiddenCount > 0` branch, matching the review's suggested shape

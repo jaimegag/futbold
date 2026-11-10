@@ -262,7 +262,7 @@ describe('MatchTable', () => {
       expect(onDelete).toHaveBeenCalledWith(matches[0]);
     });
 
-    it('renders the Delete control in its own action row (flex justify-end mt-2), not inside the opponent/score/badge row (regression guard for commit 498c62c)', () => {
+    it('renders the Delete control in its own action row (flex justify-end mt-2), not inside the opponent/score/badge row (regression guard for commit 097e8fe)', () => {
       const matches: Match[] = [
         makeMatch({ id: 20, matchDate: '2024-06-01', opponent: 'Rowcheck FC', result: 'W' }),
       ];

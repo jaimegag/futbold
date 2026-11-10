@@ -42,12 +42,12 @@ installed) are merged into one row here.
 | T-126-04 | Denial of service | GET /api/tournaments | low | accept | See AR-126-03 | closed |
 | T-126-05 | Tampering (data integrity) | reject9v9ColumnsInA7v7Tournament | medium | mitigate | Predicate untouched; `verifyNothingWritten` in both modes of the parameterized test; only the reason text branches (`CsvImportServiceTest` 63/63) | closed |
 | T-126-06 | Repudiation (misleading remedy) | attach-mode refusal text | low | mitigate | Exact-string assertion per mode, seen failing on the old text first (126-02-SUMMARY RED evidence) | closed |
-| T-126-07 | Tampering (displayed data) | PlayerTradingCard tiers | low | mitigate | Rendered-card `it.each` for the rounded tie and the equal-minutes tie, red on the old comparator; `cardBadges.ts` byte-identical to `5d502f77` | closed |
+| T-126-07 | Tampering (displayed data) | PlayerTradingCard tiers | low | mitigate | Rendered-card `it.each` for the rounded tie and the equal-minutes tie, red on the old comparator; `cardBadges.ts` byte-identical to `8d15103d` | closed |
 | T-126-08 | Repudiation (manager misreads link state) | GetLinkDialog failed Regenerate | low | mitigate | R7 pins that a failure keeps the confirm step and shows the error; red-checked against two broken gates; `GetLinkDialog.tsx` unchanged | closed |
 | T-126-09 | Tampering (stale client state) | TournamentForm from a stale tournaments.all row | low | mitigate | Backend 409 is authoritative and its reason shows in the root error with the dialog open; tested and red-checked (`TournamentForm.test.tsx` 7/7). Stale-lock window is review WR-01, left open in 126-REVIEW-DISPOSITION.md | closed |
 | T-126-10 | Denial of service (form unusable) | locked Edit form | low | mitigate | Disabled Select keeps its value, so a save sends the stored size and passes the same-size rule; asserted on the update mock's dto; UAT test 1 confirmed rename of a locked tournament saves | closed |
 | T-126-11 | Repudiation (doc misstates behavior) | docs/POSITION-MAPPING.md | low | mitigate | Both refusal texts copied from the shipped code and checked by exact grep (`DOC29_OK`); Fix bullet states the MATCH-16 lock | closed |
-| T-126-12 | Tampering (front matter made unparseable) | four archived SUMMARY files | low | mitigate | One-line key edit per file, diffed against `5d502f77`; read back through `summary-extract` (`DOC30_OK`) | closed |
+| T-126-12 | Tampering (front matter made unparseable) | four archived SUMMARY files | low | mitigate | One-line key edit per file, diffed against `8d15103d`; read back through `summary-extract` (`DOC30_OK`) | closed |
 | T-126-SC | Tampering | package installs | low | accept | See AR-126-04 | closed |
 
 *Status: open · closed · open — below high threshold (non-blocking)*

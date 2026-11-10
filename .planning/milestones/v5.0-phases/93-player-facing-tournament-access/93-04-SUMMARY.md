@@ -34,7 +34,7 @@ deviations:
       It is the same defect class 93-02 fixed one element lower down, inside
       CupBracketSection, and missed one element up in the page that renders it.
       No existing assertion covered it; only the browser pass surfaced it.
-    scope: "One JSX conditional + 2 vitest cases. Committed separately as 2dabb1b."
+    scope: "One JSX conditional + 2 vitest cases. Committed separately as ec04962."
 ---
 
 # Plan 93-04: Real-Browser Verification — Summary
@@ -172,7 +172,7 @@ too, which is exactly why 93-02 chose `canWrite` for the sibling fix).
 negative cannot pass vacuously. This matters here more than usual: CLAUDE.md records that Phase 87
 shipped a visibly broken render with a green positive assertion for an entire phase.
 
-Committed separately as `2dabb1b`.
+Committed separately as `ec04962`.
 
 ## Task 3 — Teardown and final gates
 

@@ -99,9 +99,9 @@ This session did not drive the browser itself — the orchestrator had already p
 ## Task Commits
 
 1. **Task 1: UAT harvest**
-   - `78be2a0` — `docs(94-05): harvest live-browser G-94-4 observation into UAT (partial)`
+   - `56eb87a` — `docs(94-05): harvest live-browser G-94-4 observation into UAT (partial)`
 2. **Task 2: File IN-01 and IN-03**
-   - `e59e702` — `docs(94-05): file IN-01 and IN-03 as pending todos`
+   - `545fa11` — `docs(94-05): file IN-01 and IN-03 as pending todos`
 
 ## Files Created/Modified
 
@@ -158,8 +158,8 @@ None.
 - `.planning/phases/94-matches-view-rework/94-UAT.md` — FOUND (modified, test 5 + gap update present).
 - `.planning/todos/pending/2026-09-13-matchesfilter-stale-docstring-in01.md` — FOUND.
 - `.planning/todos/pending/2026-09-13-matchesfilter-untrimmed-season-in03.md` — FOUND.
-- Commit `78be2a0` — FOUND in `git log --oneline --all`.
-- Commit `e59e702` — FOUND in `git log --oneline --all`.
+- Commit `56eb87a` — FOUND in `git log --oneline --all`.
+- Commit `545fa11` — FOUND in `git log --oneline --all`.
 - No `futbold_demo` database present (`count = 0`, re-checked at write time).
 
 ---

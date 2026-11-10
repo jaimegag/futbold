@@ -19,7 +19,7 @@ actuals:
   tokens: 2258
   tasks: 2
   commits: 2
-plan_head_before: 0e32453
+plan_head_before: 8d6d32d
 
 # Tech tracking
 tech-stack:
@@ -113,8 +113,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Delete the width override, clip the wrapper, add the below-sm card stack** - `6ea2cea` (feat)
-2. **Task 2: Structural negative assertions, then the frontend gate** - `313a1e8` (test)
+1. **Task 1: Delete the width override, clip the wrapper, add the below-sm card stack** - `68d59f5` (feat)
+2. **Task 2: Structural negative assertions, then the frontend gate** - `b180e23` (test)
 
 **Plan metadata:** not yet committed — this run stops after Task 2 per its spawn instructions; the orchestrator performs Task 3 (D-16) next and closes out the plan.
 
@@ -138,7 +138,7 @@ Each task was committed atomically:
 - **Fix:** Followed the more specific, more heavily corroborated instruction (the action bullet's explicit "verbatim" mandate, restated independently in the UI-SPEC's Design Notes §2 and its Typography sweep note) rather than the acceptance criterion's literal count. Verified the delta is *exactly* the expected reused chip span (`git diff` shows the sole new `font-medium` line is inside the new card's position-chip block, at the position identical to the table's own chip markup) — no other new element in the card (date span, opponent span, stat labels/values) carries `font-medium`; the date header is explicitly `font-normal` per D-13's typography note, and the stat values are `font-semibold`.
 - **Files modified:** `frontend/src/features/stats/PlayerMatchBreakdownDialog.tsx` (already covered in Task 1's commit).
 - **Verification:** `git diff --unified=0 ... | grep '^+' | grep -c 'font-medium'` returns exactly 1, and reading that line confirms it is the reused chip's position-code span, not a newly weighted new element.
-- **Committed in:** `6ea2cea` (Task 1 commit — no separate fix commit needed, since this was resolved during implementation, not after).
+- **Committed in:** `68d59f5` (Task 1 commit — no separate fix commit needed, since this was resolved during implementation, not after).
 
 ---
 
@@ -181,9 +181,9 @@ None — no external service configuration required.
 - FOUND: `frontend/src/features/stats/PlayerMatchBreakdownDialog.tsx`
 - FOUND: `frontend/src/features/stats/PlayerMatchBreakdownDialog.test.tsx`
 - FOUND: `.planning/phases/92-stats-page-defaults-mobile-readability/92-04-SUMMARY.md`
-- FOUND commit `6ea2cea` (Task 1)
-- FOUND commit `313a1e8` (Task 2)
-- FOUND commit `12052f2` (plan metadata: SUMMARY + STATE + ROADMAP)
+- FOUND commit `68d59f5` (Task 1)
+- FOUND commit `b180e23` (Task 2)
+- FOUND commit `a407f40` (plan metadata: SUMMARY + STATE + ROADMAP)
 - Working tree clean after all commits.
 
 ---
@@ -216,7 +216,7 @@ and re-verified before the proof artifacts were accepted.**
   This is the real running application, not a copy of its markup — D-16's two named rejections
   (a scratch Tailwind-CDN page, a jsdom assertion) are both avoided.
 
-### Defects found and fixed (commit `1f25206`)
+### Defects found and fixed (commit `77a43a8`)
 
 **1. D-15 was applied to only one of DialogContent's two grid children.** The `sm+` table wrapper
 got `min-w-0`; the content container holding the card stack did not. `DialogContent` is

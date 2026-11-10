@@ -120,9 +120,9 @@ status: complete
 
 Each task was committed atomically, except Task 2 (see Deviations):
 
-1. **Task 1: End-to-end player-scoped manager tournaments** — `78830081` (feat) — includes the backend route, IT coverage, frontend client/key/component wiring, AND the test-file corrections originally scoped to Task 2 (required to keep Task 1's own full-frontend-suite verify gate green).
-2. **Task 2: Invert the manager-mode assertion** — no separate commit; fully satisfied by `78830081` (see Deviations for why).
-3. **Task 3: Guard the route prefix against the permitAll-neighbour typo** — `a310de2c` (test).
+1. **Task 1: End-to-end player-scoped manager tournaments** — `00719b55` (feat) — includes the backend route, IT coverage, frontend client/key/component wiring, AND the test-file corrections originally scoped to Task 2 (required to keep Task 1's own full-frontend-suite verify gate green).
+2. **Task 2: Invert the manager-mode assertion** — no separate commit; fully satisfied by `00719b55` (see Deviations for why).
+3. **Task 3: Guard the route prefix against the permitAll-neighbour typo** — `38e8c7fa` (test).
 
 **Plan metadata:** (this commit, following)
 
@@ -151,7 +151,7 @@ Each task was committed atomically, except Task 2 (see Deviations):
 - **Fix:** Added `getManagerTournaments: vi.fn(() => Promise.resolve([]))` to the `playerViewApi` mock and its typed handle (preventing a `TypeError` on the new call in every manager-mode test), inverted the `AUTH-06` manager-mode test's assertions to check `getManagerTournaments` was called and `tournamentsApi.getAll` was NOT, updated the `BUG-04` negative control's assertion to the new source, and repointed the `G-94-4` test's tournament-data mock from `tournamentsApi.getAll` to `getManagerTournaments`.
 - **Files modified:** `frontend/src/features/player-detail/PlayerTradingCard.test.tsx`
 - **Verification:** `npm run test -- src/features/player-detail/PlayerTradingCard.test.tsx` → 17/17 passed; full suite `npm run test -- --no-file-parallelism` → 42 files / 443 tests passed; `npm run lint` and `npm run build` both clean.
-- **Committed in:** `78830081` (Task 1 commit)
+- **Committed in:** `00719b55` (Task 1 commit)
 
 **Structural note on Task 2 (TDD task):** Because Task 1 is a `type="tracer"` task whose own `<verify>` runs the full frontend gate, and because the plan sequences the tracer (full end-to-end implementation) *before* the TDD test-inversion task, a genuine RED phase for Task 2 was not structurally achievable — by the time Task 2 would begin, the implementation already existed (from Task 1), so writing the correctly-inverted assertion would pass immediately rather than fail. Rather than force an artificial RED (e.g., temporarily reverting the component, or skipping tests), the fix above was applied once, atomically, in Task 1's commit. Task 2's full acceptance-criteria checklist was independently re-verified against the resulting state (all pass — see Task Commits above) and required zero additional file changes, so no separate Task 2 commit was created; `git status --short` after Task 1's commit showed no further diff. This is documented here rather than silently absorbed.
 
@@ -186,8 +186,8 @@ None - no external service configuration required.
 - `frontend/src/api/playerView.ts` — FOUND, contains `getManagerTournaments`
 - `frontend/src/lib/queryKeys.ts` — FOUND, contains `viewTournamentsManager`
 - `frontend/src/features/player-detail/PlayerTradingCard.tsx` — FOUND, `tournamentsApi` import removed (0 occurrences)
-- Commit `78830081` — FOUND in `git log --oneline`
-- Commit `a310de2c` — FOUND in `git log --oneline`
+- Commit `00719b55` — FOUND in `git log --oneline`
+- Commit `38e8c7fa` — FOUND in `git log --oneline`
 
 ---
 *Phase: 98-player-card-mobile-polish*

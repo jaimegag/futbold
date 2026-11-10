@@ -10,7 +10,7 @@ findings:
   - id: IN-01
     severity: info
     disposition: fixed
-    title: "The comments say the read-time formation gate \"matters only for a hand-written SQL change\", but data written before MATCH-16 also relies on it — RESOLVED by `d9294d47`"
+    title: "The comments say the read-time formation gate \"matters only for a hand-written SQL change\", but data written before MATCH-16 also relies on it — RESOLVED by `00252bb1`"
   - id: IN-02
     severity: info
     disposition: fixed
@@ -22,7 +22,7 @@ findings:
   - id: IN-04
     severity: info
     disposition: fixed
-    title: "The `d9294d47` rewrap left a 148-character comment line in the IT"
+    title: "The `00252bb1` rewrap left a 148-character comment line in the IT"
 open: 0
 total: 5
 recorded: 2026-10-22T02:57:00.665Z
@@ -32,11 +32,11 @@ recorded: 2026-10-22T02:57:00.665Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | fixed | commits `2943968c`, `d9e31bf8`, `3f4a9a1b` |
-| IN-01 | info | fixed | commit `d9294d47` |
-| IN-02 | info | fixed | commit `6390b29f` |
-| IN-03 | info | fixed | commit `e3a258b0` |
-| IN-04 | info | fixed | commit `e0577a35` |
+| WR-01 | warning | fixed | commits `cc984e23`, `eb72321f`, `d8914da0` |
+| IN-01 | info | fixed | commit `00252bb1` |
+| IN-02 | info | fixed | commit `22a8b2f3` |
+| IN-03 | info | fixed | commit `16758a76` |
+| IN-04 | info | fixed | commit `f2d32deb` |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

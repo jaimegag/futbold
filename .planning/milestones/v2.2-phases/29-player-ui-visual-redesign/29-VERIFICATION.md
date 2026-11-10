@@ -96,8 +96,8 @@ Note: Two additional plan truths — "Position badges remain legible (t-value cl
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
-| PositionBars 6 unit tests pass | `cd frontend && npm test -- PositionBars --run` | 6 tests verified via commit 64ca8d2 GREEN gate; SUMMARY confirms 20/20 suite passes | PASS (per SUMMARY; see Human Verification for visual UAT) |
-| TypeScript build passes | `cd frontend && npm run build` | SUMMARY confirms exit 0 for both plan 01 (commit 15c348f) and plan 02 (commit 82a3337) | PASS |
+| PositionBars 6 unit tests pass | `cd frontend && npm test -- PositionBars --run` | 6 tests verified via commit 28fbe56 GREEN gate; SUMMARY confirms 20/20 suite passes | PASS (per SUMMARY; see Human Verification for visual UAT) |
+| TypeScript build passes | `cd frontend && npm run build` | SUMMARY confirms exit 0 for both plan 01 (commit a98abfd) and plan 02 (commit ff33257) | PASS |
 
 Step 7b: Full behavioral run not executed (would require running the dev server). Unit tests and build status taken from commit log and SUMMARY records.
 
@@ -146,7 +146,7 @@ No TODOs, no placeholders, no residual slate classes, no Tailwind gradient class
 
 ### Gaps Summary
 
-No gaps found. All 13 observable truths are VERIFIED with direct code evidence. All required artifacts exist, are substantive, and are wired into the live data path. Commits 97eab01, 64ca8d2, 15c348f, 68acfb4, and 82a3337 are all present in git history. Requirements UX-04 and CARD-08 are fully satisfied at the code level.
+No gaps found. All 13 observable truths are VERIFIED with direct code evidence. All required artifacts exist, are substantive, and are wired into the live data path. Commits 7a606d2, 28fbe56, a98abfd, e9848e1, and ff33257 are all present in git history. Requirements UX-04 and CARD-08 are fully satisfied at the code level.
 
 Status is `human_needed` because the phase goal explicitly involves visual richness and color rendering, which requires human eyes to confirm the intended aesthetic is achieved.
 

@@ -97,13 +97,13 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: End-to-end ranking helper through the rendered card** - `cac792b7` (feat)
-2. **Task 2 RED: failing tests for per-rank expansion** - `a46bf141` (test)
-3. **Task 2 GREEN: per-rank expansion implementation** - `d8b5d4ee` (feat)
+1. **Task 1: End-to-end ranking helper through the rendered card** - `bb514067` (feat)
+2. **Task 2 RED: failing tests for per-rank expansion** - `81d9affa` (test)
+3. **Task 2 GREEN: per-rank expansion implementation** - `eb95fd17` (feat)
 
 **Plan metadata:** commit pending (this SUMMARY + STATE/ROADMAP/REQUIREMENTS update)
 
-_Note: Task 2 is a TDD task — RED (`a46bf141`) then GREEN (`d8b5d4ee`). No REFACTOR commit: the GREEN implementation needed no cleanup (confirmed by the D-12 red-check round-trip leaving the file byte-identical to the GREEN commit)._
+_Note: Task 2 is a TDD task — RED (`81d9affa`) then GREEN (`eb95fd17`). No REFACTOR commit: the GREEN implementation needed no cleanup (confirmed by the D-12 red-check round-trip leaving the file byte-identical to the GREEN commit)._
 
 ## Files Created/Modified
 - `frontend/src/features/stats/TopPerformersTable.tsx` - Rewritten: `rankPlayers` helper, `PerformerRank` interface, ranked-row rendering, per-rank expand/collapse state and reset effect
@@ -119,8 +119,8 @@ None - plan executed exactly as written.
 ## TDD Gate Compliance
 
 Task 2 (`tdd="true"`) followed the full RED-GREEN cycle:
-- **RED** (`a46bf141`, `test(102-01): add failing tests for per-rank "+N more" expansion (STAT-19)`): 6 behavior tests written first; all 6 failed for the correct reason (no expansion control existed — `getByRole('button', ...)` found no accessible button), while all 19 pre-existing tests stayed green. Genuine RED, not INVALID_RED (no crashes, no unrelated failures, no unexpected-green).
-- **GREEN** (`d8b5d4ee`, `feat(102-01): implement per-rank "+N more" expansion (STAT-19)`): minimal implementation (state, toggle, reset effect, render cap) made all 6 target tests pass; 25/25 total.
+- **RED** (`81d9affa`, `test(102-01): add failing tests for per-rank "+N more" expansion (STAT-19)`): 6 behavior tests written first; all 6 failed for the correct reason (no expansion control existed — `getByRole('button', ...)` found no accessible button), while all 19 pre-existing tests stayed green. Genuine RED, not INVALID_RED (no crashes, no unrelated failures, no unexpected-green).
+- **GREEN** (`eb95fd17`, `feat(102-01): implement per-rank "+N more" expansion (STAT-19)`): minimal implementation (state, toggle, reset effect, render cap) made all 6 target tests pass; 25/25 total.
 - **REFACTOR:** not committed — no cleanup was needed after GREEN.
 - **Red-check of the reset test (D-12)**, per the plan's explicit instruction: temporarily replaced the reset effect's body with a no-op comment, re-ran the suite, and confirmed exactly one test failed — `resets an expanded rank to collapsed whenever the data prop changes` — with this assertion:
 
@@ -150,7 +150,7 @@ All plan-level `<verification>` items and Task 2's automated `<verify>` commands
 - `npm --prefix frontend run build` → exit 0, no `error TS`, 2378 modules transformed
 - `git status --porcelain -- backend/ frontend/src/features/stats/StatsPage.tsx` → empty (no backend or StatsPage changes)
 - `git rev-parse HEAD:frontend/src/features/stats/StatsPage.tsx` → `6a1e5e88b6f8fa0ff1bd15e48d5bb2a1ef2413e2` (unchanged, as required)
-- `git log --oneline e0ad57e69a2892b5d2a4c1aa533d12f4d603dba2..HEAD -- backend/` → empty (no backend commits in this phase)
+- `git log --oneline 449cbeefc111dc3335164b366210e113e738fa3a..HEAD -- backend/` → empty (no backend commits in this phase)
 - `grep -c "rankPlayers(data, '"` → 2; `SECTION_HEADING_CLASS`/`TOP_PERFORMERS_EMPTY_COPY` byte-pins → 1 each; `grid-cols-[2rem_2rem_1fr]` → present
 
 ## Pending Human-Check (not performed by this executor run)
@@ -183,9 +183,9 @@ No blockers for the next phase in this milestone (103).
 - `frontend/src/features/stats/TopPerformersTable.tsx` — FOUND
 - `frontend/src/features/stats/TopPerformersTable.test.tsx` — FOUND
 - `.planning/phases/102-stats-podium/102-01-SUMMARY.md` — FOUND
-- Commit `cac792b7` (Task 1 feat) — FOUND in `git log --oneline --all`
-- Commit `a46bf141` (Task 2 RED) — FOUND in `git log --oneline --all`
-- Commit `d8b5d4ee` (Task 2 GREEN) — FOUND in `git log --oneline --all`
+- Commit `bb514067` (Task 1 feat) — FOUND in `git log --oneline --all`
+- Commit `81d9affa` (Task 2 RED) — FOUND in `git log --oneline --all`
+- Commit `eb95fd17` (Task 2 GREEN) — FOUND in `git log --oneline --all`
 
 ---
 *Phase: 102-stats-podium*

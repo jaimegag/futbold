@@ -147,8 +147,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: RUN-06 parity block in grep/awk idiom, proven RED by two applied mutations** (plus a third for the duplicated-flag case) — `6212ec1` (feat)
-2. **Task 2: Set the README figure from a real run, point the docs at the check, and amend ROADMAP criteria 2/3/4 plus the three requirement descriptions** — `03f626b` (test)
+1. **Task 1: RUN-06 parity block in grep/awk idiom, proven RED by two applied mutations** (plus a third for the duplicated-flag case) — `783e5dd` (feat)
+2. **Task 2: Set the README figure from a real run, point the docs at the check, and amend ROADMAP criteria 2/3/4 plus the three requirement descriptions** — `d99010d` (test)
 3. **Task 3: Phase sweep and the final line-budget measurement** — no commit (this task modifies no file per its own `<files>` spec; the budget was not blown, so no HALT and nothing to revert)
 
 **Plan metadata:** this SUMMARY's own commit (docs, follows)
@@ -189,7 +189,7 @@ Each task was committed atomically:
 - **Fix:** Reworded the comment to "in this suite's grep/awk idiom by design (Phase 84 D-08's parse-never-text-match rule is not extended here)" — identical meaning, no `yq` substring.
 - **Files modified:** `scripts/__tests__/ci-wiring.test.sh` (comment text only, no logic change)
 - **Verification:** `grep -c "yq" scripts/__tests__/ci-wiring.test.sh` returns `0`.
-- **Committed in:** `6212ec1` (Task 1 commit) — the fix was applied before the first commit, so no separate fix-up commit exists.
+- **Committed in:** `783e5dd` (Task 1 commit) — the fix was applied before the first commit, so no separate fix-up commit exists.
 
 **2. [Rule 1 - Bug in my own draft] The header comment's first amendment attempt wrapped onto a second line, adding +1 line and exceeding the +3 budget**
 - **Found during:** Task 1, Step B's optional header-paragraph amendment, immediately after editing (caught by re-reading before running any verify)
@@ -197,7 +197,7 @@ Each task was committed atomically:
 - **Fix:** Reworded to fit on the original single line: "Treat the [D-13] block below (incl. its [RUN-06] min-instances parity check) as in-scope, not a misplaced addition."
 - **Files modified:** `scripts/__tests__/ci-wiring.test.sh` (comment text only, no logic change)
 - **Verification:** `wc -l` confirmed 358 lines (355 baseline + 3), and the final phase-wide total measured exactly 6,019 in Task 3.
-- **Committed in:** `6212ec1` (Task 1 commit) — the fix was applied before the first commit, so no separate fix-up commit exists.
+- **Committed in:** `783e5dd` (Task 1 commit) — the fix was applied before the first commit, so no separate fix-up commit exists.
 
 ---
 
@@ -413,7 +413,7 @@ None — no external service configuration required.
 All key files confirmed present and modified on disk (5 files: `scripts/__tests__/ci-wiring.test.sh`,
 `scripts/__tests__/README.md`, `docs/CLOUD-RUN-SETUP.md`, `.planning/ROADMAP.md`,
 `.planning/REQUIREMENTS.md`, matching the plan's `files_modified` exactly via
-`git diff --name-only 0b68a2f..HEAD`); both task commits (`6212ec1`, `03f626b`) confirmed present in
+`git diff --name-only 97e3a4b..HEAD`); both task commits (`783e5dd`, `d99010d`) confirmed present in
 `git log --oneline --all`.
 
 ---

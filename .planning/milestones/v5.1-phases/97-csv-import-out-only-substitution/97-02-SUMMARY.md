@@ -17,7 +17,7 @@ actuals:
   tokens: 934
   tasks: 2
   commits: 2
-  plan_head_before: 6dad7471b408fa92b598ba5fa910d64aa5d2009a
+  plan_head_before: d52d8e94f1a1216807a307d2874abb5f848d0917
 
 tech-stack:
   added: []
@@ -63,7 +63,7 @@ coverage:
     description: "No new component, colour, typographic size, spacing value or per-row affordance was introduced (UC-7, ROADMAP success criterion 4) — the change is one deleted validation branch and one existing placeholder prop reused verbatim"
     verification:
       - kind: other
-        ref: "git diff of both commits (a12333f3, 36a9dcba) — confirmed select.tsx has zero diff, PlayerSelect's prop-type declaration is unchanged, and no hint text/badge/new markup was added anywhere in MatchEventTable.tsx (code-verified)"
+        ref: "git diff of both commits (2fd14d1c, 91ff042e) — confirmed select.tsx has zero diff, PlayerSelect's prop-type declaration is unchanged, and no hint text/badge/new markup was added anywhere in MatchEventTable.tsx (code-verified)"
         status: pass
     human_judgment: false
 
@@ -96,8 +96,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: A player-off-only substitution row is valid, end to end through the grid** - `a12333f3` (fix)
-2. **Task 2: The empty On: selection reads as a choice, not a forgotten field** - `36a9dcba` (feat)
+1. **Task 1: A player-off-only substitution row is valid, end to end through the grid** - `2fd14d1c` (fix)
+2. **Task 2: The empty On: selection reads as a choice, not a forgotten field** - `91ff042e` (feat)
 
 **Plan metadata:** committed together with this SUMMARY, STATE.md, ROADMAP.md and REQUIREMENTS.md (this SUMMARY's own commit).
 
@@ -138,7 +138,7 @@ None - no external service configuration required.
 
 - FOUND: frontend/src/features/match/MatchEventTable.tsx
 - FOUND: frontend/src/features/match/MatchEventTable.test.tsx
-- FOUND commit a12333f3 (Task 1) in `git log --oneline --all`
-- FOUND commit 36a9dcba (Task 2) in `git log --oneline --all`
+- FOUND commit 2fd14d1c (Task 1) in `git log --oneline --all`
+- FOUND commit 91ff042e (Task 2) in `git log --oneline --all`
 - Re-ran acceptance criteria: `MatchEventTable.test.tsx` 16/16 pass; `hasPlayerOn` and "Player on is required" have zero occurrences in `MatchEventTable.tsx`; `placeholder="None"` appears exactly twice (Assist select + On: select); `select.tsx` has zero diff.
 - Re-ran plan-level verification: `cd frontend && npm run lint && npm run test && npm run build` — lint clean, 443/443 tests across 42 files (baseline 441 + 2 new, zero regressions), build succeeds at 2,377 modules.

@@ -158,7 +158,7 @@ Row format (`124-REVIEW-DISPOSITION.md` L37-44, `126-REVIEW-DISPOSITION.md` L33-
 ```
 | Finding | Severity | Disposition | Source |
 | IN-01 | info | open | - |
-| IN-04 | info | fixed | commit `e0577a35` |
+| IN-04 | info | fixed | commit `f2d32deb` |
 ```
 Set `open` -> `fixed` and Source to ``commit `<sha>` `` for 124 IN-01..IN-05 and 126 WR-01, IN-02, IN-03 (the YAML frontmatter at the top of each file also lists ids at L6-30 in 124; check whether it carries a disposition field to update too). Do not add or reorder columns.
 

@@ -61,8 +61,8 @@ completed: 2026-04-15
 
 Each task was committed atomically:
 
-1. **Task 1: Add Edit match button and MatchForm dialog to MatchDetailPage** - `748230a` (feat)
-2. **Task 2: Consolidate Score and Status into single Result section** - `1397192` (feat)
+1. **Task 1: Add Edit match button and MatchForm dialog to MatchDetailPage** - `241eb20` (feat)
+2. **Task 2: Consolidate Score and Status into single Result section** - `0dc17b8` (feat)
 
 ## Files Created/Modified
 

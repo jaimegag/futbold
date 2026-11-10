@@ -106,8 +106,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: UX-11 — bound the tournament badge at the call site, and prove WHICH element truncates** - `b6cb403` (feat)
-2. **Task 2: UX-12 — ScrollToTop keyed on navigation type, mounted in App.tsx** - `6c0917e` (feat)
+1. **Task 1: UX-11 — bound the tournament badge at the call site, and prove WHICH element truncates** - `325db7e` (feat)
+2. **Task 2: UX-12 — ScrollToTop keyed on navigation type, mounted in App.tsx** - `d670833` (feat)
 
 _Both tasks carried `tdd="true"`; tests were written and run alongside the implementation in the same commit per the plan's Step A/Step B sequencing rather than as separate RED/GREEN commits — the plan did not request a strict RED-GREEN-REFACTOR commit split for these two tasks (they are `type="tracer"`/`type="auto"`, not `type: tdd` plan-level)._
 
@@ -167,5 +167,5 @@ None - no external service configuration required.
 - FOUND: `frontend/src/components/ScrollToTop.tsx`
 - FOUND: `frontend/src/components/ScrollToTop.test.tsx`
 - FOUND: `.planning/phases/87-frontend-fixes/87-01-SUMMARY.md`
-- FOUND: commit `b6cb403` (Task 1)
-- FOUND: commit `6c0917e` (Task 2)
+- FOUND: commit `325db7e` (Task 1)
+- FOUND: commit `d670833` (Task 2)

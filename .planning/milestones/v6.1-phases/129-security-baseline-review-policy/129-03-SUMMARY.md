@@ -13,8 +13,8 @@ provides:
   - "Local images futbold-backend:baseline and futbold-frontend:baseline, kept for before/after rescans in Phases 130 and 131"
 affects: [130, 131, 132]
 
-plan_head_before: 165bbb3ed26658a1e982728f80569ed0568b0322
-plan_head_after: 1204b1360c9e9c861c5d3c3201f38d4c869e6655
+plan_head_before: e448cfad1dac145ab16df5f6d7981be5866dd263
+plan_head_after: e6988361c925c0cf324c1f41da489d832381d699
 
 actuals:
   tokens: 8700   # chars/4 over the authored record diff (129-SCAN-BASELINE.md, +34659 chars); the two trivy JSON files are generated tool output and excluded
@@ -134,14 +134,14 @@ The 125 backend-image jar findings equal the 125 backend-deps findings on (ID, p
 
 ## VALUE-GATE lines printed before each commit
 
-- Task 1 commit `1e4336ea`: `VALUE-GATE: clean (13 values checked)`
-- Task 2 commit `1204b136`: `VALUE-GATE: clean (13 values checked)`
+- Task 1 commit `fc7ab4e9`: `VALUE-GATE: clean (13 values checked)`
+- Task 2 commit `e6988361`: `VALUE-GATE: clean (13 values checked)`
 - SUMMARY commit: run immediately before it (line recorded in the completion message).
 
 ## Task Commits
 
-1. **Task 1 (tracer): backend image end to end** - `1e4336ea` (docs)
-2. **Task 2: frontend image and final worklist** - `1204b136` (docs)
+1. **Task 1 (tracer): backend image end to end** - `fc7ab4e9` (docs)
+2. **Task 2: frontend image and final worklist** - `e6988361` (docs)
 
 Tracer gate: the `<verify>` is automated-only and re-ran green before expansion (three `RECORD-CHECK ...: PASS` lines and the image checks), so Task 2 proceeded.
 
@@ -188,4 +188,4 @@ SEC-01 is complete. Phase 130 reads DEP-01 then DEP-02 (the `eclipse-temurin:21-
 ## Self-Check: PASSED
 
 - FOUND: 129-trivy-backend-image.json, 129-trivy-frontend-image.json, 129-SCAN-BASELINE.md (phase directory)
-- FOUND: commits `1e4336ea` and `1204b136` (ancestors of HEAD)
+- FOUND: commits `fc7ab4e9` and `e6988361` (ancestors of HEAD)

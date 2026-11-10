@@ -91,7 +91,7 @@ Not run — requires live backend server (Spring Boot) to be running. Endpoint t
 |----------|--------|
 | Backend compiles with Spring Security | VERIFIED — mvn compile exits 0 |
 | Frontend TypeScript compiles | VERIFIED — npx tsc --noEmit exits 0 |
-| Commits 2e33e58, df05bb9, a9cfb07, 1527015, f71cf19 exist | VERIFIED — all present in git log |
+| Commits 27ea0cf, 106b522, d17e25c, 7803e9d, 958aa8c exist | VERIFIED — all present in git log |
 | Human end-to-end flow (10 steps) | VERIFIED — user confirmed in Plan 02 Task 3 checkpoint |
 
 ### Requirements Coverage
@@ -109,7 +109,7 @@ All 4 requirements satisfied. No orphaned requirements found for Phase 18.
 
 No TODOs, FIXMEs, placeholders, or empty implementations found in any phase file. No stub patterns detected.
 
-One notable deviation from Plan 01 was auto-fixed before completion: the original plan stored a pre-computed bcrypt hash in application.yml, but Spring Security's DelegatingPasswordEncoder re-encoded it causing login failures. The fix (commit f71cf19) changed application.yml to store plaintext password and SecurityConfig to call `passwordEncoder.encode(managerPassword)` at startup. The current codebase reflects the corrected approach — `BCryptPasswordEncoder` encodes the plaintext value from the env var at bean initialization time.
+One notable deviation from Plan 01 was auto-fixed before completion: the original plan stored a pre-computed bcrypt hash in application.yml, but Spring Security's DelegatingPasswordEncoder re-encoded it causing login failures. The fix (commit 958aa8c) changed application.yml to store plaintext password and SecurityConfig to call `passwordEncoder.encode(managerPassword)` at startup. The current codebase reflects the corrected approach — `BCryptPasswordEncoder` encodes the plaintext value from the env var at bean initialization time.
 
 ### Human Verification Required
 

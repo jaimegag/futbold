@@ -97,8 +97,8 @@ completed: 2026-08-01
 
 Each task was committed atomically:
 
-1. **Task 1: Build MatchEventTimeline** — `d43c6c0` (feat)
-2. **Task 2: Cover ordering, grouping and event-detail rules with tests** — `500f40f` (test)
+1. **Task 1: Build MatchEventTimeline** — `44d2abb` (feat)
+2. **Task 2: Cover ordering, grouping and event-detail rules with tests** — `885427f` (test)
 
 **Plan metadata:** (this commit, following SUMMARY.md)
 
@@ -142,7 +142,7 @@ Each task was committed atomically:
   component with a comment explaining the substitution and its reason, so a future reader
   does not mistake it for an approximation.
 - **Files modified:** `frontend/src/features/match/MatchEventTimeline.tsx`
-- **Commit:** `d43c6c0`
+- **Commit:** `44d2abb`
 
 **2. [Rule 3 - Blocking issue] Added `eslint-disable-next-line react-refresh/only-export-components` to the two named helper exports**
 - **Found during:** Task 1, `npm run lint`
@@ -154,7 +154,7 @@ Each task was committed atomically:
   established for this exact situation in `MatchTable.tsx` (which exports
   `resultClass`/`resultBadgeClass` alongside its component for the same reason).
 - **Files modified:** `frontend/src/features/match/MatchEventTimeline.tsx`
-- **Commit:** `d43c6c0`
+- **Commit:** `44d2abb`
 
 **3. [Rule 1 - Bug] Fixed test fixtures that omitted `playerId`, causing goals to render as "Opponent goal"**
 - **Found during:** Task 2, first test run (7 of 20 tests failing)
@@ -168,7 +168,7 @@ Each task was committed atomically:
   `sr-only` type label and the visible primary line) — switched to `getAllByText` so the
   test asserts presence without erroring on the expected duplicate.
 - **Files modified:** `frontend/src/features/match/MatchEventTimeline.test.tsx`
-- **Commit:** `500f40f`
+- **Commit:** `885427f`
 
 ---
 
@@ -200,7 +200,7 @@ None — no external service configuration required.
 
 - FOUND: `frontend/src/features/match/MatchEventTimeline.tsx`
 - FOUND: `frontend/src/features/match/MatchEventTimeline.test.tsx`
-- FOUND commit `d43c6c0` (Task 1)
-- FOUND commit `500f40f` (Task 2)
+- FOUND commit `44d2abb` (Task 1)
+- FOUND commit `885427f` (Task 2)
 - `git status --porcelain frontend/src/features/match/MatchEventTable.tsx frontend/src/features/match/MatchDetailPage.tsx` confirmed empty
 - `git diff --stat frontend/package.json frontend/package-lock.json` confirmed empty

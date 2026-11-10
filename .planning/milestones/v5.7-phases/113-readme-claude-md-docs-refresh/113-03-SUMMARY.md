@@ -73,7 +73,7 @@ Results: 6 passed, 0 failed|Results: 11 passed, 0 failed|Results: 55 passed, 0 f
 
 The empty mktemp parent was removed with `rmdir` on its literal path. A first attempt that used `rmdir "$P"` was blocked by the safety check before anything ran, and was re-issued with a literal path.
 
-Phase-scope diff, `git diff --name-only cff3aaec… HEAD -- . ':(exclude).planning'`:
+Phase-scope diff, `git diff --name-only eb37aeb1… HEAD -- . ':(exclude).planning'`:
 
 ```
 CLAUDE.md

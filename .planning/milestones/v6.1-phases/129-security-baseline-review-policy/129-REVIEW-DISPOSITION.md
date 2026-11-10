@@ -38,10 +38,10 @@ recorded: 2026-10-25T17:00:00.000Z
 
 # Phase 129: Code Review Disposition
 
-Round 2: the re-review of plan 129-05's rule 2 rewrite (`129-REVIEW.md` at commit `7ac42608`).
+Round 2: the re-review of plan 129-05's rule 2 rewrite (`129-REVIEW.md` at commit `ec6164df`).
 It reuses the ids CR-01 to IN-02 for different findings, so the round 1 rows could not be kept
-by id. Round 1 (the review at commit `acff1d77`, 8 findings) is fully recorded `fixed` in the
-"Round 1" part of `129-REVIEW-FIX.md`, and its disposition record survives at commit `aadc09d5`.
+by id. Round 1 (the review at commit `4922a967`, 8 findings) is fully recorded `fixed` in the
+"Round 1" part of `129-REVIEW-FIX.md`, and its disposition record survives at commit `95e9cb8b`.
 
 Operator decision (2026-10-25): fix all 7 round 2 findings in one pass, with no further
 re-review round. Any finding after this pass is a NAMED RESIDUAL (rule 2(a): one gap-closure round).

@@ -58,8 +58,8 @@ None.
 
 ## Self-Check: PASSED
 
-- `/Users/jaime/workspace/futbold/.claude/worktrees/agent-a30670b6/frontend/src/features/match/useMatchMutations.ts` — modified, committed in 2a99c87
-- `/Users/jaime/workspace/futbold/.claude/worktrees/agent-a30670b6/frontend/src/features/match/MatchForm.tsx` — modified, committed in 2a99c87
-- Commit 2a99c87 exists in git log
+- `/Users/jaime/workspace/futbold/.claude/worktrees/agent-a30670b6/frontend/src/features/match/useMatchMutations.ts` — modified, committed in 1098a56
+- `/Users/jaime/workspace/futbold/.claude/worktrees/agent-a30670b6/frontend/src/features/match/MatchForm.tsx` — modified, committed in 1098a56
+- Commit 1098a56 exists in git log
 - `['bracket', tournamentId]` invalidation present in both mutations
 - TypeScript: no errors

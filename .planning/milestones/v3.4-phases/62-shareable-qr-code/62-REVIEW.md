@@ -26,7 +26,7 @@ status: issues_found
 Reviewed the SHARE-02 addition to `GetLinkDialog.tsx` (client-side QR of the existing
 `/players/:id?token=` share URL, plus a "Download QR" button that rasterizes the SVG
 to a PNG via an off-screen canvas) and its new test file. Scope was narrowed to the
-actual diff introduced in commit `a6d4b04` (the `2e7c58d` diff base only touched
+actual diff introduced in commit `a17b5e3` (the `28c6efc` diff base only touched
 `package.json`/`package-lock.json` for the `qrcode.react` dependency install).
 
 The core success criteria hold up under inspection: the QR only renders in the

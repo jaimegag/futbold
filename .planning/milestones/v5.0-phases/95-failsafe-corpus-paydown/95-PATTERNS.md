@@ -292,7 +292,7 @@ assertion calls as today** (D-10) — table-driven appliers must still call `ass
 aggregate corpus check (already true: the two corpus loops each emit exactly 2 assertions
 regardless of corpus size, per D-08's "6 assertions regardless of corpus size" rule) — not once per
 row. If the total ever changes, `scripts/__tests__/README.md:381`'s `**31 assertions.**` moves in
-the same commit (established idiom, commit `9e6ba56`).
+the same commit (established idiom, commit `672d4d7`).
 
 ### EXIT trap idiom — lines 1588 and 1788
 ```bash

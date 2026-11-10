@@ -146,7 +146,7 @@ status: complete
 
 1. **Task 1: Confirm the capture target (checkpoint:decision)** — no commit (decision-only task; answered "A" by the human before this continuation agent was spawned)
 2. **Task 2: Stand up the demo-seeded app and capture phone-width evidence** — no commit (no repository files were created or modified; the demo environment setup is local dev-server state, not a repo change. Screenshots deferred — see Deviations/Issues below)
-3. **Task 3: Restate ROADMAP criterion 4 and REQUIREMENTS.md STAT-13** - `ea0e25a` (docs)
+3. **Task 3: Restate ROADMAP criterion 4 and REQUIREMENTS.md STAT-13** - `15dac20` (docs)
 
 **Plan metadata:** (this commit, below)
 
@@ -189,6 +189,6 @@ None — no external service configuration required. However, see "Next Phase Re
 
 - FOUND: .planning/ROADMAP.md
 - FOUND: .planning/REQUIREMENTS.md
-- FOUND commit ea0e25a (git log --oneline --all)
+- FOUND commit 15dac20 (git log --oneline --all)
 - Re-ran plan-level `<verification>`: `doc-links.test.sh` 6/6 passed; `grep -c 'stat13' REQUIREMENTS.md` = 2; both parsed table headers = 1 each; `psql ...futbold_demo` player count = 13; frontend 200; backend 401; `ps eww` futbold_demo count = 1 — all live, all passing at self-check time.
 - Screenshot files: none written (0 of the 8 named PNGs exist) — deferred per the plan's own contingency, documented above and in the coverage block's D3 entry.

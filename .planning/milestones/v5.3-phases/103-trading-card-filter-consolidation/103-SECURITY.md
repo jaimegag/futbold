@@ -33,7 +33,7 @@ STRIDE enumeration.
 | Threat ID | Category | Component | Severity | Disposition | Mitigation | Status |
 |-----------|----------|-----------|----------|-------------|------------|--------|
 | T-103-01 | Tampering | `PlayerTradingCard` on `/players/:id`, cached player switch | low | mitigate | D-05 keyed one-shots plus the D-07 render-phase reset. Evidence: `PlayerTradingCard cached player switch (WR-02, CARD-24)` describe block in `frontend/src/features/player-detail/PlayerTradingCard.test.tsx:779`, green 2026-09-23 at HEAD (includes the post-review IN-01 change) | closed |
-| T-103-02 | Information Disclosure | card's filter-option queries (token vs manager routing) | low | mitigate | The hook fetches nothing (`statsFilterOptions.ts:60`, "Calls no useQuery"). `AUTH-06: filter-option query routing` tests (`PlayerTradingCard.test.tsx:128`) pass unmodified: commit `a1d1c8e9` deletes 0 lines from that test file | closed |
+| T-103-02 | Information Disclosure | card's filter-option queries (token vs manager routing) | low | mitigate | The hook fetches nothing (`statsFilterOptions.ts:60`, "Calls no useQuery"). `AUTH-06: filter-option query routing` tests (`PlayerTradingCard.test.tsx:128`) pass unmodified: commit `028db26d` deletes 0 lines from that test file | closed |
 | T-103-03 | Tampering | `/stats` tab state after D-04 | low | mitigate | The fallback fires only from By Tournament and consumes the one-shot either way (D-03). Evidence: the By Season case in `frontend/src/lib/statsFilterOptions.test.ts:94`, plus `StatsPage.test.tsx`, both green 2026-09-23 | closed |
 | T-103-SC | Tampering | npm / pip / cargo installs | n/a | accept | No install task and zero new dependencies | closed |
 

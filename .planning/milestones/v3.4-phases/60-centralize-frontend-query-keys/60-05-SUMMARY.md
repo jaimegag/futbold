@@ -47,7 +47,7 @@ Each file gained `import { queryKeys } from '@/lib/queryKeys'`. Only `queryKey` 
 
 | Task | Name | Commit |
 | ---- | ---- | ------ |
-| 1 | Migrate import + cards consumers | d714017 |
+| 1 | Migrate import + cards consumers | 563babf |
 | 2 | Run the frontend gate | (verification-only, no file changes) |
 
 ## Verification
@@ -70,4 +70,4 @@ None.
 - FOUND: frontend/src/features/import/ImportDialog.tsx (modified, factory keys)
 - FOUND: frontend/src/features/import/ImportPage.tsx (modified, queryKeys.imports.log())
 - FOUND: frontend/src/features/cards/CardsPage.tsx (modified, factory keys)
-- FOUND commit: d714017
+- FOUND commit: 563babf

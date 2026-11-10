@@ -75,8 +75,8 @@ completed: 2026-03-09
 
 Each task was committed atomically:
 
-1. **Task 1: App.tsx route + application.yml config + PlayerViewHeader** - `f7a2074` (feat)
-2. **Task 2: StatsTab + MatchHistoryTab + PlayerViewPage** - `76360dc` (feat)
+1. **Task 1: App.tsx route + application.yml config + PlayerViewHeader** - `add26ed` (feat)
+2. **Task 2: StatsTab + MatchHistoryTab + PlayerViewPage** - `634e43b` (feat)
 
 ## Files Created/Modified
 - `frontend/src/App.tsx` - Refactored to ManagerLayout layout route; /p/:token placed outside manager shell
@@ -112,7 +112,7 @@ Frontend `.env.local` created with placeholder values. To customize team identit
 
 ## Self-Check: PASSED
 - All 5 files created and present on disk
-- Both task commits (f7a2074, 76360dc) verified in git log
+- Both task commits (add26ed, 634e43b) verified in git log
 
 ---
 *Phase: 05-player-views*

@@ -24,8 +24,8 @@ actuals:
   tokens: 23500
   tasks: 2
   commits: 2
-plan_head_before: 9a7788a9feed157d00b8dc7004a20d31d662d25a
-plan_head_after: 767af1af64c3e0c69a7cdaf7c1beb791d2d163f9
+plan_head_before: 7a8b37906d06d30ccdad488ae6ea1034b7a28240
+plan_head_after: 52108e259572d0dbb9ea38f9b99fe77832a3b939
 ---
 
 # Phase 118 Plan 02: gates.confirm_transition probe and changelog sweep Summary
@@ -94,7 +94,7 @@ Between those two lines nothing checks that the write happened. New on 1.16.0 an
 
 ### Step 2: throwaway-worktree CLI run
 
-`W="$(mktemp -d)/probe"; git worktree add --detach "$W" HEAD` (HEAD 9a7788a9). Live tree untouched; every command below used `--project-dir "$W"`.
+`W="$(mktemp -d)/probe"; git worktree add --detach "$W" HEAD` (HEAD 7a8b3790). Live tree untouched; every command below used `--project-dir "$W"`.
 
 `node ~/.claude/gsd-core/bin/gsd-tools.cjs query config-set gates.confirm_transition false --project-dir "$W"` (exit 0):
 
@@ -210,7 +210,7 @@ Frontmatter and body deltas in STATE.md: `current_phase: 118` to `119`, `status:
 Worktree removal: `git worktree remove --force "$W"`, `git worktree prune`, then `git worktree list`:
 
 ```
-/Users/jaime/workspace/futbold 9a7788a9 [main]
+/Users/jaime/workspace/futbold 7a8b3790 [main]
 ```
 
 ### Step 3: close_phase_todos grep
@@ -315,7 +315,7 @@ CL-49 — The codebase-drift gate now flags a map made stale by edits or deletio
 
 ## Grep list
 
-Taken at commit bcf210bd (after Task 1, before the Task 2 CLAUDE.md edits), so CLAUDE.md line numbers below are pre-Task-2. Memory dir `~/.claude/projects/-Users-jaime-workspace-futbold/memory/` is shown as `memory/`; text truncated to 170 characters.
+Taken at commit 72bd3b0e (after Task 1, before the Task 2 CLAUDE.md edits), so CLAUDE.md line numbers below are pre-Task-2. Memory dir `~/.claude/projects/-Users-jaime-workspace-futbold/memory/` is shown as `memory/`; text truncated to 170 characters.
 
 Command (one `grep -n -E`):
 
@@ -397,7 +397,7 @@ CLAUDE.md:539:1.13.0-era observation — where it previously returned
 CLAUDE.md:542:`extract-learnings`, …) report a completed phase as *never executed* and suggest re-running
 CLAUDE.md:543:execution against it. **The `find`-based workaround is no longer needed.** **1.15.0 (#4777) fixed a
 CLAUDE.md:551:**Still broken on 1.16.0 — `milestone_name` read path (defect 2), eighth version running.**
-CLAUDE.md:552:Re-probed 2026-10-07 in a throwaway worktree at tag `v5.8` (`fc6338a5`, no `REQUIREMENTS.md`, so
+CLAUDE.md:552:Re-probed 2026-10-07 in a throwaway worktree at tag `v5.8` (`bf4feb81`, no `REQUIREMENTS.md`, so
 CLAUDE.md:556:(`gsd-core/bin/lib/roadmap-parser.cjs`) still reads only `milestone:` from STATE.md and scrapes
 CLAUDE.md:560:Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0 and now 1.16.0 — the **eighth**
 CLAUDE.md:564:**RETIRED — the `⚠ stale hooks` statusline banner patch. 1.13.0 fixed it upstream (#4092).**
@@ -458,7 +458,7 @@ memory/gsd-verification-stale-from-requirements-md.md:57:**Upstream fix in gsd-c
 memory/gsd-record-session-zeroes-phase-progress.md:11:`gsd_run query state.record-session` reports `updated: [... "progress.completed_phases",
 memory/gsd-record-session-zeroes-phase-progress.md:15:It corrupts in both directions.** Two observations on gsd-core 1.13.0:
 memory/gsd-record-session-zeroes-phase-progress.md:26:`/gsd-plan-phase 97`).** `gsd_run query state.planned-phase --phase 97 --plans 2` reported
-memory/gsd-record-session-zeroes-phase-progress.md:39:progress table (a planned phase's row stays `0/TBD | Not started` — verified against `1518e484`).
+memory/gsd-record-session-zeroes-phase-progress.md:39:progress table (a planned phase's row stays `0/TBD | Not started` — verified against `d21d9796`).
 memory/gsd-record-session-zeroes-phase-progress.md:42:phase close (2026-09-17, end of `/gsd-verify-work 97`).** `gsd_run query phase.complete 97` wrote
 memory/gsd-record-session-zeroes-phase-progress.md:53:`roadmap_updated: true` / `state_updated: true` were both real (the 1.12.0 honesty fix holds), and
 memory/gsd-record-session-zeroes-phase-progress.md:100:1. **At phase start** — `gsd_run query state.begin-phase --phase 98 --name ... --plans 3` reported
@@ -472,7 +472,7 @@ Count: 138 hits, 81 in CLAUDE.md and 57 in memory (47 memory files scanned, 17 w
 
 ## Intersection ledger
 
-Header: `| ID | Changelog entry | Grep hits touched (file:line) | Probe + command | Installed-tree anchor (verbatim) | Verdict | Action |`. CLAUDE.md line numbers in this ledger refer to CLAUDE.md at commit bcf210bd (after Task 1, before the Task 2 edits), the file the grep list was taken from.
+Header: `| ID | Changelog entry | Grep hits touched (file:line) | Probe + command | Installed-tree anchor (verbatim) | Verdict | Action |`. CLAUDE.md line numbers in this ledger refer to CLAUDE.md at commit 72bd3b0e (after Task 1, before the Task 2 edits), the file the grep list was taken from.
 
 | ID | Changelog entry | Grep hits touched (file:line) | Probe + command | Installed-tree anchor (verbatim) | Verdict | Action |
 |---|---|---|---|---|---|---|
@@ -594,13 +594,13 @@ First real-world confirmation of the adopted flag: Phase 118's own `/gsd-verify-
 `git show --stat --first-parent --pretty=oneline` for each:
 
 ```
-bcf210bd docs(118-02): probe gates.confirm_transition on gsd-core 1.16.0
+72bd3b0e docs(118-02): probe gates.confirm_transition on gsd-core 1.16.0
  .planning/config.json | 3 +  ;  118-02-SUMMARY.md (new, partial) ;  CLAUDE.md | 129 ++++-------
-767af1af docs(118-02): re-verify changelog-touched CLAUDE.md claims on gsd-core 1.16.0
+52108e25 docs(118-02): re-verify changelog-touched CLAUDE.md claims on gsd-core 1.16.0
  CLAUDE.md | 95 +++++++++++++++++++++++++++++++++++++--------------------------
 ```
 
-No deletions in either commit (`git show --first-parent --diff-filter=D` printed nothing). Doc-links ran in a clean `git stash create` worktree before each commit. Task 1's first run scored 5 passed / 1 failed because the then-untracked SUMMARY was cited by the new CLAUDE.md text and was absent from the clean checkout; staging the SUMMARY into the Task 1 commit fixed it (that is why the partial SUMMARY is in `bcf210bd`). Both final runs: `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`. All scratch worktrees (probe, two doc-links checks per task) and the fetched changelog directory were removed; `git worktree list` shows only the main worktree. Live ROADMAP Phase 118 and DOC-25 rows are still unchecked.
+No deletions in either commit (`git show --first-parent --diff-filter=D` printed nothing). Doc-links ran in a clean `git stash create` worktree before each commit. Task 1's first run scored 5 passed / 1 failed because the then-untracked SUMMARY was cited by the new CLAUDE.md text and was absent from the clean checkout; staging the SUMMARY into the Task 1 commit fixed it (that is why the partial SUMMARY is in `72bd3b0e`). Both final runs: `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`. All scratch worktrees (probe, two doc-links checks per task) and the fetched changelog directory were removed; `git worktree list` shows only the main worktree. Live ROADMAP Phase 118 and DOC-25 rows are still unchecked.
 
 ## Deviations from Plan
 
@@ -628,7 +628,7 @@ None. No new endpoint, auth path or schema change. The one live behaviour change
 ## Self-Check: PASSED
 
 - FOUND: `/Users/jaime/workspace/futbold/CLAUDE.md`, `/Users/jaime/workspace/futbold/.planning/config.json`, this SUMMARY.
-- FOUND commits: bcf210bd, 767af1af (`git merge-base --is-ancestor` against HEAD).
+- FOUND commits: 72bd3b0e, 52108e25 (`git merge-base --is-ancestor` against HEAD).
 - `config-get gates.confirm_transition` prints `false`; `config-get mode` prints `"interactive"`.
 - Live ROADMAP Phase 118 row and the DOC-25 row still unchecked; only the main worktree is registered.
 - Frontend and backend suites do not apply: nothing under `frontend/` or `backend/` changed.

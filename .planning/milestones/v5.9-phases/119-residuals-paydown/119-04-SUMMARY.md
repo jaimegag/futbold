@@ -9,15 +9,15 @@ requires:
     provides: 119-01 per-player in-flight guard and the ROST-18 test block; 119-02 README CI claims
 provides:
   - Per-player regenerate gate in GetLinkDialog that survives a close and reopen, with a settle clear (WR-01, ROST-18)
-  - R4 regression test, red-checked against the 3615cdb0 component and given teeth by mutation M2
+  - R4 regression test, red-checked against the 228897e8 component and given teeth by mutation M2
   - C16 fake-setTimeout leak fixed at its cause in SHARE-03's afterEach, ROST-18 block moved after C16 (WR-03)
   - IN-01 comment naming the shared mutation key
   - README frontend paragraph split into sentences of at most 29 words, Railway clause qualified (IN-05, DOC-26)
   - 119-REVIEW-DISPOSITION.md showing WR-01, WR-03, IN-01, IN-05 as fixed (open: 4)
 affects: [roster, get-link-dialog, readme]
 
-plan_head_before: 58e7d33dbad69dbb4cfcf70f42f66282118d3f5f
-plan_head_after: 93b09a3eb27367b261c701ca4906a163c9951173
+plan_head_before: 1734c4ef586c9deb2b622ad018e44806137948e6
+plan_head_after: 104f73a69f1b28ce47d1a7b0f20c12866bc38ff2
 
 actuals:
   tokens: 4763
@@ -97,7 +97,7 @@ status: complete
 - **Tasks:** 3
 - **Files modified:** 4 (plus this SUMMARY)
 
-Gap-round base: `3615cdb0d9da270577f89b79a434b57a0df8e78b` (plan-written HEAD, the "unfixed component"). Execution began at `58e7d33d`, which differs from it only by planning-doc commits.
+Gap-round base: `228897e8292f176bf11fd29c6e679e15b95e2e9c` (plan-written HEAD, the "unfixed component"). Execution began at `1734c4ef`, which differs from it only by planning-doc commits.
 
 ## Accomplishments
 
@@ -109,10 +109,10 @@ Gap-round base: `3615cdb0d9da270577f89b79a434b57a0df8e78b` (plan-written HEAD, t
 
 ## Task Commits
 
-1. **Task 1: tracer, WR-01 end to end (R4, gate, settle clear, IN-01)** - `c0ef8123` (fix)
-2. **Task 2: WR-03, restore order and ROST-18 moved after C16** - `83951b6c` (test)
-3. **Task 3: IN-05 README split** - `c5d5e4f0` (docs)
-4. **Task 3: disposition rows** - `93b09a3e` (docs)
+1. **Task 1: tracer, WR-01 end to end (R4, gate, settle clear, IN-01)** - `2411dea7` (fix)
+2. **Task 2: WR-03, restore order and ROST-18 moved after C16** - `29887ddb` (test)
+3. **Task 3: IN-05 README split** - `973f18f6` (docs)
+4. **Task 3: disposition rows** - `104f73a6` (docs)
 
 **Plan metadata:** committed separately after this SUMMARY (docs: complete plan).
 
@@ -133,7 +133,7 @@ All runs from `cd frontend && npm run test -- src/features/roster/GetLinkDialog.
       Tests  29 passed (29)
 ```
 
-**D-12 red-check** (component overwritten with `git show 3615cdb0d9da270577f89b79a434b57a0df8e78b:frontend/src/features/roster/GetLinkDialog.tsx`, `-t ROST-18`):
+**D-12 red-check** (component overwritten with `git show 228897e8292f176bf11fd29c6e679e15b95e2e9c:frontend/src/features/roster/GetLinkDialog.tsx`, `-t ROST-18`):
 
 ```
  FAIL  ... ROST-18: Get Link reopen mid-request > R4: a same-player reopen while its Regenerate POST is in flight ...
@@ -183,7 +183,7 @@ Restored with `git checkout --`; `git status --porcelain -- frontend` was empty 
 ✓ built in 2.10s                   (npm run build, no "error TS")
 ```
 
-**Scope diff** (`git diff --name-only 3615cdb0 -- frontend backend .github`): only `frontend/src/features/roster/GetLinkDialog.test.tsx` and `frontend/src/features/roster/GetLinkDialog.tsx`. Every line removed from the test file comes from the old ROST-18 header and block (moved) or the dropped position paragraph.
+**Scope diff** (`git diff --name-only 228897e8 -- frontend backend .github`): only `frontend/src/features/roster/GetLinkDialog.test.tsx` and `frontend/src/features/roster/GetLinkDialog.tsx`. Every line removed from the test file comes from the old ROST-18 header and block (moved) or the dropped position paragraph.
 
 ## README facts re-checked
 
@@ -213,7 +213,7 @@ $ grep -n -A4 'name: Type-check' .github/workflows/ci-cloudrun.yml
 
 Cloud Run's deploy job also runs `docker build` (ci-cloudrun.yml lines 194 and 203), and ci-railway.yml's Type-check step is the same `npx tsc -b`.
 
-README paragraph as committed (`c5d5e4f0`, one hunk from phase base `832ce3a7`, longest sentence 29 words):
+README paragraph as committed (`973f18f6`, one hunk from phase base `b047c3af`, longest sentence 29 words):
 
 > `build` runs `tsc -b` (the same type-check as CI's Type-check step) and then the Vite production build, and `test` is a one-shot Vitest run. CI's `test-frontend` job runs only the type-check (`npx tsc -b`), lint and the unit tests. The Vite production bundle is first built at deploy time, when `frontend/Dockerfile` builds the frontend Docker image, so running `build` locally catches a bundle error before a deploy does. On Cloud Run, the deploy job builds that image with `docker build`. On Railway, Railway's own builder builds it after the Railway job's `railway up`. That depends on the Railway `frontend` service's Root Directory and Builder settings, which live in the Railway dashboard, not in this repository. `docs/RAILWAY-SETUP.md` records them.
 
@@ -251,7 +251,7 @@ Results: 6 passed, 0 failed
 - **Fix:** Reworded the comment to "then switch to the real timers". Code order was already correct.
 - **Files modified:** `frontend/src/features/roster/GetLinkDialog.test.tsx`
 - **Verification:** verify command 2 prints OK; the full frontend gate was re-run after the edit and is green.
-- **Committed in:** `83951b6c` (part of the Task 2 commit)
+- **Committed in:** `29887ddb` (part of the Task 2 commit)
 
 ---
 
@@ -281,7 +281,7 @@ Plan 119-05 (OPS-20 re-run) is independent of this plan. WR-02, IN-02, IN-03 and
 ## Self-Check: PASSED
 
 - Files: `GetLinkDialog.tsx`, `GetLinkDialog.test.tsx`, `README.md`, `119-REVIEW-DISPOSITION.md` all present.
-- Commits `c0ef8123`, `83951b6c`, `c5d5e4f0`, `93b09a3e` are ancestors of HEAD.
+- Commits `2411dea7`, `29887ddb`, `973f18f6`, `104f73a6` are ancestors of HEAD.
 
 ---
 *Phase: 119-residuals-paydown*

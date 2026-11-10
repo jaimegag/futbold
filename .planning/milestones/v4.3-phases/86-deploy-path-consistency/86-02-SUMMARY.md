@@ -111,9 +111,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: End-to-end tracer — the gate runs before the frontend build and the stubbed golden capture still passes** — `99f924e` (feat)
-2. **Task 2: Prove the fail-closed path, then set the README figure from a real run** — `663f3c3` (test)
-3. **Task 3: Document the gate, its new local prerequisites and the bootstrap procedure; retire the 2026-08-07 todo** — `f00e8e8` (docs)
+1. **Task 1: End-to-end tracer — the gate runs before the frontend build and the stubbed golden capture still passes** — `1d4f70c` (feat)
+2. **Task 2: Prove the fail-closed path, then set the README figure from a real run** — `524ef92` (test)
+3. **Task 3: Document the gate, its new local prerequisites and the bootstrap procedure; retire the 2026-08-07 todo** — `6b72faa` (docs)
 
 ## Files Created/Modified
 
@@ -141,7 +141,7 @@ Each task was committed atomically:
 - **Fix:** Added `export PROJECT_ID REGION BACKEND_SERVICE VITE_API_URL` immediately after section 2's defaults, with a comment explaining why (the gate is a child process; these four are the ones the gate consumes).
 - **Files modified:** `scripts/deploy-cloudrun.sh`
 - **Verification:** Re-ran the reproduction; the gate correctly reached its own resolution logic and produced the intended "No origin could be resolved... aborting" message and `exit 1` at gate line 120 — the RED output now matches the plan's expected reason.
-- **Committed in:** `99f924e` (Task 1 commit)
+- **Committed in:** `1d4f70c` (Task 1 commit)
 
 **2. [Rule 1 - Bug in my own new comment text] Section-5b comment's literal "docker build" substring broke the plan's own line-ordering verify command**
 - **Found during:** Task 1, running the plan's `<verify>` gate-vs-frontend-build ordering check
@@ -149,7 +149,7 @@ Each task was committed atomically:
 - **Fix:** Reworded the comment to say "frontend image build" instead of "frontend `docker build`" — same meaning, no literal substring collision. Re-ran the check: gate=121, frontend_build=126, correctly ordered.
 - **Files modified:** `scripts/deploy-cloudrun.sh` (comment text only, no logic change)
 - **Verification:** `grep -n "docker build" scripts/deploy-cloudrun.sh` now returns exactly the two real build commands (94, 126); the plan's own verify command passes.
-- **Committed in:** `99f924e` (Task 1 commit)
+- **Committed in:** `1d4f70c` (Task 1 commit)
 
 **3. [Rule 1 - Bug in a plan `<verify>` command, environment-specific] Task 3's stale-citation sweep pattern assumed GNU-grep's "./" path prefix**
 - **Found during:** Task 3's final `<verify>` — the literal command `grep -rn ... . | grep -v "/.planning/milestones/" | grep -v "/.planning/phases/"`
@@ -250,4 +250,4 @@ None — no external service configuration required.
 
 ## Self-Check: PASSED
 
-All key files confirmed present on disk (7 modified source/doc files + the moved todo + this SUMMARY); all 3 task commits (`99f924e`, `663f3c3`, `f00e8e8`) confirmed present in `git log --oneline --all`.
+All key files confirmed present on disk (7 modified source/doc files + the moved todo + this SUMMARY); all 3 task commits (`1d4f70c`, `524ef92`, `6b72faa`) confirmed present in `git log --oneline --all`.

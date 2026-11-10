@@ -60,8 +60,8 @@ completed: 2026-03-09
 
 Each task was committed atomically:
 
-1. **Task 1: Create PlayerViewInterceptorTest stub** - `8b29fe5` (test)
-2. **Task 2: Create PlayerViewControllerIT stub** - `152181f` (test)
+1. **Task 1: Create PlayerViewInterceptorTest stub** - `7d06683` (test)
+2. **Task 2: Create PlayerViewControllerIT stub** - `929b82e` (test)
 
 **Plan metadata:** _(final docs commit — see completion)_
 

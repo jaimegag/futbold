@@ -130,9 +130,9 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1: Make INFRASTRUCTURE reachable and prove the fixtures can tell (WR-02)** - `3dbde4f` (fix)
-2. **Task 2: Stop misrouting real failures, and stop the log from talking to the runner (WR-03, IN-04, WR-04, IN-02)** - `07d9c52` (fix)
-3. **Task 3: Restore count parity and re-run the full DB-free set** - `64f91a5` (docs)
+1. **Task 1: Make INFRASTRUCTURE reachable and prove the fixtures can tell (WR-02)** - `91b8be0` (fix)
+2. **Task 2: Stop misrouting real failures, and stop the log from talking to the runner (WR-03, IN-04, WR-04, IN-02)** - `ea070e3` (fix)
+3. **Task 3: Restore count parity and re-run the full DB-free set** - `53a30f8` (docs)
 
 ## Files Created/Modified
 
@@ -302,7 +302,7 @@ None - no external service configuration required.
 
 ## Self-Check: PASSED
 
-All 3 key-files (`scripts/ci-classify-backend-failure.sh`, `scripts/__tests__/ci-classify-backend-failure.test.sh`, `scripts/__tests__/README.md`) confirmed present on disk. All 3 task commits (`3dbde4f`, `07d9c52`, `64f91a5`) confirmed present in `git log --oneline --all`. Suite re-run on the final committed tree: `Results: 21 passed, 0 failed`.
+All 3 key-files (`scripts/ci-classify-backend-failure.sh`, `scripts/__tests__/ci-classify-backend-failure.test.sh`, `scripts/__tests__/README.md`) confirmed present on disk. All 3 task commits (`91b8be0`, `ea070e3`, `53a30f8`) confirmed present in `git log --oneline --all`. Suite re-run on the final committed tree: `Results: 21 passed, 0 failed`.
 
 ---
 *Phase: 84-failsafe-binding-it-quarantine*

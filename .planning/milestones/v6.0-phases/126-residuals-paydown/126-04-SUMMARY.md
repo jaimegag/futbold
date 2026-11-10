@@ -13,8 +13,8 @@ provides:
   - "Four TournamentForm tests (locked, unlocked, Add, stale-form 409) and hasMatches in all eleven typed Tournament fixtures"
 affects: [126-UAT, Edit tournament form]
 
-plan_head_before: 824d60398c3ecf6713a45f6a5545566ffa3404d7
-plan_head_after: acecca4419c4c35bca0dfea8c4feb69668e6f75a
+plan_head_before: 794ae0de8c561aa719a7de0701a0805b26707feb
+plan_head_after: a03235c07a8e6beea119599b3ba6c49a655a2710
 
 actuals:
   tokens: 1300    # chars/4 over the added/removed diff lines (5126 chars)
@@ -130,9 +130,9 @@ semanticAssessment: the target test executed and failed on the planned assertion
 
 ## Task Commits
 
-1. **Task 1: tracer, hasMatches type and locked Squad Size Select with note** - `60247bba` (feat)
-2. **Task 2: unlocked Edit, Add and stale-form 409 tests** - `3e76f10f` (test)
-3. **Task 3: hasMatches in the eleven typed Tournament fixtures** - `acecca44` (test)
+1. **Task 1: tracer, hasMatches type and locked Squad Size Select with note** - `eb78728d` (feat)
+2. **Task 2: unlocked Edit, Add and stale-form 409 tests** - `2707099c` (test)
+3. **Task 3: hasMatches in the eleven typed Tournament fixtures** - `a03235c0` (test)
 
 **Plan metadata:** committed separately as `docs(126-04): complete ...`.
 
@@ -158,7 +158,7 @@ Observation, not a deviation: red check (a) also broke the stale-form test, not 
 ---
 
 **Total deviations:** 0
-**Impact on plan:** None. No scope creep, no new query, endpoint, prop or dependency; the api layer, `TournamentPage`, `TournamentTable` and `useTournamentMutations` are byte-identical to `5d502f77`.
+**Impact on plan:** None. No scope creep, no new query, endpoint, prop or dependency; the api layer, `TournamentPage`, `TournamentTable` and `useTournamentMutations` are byte-identical to `8d15103d`.
 
 ## Issues Encountered
 None.
@@ -181,7 +181,7 @@ None - no external service configuration required.
 
 ## Self-Check: PASSED
 
-- All thirteen modified files exist; commits `60247bba`, `3e76f10f` and `acecca44` are ancestors of HEAD.
+- All thirteen modified files exist; commits `eb78728d`, `2707099c` and `a03235c0` are ancestors of HEAD.
 - Task 1 acceptance greps passed (type field, exact note with no trailing period, `disabled={squadSizeLocked}`, unchanged reset-effect dependency line, one `useEffect(`, untouched api/page/table/mutations files).
 - Task 2 and 3 acceptance checks passed (`hasMatches: false` count 2 in the form test file, literal `mockRejectedValueOnce` line present, per-file counts 1 with 2 in `PlayerDetailPage.test.tsx`, numstat `10 0` over the nine files excluding `PlayerTradingCard.test.tsx`).
 

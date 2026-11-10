@@ -86,7 +86,7 @@ SIGPIPE false-FAIL in the shared `assert_contains` helper, and an assertion-coun
 
 ## Commits
 
-**`30854ae`..`eb15dd4`** — 8 commits (5 execution + 3 post-capture), plus `0d10c55` recording the
+**`c82f91d`..`939efc3`** — 8 commits (5 execution + 3 post-capture), plus `c0a6c20` recording the
 amendment itself. Itemised under [Task Commits](#task-commits) and
 [Post-Capture Refinements](#post-capture-refinements-amended-2026-08-23) below.
 
@@ -152,22 +152,22 @@ Route work through `/gsd-quick` when you want that check.
 
 ## Task Commits
 
-1. **Repoint archived-phase references** — `30854ae` (docs)
-2. **doc-links suite + both workflows + CLAUDE.md close rule** — `072bdea` (test)
-3. **Skip paths a clean checkout cannot have** — `bd96faf` (fix)
-4. **De-race assert_contains** — `a1e1495` (fix)
-5. **D-07(5) guard + count reconciliation** — `1414ac9` (test)
+1. **Repoint archived-phase references** — `c82f91d` (docs)
+2. **doc-links suite + both workflows + CLAUDE.md close rule** — `e2331fe` (test)
+3. **Skip paths a clean checkout cannot have** — `928bc07` (fix)
+4. **De-race assert_contains** — `82d202a` (fix)
+5. **D-07(5) guard + count reconciliation** — `44e3f17` (test)
 
 ## Post-Capture Refinements (amended 2026-08-23)
 
 Three commits landed after this summary was first written, all from operator review of the
 summary itself. They are folded in here rather than filed as a second quick task.
 
-6. **Capture this quick task** — `d06f8a5` (docs). The summary you are reading.
-7. **Scan quick SUMMARYs as live docs** — `446c92b` (test). Operator asked for quick summaries
+6. **Capture this quick task** — `da43467` (docs). The summary you are reading.
+7. **Scan quick SUMMARYs as live docs** — `8089593` (test). Operator asked for quick summaries
    to be gated like other live docs.
 8. **Scan all of `.planning/quick/*.md`; rename "actionable" -> "live"; add phase anchors** —
-   `eb15dd4` (test/docs).
+   `939efc3` (test/docs).
 
 What changed, and why each mattered:
 
@@ -185,7 +185,7 @@ What changed, and why each mattered:
 - **Quick tasks now carry a phase anchor.** They have no phase number, so nothing placed them
   on the timeline. Both summaries gained `after_phase` + `milestone_context`, and STATE.md's
   Quick Tasks table gained an "After" column. `260809-0rz` was anchored from git rather than
-  guessed — it ran the same day phase 79 closed (`56ed186`).
+  guessed — it ran the same day phase 79 closed (`63f146b`).
 
 ## Deviations
 
@@ -222,7 +222,7 @@ Worth recording because the first attempt at proof **failed**, and the honest pa
 `ci-wiring.test.sh` pins its own assertion count as a literal and compares it to the README's quoted
 figure — **never to reality**, a limitation its own comment documents in detail. Adding
 `doc-links.test.sh` moved the real count 48 → 49 (D-14 runs once per DB-free suite) while both
-static values stayed 48, and the parity check kept passing. Commit `072bdea` walked straight into
+static values stayed 48, and the parity check kept passing. Commit `e2331fe` walked straight into
 the trap the comment warns about. Both are now 50, matching the real count.
 
 The underlying exposure is unchanged and still tracked as V-80-R1: closing it properly needs an
@@ -233,7 +233,7 @@ this drifts a third time." **It now has.**
 ## Verification
 
 - All 10 bash suites pass locally.
-- CI green on both workflows at `a1e1495` and at `1414ac9` (`ci-wiring` 50/0, `seed-demo` 48/0,
+- CI green on both workflows at `82d202a` and at `44e3f17` (`ci-wiring` 50/0, `seed-demo` 48/0,
   `doc-links` 6/0), including `deploy` on both.
 - Negative tests: injecting a dead path exits 1 on a clean clone; reintroducing the racy pipe form
   fails `[D-07(5)]`.

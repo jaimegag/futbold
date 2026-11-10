@@ -17,8 +17,8 @@ actuals:
   tokens: 4200
   tasks: 2
   commits: 2
-plan_head_before: 22cad61e606cbbd160877b81f46e058b8d050614
-plan_head_after: cfbd2184935392794502998e56acd1082296485c
+plan_head_before: 65e636db2035a35ca4638f0efc18453413a5b1e4
+plan_head_after: 00911f231071191505e6f765b02a05b1612d0a5b
 
 key-files:
   created: []
@@ -41,13 +41,13 @@ status: complete
 
 ## Accomplishments
 
-- **Task 1** (`3a9c8f5c`): item `0.` inserted directly above step 1 of the Close procedure; steps 1-7 untouched. It names the command, the pass condition (`SECURITY SCAN: PASSED`, exit 0), FOUND blocking until fixed or triaged into `.trivyignore.yaml` with a reason, COULD NOT RUN never a pass, the re-review of every ignore entry, and where the posture line is recorded. MILESTONES.md gets a blockquote between `# Milestones` and `## v6.0` quoting D-12's example verbatim, saying zero is written as 0 and pre-v6.1 entries carry no line. No v6.1 entry was written.
-- **Task 2** (`cfbd2184`): CLAUDE.md job-set sentence now names four jobs; new "Security scan gate" bullet sits between the DB-migration bullet and the archive-policy heading; README deploy sentence names the scan job; docs/RAILWAY-SETUP.md §8 step 3 lists five items (the old list had also omitted `test-scripts`, fixed as a rule 2(b) cheap prose fix).
+- **Task 1** (`f653d7ea`): item `0.` inserted directly above step 1 of the Close procedure; steps 1-7 untouched. It names the command, the pass condition (`SECURITY SCAN: PASSED`, exit 0), FOUND blocking until fixed or triaged into `.trivyignore.yaml` with a reason, COULD NOT RUN never a pass, the re-review of every ignore entry, and where the posture line is recorded. MILESTONES.md gets a blockquote between `# Milestones` and `## v6.0` quoting D-12's example verbatim, saying zero is written as 0 and pre-v6.1 entries carry no line. No v6.1 entry was written.
+- **Task 2** (`00911f23`): CLAUDE.md job-set sentence now names four jobs; new "Security scan gate" bullet sits between the DB-migration bullet and the archive-policy heading; README deploy sentence names the scan job; docs/RAILWAY-SETUP.md §8 step 3 lists five items (the old list had also omitted `test-scripts`, fixed as a rule 2(b) cheap prose fix).
 
 ## Verification results
 
 - `archive-policy.test.sh`: `Results: 11 passed, 0 failed` (before commit and in the final loop).
-- `doc-links.test.sh` in a clean worktree of the committed HEAD (`cfbd2184`): `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===` (`local/132/132-02-doclinks.log`, gitignored). Worktree removed; `git worktree list` shows only the main tree.
+- `doc-links.test.sh` in a clean worktree of the committed HEAD (`00911f23`): `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===` (`local/132/132-02-doclinks.log`, gitignored). Worktree removed; `git worktree list` shows only the main tree.
 - Full `scripts/__tests__/*.test.sh` loop: no `FAILED:` line. Counts: archive-policy 11, ci-classify 23, ci-verify-origin 29, ci-wiring 41, confirm-target 143, csv-cleanup 13, db-import-local 4, db-migration.integration 56, deploy-cloudrun-resolution 41, doc-links 6, failsafe-binding 31, identity-scrub 45, seed-demo 55; all 0 failed.
 
 ## Deviations from Plan
@@ -69,4 +69,4 @@ None. Documentation only.
 
 ## Self-Check: PASSED
 
-- CLAUDE.md, README.md, docs/RAILWAY-SETUP.md, .planning/MILESTONES.md modified and committed; commits `3a9c8f5c` and `cfbd2184` are ancestors of HEAD.
+- CLAUDE.md, README.md, docs/RAILWAY-SETUP.md, .planning/MILESTONES.md modified and committed; commits `f653d7ea` and `00911f23` are ancestors of HEAD.

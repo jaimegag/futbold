@@ -72,6 +72,6 @@ None. All 9 CONTEXT decisions (D-01…D-09) implemented as specified.
 - This was executed **inline by the orchestrator** after the spawned `gsd-executor`
   hit a session limit mid-Task-1 (Task 1 source edits were uncommitted, no SUMMARY).
   Task 1 work was verified green and committed, then Tasks 2–3 completed inline.
-- Commits: `de413d5` (Task 1), Task 2 commit, this tracking commit.
+- Commits: `b53a8d9` (Task 1), Task 2 commit, this tracking commit.
 
 ## Self-Check: PASSED

@@ -66,7 +66,7 @@ completed: 2026-03-22
 
 Each task was committed atomically:
 
-1. **Task 1: Fix opponent parsing and add zero-minute filtering** - `cf42067` (feat)
+1. **Task 1: Fix opponent parsing and add zero-minute filtering** - `0a8dc25` (feat)
 2. **Task 2: Verify full backend compilation** - (verification only, no code changes)
 
 **Plan metadata:** (docs commit follows)

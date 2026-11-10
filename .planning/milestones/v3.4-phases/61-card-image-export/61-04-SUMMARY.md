@@ -13,7 +13,7 @@ requires:
 provides:
   - "Real-device confirmation that the 61-02 R2 CORS policy prevents canvas taint against real prod R2 assets (SHARE-01 #3)"
   - "Real-device confirmation of card-only capture with no nav/filter/button chrome, on both manager and token-viewer views (SHARE-01 #1, #2, D-01)"
-  - "A desktop-only regression discovered and fixed: navigator.canShare({files}) returns true on macOS Safari/Chrome, so share must be gated to touch-primary devices (pointer: coarse) — fixed in e9b8a95"
+  - "A desktop-only regression discovered and fixed: navigator.canShare({files}) returns true on macOS Safari/Chrome, so share must be gated to touch-primary devices (pointer: coarse) — fixed in 075a613"
   - "D-05 edge-state confirmation (disabled on empty filter, enabled + valid zero-stats export on 'No stats for this selection')"
 affects: ["62 (link/QR share — may reuse Web Share plumbing; mobile share verification approach can be reused post-deploy)"]
 
@@ -67,13 +67,13 @@ completed: 2026-07-04
 Each task was committed atomically:
 
 1. **Task 1: End-to-end real-device export verification** — human-performed checkpoint (no code commit for the verification itself). During verification, a regression was found and fixed:
-   - **Fix commit:** `e9b8a95` (fix) — `fix(61-03): gate share sheet to touch devices; download on desktop (61-04 finding)`
+   - **Fix commit:** `075a613` (fix) — `fix(61-03): gate share sheet to touch devices; download on desktop (61-04 finding)`
 
 **Plan metadata:** (this commit) `docs: complete plan`
 
 ## Files Created/Modified
-- `frontend/src/features/player-detail/PlayerTradingCard.tsx` - Gated the Web Share path behind a `(pointer: coarse)` touch-primary check so desktop always shows "Save card" and downloads, while touch devices keep "Share card"; bumped button top margin `mt-4` → `mt-8` to clear the card's bottom shadow. (Commit `e9b8a95`)
-- `frontend/src/features/player-detail/PlayerTradingCard.test.tsx` - Updated share-path unit tests to stub a coarse-pointer (touch) device so the existing Web Share assertions remain meaningful under the new gating. (Commit `e9b8a95`)
+- `frontend/src/features/player-detail/PlayerTradingCard.tsx` - Gated the Web Share path behind a `(pointer: coarse)` touch-primary check so desktop always shows "Save card" and downloads, while touch devices keep "Share card"; bumped button top margin `mt-4` → `mt-8` to clear the card's bottom shadow. (Commit `075a613`)
+- `frontend/src/features/player-detail/PlayerTradingCard.test.tsx` - Updated share-path unit tests to stub a coarse-pointer (touch) device so the existing Web Share assertions remain meaningful under the new gating. (Commit `075a613`)
 
 ## Human Checkpoint Results (Task 1)
 
@@ -107,7 +107,7 @@ Performed by the human directly against the real dev server (`npm run dev`, loca
 - **Fix:** Gated the share path behind a `(pointer: coarse)` touch-primary media-query check in `PlayerTradingCard.tsx`. Desktop (pointer: fine) now always falls through to "Save card" + anchor download; touch devices (pointer: coarse) keep "Share card" + `navigator.share`.
 - **Files modified:** `frontend/src/features/player-detail/PlayerTradingCard.tsx`, `frontend/src/features/player-detail/PlayerTradingCard.test.tsx`
 - **Verification:** Full mandatory CLAUDE.md frontend gate (`npm run lint && npm run test && npm run build`) run and green — 134/134 unit tests passing, share-path tests updated to stub a coarse-pointer device. Human re-verified "Save card" now downloads correctly on desktop.
-- **Committed in:** `e9b8a95` (fix)
+- **Committed in:** `075a613` (fix)
 
 ---
 
@@ -135,5 +135,5 @@ None — all required external configuration (R2 CORS) was already completed in 
 
 ## Self-Check: PASSED
 
-Fix commit `e9b8a95` verified present in `git log`; modified files (`PlayerTradingCard.tsx`, `PlayerTradingCard.test.tsx`) verified present on disk.
+Fix commit `075a613` verified present in `git log`; modified files (`PlayerTradingCard.tsx`, `PlayerTradingCard.test.tsx`) verified present on disk.
 </content>

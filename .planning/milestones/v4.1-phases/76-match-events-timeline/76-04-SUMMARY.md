@@ -101,9 +101,9 @@ completed: 2026-08-01
 
 Each task was committed atomically:
 
-1. **Task 1: Extract the per-field controls and make the table branch desktop-only** — `c07ca4f` (feat)
-2. **Task 2: Add the below-md card stack and the sticky action bar** — `8c64c14` (feat)
-3. **Task 3: Cover both layouts and the unchanged validation with tests** — `e4c4a4a` (test)
+1. **Task 1: Extract the per-field controls and make the table branch desktop-only** — `26ee7f6` (feat)
+2. **Task 2: Add the below-md card stack and the sticky action bar** — `9fbba20` (feat)
+3. **Task 3: Cover both layouts and the unchanged validation with tests** — `a2fb177` (test)
 
 **Plan metadata:** (this commit, following SUMMARY.md)
 
@@ -175,9 +175,9 @@ None — no external service configuration required.
 ## Self-Check: PASSED
 
 - FOUND: `frontend/src/features/match/MatchEventTable.test.tsx`
-- FOUND commit `c07ca4f` (Task 1)
-- FOUND commit `8c64c14` (Task 2)
-- FOUND commit `e4c4a4a` (Task 3)
+- FOUND commit `26ee7f6` (Task 1)
+- FOUND commit `9fbba20` (Task 2)
+- FOUND commit `a2fb177` (Task 3)
 - `grep -c 'min-w-\[' frontend/src/features/match/MatchEventTable.tsx` = 0 (confirmed)
 - `grep -c 'aria-label="Remove event"' frontend/src/features/match/MatchEventTable.tsx` = 1 (confirmed)
 - `grep -c 'Save events' frontend/src/features/match/MatchEventTable.tsx` = 1 (confirmed)

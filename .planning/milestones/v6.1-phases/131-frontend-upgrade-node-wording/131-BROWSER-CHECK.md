@@ -30,7 +30,7 @@ Cell rules:
 - Horizontal scroll is `yes` when `document.documentElement.scrollWidth` exceeds `clientWidth`,
   else `no`.
 
-## Baseline (pre-upgrade, commit 9e53f1d1)
+## Baseline (pre-upgrade, commit d7503d61)
 
 | Surface | Width | Path | Console errors | Console warnings | Horizontal scroll | Layout |
 |---|---|---|---|---|---|---|
@@ -47,7 +47,7 @@ Cell rules:
 | token-view | desktop | /players/4?token=<redacted> | none | none | no | Public view (logged out): header with team and player, Tournaments button, Stats/Card/Pitch tabs, trading card with position badges and 1/1/3 stats |
 | token-view | 390 | /players/4?token=<redacted> | none | none | no | Same public view stacked at 390; scrollWidth 390 |
 
-## Post-upgrade (commit a762d687)
+## Post-upgrade (commit 68a5169d)
 
 Same method and cell rules as the Baseline. The `vite preview` served the upgraded dist that Plan 04
 Task 1 built (FINAL-GATE-OK), against the same backend on :8080. Desktop innerWidth was 1728. At
@@ -90,13 +90,13 @@ Verdict: no new console errors and no new layout breakage at desktop or 390px
 ## Addendum: matches overflow fixes after the post-upgrade run
 
 The Post-upgrade row for matches at 390 above records the pre-existing 407px overflow as it stood at
-commit a762d687. Phase 131 then fixed it and a narrower one, both re-measured with the same
+commit 68a5169d. Phase 131 then fixed it and a narrower one, both re-measured with the same
 same-origin iframe method against `vite preview` and the local backend, on /matches/17:
 
-- **390px header (commit 88488966).** The header row wraps, and the tournament Badge overrides
+- **390px header (commit 577d56ea).** The header row wraps, and the tournament Badge overrides
   `badgeVariants`' `shrink-0`. At 390, scrollWidth 390; desktop unchanged. Details in
   131-04-SUMMARY.md.
-- **320px score form and status row (commit 49676be8).** The verifier noted that the 320px overflow
+- **320px score form and status row (commit dba44df1).** The verifier noted that the 320px overflow
   (scrollWidth 336, from the unwrapped score form and the status row at 323) was unrecorded, and the
   user chose to fix it in this phase. Both rows now `flex-wrap`. Results: at 320, scrollWidth 320
   with no element past the viewport outside the stats table's own `overflow-x-auto` scroller (the

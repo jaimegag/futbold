@@ -58,7 +58,7 @@ status: issues_found
 
 ## Summary
 
-Scope: `git diff 72b71302 HEAD` over the 37 listed files. The removal itself is clean. Nothing
+Scope: `git diff 138447bd HEAD` over the 37 listed files. The removal itself is clean. Nothing
 reads `positions` / `getPositions` / `player_positions` any more in backend main, frontend `src`,
 `scripts/` or live docs; the old SQL references left are V1/V7/V14/V16 history and
 `V16PositionRewriteMigrationIT`, which pins `target 15`/`16` and so runs before V18. No unused

@@ -66,9 +66,9 @@ completed: 2026-07-12
 
 Each task was committed atomically:
 
-1. **Task 1: Rename the Railway workflow and make it manual-only** - `21efafe` (feat, rename) + `35c78aa` (fix, content edit — see Deviations)
-2. **Task 2: Reposition the README** - `7be1c85` (feat)
-3. **Task 3: Destale all cross-reference prose** - `b482406` (docs)
+1. **Task 1: Rename the Railway workflow and make it manual-only** - `7155472` (feat, rename) + `ec04176` (fix, content edit — see Deviations)
+2. **Task 2: Reposition the README** - `112a3cb` (feat)
+3. **Task 3: Destale all cross-reference prose** - `5eb399b` (docs)
 
 _No plan-metadata commit yet — will follow this SUMMARY._
 
@@ -91,11 +91,11 @@ _No plan-metadata commit yet — will follow this SUMMARY._
 
 **1. [Rule 1 - Bug] Task 1's content edit was not captured in the first commit**
 - **Found during:** Task 1 (post-commit self-check)
-- **Issue:** After `git mv` + Edit + `git add` + `git commit`, the resulting commit (`21efafe`) showed `0 insertions, 0 deletions` — only the rename was captured, not the `name:`/`on:` content edit. The working tree had the correct content (confirmed via `cat` and the Task 1 verify command, which passed against the working tree), but `HEAD` still held the old `name: CI/CD` + `push:` trigger content.
-- **Fix:** Staged and committed the remaining working-tree diff in a follow-up commit (`35c78aa`), confirmed via `git show HEAD:.github/workflows/ci-railway.yml` and a re-run of the Task 1 verify command against `HEAD`.
+- **Issue:** After `git mv` + Edit + `git add` + `git commit`, the resulting commit (`7155472`) showed `0 insertions, 0 deletions` — only the rename was captured, not the `name:`/`on:` content edit. The working tree had the correct content (confirmed via `cat` and the Task 1 verify command, which passed against the working tree), but `HEAD` still held the old `name: CI/CD` + `push:` trigger content.
+- **Fix:** Staged and committed the remaining working-tree diff in a follow-up commit (`ec04176`), confirmed via `git show HEAD:.github/workflows/ci-railway.yml` and a re-run of the Task 1 verify command against `HEAD`.
 - **Files modified:** `.github/workflows/ci-railway.yml`
 - **Verification:** Task 1's `<automated>` verify command re-run and passed against `HEAD` after the fix commit.
-- **Committed in:** `35c78aa`
+- **Committed in:** `ec04176`
 
 **2. [Rule 1 - Bug/staleness] README Architecture section claimed production runs on Railway only**
 - **Found during:** Task 2
@@ -103,7 +103,7 @@ _No plan-metadata commit yet — will follow this SUMMARY._
 - **Fix:** Reworded to "in production on Google Cloud Run (primary) and Railway (maintained secondary), both behind custom domains."
 - **Files modified:** `README.md`
 - **Verification:** Task 2 verify command re-run and passed after the fix; manual `grep -n Railway README.md` review confirmed no other stale single-platform claims remained.
-- **Committed in:** `7be1c85` (part of Task 2 commit)
+- **Committed in:** `112a3cb` (part of Task 2 commit)
 
 ---
 
@@ -127,4 +127,4 @@ None - no external service configuration required. No live GitHub Actions dispat
 
 ## Self-Check: PASSED
 
-All created/modified files confirmed present (`.github/workflows/ci-railway.yml`, `README.md`, `docs/RAILWAY-SETUP.md`, `backend/README.md`, `CLAUDE.md`, `docs/CLOUDFLARE-R2-SETUP.md`, this SUMMARY); `.github/workflows/ci.yml` confirmed absent. All 5 commit hashes referenced above (`21efafe`, `35c78aa`, `7be1c85`, `b482406`, `4341713`) confirmed present in `git log`.
+All created/modified files confirmed present (`.github/workflows/ci-railway.yml`, `README.md`, `docs/RAILWAY-SETUP.md`, `backend/README.md`, `CLAUDE.md`, `docs/CLOUDFLARE-R2-SETUP.md`, this SUMMARY); `.github/workflows/ci.yml` confirmed absent. All 5 commit hashes referenced above (`7155472`, `ec04176`, `112a3cb`, `5eb399b`, `e1becf9`) confirmed present in `git log`.

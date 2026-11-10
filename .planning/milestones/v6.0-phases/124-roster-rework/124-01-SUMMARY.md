@@ -16,8 +16,8 @@ actuals:
   tokens: 2343
   tasks: 2
   commits: 4
-plan_head_before: 1ae6e3bceacdc44e621d246124d4d445fda65004
-plan_head_after: 409f08fc7db3a83de2559696a37679aa3f3eadd5
+plan_head_before: 3267dff4b9843fbc724b96ee920c63f2eb44c720
+plan_head_after: 011e54591452b638e28c563956ccae95f1ab9e34
 
 tech-stack:
   added: []
@@ -97,20 +97,20 @@ status: complete
 
 Both TDD tasks have a `test(124-01)` commit before the matching `feat(124-01)` commit.
 
-**Task 1 (tracer) RED** (`a2054fea`): command `mvn -B -f backend/pom.xml verify -Dit.test=PlayerControllerIT`, exit 1. `Tests run: 11, Failures: 1` in `PlayerControllerIT`; target `getAll_lastAppeared_isLatestMatchDateWithRecordedMinutes` failed with `Expecting map: {"active"=true, "id"=1, "jerseyNumber"=10, "name"="Regular", "photoUrl"=null} to contain entries: ["lastAppeared"="2026-03-21"]`. The 10 existing tests passed. Semantic assessment: the target ran and failed on the planned assertion for the planned reason (key absent from the unchanged response); no compile, fixture or load fault. Not run through `gsd_run check tdd-red-evidence`: `workflow.tdd_mode` is not enabled in `.planning/config.json` and this plan is `type: execute`, so the gate is advisory here.
+**Task 1 (tracer) RED** (`d8d83008`): command `mvn -B -f backend/pom.xml verify -Dit.test=PlayerControllerIT`, exit 1. `Tests run: 11, Failures: 1` in `PlayerControllerIT`; target `getAll_lastAppeared_isLatestMatchDateWithRecordedMinutes` failed with `Expecting map: {"active"=true, "id"=1, "jerseyNumber"=10, "name"="Regular", "photoUrl"=null} to contain entries: ["lastAppeared"="2026-03-21"]`. The 10 existing tests passed. Semantic assessment: the target ran and failed on the planned assertion for the planned reason (key absent from the unchanged response); no compile, fixture or load fault. Not run through `gsd_run check tdd-red-evidence`: `workflow.tdd_mode` is not enabled in `.planning/config.json` and this plan is `type: execute`, so the gate is advisory here.
 
-**Task 1 GREEN** (`5e48d3a1`): `Tests run: 11, Failures: 0`, BUILD SUCCESS. Tracer feedback gate: `<verify>` is automated-only and `human_verify_mode` is the default `end-of-phase`, so the verify command was re-run (the GREEN run above) and passed. Tracer verified end-to-end, expansion continued.
+**Task 1 GREEN** (`befe574b`): `Tests run: 11, Failures: 0`, BUILD SUCCESS. Tracer feedback gate: `<verify>` is automated-only and `human_verify_mode` is the default `end-of-phase`, so the verify command was re-run (the GREEN run above) and passed. Tracer verified end-to-end, expansion continued.
 
-**Task 2 RED** (`8a46020d`): same command, exit 1, `Tests run: 13, Failures: 2`. `getAll_joinedSeason_isLowestNonNullSeasonOfAnySquad` and `getById_carriesLastAppearedAndJoinedSeason` both failed with `could not find the following map entries: ["joinedSeason"="2024-25"]`. The getById test passed its `lastAppeared` assertions first and failed on `joinedSeason`, as intended. The other 11 tests passed. Semantic assessment: both targets ran and failed on the missing key.
+**Task 2 RED** (`0591ae8c`): same command, exit 1, `Tests run: 13, Failures: 2`. `getAll_joinedSeason_isLowestNonNullSeasonOfAnySquad` and `getById_carriesLastAppearedAndJoinedSeason` both failed with `could not find the following map entries: ["joinedSeason"="2024-25"]`. The getById test passed its `lastAppeared` assertions first and failed on `joinedSeason`, as intended. The other 11 tests passed. Semantic assessment: both targets ran and failed on the missing key.
 
-**Task 2 GREEN** (`409f08fc`): `PlayerControllerIT` `Tests run: 13, Failures: 0`. Full `mvn -B -f backend/pom.xml verify`: unit `Tests run: 200, Failures: 0, Errors: 0`; Failsafe `Tests run: 106, Failures: 0, Errors: 0, Skipped: 0`, BUILD SUCCESS. All nine ITs reported: `PlayerViewControllerIT` (36), `PlayerViewDeactivatedResolutionIT` (2), `MatchControllerIT` (23), `V17MatchFormationMigrationIT` (1), `V13BackfillMigrationIT` (1), `TournamentControllerIT` (24), `V16PositionRewriteMigrationIT` (1), `AggregateStatsControllerIT` (5), `PlayerControllerIT` (13).
+**Task 2 GREEN** (`011e5459`): `PlayerControllerIT` `Tests run: 13, Failures: 0`. Full `mvn -B -f backend/pom.xml verify`: unit `Tests run: 200, Failures: 0, Errors: 0`; Failsafe `Tests run: 106, Failures: 0, Errors: 0, Skipped: 0`, BUILD SUCCESS. All nine ITs reported: `PlayerViewControllerIT` (36), `PlayerViewDeactivatedResolutionIT` (2), `MatchControllerIT` (23), `V17MatchFormationMigrationIT` (1), `V13BackfillMigrationIT` (1), `TournamentControllerIT` (24), `V16PositionRewriteMigrationIT` (1), `AggregateStatsControllerIT` (5), `PlayerControllerIT` (13).
 
 No REFACTOR commit was needed.
 
 ## Task Commits
 
-1. **Task 1: Tracer, lastAppeared** - `a2054fea` (test, RED), `5e48d3a1` (feat, GREEN)
-2. **Task 2: joinedSeason, single-player paths, full gate** - `8a46020d` (test, RED), `409f08fc` (feat, GREEN)
+1. **Task 1: Tracer, lastAppeared** - `d8d83008` (test, RED), `befe574b` (feat, GREEN)
+2. **Task 2: joinedSeason, single-player paths, full gate** - `0591ae8c` (test, RED), `011e5459` (feat, GREEN)
 
 **Plan metadata:** committed separately as `docs(124-01): complete player activity API plan`.
 
@@ -139,7 +139,7 @@ None.
 
 ## Threat Flags
 
-None. The new fields live on `PlayerResponse` only. `git diff --quiet 049f240a -- backend/src/main/java/com/futbold/playerview backend/src/main/java/com/futbold/stats backend/src/main/resources/db/migration` exits 0 (T-124-01 mitigation verified). One `new PlayerDto.PlayerResponse` constructor site and two aggregate queries per call (T-124-03).
+None. The new fields live on `PlayerResponse` only. `git diff --quiet 6bcfea3f -- backend/src/main/java/com/futbold/playerview backend/src/main/java/com/futbold/stats backend/src/main/resources/db/migration` exits 0 (T-124-01 mitigation verified). One `new PlayerDto.PlayerResponse` constructor site and two aggregate queries per call (T-124-03).
 
 Flagged assumptions carried forward from the plan for UAT: a stats row with minutes > 0 on a SCHEDULED or CANCELLED match would count toward `lastAppeared` (not expected, imports only write stats for played matches); a blank-string season written by a direct API call would sort lowest and show as an empty cell.
 
@@ -154,8 +154,8 @@ The JSON contract for Plan 02 is fixed: `lastAppeared` is a `YYYY-MM-DD` string 
 ## Self-Check: PASSED
 
 - Modified files exist: PlayerDto.java, PlayerRepository.java, PlayerService.java, PlayerControllerIT.java (FOUND)
-- Commits `a2054fea`, `5e48d3a1`, `8a46020d`, `409f08fc` are ancestors of HEAD (FOUND)
-- Acceptance greps and the unchanged-paths diff against `049f240a` pass
+- Commits `d8d83008`, `befe574b`, `0591ae8c`, `011e5459` are ancestors of HEAD (FOUND)
+- Acceptance greps and the unchanged-paths diff against `6bcfea3f` pass
 
 ---
 *Phase: 124-roster-rework*

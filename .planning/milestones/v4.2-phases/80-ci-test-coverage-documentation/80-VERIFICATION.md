@@ -92,8 +92,8 @@ None. No `TBD`/`FIXME`/`XXX`/`TODO`/`HACK`/`PLACEHOLDER` markers found in any of
 - **TEST-06 retrofit:** confirmed `csv-cleanup.test.sh` (13) and `db-import-local.test.sh` (4) source `_helpers.sh` with zero local assert definitions remaining.
 - **DOC-13 README coverage:** confirmed every on-disk suite has an entry, and `ci-wiring.test.sh`'s `[D-11]` assertion enforces it.
 - **T-80-22 residual:** confirmed recorded, not silently dropped — present in both `80-03-PLAN.md`'s threat register (accepted disposition) and `80-03-SUMMARY.md`'s "Carried-Forward Residual" section. `scripts/ci-verify-backend-origin.sh` is genuinely absent from `identity-scrub.test.sh`'s `SCRUB_TARGETS` array (confirmed by reading the array), matching the accepted-residual claim exactly.
-- **Live CI evidence:** per the verification notes, run 31678208007 (sha 8144273) passing all four jobs, and the earlier IAM `PERMISSION_DENIED` failure at run 31648752519 being the gate correctly failing closed, were both treated as already-established and not re-run.
-- **Commit 8144273 provenance:** authored by the orchestrator rather than the plan's executor, in direct response to the live IAM failure — verified on its content (grants `roles/run.viewer` in `scripts/bootstrap-gcp.sh`, adds IAM-denial classification to `scripts/ci-verify-backend-origin.sh`) rather than flagged for its authorship, per the verification notes' explicit instruction.
+- **Live CI evidence:** per the verification notes, run 31678208007 (sha 1b1e339) passing all four jobs, and the earlier IAM `PERMISSION_DENIED` failure at run 31648752519 being the gate correctly failing closed, were both treated as already-established and not re-run.
+- **Commit 1b1e339 provenance:** authored by the orchestrator rather than the plan's executor, in direct response to the live IAM failure — verified on its content (grants `roles/run.viewer` in `scripts/bootstrap-gcp.sh`, adds IAM-denial classification to `scripts/ci-verify-backend-origin.sh`) rather than flagged for its authorship, per the verification notes' explicit instruction.
 
 ### Human Verification Required
 

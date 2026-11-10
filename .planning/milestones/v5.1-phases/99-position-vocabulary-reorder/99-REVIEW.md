@@ -33,7 +33,7 @@ status: clean
 Phase 99 reorders the 16-code position vocabulary to a pitch-faithful order (GK, LB, LCB, CB,
 RCB, RB, CDM, LM, CM, RM, LCM, CAM, RCM, LW, RW, ST) and propagates that order through its three
 consumers: the backend `Position` enum, `PlayerService.toResponse()`'s serialization order, and
-the frontend stats matrix's static column rank. The diff against `90194ae^` is narrow and
+the frontend stats matrix's static column rank. The diff against `39db319^` is narrow and
 mechanical — a pure reorder of two literal lists plus one derivation change (`COLUMN_RANK` →
 `POSITIONS.indexOf`) — with no unrelated logic touched.
 

@@ -17,7 +17,7 @@ Two Phase 58 UAT items were left **`blocked`** (not failed) and carried forward 
 
 ### Why they were blocked, not failed
 
-A dateless match is **non-creatable through the manual UI**: `matches.match_date` is `NOT NULL` and Date is a mandatory field on the match form. The only path that could yield a null `matchDate` is the CSV / external-match import, and per the Phase 58 product decision the importer now **rejects** a dateless CSV with a clear `400` (fixed in `e106692`). So a manual tester cannot reach these scenarios — they are unreachable by hand, and are instead covered by **automated tests** (Test 3) and **compile-time null guards + build** (Test 5). DEBT-01 closes them on that evidence; no dateless-match creation surface is added (explicitly declined).
+A dateless match is **non-creatable through the manual UI**: `matches.match_date` is `NOT NULL` and Date is a mandatory field on the match form. The only path that could yield a null `matchDate` is the CSV / external-match import, and per the Phase 58 product decision the importer now **rejects** a dateless CSV with a clear `400` (fixed in `f59ec17`). So a manual tester cannot reach these scenarios — they are unreachable by hand, and are instead covered by **automated tests** (Test 3) and **compile-time null guards + build** (Test 5). DEBT-01 closes them on that evidence; no dateless-match creation surface is added (explicitly declined).
 
 ---
 

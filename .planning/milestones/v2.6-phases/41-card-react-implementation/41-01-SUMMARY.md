@@ -19,7 +19,7 @@ key_files:
     - frontend/.env.example
 decisions:
   - "Removed PALETTE import from PlayerAvatar since bgClass line was eliminated — initials fallback now uses fixed CSS gradient (linear-gradient(140deg, #7f1d1d 0%, #3a0808 100%)) on the photo zone div, which supersedes the Tailwind palette approach for this component"
-  - "Tasks 1 and 2 implemented as a single atomic file write — the 3-layer shell scaffolding and content stack restyle were too intertwined to produce a meaningful intermediate state; both committed in c192bc4"
+  - "Tasks 1 and 2 implemented as a single atomic file write — the 3-layer shell scaffolding and content stack restyle were too intertwined to produce a meaningful intermediate state; both committed in 99dfd95"
 metrics:
   duration: "~25 minutes"
   completed: "2026-06-08"
@@ -36,9 +36,9 @@ metrics:
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | Wire VITE_CARD_TEMPLATE_URL and build 3-layer card shell | c192bc4 | PlayerTradingCard.tsx, .env.example |
-| 2 | Restyle content stack (included in Task 1 commit) | c192bc4 | PlayerTradingCard.tsx |
-| 3 | Reconcile test suite and verify production build | 16cf38e | PlayerTradingCard.test.tsx |
+| 1 | Wire VITE_CARD_TEMPLATE_URL and build 3-layer card shell | 99dfd95 | PlayerTradingCard.tsx, .env.example |
+| 2 | Restyle content stack (included in Task 1 commit) | 99dfd95 | PlayerTradingCard.tsx |
+| 3 | Reconcile test suite and verify production build | 3146c5a | PlayerTradingCard.test.tsx |
 | 4 | Human design verification | approved | — |
 
 ## What Was Built
@@ -82,11 +82,11 @@ BUG-05 tests updated:
 - **Issue:** After removing `bgClass = PALETTE[player.id % PALETTE.length]`, `PALETTE` is no longer referenced anywhere in the file. Lint would fail with "unused import" error.
 - **Fix:** Removed `PALETTE` from the `@/features/roster/PlayerAvatar` import, keeping `initials`. This was explicitly specified in PATTERNS.md: "Remove it from the `@/features/roster/PlayerAvatar` import, keeping `initials`".
 - **CLAUDE.md note:** CLAUDE.md says to use `PALETTE[player.id % PALETTE.length]` for non-table avatar contexts. In this rewrite, the photo zone background is now a fixed CSS gradient (per the approved Phase 40 design), so the PALETTE mechanism is superseded. The design spec (trading-card-design.md) is the authoritative source for this component.
-- **Commit:** c192bc4
+- **Commit:** 99dfd95
 
 **2. Tasks 1 and 2 committed together**
 - **Reason:** The 3-layer shell scaffold (Task 1) and the content stack restyle (Task 2) share the same file. Writing an intermediate state with only the shell (Layer 2 children unstyled) would have introduced a compilation failure mid-task. Both tasks were implemented as a single atomic rewrite.
-- **Impact:** No behavioral change — both tasks' acceptance criteria pass. c192bc4 captures both.
+- **Impact:** No behavioral change — both tasks' acceptance criteria pass. 99dfd95 captures both.
 
 ## Verification Results
 

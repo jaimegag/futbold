@@ -36,12 +36,12 @@ recorded: 2026-10-19T02:51:21.567Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| IN-01 | info | fixed | commit `75e781db` |
-| IN-02 | info | fixed | commit `c777ca49` |
-| IN-03 | info | fixed | commit `5f490250` |
-| IN-04 | info | fixed | commit `fe10460e` |
+| IN-01 | info | fixed | commit `5c06c0ff` |
+| IN-02 | info | fixed | commit `14382de5` |
+| IN-03 | info | fixed | commit `b11b2c90` |
+| IN-04 | info | fixed | commit `248d231e` |
 | WR-05 | warning | fixed | incremental review 2026-10-19; await before the negative assertions, red-checked |
-| IN-05 | info | fixed | incremental review 2026-10-19; commit `fe10460e` |
+| IN-05 | info | fixed | incremental review 2026-10-19; commit `248d231e` |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

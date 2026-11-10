@@ -99,9 +99,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Wire the four uniform-tail suites** - `e93f183` (feat)
-2. **Task 2: Wire the two suites that inline their own Results echo** - `4ab7f08` (feat)
-3. **Task 3: Wire the three diagnostic-echo fallthrough suites** - `db027d5` (feat)
+1. **Task 1: Wire the four uniform-tail suites** - `efe8b8d` (feat)
+2. **Task 2: Wire the two suites that inline their own Results echo** - `b56a6ff` (feat)
+3. **Task 3: Wire the three diagnostic-echo fallthrough suites** - `1f842e0` (feat)
 
 **Plan metadata:** committed alongside this SUMMARY.
 
@@ -164,6 +164,6 @@ None - no external service configuration required.
 - FOUND: scripts/__tests__/ci-classify-backend-failure.test.sh
 - FOUND: scripts/__tests__/doc-links.test.sh
 - FOUND: scripts/__tests__/failsafe-binding.test.sh
-- FOUND: e93f183 (Task 1 commit)
-- FOUND: 4ab7f08 (Task 2 commit)
-- FOUND: db027d5 (Task 3 commit)
+- FOUND: efe8b8d (Task 1 commit)
+- FOUND: b56a6ff (Task 2 commit)
+- FOUND: 1f842e0 (Task 3 commit)

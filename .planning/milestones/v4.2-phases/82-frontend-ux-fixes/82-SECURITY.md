@@ -16,7 +16,7 @@ created: 2026-08-18
 Phase 82 is a **UX consistency phase, not a security phase**. VIEW-06 in particular must NOT be
 reported as closing a privilege-escalation hole. The only authorization boundary is server-side
 (`SecurityConfig.java:69-72`) and this phase changed **zero** server code — verified:
-`git diff e52aed3..HEAD --stat` touches only `frontend/src/features/**`.
+`git diff 67f0361..HEAD --stat` touches only `frontend/src/features/**`.
 
 Register origin: `register_authored_at_plan_time: true` — both plans shipped a parseable
 `<threat_model>`, so this run verified planned mitigations rather than building a retroactive
@@ -60,7 +60,7 @@ STRIDE register.
 The PLAN described the guard as "first character a forward slash, second character not". Code review
 finding **WR-01** showed that admits `/\evil.example` — browsers normalize a leading backslash to a
 forward slash for special schemes (WHATWG URL Standard), so the backslash form resolves off-site
-exactly as `//evil.example` would. Closed in commit `81d473c` with a regression test proven RED
+exactly as `//evil.example` would. Closed in commit `063a407` with a regression test proven RED
 first. Not exploitable through any call site — every producer feeds `useLocation().pathname`, already
 browser-normalized — so this was hardening, not a live exposure. **The PLAN's mitigation text is now
 out of date (weaker than the code); the code is authoritative.**
@@ -84,7 +84,7 @@ out of date (weaker than the code); the code is authoritative.**
 |------------|---------------|--------|------|--------|
 | 2026-08-18 | 9 | 9 | 0 | /gsd-secure-phase (orchestrator, ASVS L1 short-circuit: register authored at plan time, threats_open 0) |
 
-Related artifacts: `82-VERIFICATION.md` (20/20 must-haves), `82-REVIEW.md` (WR-01 → fixed in `81d473c`),
+Related artifacts: `82-VERIFICATION.md` (20/20 must-haves), `82-REVIEW.md` (WR-01 → fixed in `063a407`),
 `82-UAT.md` (4/4 pass).
 
 ---

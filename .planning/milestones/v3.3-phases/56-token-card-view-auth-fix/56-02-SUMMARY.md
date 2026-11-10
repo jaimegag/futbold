@@ -50,6 +50,6 @@ Close the AUTH-06 regression: token viewers can open the trading card and change
 
 ## Notes / Deviations
 
-- The executor agent for this plan had Bash + Edit/Write fully denied by the sandbox and made no changes. The orchestrator executed the plan inline on `main` (workflow sequential-fallback): three atomic commits (`a7e90b5` exemption, `a27c69b` card filters + api, plus this SUMMARY), each verified green. No deviation from the plan's intent — same files, same approach.
+- The executor agent for this plan had Bash + Edit/Write fully denied by the sandbox and made no changes. The orchestrator executed the plan inline on `main` (workflow sequential-fallback): three atomic commits (`734a996` exemption, `7a37b25` card filters + api, plus this SUMMARY), each verified green. No deviation from the plan's intent — same files, same approach.
 
 ## Self-Check: PASSED

@@ -96,7 +96,7 @@ status: complete
 ## Performance
 
 - **Duration:** ~25 min (including a checkpoint round-trip to the orchestrator for human approval)
-- **Started:** 2026-09-06T18:58:00Z (approx, resuming after plan 91-01's commit `488fae9`)
+- **Started:** 2026-09-06T18:58:00Z (approx, resuming after plan 91-01's commit `9209660`)
 - **Completed:** 2026-09-06T19:12:45-04:00
 - **Tasks:** 3 (1 checkpoint:decision, 2 auto)
 - **Files modified:** 11 (5 renamed, 5 deleted, 1 modified) plus 21 files/4 directories deleted outside git (ui-reviews)
@@ -125,7 +125,7 @@ status: complete
 
 1. **Task 1 (checkpoint:decision):** no commit — decision only, answered "approve".
 2. **Task 2 (delete `.planning/ui-reviews/`):** no commit — every path under it is gitignored and untracked; the deletion produces zero commit content, per D-13. Verified with `find .planning/ui-reviews -type f 2>/dev/null | wc -l` → `0`.
-3. **Task 3 (archive quick tasks, delete research, repoint STATE.md):** `af6ca24` — `docs(91): archive quick tasks, drop stale research copy, repoint STATE.md links`
+3. **Task 3 (archive quick tasks, delete research, repoint STATE.md):** `9c183b8` — `docs(91): archive quick tasks, drop stale research copy, repoint STATE.md links`
 
 **Plan metadata:** (this SUMMARY's own commit, made immediately after this document)
 
@@ -153,10 +153,10 @@ status: complete
 **1. [Rule 1 - Bug] `gsd_run query commit --files` scoped the commit to only the explicitly-listed new paths, leaving staged deletions of the old paths uncommitted**
 - **Found during:** Task 3, immediately after running the commit and verifying with `git show --stat HEAD`
 - **Issue:** The `git mv` (five renames) and `git rm -r`/`git rm` (five research deletions) had already staged their changes in the index before the commit call. Passing `--files` with a mix of explicit new-location paths and trailing-slash directory paths (`.planning/quick/`, `.planning/research/`) for the old, now-deleted locations resulted in a commit containing only 6 files (the 5 new files at `.planning/milestones/quick/` plus `STATE.md`) — the 5 renames-as-deletions and 5 research deletions were left staged in the index but excluded from `HEAD`. This would have split the required single commit into two, violating DOC-16.
-- **Fix:** Ran `git commit --amend --no-edit`, which committed the full current index state (including the still-staged deletions) rather than being limited to the original pathspec. Verified the resulting commit `af6ca24` contains all eleven path changes (5 renames, 5 deletions, 1 modification) via `git show --stat HEAD`.
+- **Fix:** Ran `git commit --amend --no-edit`, which committed the full current index state (including the still-staged deletions) rather than being limited to the original pathspec. Verified the resulting commit `9c183b8` contains all eleven path changes (5 renames, 5 deletions, 1 modification) via `git show --stat HEAD`.
 - **Files affected:** all eleven paths listed in the plan's `files_modified` frontmatter — no additional files touched.
-- **Verification:** `git show --stat HEAD` after the amend showed 5 renames (`{ => milestones}/quick/...`), 5 `delete mode` lines for `.planning/research/*.md`, and the `STATE.md` diff, all in the single commit `af6ca24`. `git status --porcelain` was then clean except for the pre-existing untracked `.gsd/` and `.planning/milestone.lock`.
-- **Committed in:** `af6ca24` (amended)
+- **Verification:** `git show --stat HEAD` after the amend showed 5 renames (`{ => milestones}/quick/...`), 5 `delete mode` lines for `.planning/research/*.md`, and the `STATE.md` diff, all in the single commit `9c183b8`. `git status --porcelain` was then clean except for the pre-existing untracked `.gsd/` and `.planning/milestone.lock`.
+- **Committed in:** `9c183b8` (amended)
 
 ---
 
@@ -177,7 +177,7 @@ None beyond the deviation above, which was caught and corrected within Task 3 be
 Results: 6 passed, 0 failed
 ```
 
-**doc-links.test.sh, final run (after Task 3's commit `af6ca24` — the real post-move state):**
+**doc-links.test.sh, final run (after Task 3's commit `9c183b8` — the real post-move state):**
 ```
 [scan set]     13 files (dropped from 18: the 5 quick/*.md files that left SCAN_FILES coverage
                when archived — an accepted residual per D-04/context §"Second-order effect")
@@ -196,7 +196,7 @@ Results: 6 passed, 0 failed
 - STATE.md's three `./milestones/quick/*-SUMMARY.md` link targets all resolve to existing files (checked directly, since `doc-links.test.sh`'s `PATH_PREFIX_RE` does not match the `./` relative form — F-5)
 - `grep -c '| # | Description | Date | Commit | Directory |' .planning/STATE.md` → `1` (header unaltered)
 - `git status --porcelain .planning/seeds .planning/sketches` → empty; `git ls-files .planning/seeds | wc -l` → `2`; `git ls-files .planning/sketches | wc -l` → `22` (both untouched, as prohibited)
-- `git show --stat HEAD` (after amend) → 5 renames, 5 deletions, 1 modification, all in commit `af6ca24`
+- `git show --stat HEAD` (after amend) → 5 renames, 5 deletions, 1 modification, all in commit `9c183b8`
 - `git status --porcelain` (final) → only pre-existing untracked `.gsd/` and `.planning/milestone.lock`, both outside this plan's scope
 
 ## Known Stubs
@@ -226,7 +226,7 @@ DOC-15 and DOC-16 are both satisfied. `.planning/research/` and `.planning/ui-re
 ## Self-Check: PASSED
 
 - FOUND: .planning/phases/91-planning-hygiene-archive-policy-execution/91-02-SUMMARY.md
-- FOUND: commit af6ca24 in git log
-- FOUND: commit 41ac9cb in git log
+- FOUND: commit 9c183b8 in git log
+- FOUND: commit c288777 in git log
 - FOUND: .planning/milestones/quick/260906-eey-SUMMARY.md
 - FOUND: .planning/research absent (expected)

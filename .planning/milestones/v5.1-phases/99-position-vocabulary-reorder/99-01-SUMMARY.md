@@ -128,8 +128,8 @@ status: complete
 Each task was committed atomically:
 
 1. **Task 1: End-to-end canonical reorder — one order through both stacks and both guards** -
-   `a8bb5a3e` (feat)
-2. **Task 2: Record the D-96-07 supersession in writing** - `43bdb5dd` (docs)
+   `f6681c2e` (feat)
+2. **Task 2: Record the D-96-07 supersession in writing** - `6fb20e1b` (docs)
 
 **Plan metadata:** committed alongside this SUMMARY.
 
@@ -187,7 +187,7 @@ None - no external service configuration required.
   canonical order, javadoc cites D-99-01.
 - `.planning/phases/96-position-vocabulary-import-translation/96-CONTEXT.md` FOUND, contains
   `SUPERSEDED by Phase 99` pointer and both original D-96-07 sequences intact.
-- Commits `a8bb5a3e` and `43bdb5dd` both FOUND in `git log --oneline --all`.
+- Commits `f6681c2e` and `6fb20e1b` both FOUND in `git log --oneline --all`.
 - Re-ran all plan-level `<verification>` commands: all pass (see Accomplishments).
 
 ---

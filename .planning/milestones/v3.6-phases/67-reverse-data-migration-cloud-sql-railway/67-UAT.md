@@ -24,7 +24,7 @@ result: pass
 ### 3. DB-MIGRATION.md documents the Cloud SQL → Railway direction
 expected: docs/DB-MIGRATION.md opens with a "Choose a Direction" table listing both directions, including Cloud SQL → Railway (export `db-export-cloudsql.sh` → import `db-import-railway.sh`), and documents the prod-import type-to-confirm guard. No bare `db-export.sh` references remain.
 result: pass
-note: "Pass after a doc-completeness fix (commit d40df9b): user correctly noted the chooser under-documented Cloud SQL → Local. Since db-import-local.sh is source-agnostic (any data-only export works with any target), the chooser row is now 'Cloud SQL → Railway / Local', with a target-specific-not-source-specific note and a new Step 2b (local import). Scripts unchanged — documentation only, no code defect."
+note: "Pass after a doc-completeness fix (commit d33781a): user correctly noted the chooser under-documented Cloud SQL → Local. Since db-import-local.sh is source-agnostic (any data-only export works with any target), the chooser row is now 'Cloud SQL → Railway / Local', with a target-specific-not-source-specific note and a new Step 2b (local import). Scripts unchanged — documentation only, no code defect."
 
 ## Summary
 

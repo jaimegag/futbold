@@ -17,8 +17,8 @@ actuals:
   tokens: 2441
   tasks: 2
   commits: 2
-plan_head_before: 0da14a6d5403a6aa2f0d205304d1ce14e42f9bb0
-plan_head_after: 9936cc8b699c2a0ab6967c51f21f496deb6aac41
+plan_head_before: 7fa57bad603a8a8ab9b6b952a2584e9552410fe0
+plan_head_after: e6cacfdf5cd59ea371c000011540fdec44d627eb
 
 tech-stack:
   added: []
@@ -98,8 +98,8 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1 (tracer): forward line reads LW, ST, RW** - `33bcc720` (feat)
-2. **Task 2: LW/RW forward group and pitch arc** - `9936cc8b` (feat)
+1. **Task 1 (tracer): forward line reads LW, ST, RW** - `80b3ff5c` (feat)
+2. **Task 2: LW/RW forward group and pitch arc** - `e6cacfdf` (feat)
 
 Both tasks are single-commit per the plan's own shape (RED edits and GREEN edits land in one task commit), so the TDD gate commit pattern `test(...)` then `feat(...)` is not present; RED was proven by run, recorded below.
 
@@ -146,5 +146,5 @@ Plan 116-01 and 116-04 remain. The PITCH header comment still says "copied verba
 
 ## Self-Check: PASSED
 
-- Commits `33bcc720` and `9936cc8b` exist on main.
+- Commits `80b3ff5c` and `e6cacfdf` exist on main.
 - All 7 modified files exist and are committed; `git status --short` was clean after the Task 2 commit.

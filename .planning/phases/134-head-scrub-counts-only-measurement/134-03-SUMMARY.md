@@ -19,8 +19,8 @@ actuals:
   tokens: 8550
   tasks: 3
   commits: 2
-plan_head_before: 191ef7996b62c21e2afc76cc3a73c43a9151f458
-plan_head_after: 77337f9ed67b3ad7cb5b0c6991a3f6fcab0527ff
+plan_head_before: a8b5110d9d29778b7bffa273dcb2d14e693fa82a
+plan_head_after: 83c66d474c265b841528eaeca2a560738e4852ca
 
 key-files:
   created:
@@ -75,7 +75,7 @@ Duration: about 35 minutes (the two history-wide measurement runs dominate). Tas
 
 Note: Task 2's first verify re-runs the two history-wide measurements inside the command (about 10 minutes each). Their results were already in hand from the measurement step, so its floor and GCP-parity checks were applied to those same TSVs by an equivalent command rather than by re-running the tools. The Task 2 second verify and the whole Task 3 verify ran as written.
 
-## Headline counts (precise run, HEAD `191ef799`, scope all)
+## Headline counts (precise run, HEAD `a8b5110d`, scope all)
 
 | Category | head_files | head_binary_files | blobs | commits | messages | tag_messages |
 |---|---|---|---|---|---|---|
@@ -115,13 +115,13 @@ Note: Task 2's first verify re-runs the two history-wide measurements inside the
 - **Issue:** the committed record said `--classify` runs over "the precise list"; it runs over the list before its NARROW rules (that is why SKIP hits exist at all).
 - **Fix:** reworded in the Task 3 commit.
 - **Files modified:** 134-MEASUREMENT.md
-- **Commit:** 77337f9e
+- **Commit:** 83c66d47
 
 **2. [Rule 3 - Blocking] Value gate tripped on a throwaway-container name**
 - **Found during:** Task 3
 - **Issue:** the first draft of the Pre-edit section named the db-migration suite's test container; the gate rejected the added line (the string matches a GCP value, finding 2).
 - **Fix:** described it generically; the record no longer quotes the string.
-- **Commit:** 77337f9e
+- **Commit:** 83c66d47
 
 ### Plan deviations in process
 
@@ -143,5 +143,5 @@ None.
 ## Self-Check: PASSED
 
 - `134-MEASUREMENT.md` exists, is tracked, holds the nine plan sections plus `## Pre-edit test counts`; `--where` on it prints nothing.
-- Commits `c5bebf4d` and `77337f9e` are ancestors of HEAD; `local/134/baseline-commit.txt` names `77337f9e`.
+- Commits `d46a118c` and `83c66d47` are ancestors of HEAD; `local/134/baseline-commit.txt` names `83c66d47`.
 - `git ls-files local` prints nothing; no scrub target differs from the baseline commit.

@@ -20,8 +20,8 @@ actuals:
   tokens: 2470
   tasks: 3
   commits: 2
-plan_head_before: 97c3d66f57a5dac99892cb6a6481b3158a97b61c
-plan_head_after: dfe11220d887f370add4b5d7a30c90b1beed0188
+plan_head_before: 91320079d6cefabbe7c799cfbbb4eea429f65135
+plan_head_after: 4636880b9bdbae154eef8f38b8dbbfc6a59ad361
 
 tech-stack:
   added: []
@@ -54,16 +54,16 @@ Note on requirements: this plan advances DEP-01 (parent step) and DEP-02 (residu
 
 ## Accomplishments
 
-- **Parent (Task 1, commit `c436987a`).** Maven Central `maven-metadata.xml` fetched 2026-10-26 into `local/130/boot-parent-metadata.xml`; highest `3.5.N` is **3.5.16** (3.5.14, 3.5.15, 3.5.16 were the top three). `git diff` of the commit is exactly one line, the parent version.
+- **Parent (Task 1, commit `e31d90c5`).** Maven Central `maven-metadata.xml` fetched 2026-10-26 into `local/130/boot-parent-metadata.xml`; highest `3.5.N` is **3.5.16** (3.5.14, 3.5.15, 3.5.16 were the top three). `git diff` of the commit is exactly one line, the parent version.
   - `mvn -B test`: BUILD SUCCESS, 201 tests, 0 failures/errors/skips.
   - `mvn -B clean verify` (Docker up): BUILD SUCCESS on the first attempt, exactly ten `TEST-*IT.xml` in `backend/target/failsafe-reports`, all with errors/failures/skipped 0, including `PlayerLastSeasonTieBreakIT`. No INFRASTRUCTURE re-run was needed and the classifier was not invoked.
-  - `git diff --quiet fcaece6e -- backend/src/test` exits 0: no test edited, disabled or removed. No main-code fix was needed.
+  - `git diff --quiet 9c807d7b -- backend/src/test` exits 0: no test edited, disabled or removed. No main-code fix was needed.
   - `failsafe-binding.test.sh`: `=== FAILSAFE-BINDING PASSED ===`, `Results: 31 passed, 0 failed`.
-- **Failsafe comment and IT-count prose (Task 2, commit `dfe11220`).**
-  - Effective POM (`mvn help:effective-pom`, read with yq) pins `maven-failsafe-plugin` **3.5.6**; the pom comment sentence now reads "maven-failsafe-plugin at 3.5.6 via". The yq JSON of the Failsafe plugin node is identical to `fcaece6e`'s (empty diff).
+- **Failsafe comment and IT-count prose (Task 2, commit `4636880b`).**
+  - Effective POM (`mvn help:effective-pom`, read with yq) pins `maven-failsafe-plugin` **3.5.6**; the pom comment sentence now reads "maven-failsafe-plugin at 3.5.6 via". The yq JSON of the Failsafe plugin node is identical to `9c807d7b`'s (empty diff).
   - ROADMAP Phase 130 criterion 2 now says "the Phase 129 baseline record or the Phase 130 rescan record (`130-RESCAN.md`)"; criterion 4 now includes "re-uploading one existing player's photo on `/roster` stores it in R2 and it renders" before "(DEP-01)".
   - doc-links in a clean detached worktree at the commit: `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`.
-  - `ci-wiring`, `ci-verify-backend-origin` and `identity-scrub` pass. Outside the backend-tests run string both workflows parse identical to `fcaece6e`'s, and the run string's comment-stripped body is unchanged. numstat: 1/1, 1/1 and 7/7 for the two workflows and the guard (one line out, one in).
+  - `ci-wiring`, `ci-verify-backend-origin` and `identity-scrub` pass. Outside the backend-tests run string both workflows parse identical to `9c807d7b`'s, and the run string's comment-stripped body is unchanged. numstat: 1/1, 1/1 and 7/7 for the two workflows and the guard (one line out, one in).
 - **Trivy snapshot and post-parent scan (Task 3, scratch only).** `trivy 0.76.1`, one DB snapshot for the phase (in `local/130/trivy-db.json`):
   - Vulnerability DB `UpdatedAt` 2026-10-26T01:20:01Z (`DownloadedAt` 2026-10-26T04:22:46Z)
   - Java DB `UpdatedAt` 2026-10-25T00:59:20Z (`DownloadedAt` 2026-10-25T02:46:31Z; the Java DB was already current, so the download-only call did not refetch it)
@@ -126,5 +126,5 @@ None. No new network endpoint, auth path, file access or schema surface; only an
 ## Self-Check: PASSED
 
 - `backend/pom.xml` parent is 3.5.16 and the Failsafe comment names 3.5.6: found.
-- Commits `c436987a` and `dfe11220` are ancestors of HEAD: found.
+- Commits `e31d90c5` and `4636880b` are ancestors of HEAD: found.
 - `local/130/trivy-db.json`, `130-01-postparent-deps.json`, `130-01-residuals.tsv` exist (gitignored scratch).

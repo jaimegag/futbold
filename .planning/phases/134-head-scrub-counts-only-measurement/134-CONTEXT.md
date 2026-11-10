@@ -33,7 +33,7 @@ file, commit message or planning artifact, including this file. Counts, paths an
 
   The baseline reports each form's counts separately.
 
-  Why first names and surnames alone: the discussion-time probe at HEAD `0697bc05` found full names
+  Why first names and surnames alone: the discussion-time probe at HEAD `89931271` found full names
   in 19 files but real first names in 42. Seventeen of those 42 carry two or more distinct real first
   names, and 10 of the 17 carry no full name at all. All 10 are CSV-import planning docs under
   `.planning/milestones/` (phases 04, 12, 43, 59, 96): narrated sub lines that use first names only.
@@ -276,7 +276,7 @@ file, commit message or planning artifact, including this file. Counts, paths an
   `--no-file-parallelism` for the true result. `npm run build` is the deterministic type-check.
 
 ### Integration Points
-- Discussion-time probe of the edit surface at HEAD `0697bc05`: 29 files (full names plus files with
+- Discussion-time probe of the edit surface at HEAD `89931271`: 29 files (full names plus files with
   two or more real first names). That is 28 under `.planning/milestones/` across 12 archived phase
   directories or milestone docs, plus `PlayerTable.test.tsx`. The team-name files (8 per the todo,
   including CLAUDE.md and `LeagueStandingsTable.test.tsx`) and part-name singletons come on top.

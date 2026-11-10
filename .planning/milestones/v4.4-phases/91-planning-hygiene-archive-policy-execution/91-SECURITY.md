@@ -41,12 +41,12 @@ deploy path. Two of the three `high` threats below sit on that boundary, and one
 
 | Threat ID | Category | Component | Severity | Disposition | Mitigation | Status |
 |-----------|----------|-----------|----------|-------------|------------|--------|
-| T-91-01 | Denial of Service (self-inflicted; both deploys gate on `test-scripts`) | `scripts/__tests__/doc-links.test.sh` + `CLAUDE.md` policy section | high | mitigate | Tracked `README.md` creates `.planning/milestones/quick/` before it is cited (F-1); angle-bracket placeholder form for versioned archive paths (F-2); green gate run in each task's `<verify>`. **Mitigation proved insufficient in execution — see Materialized Threats.** Closed by `e5f4e5f`. | closed |
+| T-91-01 | Denial of Service (self-inflicted; both deploys gate on `test-scripts`) | `scripts/__tests__/doc-links.test.sh` + `CLAUDE.md` policy section | high | mitigate | Tracked `README.md` creates `.planning/milestones/quick/` before it is cited (F-1); angle-bracket placeholder form for versioned archive paths (F-2); green gate run in each task's `<verify>`. **Mitigation proved insufficient in execution — see Materialized Threats.** Closed by `3824352`. | closed |
 | T-91-02 | Tampering (accidental, by the repo owner) | `ALLOW_ABSENT` array | medium | mitigate | Array held to four entries, each with a written reason at `doc-links.test.sh:93-96`. Task 1's simulated-absence probe proves the two new entries change the verdict only under the exact absence they were added for. Verified: still exactly 4 entries; the `milestone.lock` fix went through `.gitignore`, not allow-list growth. | closed |
 | T-91-03 | Availability of the probe's restore step | Task 1's simulated-absence probe | medium | mitigate | Move and restore issued on one command line, asserted with `git status --porcelain`. Both directories were fully tracked, so `git checkout -- .planning` was available as recovery. Verified: `git status --porcelain .planning` is empty. | closed |
 | T-91-04 | Data loss (irreversible, no tracked copy) | `rm -rf .planning/ui-reviews/` | high | mitigate | Blocking `checkpoint:decision` stating the exact pre-state and offering a salvage option; literal path argument rather than a variable that could expand empty; pre-state captured in writing before deleting (D-13). Verified: the checkpoint was answered by a human ("approve", no salvage location), and the pre-state — 4 directories, 21 files, 1.0 MB, zero tracked bytes, from Phases 32/51/62 — is recorded in `91-02-SUMMARY.md`. | closed |
-| T-91-05 | Data loss (deleting the only copy) | `git rm -r .planning/research/` | high | mitigate | Byte-identity of all five files re-derived against their `.planning/milestones/v4.0-RESEARCH-*.md` counterparts with `diff -q` immediately before deletion, halting on any difference. Verified: five `diff -q` runs at exit 0, independently re-confirmed by the phase verifier. Residual risk low regardless — the files were tracked, so `af6ca24` is revertible. | closed |
-| T-91-06 | Denial of Service (self-inflicted; both deploys gate on `test-scripts`) | `doc-links.test.sh` after the archival move | high | mitigate | Allow-list landed in commit 1 and proved under simulated absence there; Task 3 removed the emptied `.planning/quick/` before running the gate so the local run reproduced the clean-checkout state (F-6) rather than passing vacuously. **Mitigation proved insufficient in execution — see Materialized Threats.** Closed by `e5f4e5f`. | closed |
+| T-91-05 | Data loss (deleting the only copy) | `git rm -r .planning/research/` | high | mitigate | Byte-identity of all five files re-derived against their `.planning/milestones/v4.0-RESEARCH-*.md` counterparts with `diff -q` immediately before deletion, halting on any difference. Verified: five `diff -q` runs at exit 0, independently re-confirmed by the phase verifier. Residual risk low regardless — the files were tracked, so `9c183b8` is revertible. | closed |
+| T-91-06 | Denial of Service (self-inflicted; both deploys gate on `test-scripts`) | `doc-links.test.sh` after the archival move | high | mitigate | Allow-list landed in commit 1 and proved under simulated absence there; Task 3 removed the emptied `.planning/quick/` before running the gate so the local run reproduced the clean-checkout state (F-6) rather than passing vacuously. **Mitigation proved insufficient in execution — see Materialized Threats.** Closed by `3824352`. | closed |
 | T-91-07 | Tampering (accidental) | `.planning/STATE.md` Quick Tasks table header | medium | mitigate | Edit restricted to `Directory` cell contents; acceptance criterion greps for the exact header row. Verified: `.planning/STATE.md:150` reads exactly `\| # \| Description \| Date \| Commit \| Directory \|`, so `gsd-tools quick-tasks-append` — the write path behind `/gsd-quick`, which this header broke once before — still parses. | closed |
 | T-91-08 | Data loss (out-of-scope collateral) | `.planning/seeds/`, `.planning/sketches/` | medium | mitigate | Both listed as plan prohibitions and checked by a verify command asserting unchanged file counts. Verified: `seeds/` 2 files, `sketches/` 22 files, `git status --porcelain` silent for both. | closed |
 | T-91-SC | Tampering (supply chain) | package-manager installs | n/a | accept | Not applicable — the phase installs nothing. No npm/pip/cargo command ran; no dependency added; no `package.json`, `pom.xml` or lockfile touched. No Package Legitimacy Audit is required because no install task exists to gate. | closed (accepted) |
@@ -75,7 +75,7 @@ FAIL: dead path: .planning/milestone.lock  (cited in: CLAUDE.md .planning/STATE.
 Results: 5 passed, 1 failed
 ```
 
-Reproduced at `af6ca24` (the archival commit whose SUMMARY claims 6/0) and at `86b8c69`, in
+Reproduced at `9c183b8` (the archival commit whose SUMMARY claims 6/0) and at `47e790d`, in
 disposable `git worktree add --detach` checkouts.
 
 **Why the written mitigation did not catch it.** Both plans required "a green gate run in each
@@ -89,7 +89,7 @@ locally and likewise reported it green.
 
 **Detection and closure.** Caught by `/gsd-execute-phase`'s verification gate, which reproduced the
 failure in a disposable worktree rather than trusting the SUMMARY (`91-VERIFICATION.md`, first run,
-2/3). Closed by commit `e5f4e5f`, which adds `.planning/milestone.lock` to `.gitignore` beside
+2/3). Closed by commit `3824352`, which adds `.planning/milestone.lock` to `.gitignore` beside
 `.planning/state.json` with a comment explaining why — routing the fix through the gate's existing
 gitignore skip rather than growing `ALLOW_ABSENT`. Re-verified: 6 passed / 0 failed in a clean
 worktree at HEAD, `ALLOW_ABSENT` unchanged at 4 entries, and no sibling instance among the section's

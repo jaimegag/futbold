@@ -38,7 +38,7 @@ under `frontend/` or `backend/` changed in this phase.
 
 - **After every task commit:** the task's own `<automated>` block(s); the clean-worktree doc-links run before every CLAUDE.md commit
 - **After every plan wave:** the plan's full set of `<automated>` blocks
-- **Before `/gsd-verify-work`:** all 32 blocks green (run 2026-10-07/08 at HEAD `5a6c0d20` — see audit below)
+- **Before `/gsd-verify-work`:** all 32 blocks green (run 2026-10-07/08 at HEAD `b3ffb31d` — see audit below)
 - **Max feedback latency:** ~60 seconds
 
 ---
@@ -97,6 +97,6 @@ Existing infrastructure covers all phase requirements.
 | Escalated | 0 |
 
 All 32 `<automated>` blocks across the three plans were extracted and HTML-entity-decoded. Each one
-was run from the repo root at HEAD `5a6c0d20` and exited 0. That includes 6 clean-worktree
+was run from the repo root at HEAD `b3ffb31d` and exited 0. That includes 6 clean-worktree
 doc-links runs (`=== DOC-LINKS PASSED ===`), the audit sweep (`=== SWEEP PASSED ===`), the hook
 count `N=33 M=33` and `verdict=adopt`. Afterwards `git worktree list` showed only the main worktree.

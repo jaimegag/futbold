@@ -165,7 +165,7 @@ result: pass
 source: automated
 coverage_id: 79-05/D5
 requirement: OPS-16
-evidence: run 31260616734 at headSha 851b98f — test-backend, test-frontend, test-scripts, deploy all success; preflight, both builds/pushes, both deploys ran
+evidence: run 31260616734 at headSha ff927dd — test-backend, test-frontend, test-scripts, deploy all success; preflight, both builds/pushes, both deploys ran
 
 ### 21. Deploy invariants survive parameterization
 expected: --port=80 on the frontend and --min-instances=1 on the backend survive the rewrite and are asserted
@@ -199,5 +199,5 @@ blocked: 0
   not a GCP identifier — it gates which repository may assume the deployer identity via Workload
   Identity Federation — and was ruled in scope deliberately during planning.
 - Three follow-ups filed rather than absorbed silently: the backend-origin two-name coupling
-  (`27278b2`), the remaining D-06 region literals in the Cloud Run runbook (`1ffa04d`), and the
-  missing executable bit on the two new suites, tagged for Phase 80 (`48e0544`).
+  (`3ef83ae`), the remaining D-06 region literals in the Cloud Run runbook (`4cf806b`), and the
+  missing executable bit on the two new suites, tagged for Phase 80 (`56d6c2b`).

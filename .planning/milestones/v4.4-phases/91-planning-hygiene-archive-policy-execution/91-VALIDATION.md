@@ -114,10 +114,10 @@ and were reverted. A guard never observed failing is not known to work.
 | Escalated | 1 clause (DOC-15's `ui-reviews` deletion) → Manual-Only |
 
 The suite went **red on its first run** and was right to: `.planning/v4.4-MILESTONE-AUDIT.md`, added
-an hour earlier by `/gsd-audit-milestone`, had no classification row. Closed in commit `c1ba9b5`,
+an hour earlier by `/gsd-audit-milestone`, had no classification row. Closed in commit `4b54ad0`,
 which adds the row and teaches the matcher the placeholder form.
 
-**Clean-checkout results at `c1ba9b5`:** `archive-policy` 11/0, `doc-links` 6/0, `ci-wiring` 41/0,
+**Clean-checkout results at `4b54ad0`:** `archive-policy` 11/0, `doc-links` 6/0, `ci-wiring` 41/0,
 `failsafe-binding` 31/0.
 
 ---

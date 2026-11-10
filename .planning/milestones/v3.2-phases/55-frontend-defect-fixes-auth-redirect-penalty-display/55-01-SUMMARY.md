@@ -47,10 +47,10 @@ metrics:
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 (RED) | Backend test: unauthenticated 401 + viewer-write regression guard | fb96361 | ViewerAuthorizationTest.java |
-| 1 (GREEN) | Backend: HttpStatusEntryPoint(UNAUTHORIZED) in SecurityConfig | c45ca84 | SecurityConfig.java |
-| 2 (RED) | Frontend test: shouldRedirectOn401 predicate (9 cases) | 5c11fdf | queryClient.test.ts |
-| 2 (GREEN) | Frontend: ApiError.url + shouldRedirectOn401 + MutationCache | fc99761 | client.ts, queryClient.ts |
+| 1 (RED) | Backend test: unauthenticated 401 + viewer-write regression guard | 9133a71 | ViewerAuthorizationTest.java |
+| 1 (GREEN) | Backend: HttpStatusEntryPoint(UNAUTHORIZED) in SecurityConfig | f9f6e7b | SecurityConfig.java |
+| 2 (RED) | Frontend test: shouldRedirectOn401 predicate (9 cases) | 08076ca | queryClient.test.ts |
+| 2 (GREEN) | Frontend: ApiError.url + shouldRedirectOn401 + MutationCache | e2ac7af | client.ts, queryClient.ts |
 
 ## Verification
 
@@ -95,7 +95,7 @@ Files exist:
 - frontend/src/lib/queryClient.test.ts: FOUND
 
 Commits exist:
-- fb96361: FOUND
-- c45ca84: FOUND
-- 5c11fdf: FOUND
-- fc99761: FOUND
+- 9133a71: FOUND
+- f9f6e7b: FOUND
+- 08076ca: FOUND
+- e2ac7af: FOUND

@@ -36,7 +36,7 @@ status: issues_found
 
 ## Summary
 
-I reviewed the phase diff `887fad05..HEAD` across the 13 files in scope, checking it against
+I reviewed the phase diff `6bbb23d3..HEAD` across the 13 files in scope, checking it against
 D-127-01..11 in `127-CONTEXT.md` and the calibration rules in CLAUDE.md.
 
 **Backend.** `findSeasonPositionMinutes` (`PlayerRepository.java:62-72`) and

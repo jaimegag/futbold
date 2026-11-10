@@ -45,32 +45,32 @@ re_verification:
 the v4.2/v5.1 close notes.
 **Verified:** 2026-09-22
 **Status:** passed
-**Re-verification:** Yes — the prior `passed` (5/5) report was committed at `24772469` and had gone
+**Re-verification:** Yes — the prior `passed` (5/5) report was committed at `394bce1b` and had gone
 stale. This run corrects that report's scope: the handoff prompt for this run claimed only two
-covered files (STATE.md, CLAUDE.md) had changed since `24772469`. That claim is **not what git
-shows** — I checked independently. `git diff --name-only 24772469..HEAD` touches 14 files across
+covered files (STATE.md, CLAUDE.md) had changed since `394bce1b`. That claim is **not what git
+shows** — I checked independently. `git diff --name-only 394bce1b..HEAD` touches 14 files across
 two phases, not two. See "Why the staleness trigger was bigger than assumed" below. None of it
 changes the verdict.
 
 ## Correcting the re-verification brief
 
-`git log --oneline 24772469..HEAD` shows 14 commits, not the four (2×STATE.md + 2×CLAUDE.md)
+`git log --oneline 394bce1b..HEAD` shows 14 commits, not the four (2×STATE.md + 2×CLAUDE.md)
 described in the task brief. In order, oldest first:
 
 | Commit | Touches | Phase |
 |---|---|---|
-| `c7d66020` | CLAUDE.md (hooks-manifest scope, IN-01) | unrelated to 101 |
-| `8955ed18` | new `101-UAT.md` (10/10 passed) | 101 |
-| `c4311cde` | STATE.md | 101 (housekeeping) |
-| `b38a7f64` | new `101-SECURITY.md` (22/22 threats closed) | 101 |
-| `8ff05aae` | new `101-VALIDATION.md` (retroactive Nyquist backfill) | 101 |
-| `7bd0fee7` | `101-VALIDATION.md` (manual-verification run + archive-readiness) | 101 |
-| `45d4360c` | CLAUDE.md (adds close-procedure step 7, directly about the seeds-table split this phase created) | 101-adjacent |
-| `6acb60cf` | new `.planning/v5.2-MILESTONE-AUDIT.md` | milestone-level, cross-references 101 |
-| `b1bb66b6`…`d728390c` (6 commits) | Phase 100 SECURITY/VALIDATION/UAT/UI-REVIEW/VERIFICATION + STATE.md | Phase 100, not 101 |
+| `c02a8529` | CLAUDE.md (hooks-manifest scope, IN-01) | unrelated to 101 |
+| `2b672b98` | new `101-UAT.md` (10/10 passed) | 101 |
+| `dd4c2c55` | STATE.md | 101 (housekeeping) |
+| `8ae20083` | new `101-SECURITY.md` (22/22 threats closed) | 101 |
+| `36c9fad8` | new `101-VALIDATION.md` (retroactive Nyquist backfill) | 101 |
+| `fbf677e5` | `101-VALIDATION.md` (manual-verification run + archive-readiness) | 101 |
+| `c604f225` | CLAUDE.md (adds close-procedure step 7, directly about the seeds-table split this phase created) | 101-adjacent |
+| `21780420` | new `.planning/v5.2-MILESTONE-AUDIT.md` | milestone-level, cross-references 101 |
+| `0dca7da0`…`0be45949` (6 commits) | Phase 100 SECURITY/VALIDATION/UAT/UI-REVIEW/VERIFICATION + STATE.md | Phase 100, not 101 |
 
 **Why this matters and why it doesn't change the outcome.** `101-UAT.md`, `101-SECURITY.md`, and
-`101-VALIDATION.md` did not exist when the prior `passed` verification was written (`24772469`), so
+`101-VALIDATION.md` did not exist when the prior `passed` verification was written (`394bce1b`), so
 they were correctly absent from that report's `covered_files` — not an omission, a timing fact. All
 three are now read into evidence below rather than left unverified. The Phase 100 files are
 Phase 100's own artifacts and out of scope for this report; `v5.2-MILESTONE-AUDIT.md` is read below
@@ -82,11 +82,11 @@ because it cross-checks Phase 101's requirement satisfaction independently.
 
 | # | Truth | Status | Evidence |
 |---|---|---|---|
-| 1 | Each of the 10 phases {79,81,82,83,84,85,87,92,94,95} has a recorded audit outcome (new `VALIDATION.md` where a gap was closed, or a written note that coverage is already sufficient) | ✓ VERIFIED | `101-VALIDATION-LEDGER.md` carries 24 requirement rows across all ten phases (re-confirmed present by loop, this run), zero blank verdicts, `Closing Summary`: 10 phases triaged, 24 rows, 1 flagged, 1 deep-audited, GAP=0, COVERED=0, RESIDUAL=1. I re-ran, myself, at current HEAD (`d728390c`): `bash scripts/__tests__/failsafe-binding.test.sh` → `Results: 31 passed, 0 failed`; `bash .planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh` → `PASS [non-vacuity] executed 10/10 assertions, 0 failed` / `=== SWEEP PASSED ===`. Both matched the ledger's claimed CLEAN rows. Phase 83's one FLAGGED row (TOOL-02) was resolved to RESIDUAL in the ledger's `## Deep-Pass Outcome` section, cross-checked by `101-VALIDATION.md`'s M-2 manual-verification record and `101-SECURITY.md`'s T-101-19 (closed) |
+| 1 | Each of the 10 phases {79,81,82,83,84,85,87,92,94,95} has a recorded audit outcome (new `VALIDATION.md` where a gap was closed, or a written note that coverage is already sufficient) | ✓ VERIFIED | `101-VALIDATION-LEDGER.md` carries 24 requirement rows across all ten phases (re-confirmed present by loop, this run), zero blank verdicts, `Closing Summary`: 10 phases triaged, 24 rows, 1 flagged, 1 deep-audited, GAP=0, COVERED=0, RESIDUAL=1. I re-ran, myself, at current HEAD (`0be45949`): `bash scripts/__tests__/failsafe-binding.test.sh` → `Results: 31 passed, 0 failed`; `bash .planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh` → `PASS [non-vacuity] executed 10/10 assertions, 0 failed` / `=== SWEEP PASSED ===`. Both matched the ledger's claimed CLEAN rows. Phase 83's one FLAGGED row (TOOL-02) was resolved to RESIDUAL in the ledger's `## Deep-Pass Outcome` section, cross-checked by `101-VALIDATION.md`'s M-2 manual-verification record and `101-SECURITY.md`'s T-101-19 (closed) |
 | 2 | Every genuine gap is closed with a real passing test before the round ends; any deferred gap is a named residual with a stated reason; no second round without user approval | ✓ VERIFIED | Zero GAP outcomes (`Closing Summary`: GAP=0, COVERED=0, RESIDUAL=1, `Gap-closure rounds run: 1`). The one FLAGGED item (Phase 83/TOOL-02) was judged RESIDUAL with a substantive structural reason (one-time process/decision-discipline property over an already-closed, archived phase, no forward accident path) — reasoning read directly in the ledger's `## Deep-Pass Outcome` section, cross-checked against CLAUDE.md's calibration rules 1 and 5. `101-SECURITY.md` T-101-17 independently confirms `Gap-closure rounds run: 1`. Exactly one round ran; no second round without approval |
-| 3 | `.planning/seeds/` no longer contains `SEED-002`; CLAUDE.md's classification table gives a dormant seed and a resolved seed distinct verdicts | ✓ VERIFIED | `git ls-files -- .planning/seeds/` returns only `SEED-001-gcp-identity-history-scrub.md`; `git ls-files -- .planning/milestones/seeds/` returns `SEED-002-global-matches-view-rework.md` (both re-run this pass). `CLAUDE.md` lines 200–201 carry two distinct `.planning/seeds/` rows: `(dormant)` → `stays live`, `(resolved)` → `archive`, each with distinct reasoning — re-read live at current HEAD, unchanged in shape since the prior report. Two commits touched CLAUDE.md since the prior verification (`c7d66020`, unrelated hooks-manifest text; `45d4360c`, which *adds a new close-procedure step 7* instructing future editors to re-check this exact table after any edit) — neither collapses or removes either seeds row; `45d4360c` reinforces the property rather than risking it. `archive-policy.test.sh`'s closed-enumeration check, re-run by me in a fresh clean-checkout worktree at current HEAD (`d728390c`), passes 11/11 including the seeds-table structural checks |
-| 4 | Any live citation of the old `SEED-002` path is repointed in the same commit as the move, confirmed by a clean-checkout `doc-links.test.sh` run | ✓ VERIFIED | I ran `doc-links.test.sh` myself inside a fresh throwaway `git worktree add --detach "$(mktemp -d)/check" HEAD` at current HEAD (`d728390c`), not the prior report's HEAD: `Results: 6 passed, 0 failed`, `self-count OK: doc-links.test.sh — 6 == README`, `all 82 checkable cited paths resolve`, `=== DOC-LINKS PASSED ===`. No live citation of the old `.planning/seeds/SEED-002...` path exists in the suite's scan set, so this remains a legitimately vacuous pass for the repoint property specifically — correctly labelled as such in `101-02-SUMMARY.md` and independently in `101-SECURITY.md` T-101-08. Worktree created and destroyed cleanly (`git worktree remove --force`) |
-| 5 | If any closed gap touches `frontend/`, the lint/test/build gate passes before the phase closes | ✓ VERIFIED (vacuous, confirmed) | `git diff --name-only 6f4a1c10..HEAD` (pre-phase HEAD to current HEAD, spanning all four plans plus every subsequent commit including today's Phase 100 close and STATE.md update) shows only `.planning/**` and `CLAUDE.md` changed — zero files under `frontend/` or `backend/`, re-run this pass. Zero gaps were closed (truth 2), so the gate's precondition never fires. `101-VALIDATION.md`'s own note on the "vacuous frontend leg" (101-04-02) independently records the same fact: `npm --prefix frontend run lint/test/build` passed but the phase changed zero frontend files |
+| 3 | `.planning/seeds/` no longer contains `SEED-002`; CLAUDE.md's classification table gives a dormant seed and a resolved seed distinct verdicts | ✓ VERIFIED | `git ls-files -- .planning/seeds/` returns only `SEED-001-gcp-identity-history-scrub.md`; `git ls-files -- .planning/milestones/seeds/` returns `SEED-002-global-matches-view-rework.md` (both re-run this pass). `CLAUDE.md` lines 200–201 carry two distinct `.planning/seeds/` rows: `(dormant)` → `stays live`, `(resolved)` → `archive`, each with distinct reasoning — re-read live at current HEAD, unchanged in shape since the prior report. Two commits touched CLAUDE.md since the prior verification (`c02a8529`, unrelated hooks-manifest text; `c604f225`, which *adds a new close-procedure step 7* instructing future editors to re-check this exact table after any edit) — neither collapses or removes either seeds row; `c604f225` reinforces the property rather than risking it. `archive-policy.test.sh`'s closed-enumeration check, re-run by me in a fresh clean-checkout worktree at current HEAD (`0be45949`), passes 11/11 including the seeds-table structural checks |
+| 4 | Any live citation of the old `SEED-002` path is repointed in the same commit as the move, confirmed by a clean-checkout `doc-links.test.sh` run | ✓ VERIFIED | I ran `doc-links.test.sh` myself inside a fresh throwaway `git worktree add --detach "$(mktemp -d)/check" HEAD` at current HEAD (`0be45949`), not the prior report's HEAD: `Results: 6 passed, 0 failed`, `self-count OK: doc-links.test.sh — 6 == README`, `all 82 checkable cited paths resolve`, `=== DOC-LINKS PASSED ===`. No live citation of the old `.planning/seeds/SEED-002...` path exists in the suite's scan set, so this remains a legitimately vacuous pass for the repoint property specifically — correctly labelled as such in `101-02-SUMMARY.md` and independently in `101-SECURITY.md` T-101-08. Worktree created and destroyed cleanly (`git worktree remove --force`) |
+| 5 | If any closed gap touches `frontend/`, the lint/test/build gate passes before the phase closes | ✓ VERIFIED (vacuous, confirmed) | `git diff --name-only b75c2675..HEAD` (pre-phase HEAD to current HEAD, spanning all four plans plus every subsequent commit including today's Phase 100 close and STATE.md update) shows only `.planning/**` and `CLAUDE.md` changed — zero files under `frontend/` or `backend/`, re-run this pass. Zero gaps were closed (truth 2), so the gate's precondition never fires. `101-VALIDATION.md`'s own note on the "vacuous frontend leg" (101-04-02) independently records the same fact: `npm --prefix frontend run lint/test/build` passed but the phase changed zero frontend files |
 
 **Score:** 5/5 truths verified (0 present-but-behavior-unverified)
 
@@ -116,7 +116,7 @@ REQUIREMENTS.md tracks.
 
 ### Anti-Patterns Found
 
-None. `git diff 6f4a1c10..HEAD` for this phase's scope touches only `.planning/**` and `CLAUDE.md`
+None. `git diff b75c2675..HEAD` for this phase's scope touches only `.planning/**` and `CLAUDE.md`
 (re-confirmed at current HEAD, ten commits later than the prior verification's diff). Scanning
 `101-VALIDATION.md`, `101-SECURITY.md`, `101-UAT.md`, `101-VALIDATION-LEDGER.md`, `CLAUDE.md`, and
 `STATE.md` for `TBD|FIXME|XXX` finds zero hits. No stub code; no source files touched.
@@ -125,10 +125,10 @@ None. `git diff 6f4a1c10..HEAD` for this phase's scope touches only `.planning/*
 
 | Behavior | Command | Result | Status |
 |---|---|---|---|
-| Ledger's claimed bash-suite CLEAN row is real (re-run at current HEAD `d728390c`) | `bash scripts/__tests__/failsafe-binding.test.sh` | `Results: 31 passed, 0 failed` | ✓ PASS |
+| Ledger's claimed bash-suite CLEAN row is real (re-run at current HEAD `0be45949`) | `bash scripts/__tests__/failsafe-binding.test.sh` | `Results: 31 passed, 0 failed` | ✓ PASS |
 | Ledger's claimed cross-repo sweep CLEAN row is real (re-run at current HEAD) | `bash .planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh` | `PASS [non-vacuity] executed 10/10 assertions, 0 failed` / `=== SWEEP PASSED ===` | ✓ PASS |
-| Guard suites this phase depends on, in a fresh clean-checkout worktree at current HEAD (`d728390c`, not the prior report's `bcecf162`) | `archive-policy.test.sh` + `doc-links.test.sh` in `git worktree add --detach HEAD` | `11 passed, 0 failed` / `6 passed, 0 failed` | ✓ PASS |
-| Only `.planning/**` and `CLAUDE.md` changed across the whole phase, including all commits after the prior verification | `git diff --name-only 6f4a1c10..HEAD` | 30 files, all under `.planning/` or `CLAUDE.md`; zero `frontend/`/`backend/` files | ✓ PASS |
+| Guard suites this phase depends on, in a fresh clean-checkout worktree at current HEAD (`0be45949`, not the prior report's `4b2ef169`) | `archive-policy.test.sh` + `doc-links.test.sh` in `git worktree add --detach HEAD` | `11 passed, 0 failed` / `6 passed, 0 failed` | ✓ PASS |
+| Only `.planning/**` and `CLAUDE.md` changed across the whole phase, including all commits after the prior verification | `git diff --name-only b75c2675..HEAD` | 30 files, all under `.planning/` or `CLAUDE.md`; zero `frontend/`/`backend/` files | ✓ PASS |
 | Ten-phase ledger coverage is real | `for p in 79 81 82 83 84 85 87 92 94 95; do grep -qE "^\| $p \|" 101-VALIDATION-LEDGER.md; done` | all ten present | ✓ PASS |
 | Seeds classification table still split, SEED-002 still archived (M-3's own check, re-run independently) | `grep -E '^\| \`.planning/seeds/\`' CLAUDE.md`; `git ls-files -- .planning/milestones/seeds/` | two rows (`stays live`/`archive`); `SEED-002-...md` tracked | ✓ PASS |
 | ROADMAP and REQUIREMENTS reflect Phase 101 as closed | `grep -n "Phase 101" .planning/ROADMAP.md`; `grep -n "TEST-22\|DOC-17" .planning/REQUIREMENTS.md` | `[x] Phase 101 ... (completed 2026-09-21)`; both `Complete` | ✓ PASS |
@@ -136,7 +136,7 @@ None. `git diff 6f4a1c10..HEAD` for this phase's scope touches only `.planning/*
 ### Human Verification Required
 
 None. Every must-have criterion is either directly file-checkable or independently re-runnable, and
-I re-ran every load-bearing check myself at current HEAD `d728390c` (both guard suites in a fresh
+I re-ran every load-bearing check myself at current HEAD `0be45949` (both guard suites in a fresh
 worktree created after all ten new commits, two spot-check test commands, the full-phase git diff
 scope, and the seeds-table/archive checks) rather than trusting the prior VERIFICATION.md, the task
 brief's file-count claim, or any SUMMARY.
@@ -144,7 +144,7 @@ brief's file-count claim, or any SUMMARY.
 ### Gaps Summary
 
 No gaps found. All five ROADMAP success criteria remain substantively met at current HEAD
-(`d728390c`), and the phase now has fuller supporting evidence than at the prior verification: two
+(`0be45949`), and the phase now has fuller supporting evidence than at the prior verification: two
 new retroactive coverage artifacts (`101-VALIDATION.md`, `101-SECURITY.md`) and a completed human
 UAT (`101-UAT.md`, 10/10) were added after the prior `passed` report and are read into evidence
 above.
@@ -163,12 +163,12 @@ above.
 
 **Why the staleness trigger was bigger than the task brief assumed, and why the verdict is
 unchanged anyway.** The brief asserted exactly two covered files changed via four commits. Actual
-`git diff --name-only 24772469..HEAD` shows 14 files via 14 commits, spanning two phases (101 and
+`git diff --name-only 394bce1b..HEAD` shows 14 files via 14 commits, spanning two phases (101 and
 100) plus a new milestone-audit doc. Of the phase-101-relevant changes: three are brand-new
 retroactive coverage artifacts that simply didn't exist when the prior report ran (`101-UAT.md`,
 `101-SECURITY.md`, `101-VALIDATION.md`) — read into evidence above, all green; one is a CLAUDE.md
-addition (`45d4360c`) that documents re-checking the exact property this phase's truth 3 depends on,
-and directly strengthens rather than threatens it; one (`c7d66020`) is unrelated CLAUDE.md prose
+addition (`c604f225`) that documents re-checking the exact property this phase's truth 3 depends on,
+and directly strengthens rather than threatens it; one (`c02a8529`) is unrelated CLAUDE.md prose
 about hooks-manifest scope. None touches the seeds-table verdict cells, the ledger, the requirement
 rows, or any application code. The remaining eight commits are Phase 100's own artifacts and a
 milestone-level audit doc — out of Phase 101's scope, confirmed by `v5.2-MILESTONE-AUDIT.md` itself,

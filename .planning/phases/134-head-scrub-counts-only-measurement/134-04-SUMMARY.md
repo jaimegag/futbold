@@ -16,8 +16,8 @@ actuals:
   tokens: 17700
   tasks: 2
   commits: 2
-plan_head_before: 1230e6ecda5d7b2d2628577802d4b814cf5736e1
-plan_head_after: 9ec66e5c5c59edc07c013160690946b079820868
+plan_head_before: 0ce1a88d56ed48fdac923a800ba88a8f65deae72
+plan_head_after: ba598722b191a93605fcce1660b6ccc9b2a4290b
 
 key-files:
   modified:
@@ -40,8 +40,8 @@ requirements-completed: []  # PRIV-01 stays open: history (Phase 135) and Plans 
 
 | Task | Commit | Subject |
 |---|---|---|
-| 1 (tracer) | `a14e7d7b` | test(134-04): swap team forms for Riverbend FC in LeagueStandingsTable.test.tsx (tracer) |
-| 2 | `9ec66e5c` | test(134-04): swap real names and team forms for the Riverbend FC set in live files |
+| 1 (tracer) | `7a157d1b` | test(134-04): swap team forms for Riverbend FC in LeagueStandingsTable.test.tsx (tracer) |
+| 2 | `ba598722` | test(134-04): swap real names and team forms for the Riverbend FC set in live files |
 
 Each passed `bash local/134-value-gate.sh` before and `--last-commit` after (clean, 186 needles, 13 values). `git ls-files local` was empty.
 
@@ -78,5 +78,5 @@ None.
 
 ## Self-Check: PASSED
 
-- Commits `a14e7d7b` and `9ec66e5c` are ancestors of HEAD; the three swapped files exist; `git ls-files local` prints nothing.
+- Commits `7a157d1b` and `ba598722` are ancestors of HEAD; the three swapped files exist; `git ls-files local` prints nothing.
 - `--test-counts` over the baseline paths reproduces the baseline; vitest Tests/Test Files lines equal the baseline lines.

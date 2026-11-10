@@ -121,7 +121,7 @@ No structural gaps identified. All three modified files exist and are substantiv
 - `players.ts`: `getById()` method added with absolute URL and `credentials: 'include'`.
 - `PlayerDetailPage.tsx`: All `/api/players/:id` calls go through `playersApi.getById()` — no remaining inline fetch.
 
-The SUMMARY correctly documented an unplanned second root cause (missing `credentials: 'include'` on the player detail fetch) that was fixed in commit `af828b2`. The fix is verified in the codebase.
+The SUMMARY correctly documented an unplanned second root cause (missing `credentials: 'include'` on the player detail fetch) that was fixed in commit `af54d7a`. The fix is verified in the codebase.
 
 The 3 human verification items are prod-environment tests that cannot be automated. Code-level verification is complete. Phase is awaiting live UAT confirmation.
 

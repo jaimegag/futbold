@@ -17,9 +17,9 @@ actuals:
   tokens: 0
   tasks: 3
   commits: 0
-plan_head_before: 51e630fc1aad96367f9d710d8ff1d2dfadf971b1
+plan_head_before: 7c9104d115733f5f20e6bb53c765b51fadc78972
 commits: 0
-plan_head_after: 51e630fc1aad96367f9d710d8ff1d2dfadf971b1
+plan_head_after: 7c9104d115733f5f20e6bb53c765b51fadc78972
 
 tech-stack:
   added: []
@@ -142,7 +142,7 @@ For check 4, the footer moves up by exactly 106 (Upload 375→269, Cancel 419→
 
 **Teardown:** `dev_version=15` and `DEV_DB_UNTOUCHED_OK`. The backend (79762) and vite (79754) this plan started are stopped. The pre-existing servers (24016, 24008; command lines above) were not restarted. Postgres was left running because it was already up. futbold_demo is left in place for /gsd-verify-work, now holding matches 10-12. Scratch CSV, read-back snapshots, logs and both saved screenshots are deleted, and both browser tabs are closed.
 
-**Final gates (finished tree, HEAD 51e630fc):**
+**Final gates (finished tree, HEAD 7c9104d1):**
 - `mvn -B verify`: Failsafe `Tests run: 96, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`, `Total time:  47.217 s`, `Running com.futbold.match.V17MatchFormationMigrationIT` present. This run's Surefire reports total 190 run, 0 failures, 0 errors.
 - `npm run lint`: exit 0. `npm run test`: `Test Files 47 passed (47)`, `Tests 604 passed (604)`; the parallel run was green, so no serial retry was needed. `npm run build`: `✓ built in 2.13s` (chunk-size advisory only).
 - Every component of PHASE_GATE_OK passed. It was run as separate commands with their exit codes checked, not as the single chained line.

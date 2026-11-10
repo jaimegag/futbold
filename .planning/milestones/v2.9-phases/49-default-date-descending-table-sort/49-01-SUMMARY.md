@@ -37,8 +37,8 @@ metrics:
 
 | # | Task | Commit | Files |
 |---|------|--------|-------|
-| 1 | Add clickable sort headers to both tables + startDate desc default on TournamentTable | e747c68 | MatchTable.tsx, TournamentTable.tsx |
-| 2 | Add default-sort unit tests for MatchTable and TournamentTable | 4ab540e | MatchTable.test.tsx, TournamentTable.test.tsx |
+| 1 | Add clickable sort headers to both tables + startDate desc default on TournamentTable | 8b52ee2 | MatchTable.tsx, TournamentTable.tsx |
+| 2 | Add default-sort unit tests for MatchTable and TournamentTable | 9cddf72 | MatchTable.test.tsx, TournamentTable.test.tsx |
 
 ## What Was Built
 
@@ -81,9 +81,9 @@ None.
 
 ## Self-Check: PASSED
 
-- [x] `frontend/src/features/match/MatchTable.tsx` modified: commit e747c68 exists
-- [x] `frontend/src/features/tournament/TournamentTable.tsx` modified: commit e747c68 exists
-- [x] `frontend/src/features/match/MatchTable.test.tsx` created: commit 4ab540e exists
-- [x] `frontend/src/features/tournament/TournamentTable.test.tsx` created: commit 4ab540e exists
+- [x] `frontend/src/features/match/MatchTable.tsx` modified: commit 8b52ee2 exists
+- [x] `frontend/src/features/tournament/TournamentTable.tsx` modified: commit 8b52ee2 exists
+- [x] `frontend/src/features/match/MatchTable.test.tsx` created: commit 9cddf72 exists
+- [x] `frontend/src/features/tournament/TournamentTable.test.tsx` created: commit 9cddf72 exists
 - [x] Both tests pass
 - [x] All frontend gates (lint/test/build) pass

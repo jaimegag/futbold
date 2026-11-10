@@ -23,7 +23,7 @@ status: issues_found
 
 ## Summary
 
-The review covered the `cff3aaec..HEAD` diff of `README.md` and `CLAUDE.md`. Every changed claim was checked against the source. Most of the new product text holds up:
+The review covered the `eb37aeb1..HEAD` diff of `README.md` and `CLAUDE.md`. Every changed claim was checked against the source. Most of the new product text holds up:
 
 - 16 position codes. `frontend/src/types/player.ts:5` and `Position.java` agree.
 - The `1 (3) : 1 (2)` penalty format comes from `formatMatchScore` in `types/match.ts:42`.

@@ -61,7 +61,7 @@ completed: 2026-06-18
 
 ## Task Commits
 
-1. **Tasks 1 & 2: Scenario D section + experiment appendix** - `477a58a` (docs)
+1. **Tasks 1 & 2: Scenario D section + experiment appendix** - `c778b0e` (docs)
 
 **Plan metadata:** _(to be added by final commit)_
 

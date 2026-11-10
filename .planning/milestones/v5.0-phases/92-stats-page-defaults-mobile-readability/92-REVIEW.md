@@ -42,10 +42,10 @@ status: issues_found
 
 ## Summary
 
-Reviewed the phase 92 diff (`280067809258a207f5faa973f6467e99db438996^..HEAD`) against the locked
+Reviewed the phase 92 diff (`556f3a693244d00a09a9910ee64ecd380953141e^..HEAD`) against the locked
 decisions in `92-CONTEXT.md` (D-01…D-16). The mobile card-stack and dialog-width work (D-13/D-14/D-15)
 is clean: `min-w-0` is correctly applied to both `DialogContent` grid children (the orchestrator's
-follow-up fix, commit `1f25206`, caught the one it missed), truncation is on a plain `<span>` never a
+follow-up fix, commit `77a43a8`, caught the one it missed), truncation is on a plain `<span>` never a
 `<button>`/`<Badge>`, and the breakpoint split is a true complement. The season-list source swap
 (D-09/D-10) is proven against live data with a real before/after pair, and the Stats-page seeding
 helper (D-06/D-08/D-12) is a clean pure-function extraction with the seed-once ref guard untouched.
@@ -214,9 +214,9 @@ _Depth: standard_
 
 | ID | Verdict | Action |
 |----|---------|--------|
-| CR-01 | **Confirmed** — verified independently against the source before acting | Fixed in `86bfdd3`. `activate()` now uses `saveAndFlush` for the target write, bringing the constraint violation inside the existing catch so the race surfaces as 409. Fixed at the service layer per CLAUDE.md's canonical CRUD pattern; deliberately did NOT add a global `DataIntegrityViolationException` handler, which would change behaviour for every endpoint. |
+| CR-01 | **Confirmed** — verified independently against the source before acting | Fixed in `60df901`. `activate()` now uses `saveAndFlush` for the target write, bringing the constraint violation inside the existing catch so the race surfaces as 409. Fixed at the service layer per CLAUDE.md's canonical CRUD pattern; deliberately did NOT add a global `DataIntegrityViolationException` handler, which would change behaviour for every endpoint. |
 | WR-01 | **Confirmed** — `PlayerViewController.getSeasons()` does call `statsService.getDistinctSeasons()` | `92-02-SUMMARY.md` corrected with a "Correction" section. Recorded as a NAMED RESIDUAL **and filed as a todo** (`.planning/todos/pending/2026-09-10-player-view-season-list-untested-after-source-swap.md`) so it survives milestone archival: the player-view season list's behaviour changed without a test written for it. Not a suspected defect — the new sourcing is semantically consistent with D-10 on that surface too, and `PlayerViewControllerIT` (11 tests) is green. |
-| WR-02 | **Confirmed** | Fixed in `86bfdd3`. `handleActivate`/`handleDeactivate` now pass `onError`, mirroring `handleDelete` in the same file. |
+| WR-02 | **Confirmed** | Fixed in `60df901`. `handleActivate`/`handleDeactivate` now pass `onError`, mirroring `handleDelete` in the same file. |
 | INFO-01, INFO-02 | Not actioned | Per CLAUDE.md's calibration rules (one gap-closure round, then named residuals). |
 
 Gates after the fixes: backend `mvn -B verify` 67 tests / 0 failures / 7 IT classes; frontend lint
@@ -224,5 +224,5 @@ clean, build clean, 361 tests.
 
 **Note on the review's own accuracy:** the review states the dialog work "correctly applies
 `min-w-0` to both `DialogContent` grid children". That was true at review time only because the
-D-16 browser check had already found and fixed the missing one (`1f25206`) before this review ran.
+D-16 browser check had already found and fixed the missing one (`77a43a8`) before this review ran.
 As originally shipped by the executor, `min-w-0` was on one of the two.

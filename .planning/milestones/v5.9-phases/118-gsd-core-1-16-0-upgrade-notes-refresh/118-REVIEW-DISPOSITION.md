@@ -36,7 +36,7 @@ recorded: 2026-10-08T13:51:31.703Z
 | IN-02 | info | fixed | user-approved second round (2026-10-08): CLAUDE.md prose fix |
 | IN-03 | info | fixed | user-approved second round (2026-10-08): CLAUDE.md prose fix |
 | IN-04 | info | fixed | user-approved second round (2026-10-08): CLAUDE.md prose fix |
-| WR-01 | warning | fixed | gap plan 118-04: CLAUDE.md prose corrected, commit 2cc69946 (not in the current review) |
+| WR-01 | warning | fixed | gap plan 118-04: CLAUDE.md prose corrected, commit 87ae6c6b (not in the current review) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

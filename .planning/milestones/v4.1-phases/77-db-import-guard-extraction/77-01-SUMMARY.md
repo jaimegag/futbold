@@ -59,9 +59,9 @@ completed: 2026-08-02
 
 Each task was committed atomically:
 
-1. **Task 1: Scaffold the suite, pin the seds, assert the sanitize matrix** - `cfe4603` (test)
-2. **Task 2: Assert the derive-target matrix and typed-name comparison cases** - `a287332` (test)
-3. **Task 3: Cover db-import-cloudsql.sh's pre-proxy validation path, close the suite** - `ce2dce6` (test)
+1. **Task 1: Scaffold the suite, pin the seds, assert the sanitize matrix** - `ba433d2` (test)
+2. **Task 2: Assert the derive-target matrix and typed-name comparison cases** - `6330d4c` (test)
+3. **Task 3: Cover db-import-cloudsql.sh's pre-proxy validation path, close the suite** - `b3dfe06` (test)
 
 ## Files Created/Modified
 
@@ -82,7 +82,7 @@ Each task was committed atomically:
 - **Fix:** Verified empirically (isolated repro + the actual harness shape) that bash does not honor `errexit` inside a command substitution whose exit status is checked by a following `&&`/`||` — a documented bash/POSIX behavior, not specific to this machine's bash 3.2. Wrote the assertion to match the genuine, verified output: `RUN_RC` is `1`, and `RUN_OUT` **does** contain both the prompt line and the "Aborted: typed database name did not match target (futbold)." message (identical to the empty-line case). Documented the mechanism inline.
 - **Files modified:** `scripts/__tests__/confirm-target.test.sh`
 - **Verification:** Ran the exact harness shape standalone before writing the assertion; confirmed the same result within the full suite run (51 passed, 0 failed).
-- **Committed in:** `a287332` (Task 2 commit)
+- **Committed in:** `6330d4c` (Task 2 commit)
 
 ---
 
@@ -114,7 +114,7 @@ None - no external service configuration required.
 
 - FOUND: scripts/__tests__/confirm-target.test.sh
 - FOUND: .planning/phases/77-db-import-guard-extraction/77-01-SUMMARY.md
-- FOUND commit: cfe4603
-- FOUND commit: a287332
-- FOUND commit: ce2dce6
-- FOUND commit: abef7a7
+- FOUND commit: ba433d2
+- FOUND commit: 6330d4c
+- FOUND commit: b3dfe06
+- FOUND commit: 3111b9a

@@ -34,7 +34,7 @@ reproduced against the live codebase in this session:
   green. This is genuine, observed, reproduced evidence — not a fabricated or merely-plausible claim.
 - Confirmed `bf91bf7` (the file-creation commit for `PlayerMatchStat.java`, never touched since) already
   contains `@Builder.Default` on `positionMinutes` — independently substantiates the D-04 audit claim.
-- Confirmed all three phase commits (`85b53b9`, `f25e8fd`, `0a694ba`) exist and their diffs match what
+- Confirmed all three phase commits (`de6409e`, `4da4d54`, `3decf37`) exist and their diffs match what
   the SUMMARYs describe (`git show --stat`).
 - Confirmed `test-backend` in both `.github/workflows/ci-cloudrun.yml` and `ci-railway.yml` runs
   `mvn --batch-mode verify` — the exact command Surefire auto-discovers both new `*Test.java` classes

@@ -77,7 +77,7 @@ metrics:
 
 | Task | Description | Commit |
 |------|-------------|--------|
-| 1 | Make AppNav globally sticky | f4dcf1c |
+| 1 | Make AppNav globally sticky | 5ca74ce |
 | 2 | Visual verification (human-verify checkpoint) | — |
 
 ## Verification
@@ -130,8 +130,8 @@ None — pure CSS layout change. No new network endpoints, auth paths, file acce
 
 ## Self-Check: PASSED
 
-- `frontend/src/components/layout/AppNav.tsx` — modified and committed at f4dcf1c
-- Commit f4dcf1c exists in git log
+- `frontend/src/components/layout/AppNav.tsx` — modified and committed at 5ca74ce
+- Commit 5ca74ce exists in git log
 - CardsPage.tsx and App.tsx unchanged (confirmed by plan constraints and human verification)
 - Task 2 human-verify: user confirmed "approved"
 

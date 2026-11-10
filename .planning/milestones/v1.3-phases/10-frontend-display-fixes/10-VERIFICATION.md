@@ -86,10 +86,10 @@ The phase prompt specifies **CUP-01** and **ROST-06** as the phase-level require
 
 | Requirement | Source Plan | Description | Status | Evidence |
 |-------------|------------|-------------|--------|----------|
-| CUP-01 | 10-01, 10-02 | Cup bracket uses configured team name; no hardcoded 'Us' in any match card slot | SATISFIED | `CupBracketSection.tsx` uses `teamName` env const; `TournamentService.java` null branch sets `isHome=true` so frontend substitutes correctly. Commits: `3d046a2`, `ac1b170` |
-| ROST-06 | 10-01, 10-02 | Positions field label in player form reads 'Main positions'; roster table column header reads 'Main Positions' | SATISFIED | `PlayerForm.tsx:145` `<FormLabel>Main positions</FormLabel>`; `columns.tsx:40` `header: 'Main Positions'`. Commits: `ff6cfb1`, `81c57bc` |
-| STND-01 | 10-01 | League standings our-team row shows configured team name, no '(us)' annotation | SATISFIED | `LeagueStandingsTable.tsx:96` `{row.isOurTeam ? teamName : row.teamName}`. Commit: `3d046a2` |
-| STAT-09 | 10-01 | Stats tabs ordered By Tournament > By Season > All Time, By Tournament as default | SATISFIED | `StatsPage.tsx:19` default `'by-tournament'`; lines 65-67 tab array order confirmed. Commit: `ff6cfb1` |
+| CUP-01 | 10-01, 10-02 | Cup bracket uses configured team name; no hardcoded 'Us' in any match card slot | SATISFIED | `CupBracketSection.tsx` uses `teamName` env const; `TournamentService.java` null branch sets `isHome=true` so frontend substitutes correctly. Commits: `0edbedc`, `e0fd6fa` |
+| ROST-06 | 10-01, 10-02 | Positions field label in player form reads 'Main positions'; roster table column header reads 'Main Positions' | SATISFIED | `PlayerForm.tsx:145` `<FormLabel>Main positions</FormLabel>`; `columns.tsx:40` `header: 'Main Positions'`. Commits: `d43edb6`, `01e7e01` |
+| STND-01 | 10-01 | League standings our-team row shows configured team name, no '(us)' annotation | SATISFIED | `LeagueStandingsTable.tsx:96` `{row.isOurTeam ? teamName : row.teamName}`. Commit: `0edbedc` |
+| STAT-09 | 10-01 | Stats tabs ordered By Tournament > By Season > All Time, By Tournament as default | SATISFIED | `StatsPage.tsx:19` default `'by-tournament'`; lines 65-67 tab array order confirmed. Commit: `d43edb6` |
 
 No orphaned requirements. All four requirement IDs from plan frontmatter are accounted for.
 
@@ -101,10 +101,10 @@ All four commits documented in summaries confirmed in git log:
 
 | Commit | Description | Plan |
 |--------|-------------|------|
-| `3d046a2` | fix(10-01): replace hardcoded 'Us' with VITE_TEAM_NAME in bracket and standings | 10-01 |
-| `ff6cfb1` | fix(10-01): rename positions label to 'Main positions' and reorder stats tabs | 10-01 |
-| `ac1b170` | fix(10-02): set isHome=true for null homeAway in cup bracket | 10-02 |
-| `81c57bc` | fix(10-02): rename roster column header to 'Main Positions' | 10-02 |
+| `0edbedc` | fix(10-01): replace hardcoded 'Us' with VITE_TEAM_NAME in bracket and standings | 10-01 |
+| `d43edb6` | fix(10-01): rename positions label to 'Main positions' and reorder stats tabs | 10-01 |
+| `e0fd6fa` | fix(10-02): set isHome=true for null homeAway in cup bracket | 10-02 |
+| `01e7e01` | fix(10-02): rename roster column header to 'Main Positions' | 10-02 |
 
 ---
 

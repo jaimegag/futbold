@@ -20,8 +20,8 @@ actuals:
   tokens: 950
   tasks: 2
   commits: 2
-plan_head_before: ce7d2d8fedbbd2dc704ef8665aa9cc63dc1a8126
-plan_head_after: c071faaeef1ab39651a0a11cab1027576ec0f8d9
+plan_head_before: 4091040289dbd9a93a1712d81f1fabbc05a66fb2
+plan_head_after: 74200cf3e223c253056c09fea33b9a90ff9ac391
 
 tech-stack:
   added: []
@@ -58,7 +58,7 @@ Requirements note: DEP-01 and DEP-02 are advanced but not closed. `requirements 
 
 No dependency crossed a major.
 
-## Task 1 (tracer): R2 transport slice, commit `f0ae8647`
+## Task 1 (tracer): R2 transport slice, commit `ae29f468`
 
 - `netty-nio-client` excluded from the `s3` dependency (a commented `<exclusions>` block; deleting it restores the jars, D-06).
 - **Netty tree.** `mvn dependency:tree -Dincludes=io.netty` wrote an empty file, because the dependency plugin (3.8.1) writes no root line when the filter matches nothing; the plan's verify expects a root line. Two pieces of evidence replace it: (a) a control run of the same filter against the pre-change pom (`git show HEAD:backend/pom.xml`) printed `s3:2.34.0 -> netty-nio-client:2.34.0:runtime`, so the filter works; (b) the **unfiltered** tree is written to `local/130/130-02-netty-tree.txt` (root line `com.futbold:futbold:jar:0.0.1-SNAPSHOT` present, `grep -c io.netty` = 0). No io.netty artifact remains and no second puller exists.
@@ -73,7 +73,7 @@ No dependency crossed a major.
 - The smoke was re-run on the final pom (Task 2's jar): same `now at version v18`, `Started FutboldApplication in 4.822 seconds`, `http=401`, 0 WARN lines (`130-02-jar-smoke-final.log`).
 - The real R2 transport remains unproven until Plan 04's live photo re-upload (D-07, T-130-03).
 
-## Task 2: connector, D-05, overrides, gate, scan, commit `c071faae`
+## Task 2: connector, D-05, overrides, gate, scan, commit `74200cf3`
 
 ### D-05 branch
 - Boot 3.5.16 BOM manages Testcontainers **1.21.4** (`help:evaluate -Dexpression=testcontainers.version`).
@@ -102,7 +102,7 @@ Highest patch on the BOM's own minor line was used, with highest availability re
 - `docker info`: ok.
 - `mvn -B test`: BUILD SUCCESS, 201 tests, 0 failures/errors/skips (`130-02-test.log`).
 - `mvn -B clean verify`: BUILD SUCCESS on the first attempt each time, ITs `Tests run: 119, Failures: 0, Errors: 0, Skipped: 0`, exactly **10** `TEST-*IT.xml` in `backend/target/failsafe-reports` all with errors/failures/skipped 0 (`130-02-verify.log`). The two `ERROR ... duplicate key` log lines in the log are the expected 409-path assertions of `TournamentControllerIT`/`PlayerControllerIT`, not failures. No INFRASTRUCTURE flake, so the classifier was not needed and no IT was re-run.
-- `git diff --quiet fcaece6e -- backend/src/test`: exit 0 (no test touched).
+- `git diff --quiet 9c807d7b -- backend/src/test`: exit 0 (no test touched).
 - `failsafe-binding.test.sh`: `Results: 31 passed, 0 failed`, `=== FAILSAFE-BINDING PASSED ===` (`130-02-fsb.log`).
 
 ### Pre-record scan (DEP-02)
@@ -123,7 +123,7 @@ Highest patch on the BOM's own minor line was used, with highest availability re
 
 **1. [Rule 3 - Blocking] netty tree file shape.** The plan's verify requires a root line `com.futbold:futbold:jar` in `130-02-netty-tree.txt`, but the filtered tree is empty when nothing matches. Wrote the unfiltered tree to that file (it contains the root line and zero io.netty lines) and proved the filter with a control run on the pre-change pom. Verification then passed as written. Files: none beyond scratch.
 
-**2. [Rule 2 - Missing critical] httpcore5/httpclient5 overrides added.** Not in Plan 01's table (the AWS SDK bump introduced the dependency path); two HIGH findings were fixable in-major, so overrides were required by the plan's step 6 ("another override is missing: add it and re-run step 4"). Commit `c071faae`.
+**2. [Rule 2 - Missing critical] httpcore5/httpclient5 overrides added.** Not in Plan 01's table (the AWS SDK bump introduced the dependency path); two HIGH findings were fixable in-major, so overrides were required by the plan's step 6 ("another override is missing: add it and re-run step 4"). Commit `74200cf3`.
 
 No checkpoint, no auth gate, no Rule 4 situation.
 
@@ -138,6 +138,6 @@ None. `grpc-netty-shaded` (transitive of the Cloud SQL connector) is noted above
 ## Self-Check: PASSED
 
 - `backend/pom.xml` carries s3 and url-connection-client at 2.57.3, the `netty-nio-client` exclusion, socket factory 1.30.2, six overrides, and no `dependencyManagement`: found.
-- Commits `f0ae8647` and `c071faae` are ancestors of HEAD: found.
+- Commits `ae29f468` and `74200cf3` are ancestors of HEAD: found.
 - `local/130/130-02-*` evidence files exist (gitignored scratch).
 - Smoke container `futbold-130-smoke-pg` and the jar process are gone.

@@ -103,7 +103,7 @@ status: complete
 
 ## Accomplishments
 
-- Dispatched `Railway CI/CD` (operator-approved, Cloud Run explicitly not authorized) against pushed `main` (`9d0f41c`) and watched it to completion: **all four jobs green** — `test-backend` (108s), `test-scripts` (42s), `test-frontend` (80s), `deploy` (13s).
+- Dispatched `Railway CI/CD` (operator-approved, Cloud Run explicitly not authorized) against pushed `main` (`272d458`) and watched it to completion: **all four jobs green** — `test-backend` (108s), `test-scripts` (42s), `test-frontend` (80s), `deploy` (13s).
 - Captured the full evidence set required by the plan: run id/URL, per-job outcomes, the seven `Running com.futbold...IT` lines in CI order, the final `Tests run: 62, Failures: 0, Errors: 0, Skipped: 0` / `BUILD SUCCESS` summary, and the maven step's own duration (97s) separate from the job total (108s).
 - Fetched (not estimated) a pre-phase `test-backend` duration from the last Railway run before this phase (`32642872440`, 2026-08-23): 30s, zero ITs. Delta: **+78s**.
 - Set the D-01 refactor threshold at **+180s (3 min)** on the `test-backend` job; the observed +78s delta is well under it, so **the shared-container refactor is NOT justified today** — recorded as a plain, re-checkable number rather than an adjective.
@@ -116,12 +116,12 @@ status: complete
 ## Task Commits
 
 1. **Task 1: Operator dispatch (checkpoint)** — no commit (dispatch + evidence capture only; no files changed)
-2. **Task 2: Set D-01 threshold, reset CLAUDE.md** — `18b92de` (docs)
-3. **Task 3: Close todo, repoint citations, flip requirement rows** — `bd2570c` (docs)
+2. **Task 2: Set D-01 threshold, reset CLAUDE.md** — `c5066ae` (docs)
+3. **Task 3: Close todo, repoint citations, flip requirement rows** — `7586587` (docs)
 
 ## Live Dispatch Record (Task 1 Evidence)
 
-**Run:** Railway CI/CD [32923081416](https://github.com/jaimegag/futbold/actions/runs/32923081416), dispatched 2026-08-26T02:32:10Z against pushed `main` at `9d0f41c` (operator-approved; Cloud Run explicitly not authorized this phase).
+**Run:** Railway CI/CD [32923081416](https://github.com/jaimegag/futbold/actions/runs/32923081416), dispatched 2026-08-26T02:32:10Z against pushed `main` at `272d458` (operator-approved; Cloud Run explicitly not authorized this phase).
 
 **Per-job outcomes:**
 
@@ -198,7 +198,7 @@ Threshold agreed: **+180s (3 min)** on the `test-backend` job total, chosen so t
   - Tracked in `.planning/todos/completed/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md`.
 ```
 
-(Full text in `CLAUDE.md` § Testing & Verification; abbreviated here for length — see commit `18b92de` for the exact diff.)
+(Full text in `CLAUDE.md` § Testing & Verification; abbreviated here for length — see commit `c5066ae` for the exact diff.)
 
 ## Files Created/Modified
 
@@ -225,7 +225,7 @@ Threshold agreed: **+180s (3 min)** on the `test-backend` job total, chosen so t
 - **Fix:** No code fix needed — this is inherent to the plan's own two-commit sequencing (Task 3's precondition explicitly states "CLAUDE.md already points at the completed-todo path this task creates, so the two edits land in one consistent commit"). Recorded the transient state plainly in Task 2's commit message, then completed Task 3 immediately after in the same execution session, at which point `doc-links.test.sh` returned to green (verified: `=== DOC-LINKS PASSED ===`, 6/0).
 - **Files modified:** None beyond the plan's own scope.
 - **Verification:** `bash scripts/__tests__/doc-links.test.sh` green after Task 3's commit.
-- **Committed in:** `18b92de` (documents the transient state), resolved by `bd2570c`.
+- **Committed in:** `c5066ae` (documents the transient state), resolved by `7586587`.
 
 ---
 
@@ -256,8 +256,8 @@ None — no external service configuration required.
 - `CLAUDE.md` — FOUND, contains `mvn --batch-mode verify` (1+), `TESTCONTAINERS_RYUK_DISABLED` (1+), zero `todos/pending/2026-08-17-no-failsafe-binding` references.
 - `.planning/todos/completed/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md` — FOUND.
 - `.planning/todos/pending/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md` — CONFIRMED ABSENT (moved).
-- Commit `18b92de` — FOUND in `git log --oneline --all`.
-- Commit `bd2570c` — FOUND in `git log --oneline --all`.
+- Commit `c5066ae` — FOUND in `git log --oneline --all`.
+- Commit `7586587` — FOUND in `git log --oneline --all`.
 - `bash scripts/__tests__/doc-links.test.sh` — PASSED (6/0) at HEAD.
 - `bash scripts/__tests__/ci-wiring.test.sh` — PASSED (52/0).
 - `bash scripts/__tests__/failsafe-binding.test.sh` — PASSED (33/0).

@@ -37,10 +37,10 @@ metrics:
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | Rename db-import.sh to db-import-cloudsql.sh | df67672 | scripts/db-import-cloudsql.sh (renamed) |
-| 2 | Create scripts/db-import-local.sh | e162151 | scripts/db-import-local.sh |
-| 3 | Rewrite docs/DB-MIGRATION.md | e9fbb45 | docs/DB-MIGRATION.md |
-| 4 | Bash test for db-import-local.sh (optional) | 4aa1310 | scripts/__tests__/db-import-local.test.sh |
+| 1 | Rename db-import.sh to db-import-cloudsql.sh | e8b7e67 | scripts/db-import-cloudsql.sh (renamed) |
+| 2 | Create scripts/db-import-local.sh | ddf2433 | scripts/db-import-local.sh |
+| 3 | Rewrite docs/DB-MIGRATION.md | 3cd70c6 | docs/DB-MIGRATION.md |
+| 4 | Bash test for db-import-local.sh (optional) | c378828 | scripts/__tests__/db-import-local.test.sh |
 
 ## What Was Built
 
@@ -80,7 +80,7 @@ Files exist:
 - docs/DB-MIGRATION.md: FOUND
 
 Commits exist:
-- df67672: FOUND (Task 1)
-- e162151: FOUND (Task 2)
-- e9fbb45: FOUND (Task 3)
-- 4aa1310: FOUND (Task 4)
+- e8b7e67: FOUND (Task 1)
+- ddf2433: FOUND (Task 2)
+- 3cd70c6: FOUND (Task 3)
+- c378828: FOUND (Task 4)

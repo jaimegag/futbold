@@ -36,7 +36,7 @@ overrides_applied: 0
 
 | Artifact | Expected | Status | Details |
 |----------|----------|--------|---------|
-| `docs/CLOUD-RUN-COST.md` | Scenario D section, updated §8 Decision revisit condition, and the experiment appendix | VERIFIED | File exists, 228 lines (+91 lines from phase commit 477a58a). All three deliverables present and substantive. |
+| `docs/CLOUD-RUN-COST.md` | Scenario D section, updated §8 Decision revisit condition, and the experiment appendix | VERIFIED | File exists, 228 lines (+91 lines from phase commit c778b0e). All three deliverables present and substantive. |
 
 ---
 
@@ -90,7 +90,7 @@ No `FIXME`, `XXX`, or unreferenced debt markers found.
 
 ### Only `docs/CLOUD-RUN-COST.md` Changed (File Scope Verification)
 
-Git commit 477a58a shows exactly one file changed: `docs/CLOUD-RUN-COST.md`. No `scripts/`, `.github/`, `backend/`, or `frontend/` files were modified. The file-scope constraint is satisfied.
+Git commit c778b0e shows exactly one file changed: `docs/CLOUD-RUN-COST.md`. No `scripts/`, `.github/`, `backend/`, or `frontend/` files were modified. The file-scope constraint is satisfied.
 
 ---
 

@@ -16,7 +16,7 @@ key-files:
     - .planning/v6.0-MILESTONE-AUDIT.md
 actuals:
   tasks: 3
-plan_head_before: c66d2d08
+plan_head_before: 46230fbc
 ---
 
 # Quick 261023-tb3: close the v6.0 audit's last two code-side items Summary
@@ -29,8 +29,8 @@ check (item 1) is dated 2026-10-28 and stays a pending todo.
 
 `git log --grep quick-261023-tb3` is complete for this task. The id was minted before the first commit.
 
-- `524d1595` test(quick-261023-tb3): pin the 127 last-season minutes tie-break by position code
-- `d684d47c` docs(quick-261023-tb3): ten ITs in CLAUDE.md; 124 verified timestamp to true UTC
+- `ad22cc7e` test(quick-261023-tb3): pin the 127 last-season minutes tie-break by position code
+- `2441aaef` docs(quick-261023-tb3): ten ITs in CLAUDE.md; 124 verified timestamp to true UTC
 - plus the closing docs commit carrying this summary, the 125 re-verification and the audit update
 
 ## Task 1: tie-break IT (127 backstop truth 12)

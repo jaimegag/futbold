@@ -62,9 +62,9 @@ completed: 2026-08-02
 
 Each task was committed atomically:
 
-1. **Task 1: Create scripts/lib/confirm-target.sh — the single definition of the guard** - `ff2eb24` (feat)
-2. **Task 2: Point db-import-railway.sh at the library with byte-identical observable behavior** - `3d4cb99` (refactor)
-3. **Task 3: Point db-import-cloudsql.sh at the library and land the D-02 derived display line** - `15a8f54` (refactor)
+1. **Task 1: Create scripts/lib/confirm-target.sh — the single definition of the guard** - `7a1ed18` (feat)
+2. **Task 2: Point db-import-railway.sh at the library with byte-identical observable behavior** - `72231d0` (refactor)
+3. **Task 3: Point db-import-cloudsql.sh at the library and land the D-02 derived display line** - `a749ca3` (refactor)
 
 ## Files Created/Modified
 
@@ -87,7 +87,7 @@ Each task was committed atomically:
 - **Fix:** Paraphrased both comments to preserve their explanatory meaning without the literal matched substrings (e.g. "the all-caps destructive-action warning banner" instead of `!!! DESTRUCTIVE WARNING !!!`; "the previous hardcoded display line" instead of quoting `${SQL_DATABASE} @ 127.0.0.1`).
 - **Files modified:** `scripts/lib/confirm-target.sh`, `scripts/db-import-cloudsql.sh`
 - **Verification:** Re-ran every listed `grep -Ec`/`grep -cF` acceptance check after the edit; all now report the required counts (0 for the forbidden literals, 1 for the required functional strings).
-- **Committed in:** `ff2eb24` (Task 1), `15a8f54` (Task 3)
+- **Committed in:** `7a1ed18` (Task 1), `a749ca3` (Task 3)
 
 ---
 
@@ -109,7 +109,7 @@ None — no external service configuration required. The manual Cloud SQL verifi
 - `git diff --quiet scripts/__tests__/db-migration.integration.test.sh` — exits 0 (unmodified, OPS-11 requirement).
 - `git diff --quiet scripts/__tests__/confirm-target.test.sh` — exits 0 (untouched, wave-2 boundary honored — re-pointing is 77-03's job).
 - `grep -c '$(confirm_target_db' scripts/db-import-railway.sh scripts/db-import-cloudsql.sh` — 0 in both files (T-77-04 fail-open hazard closed).
-- `git diff --stat` for both importers plus the new library (vs. the pre-plan commit `abef7a7`):
+- `git diff --stat` for both importers plus the new library (vs. the pre-plan commit `3111b9a`):
   ```
    scripts/db-import-cloudsql.sh | 27 +++++++++---------
    scripts/db-import-railway.sh  | 26 +++++++-----------
@@ -134,7 +134,7 @@ None — no external service configuration required. The manual Cloud SQL verifi
 
 - FOUND: scripts/lib/confirm-target.sh
 - FOUND: .planning/phases/77-db-import-guard-extraction/77-02-SUMMARY.md
-- FOUND commit: ff2eb24
-- FOUND commit: 3d4cb99
-- FOUND commit: 15a8f54
-- FOUND commit: 8f366c9
+- FOUND commit: 7a1ed18
+- FOUND commit: 72231d0
+- FOUND commit: a749ca3
+- FOUND commit: b5ccbb4

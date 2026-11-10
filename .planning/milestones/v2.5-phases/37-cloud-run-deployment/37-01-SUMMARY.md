@@ -39,8 +39,8 @@ metrics:
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | Create frontend/nginx.conf.template (rename + one-line change) | 166af77 | frontend/nginx.conf.template (created), frontend/nginx.conf (deleted) |
-| 2 | Update frontend/Dockerfile runtime stage (COPY template + envsubst CMD) | 6206679 | frontend/Dockerfile |
+| 1 | Create frontend/nginx.conf.template (rename + one-line change) | bfba483 | frontend/nginx.conf.template (created), frontend/nginx.conf (deleted) |
+| 2 | Update frontend/Dockerfile runtime stage (COPY template + envsubst CMD) | 81f74fa | frontend/Dockerfile |
 
 ## What Was Built
 
@@ -84,6 +84,6 @@ None. No new network endpoints, auth paths, file access patterns, or schema chan
 - `grep -F 'try_files $uri $uri/ /index.html;' frontend/nginx.conf.template`: FOUND
 - `grep -F 'COPY nginx.conf.template ...' frontend/Dockerfile`: FOUND
 - `grep -F "envsubst '\$PORT'" frontend/Dockerfile`: FOUND
-- Commit 166af77 exists: YES
-- Commit 6206679 exists: YES
+- Commit bfba483 exists: YES
+- Commit 81f74fa exists: YES
 - Working tree clean: YES (git status frontend/ empty)

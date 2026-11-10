@@ -31,7 +31,7 @@ status: issues_found
 
 ## Summary
 
-Scope was the diff `30f2c982..HEAD`. The main new file is `scripts/security-scan.sh`. The rest of the diff is the new
+Scope was the diff `878acbe9..HEAD`. The main new file is `scripts/security-scan.sh`. The rest of the diff is the new
 `security-scan` job in both workflows, `.trivyignore.yaml`, the corpus update in `failsafe-binding.test.sh`, and doc
 wording.
 

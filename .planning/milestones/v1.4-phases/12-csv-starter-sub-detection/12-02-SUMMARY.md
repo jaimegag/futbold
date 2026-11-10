@@ -68,8 +68,8 @@ completed: "2026-03-25"
 
 Each task was committed atomically:
 
-1. **Task 1: Add isStarter to frontend types and ImportDialog confirm flow** - `3b4a3e3` (feat)
-2. **Task 2: Add Role badge column to ImportPreviewTable** - `57df096` (feat)
+1. **Task 1: Add isStarter to frontend types and ImportDialog confirm flow** - `07623bc` (feat)
+2. **Task 2: Add Role badge column to ImportPreviewTable** - `8093695` (feat)
 
 ## Files Created/Modified
 
@@ -107,5 +107,5 @@ All files present and all commits verified:
 - frontend/src/features/import/ImportPreviewTable.tsx — FOUND
 - frontend/src/features/import/ImportDialog.tsx — FOUND
 - 12-02-SUMMARY.md — FOUND
-- Commit 3b4a3e3 (Task 1 feat) — FOUND
-- Commit 57df096 (Task 2 feat) — FOUND
+- Commit 07623bc (Task 1 feat) — FOUND
+- Commit 8093695 (Task 2 feat) — FOUND

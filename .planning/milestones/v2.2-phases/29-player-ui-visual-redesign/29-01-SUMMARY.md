@@ -34,9 +34,9 @@ metrics:
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 (RED) | Add failing PositionBars tests | 97eab01 | PositionBars.test.tsx |
-| 1 (GREEN) | Implement PositionBars component | 64ca8d2 | PositionBars.tsx |
-| 2 | Integrate PositionBars into StatsTab | 15c348f | StatsTab.tsx |
+| 1 (RED) | Add failing PositionBars tests | 7a606d2 | PositionBars.test.tsx |
+| 1 (GREEN) | Implement PositionBars component | 28fbe56 | PositionBars.tsx |
+| 2 | Integrate PositionBars into StatsTab | a98abfd | StatsTab.tsx |
 
 ## What Was Built
 
@@ -51,8 +51,8 @@ metrics:
 
 ## TDD Gate Compliance
 
-- RED gate commit: `97eab01` — `test(29-01): add failing tests for PositionBars component`
-- GREEN gate commit: `64ca8d2` — `feat(29-01): implement PositionBars component`
+- RED gate commit: `7a606d2` — `test(29-01): add failing tests for PositionBars component`
+- GREEN gate commit: `28fbe56` — `feat(29-01): implement PositionBars component`
 - REFACTOR: not needed — implementation was clean on first pass
 
 ## Test Results
@@ -84,4 +84,4 @@ Files confirmed:
 - `frontend/src/features/player-view/PositionBars.test.tsx` — exists, 6 `it(` blocks
 - `frontend/src/features/player-view/StatsTab.tsx` — contains `<PositionBars`, no `<ul`, no `<li`
 
-Commits confirmed in git log: 97eab01, 64ca8d2, 15c348f
+Commits confirmed in git log: 7a606d2, 28fbe56, a98abfd

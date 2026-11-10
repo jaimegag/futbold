@@ -57,8 +57,8 @@ LocalStorageService and R2StorageService implemented with their unit tests, plus
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | Implement LocalStorageService + R2StorageService with unit tests | 719a8ce | LocalStorageService.java, R2StorageService.java, LocalStorageServiceTest.java, R2StorageServiceTest.java |
-| 2 | Implement StorageConfig (bean wiring + fail-fast validator) with ApplicationContextRunner tests | 84d7f68 | StorageConfig.java, StorageConfigTest.java |
+| 1 | Implement LocalStorageService + R2StorageService with unit tests | fd286ff | LocalStorageService.java, R2StorageService.java, LocalStorageServiceTest.java, R2StorageServiceTest.java |
+| 2 | Implement StorageConfig (bean wiring + fail-fast validator) with ApplicationContextRunner tests | 7f05f72 | StorageConfig.java, StorageConfigTest.java |
 
 ## Files Created
 
@@ -100,9 +100,9 @@ Total: 9 tests, 0 failures, BUILD SUCCESS
 ## TDD Gate Compliance
 
 - Task 1 RED: tests written first (LocalStorageServiceTest, R2StorageServiceTest); compilation failed on missing `LocalStorageService`/`R2StorageService` symbols — confirmed
-- Task 1 GREEN: commit 719a8ce — implementations created, 6 tests pass
+- Task 1 GREEN: commit fd286ff — implementations created, 6 tests pass
 - Task 2 RED: StorageConfigTest written first; compilation failed on missing `StorageConfig` symbol — confirmed
-- Task 2 GREEN: commit 84d7f68 — StorageConfig created, 3 tests pass
+- Task 2 GREEN: commit 7f05f72 — StorageConfig created, 3 tests pass
 
 ## Deviations from Plan
 
@@ -152,5 +152,5 @@ All files confirmed present:
 - FOUND: backend/src/test/java/com/futbold/storage/StorageConfigTest.java
 
 Task commits confirmed in git log:
-- 719a8ce — Task 1: LocalStorageService + R2StorageService + tests
-- 84d7f68 — Task 2: StorageConfig + StorageConfigTest
+- fd286ff — Task 1: LocalStorageService + R2StorageService + tests
+- 7f05f72 — Task 2: StorageConfig + StorageConfigTest

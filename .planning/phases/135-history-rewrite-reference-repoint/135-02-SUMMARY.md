@@ -52,7 +52,7 @@ backup; the rewritten HEAD tree equals the Plan 01 prediction line for line.
 - **Task 1 (tracer, earlier agent):** mirror backup `/Users/jaime/futbold-pre-135.git` (mode 700, outside the
   repo and the scratchpads). `RESTORE-PROOF: ok refs=67 heads=22 tags=43 commits=3710`. 21 branches deleted
   (19 merged, 2 unmerged `worktree-agent-*` branches that now exist only in the backup). Pre-run HEAD
-  `f47cbf7c`. T1-BACKUP-OK, T1-STATE-OK.
+  `a720573c`. T1-BACKUP-OK, T1-STATE-OK.
 - **Task 2 (checkpoint:decision, blocking-human):** operator response, verbatim: `go`.
 - **Task 3:** Homebrew `git-filter-repo` 2.47.0 installed (tap homebrew/core, bottle present).
   `git filter-repo --version` prints `a40bce548d2c`. The installed source was re-read and holds all five

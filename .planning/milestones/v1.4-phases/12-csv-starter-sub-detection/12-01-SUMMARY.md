@@ -71,9 +71,9 @@ completed: "2026-03-24"
 
 Each task was committed atomically:
 
-1. **Task 1 RED: Failing tests for starter detection** - `846d789` (test)
-2. **Task 1 GREEN: Parse Starting Lineup section in CsvParser; add isStarter to PlayerRow** - `ebeabdc` (feat)
-3. **Task 2: Propagate isStarter through DTOs and fix confirm() role assignment** - `9c2196d` (feat)
+1. **Task 1 RED: Failing tests for starter detection** - `0cb35e3` (test)
+2. **Task 1 GREEN: Parse Starting Lineup section in CsvParser; add isStarter to PlayerRow** - `c3d71cb` (feat)
+3. **Task 2: Propagate isStarter through DTOs and fix confirm() role assignment** - `f71df7f` (feat)
 
 _Note: Task 1 used TDD — separate RED test commit followed by GREEN implementation commit._
 
@@ -112,4 +112,4 @@ The CSV fixture (`Game1769265579865.csv`) lives in `backend/uploads/` which is g
 All files present and all commits verified:
 - CsvParser.java, CsvImportDto.java, CsvImportService.java, CsvParserTest.java — FOUND
 - SUMMARY.md — FOUND
-- Commits 846d789 (test), ebeabdc (feat), 9c2196d (feat) — FOUND
+- Commits 0cb35e3 (test), c3d71cb (feat), f71df7f (feat) — FOUND

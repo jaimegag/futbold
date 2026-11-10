@@ -36,12 +36,12 @@ recorded: 2026-10-24T01:18:44.107Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | fixed | 128-REVIEW-FIX.md (commit `68f0520b`) |
-| IN-01 | info | fixed | orchestrator: commit `b3ea027a`, comment reworded (cheap-prose exemption); reconciled by hand, fix-report title differs |
-| IN-02 | info | fixed | orchestrator: commit `ad967817`, comments reworded (cheap-prose exemption); reconciled by hand, fix-report title differs |
-| IN-03 | info | fixed | 128-REVIEW-FIX.md (commit `d5c9e122`) |
-| IN-04 | info | fixed | orchestrator: commit `9b10cec0`, comment reworded (cheap-prose exemption); reconciled by hand, fix-report title differs |
-| IN-05 | info | fixed | orchestrator: commit `6903e25c`, operator-approved in the gap-closure round; red-checked test; reconciled by hand, fix-report title differs |
+| WR-01 | warning | fixed | 128-REVIEW-FIX.md (commit `145c0099`) |
+| IN-01 | info | fixed | orchestrator: commit `3d1ce9a9`, comment reworded (cheap-prose exemption); reconciled by hand, fix-report title differs |
+| IN-02 | info | fixed | orchestrator: commit `bf5ad6ca`, comments reworded (cheap-prose exemption); reconciled by hand, fix-report title differs |
+| IN-03 | info | fixed | 128-REVIEW-FIX.md (commit `785875d1`) |
+| IN-04 | info | fixed | orchestrator: commit `bf12d84e`, comment reworded (cheap-prose exemption); reconciled by hand, fix-report title differs |
+| IN-05 | info | fixed | orchestrator: commit `5d7c7cfd`, operator-approved in the gap-closure round; red-checked test; reconciled by hand, fix-report title differs |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

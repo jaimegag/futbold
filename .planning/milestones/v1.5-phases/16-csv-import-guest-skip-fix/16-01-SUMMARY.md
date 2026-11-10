@@ -34,7 +34,7 @@ Backend plumbing for guest player names on match events: V11 Flyway migration, M
 
 ## What Was Built
 
-### Task 1: V11 migration + MatchEvent entity + DTO changes (185fc1c)
+### Task 1: V11 migration + MatchEvent entity + DTO changes (1369802)
 
 - **V11 migration** adds three nullable `VARCHAR(100)` columns to `match_events`: `guest_player_name`, `assist_guest_name`, `player_out_guest_name`
 - **MatchEvent entity** gains three JPA fields (`guestPlayerName`, `assistGuestName`, `playerOutGuestName`) with Lombok-generated getters/setters
@@ -42,7 +42,7 @@ Backend plumbing for guest player names on match events: V11 Flyway migration, M
 - **ParsedSubDto** gains `playerInGuestName` and `playerOutGuestName` fields
 - **MatchEventResponse** gains `guestPlayerName`, `assistGuestName`, `playerOutGuestName` after their corresponding player name fields
 
-### Task 2: CsvImportService write logic + MatchService response mapping (0dc6c45)
+### Task 2: CsvImportService write logic + MatchService response mapping (4460528)
 
 - **CsvImportService** goal loop: sets `.guestPlayerName(g.scorerGuestName())` and `.assistGuestName(g.assisterGuestName())` on the MatchEvent builder
 - **CsvImportService** sub loop: sets `.guestPlayerName(s.playerInGuestName())` and `.playerOutGuestName(s.playerOutGuestName())` on the MatchEvent builder
@@ -62,12 +62,12 @@ Backend plumbing for guest player names on match events: V11 Flyway migration, M
 - **Issue:** Changing MatchEventResponse from 11 to 14 fields breaks MatchService.toEventResponse() (compile error), and changing ParsedGoalDto/ParsedSubDto field counts breaks CsvImportService constructor calls. Both tasks' code changes were needed before a successful compile.
 - **Fix:** Applied all Task 2 code changes alongside Task 1, verified compile once with all changes in place, then committed in the correct task order (Task 1 first, Task 2 second).
 - **Files modified:** MatchService.java, CsvImportService.java (both committed under Task 2)
-- **Commit:** 0dc6c45
+- **Commit:** 4460528
 
 ## Self-Check: PASSED
 
 - FOUND: backend/src/main/resources/db/migration/V11__add_guest_player_name_columns.sql
 - FOUND: backend/src/main/java/com/futbold/match/MatchEvent.java
-- FOUND: commit 185fc1c (Task 1)
-- FOUND: commit 0dc6c45 (Task 2)
+- FOUND: commit 1369802 (Task 1)
+- FOUND: commit 4460528 (Task 2)
 - Backend compiles cleanly with no errors

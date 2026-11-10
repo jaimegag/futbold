@@ -31,7 +31,7 @@ status: issues_found
 ## Summary
 
 Reviewed the trading-card/stats/cards filter consolidation (`useStatsFilterDefaults` in
-`frontend/src/lib/statsFilterOptions.ts`) and its three consumers against `e8171511..HEAD`.
+`frontend/src/lib/statsFilterOptions.ts`) and its three consumers against `87bdc267..HEAD`.
 
 Special attention went to the render-phase reset (`if (resetKey !== lastResetKey) { setLastResetKey(...); setTab(...); setSelectedSeasons([]); setSelectedTournamentIds([]); }`)
 per the review brief:
@@ -49,7 +49,7 @@ per the review brief:
   `resetKey` change, matching the D-07 intent ("tab included, before the fallback re-evaluates").
 
 Cross-checked all three consumers (`CardsPage.tsx`, `StatsPage.tsx`, `PlayerTradingCard.tsx`) against
-their pre-phase versions via `git diff e8171511..HEAD`: the refactor is behavior-preserving except the
+their pre-phase versions via `git diff 87bdc267..HEAD`: the refactor is behavior-preserving except the
 one documented D-04 change (`StatsPage` now lands on All Time for a zero-tournament team, tested in
 `StatsPage.test.tsx`). `matchesFilter.ts` and `queryKeys.ts` carry comment-only diffs, confirmed via
 `git diff`. Ran the full targeted vitest suite (54 tests across the 4 affected test files),

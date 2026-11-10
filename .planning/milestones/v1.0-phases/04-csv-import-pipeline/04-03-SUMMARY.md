@@ -71,8 +71,8 @@ completed: 2026-03-07
 
 ## Task Commits
 
-1. **Task 1: Types, API layer, mutations, nav + route wiring** — `5a39ec1` (feat)
-2. **Task 2: ImportPreviewTable + ImportDialog multi-step flow** — `db32baa` (feat)
+1. **Task 1: Types, API layer, mutations, nav + route wiring** — `00069c6` (feat)
+2. **Task 2: ImportPreviewTable + ImportDialog multi-step flow** — `3ed64a3` (feat)
 
 ## Files Created/Modified
 - `frontend/src/types/import.ts` — full TypeScript contract

@@ -20,7 +20,7 @@ overrides_applied: 0
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
 | 1 | Missing/garbled `Score:` metadata → IllegalArgumentException (400), never raw 500 | ✓ VERIFIED | `CsvParser.java:81-105` — marker guard (`scoreMarker < 0`), `scoreParts.length < 2` guard, and `parseIntOrThrow` for the digits. Tests `garbledScoreMissingColonThrowsIllegalArgument`, `garbledScoreTrailingColonThrowsIllegalArgument`, `missingScoreFieldThrowsIllegalArgument`, `nonNumericScoreDigitThrowsIllegalArgument` all pass. |
-| 2 | `Subs` line lacking `' IN '` separator → IllegalArgumentException (400), never raw 500 | ✓ VERIFIED | `CsvParser.java:233-237` guards `inOut.length < 2` before indexing `inOut[1]`. **Additionally**, the comma-split feeding this branch (`line.split(",", 2)`) is now guarded at `CsvParser.java:221-225` (`parts.length < 2`) — this was the CR-01 gap found by code review and fixed in commit `1714bf6`, confirmed present in current source. Tests `missingInSeparatorThrowsIllegalArgument` and `missingCommaSubLineThrowsIllegalArgument` both pass. |
+| 2 | `Subs` line lacking `' IN '` separator → IllegalArgumentException (400), never raw 500 | ✓ VERIFIED | `CsvParser.java:233-237` guards `inOut.length < 2` before indexing `inOut[1]`. **Additionally**, the comma-split feeding this branch (`line.split(",", 2)`) is now guarded at `CsvParser.java:221-225` (`parts.length < 2`) — this was the CR-01 gap found by code review and fixed in commit `056efe9`, confirmed present in current source. Tests `missingInSeparatorThrowsIllegalArgument` and `missingCommaSubLineThrowsIllegalArgument` both pass. |
 | 3 | Non-numeric numeric cell (minutes, position minutes, sub minute, event minute, score digit) → friendly message, never raw `For input string: "x"` | ✓ VERIFIED | All six `Integer.parseInt` call sites route through the single `parseIntOrThrow` helper (`CsvParser.java:322-328`), which catches `NumberFormatException` and re-throws `IllegalArgumentException` with a caller-supplied message. `grep -n "Integer.parseInt"` shows exactly one match, inside the helper. Six tests assert `assertFalse(ex.getMessage().contains("For input string"))` covering score digit, minutes, position minutes, sub minute, and event minute sites (closing review gap WR-02, which flagged 3 of 6 sites as untested). |
 | 4 | No NumberFormatException / ArrayIndexOutOfBoundsException / StringIndexOutOfBoundsException escapes `CsvParser.parse()` — every raw parseInt and structural split is guarded in one pass | ✓ VERIFIED | Manual line-by-line trace of every `split`/`substring`/array-index site in `CsvParser.java` confirms each risky index is preceded by a length/marker guard or bounded by a prior length check (`scoreParts`, `cols`, `parts`, `inOut`, `tokens`, `headerCols`). `[0]`-index accesses on `String.split(...)` results are safe per the `split` contract (never returns a zero-length array). No unguarded site remains. |
 | 5 | Well-formed CSVs continue to parse unchanged — every existing CsvParserTest case still passes | ✓ VERIFIED | `mvn -B -Dtest=CsvParserTest test` → 21/21 passing (9 original happy-path/metadata tests + 12 failure-case tests, up from the plan's 6 after the review-driven fix commit added 3 more: `missingCommaSubLineThrowsIllegalArgument` plus strengthened assertions). Full backend suite `mvn -B test` → 51/51 passing, no regression anywhere else in the codebase. |
@@ -38,7 +38,7 @@ overrides_applied: 0
 
 | From | To | Via | Status | Details |
 |------|----|----|--------|---------|
-| `CsvParser.java` | `CsvImportService.java` | `IllegalArgumentException` caught and mapped to `ResponseStatusException(BAD_REQUEST)` | ✓ WIRED | `CsvImportService.java:47-52` unchanged — `try { parsed = CsvParser.parse(lines); } catch (IllegalArgumentException e) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage()); }`. Confirmed via `git diff --stat e106692..HEAD -- backend/.../CsvImportService.java` → empty (zero changes since before phase 59 work began). |
+| `CsvParser.java` | `CsvImportService.java` | `IllegalArgumentException` caught and mapped to `ResponseStatusException(BAD_REQUEST)` | ✓ WIRED | `CsvImportService.java:47-52` unchanged — `try { parsed = CsvParser.parse(lines); } catch (IllegalArgumentException e) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage()); }`. Confirmed via `git diff --stat f59ec17..HEAD -- backend/.../CsvImportService.java` → empty (zero changes since before phase 59 work began). |
 
 ### Behavioral Spot-Checks
 
@@ -48,7 +48,7 @@ overrides_applied: 0
 | Full backend suite (regression check) | `cd backend && mvn -B test` | 51/51 passing, BUILD SUCCESS | ✓ PASS |
 | No bare `Integer.parseInt` outside helper | `grep -n "Integer.parseInt" CsvParser.java` | 1 match, inside `parseIntOrThrow` (line 324) | ✓ PASS |
 | No debt markers introduced | `grep -n -E "TBD\|FIXME\|XXX\|TODO\|HACK\|PLACEHOLDER" CsvParser.java CsvParserTest.java` | No matches | ✓ PASS |
-| CsvImportService untouched | `git diff --stat e106692..HEAD -- CsvImportService.java` | Empty diff | ✓ PASS |
+| CsvImportService untouched | `git diff --stat f59ec17..HEAD -- CsvImportService.java` | Empty diff | ✓ PASS |
 
 ### Requirements Coverage
 
@@ -61,7 +61,7 @@ No orphaned requirements — `REQUIREMENTS.md` traceability table maps only IMPT
 
 ### Anti-Patterns Found
 
-None. No `TBD`/`FIXME`/`XXX`/`TODO`/`HACK`/`PLACEHOLDER` markers, no stub returns, no empty handlers in either modified file. The one code-review-flagged blocker (CR-01: unguarded `parts[1]` on the Subs comma split) was fixed in commit `1714bf6`, confirmed present in current source with a regression test (`missingCommaSubLineThrowsIllegalArgument`). The two review warnings (WR-01: weak `missingInSeparatorThrowsIllegalArgument` assertion; WR-02: three untested `parseIntOrThrow` sites) were also closed in the same commit — the separator test now asserts the exact `"missing ' in '"` fragment, and three new tests (`nonNumericPositionMinutesThrowsIllegalArgument`, `nonNumericSubMinuteThrowsIllegalArgument`, `nonNumericEventMinuteThrowsIllegalArgument`) cover the previously-untested sites.
+None. No `TBD`/`FIXME`/`XXX`/`TODO`/`HACK`/`PLACEHOLDER` markers, no stub returns, no empty handlers in either modified file. The one code-review-flagged blocker (CR-01: unguarded `parts[1]` on the Subs comma split) was fixed in commit `056efe9`, confirmed present in current source with a regression test (`missingCommaSubLineThrowsIllegalArgument`). The two review warnings (WR-01: weak `missingInSeparatorThrowsIllegalArgument` assertion; WR-02: three untested `parseIntOrThrow` sites) were also closed in the same commit — the separator test now asserts the exact `"missing ' in '"` fragment, and three new tests (`nonNumericPositionMinutesThrowsIllegalArgument`, `nonNumericSubMinuteThrowsIllegalArgument`, `nonNumericEventMinuteThrowsIllegalArgument`) cover the previously-untested sites.
 
 ### Human Verification Required
 
@@ -69,7 +69,7 @@ None. This is a pure backend parsing/exception-mapping contract, fully exercised
 
 ### Gaps Summary
 
-No gaps. All five roadmap success criteria and all five plan-level truths are verified against the actual current source (not SUMMARY.md claims). The SUMMARY.md's self-reported "6 new tests" is now 12 in the actual file — a code review (`59-REVIEW.md`) caught a real blocker (CR-01, an unguarded array index the phase was explicitly scoped to eliminate) plus two test-quality gaps after the plan's initial commits, and a follow-up fix commit (`1714bf6`) closed all three before this verification ran. That fix commit is present and effective in the current codebase.
+No gaps. All five roadmap success criteria and all five plan-level truths are verified against the actual current source (not SUMMARY.md claims). The SUMMARY.md's self-reported "6 new tests" is now 12 in the actual file — a code review (`59-REVIEW.md`) caught a real blocker (CR-01, an unguarded array index the phase was explicitly scoped to eliminate) plus two test-quality gaps after the plan's initial commits, and a follow-up fix commit (`056efe9`) closed all three before this verification ran. That fix commit is present and effective in the current codebase.
 
 ---
 

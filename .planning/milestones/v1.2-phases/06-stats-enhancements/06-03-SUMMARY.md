@@ -65,8 +65,8 @@ completed: 2026-03-14
 
 Each task was committed atomically:
 
-1. **Task 1: Nav branding** - `13f7132` (feat)
-2. **Task 2: gameDuration in tournament types and form** - `4bf9a23` (feat)
+1. **Task 1: Nav branding** - `79c1068` (feat)
+2. **Task 2: gameDuration in tournament types and form** - `65e8996` (feat)
 
 **Task 3: Human-verify checkpoint** — approved by user
 
@@ -85,9 +85,9 @@ Each task was committed atomically:
 
 ## Deviations from Plan
 
-- **Zod v4 error key:** `invalid_type_error` → `error` in TournamentForm schema (plan used v3 key; fixed in `77b4493`)
-- **Default gameDuration:** Changed from 90 to 60 per user feedback during checkpoint review (`0eae21c`)
-- **Post-checkpoint UX fixes (shared with 06-02):** Stats selectors auto-select first entry, seasons sorted descending (`0eae21c`)
+- **Zod v4 error key:** `invalid_type_error` → `error` in TournamentForm schema (plan used v3 key; fixed in `926f9a1`)
+- **Default gameDuration:** Changed from 90 to 60 per user feedback during checkpoint review (`e5a6907`)
+- **Post-checkpoint UX fixes (shared with 06-02):** Stats selectors auto-select first entry, seasons sorted descending (`e5a6907`)
 
 ## Issues Encountered
 

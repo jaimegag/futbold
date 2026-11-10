@@ -106,13 +106,13 @@ status: complete
   (6/0, 75 cited paths resolve). Confirmed both workflows' `test-backend` job blocks are still
   byte-identical. Built the gap-closure ledger below covering every `84-VERIFICATION.md`
   `gaps.missing` entry and the one `behavior_unverified_items` entry. Confirmed `frontend/` was not
-  touched by this gap-closure set (0 files changed since `dafb917`), so the frontend test gate does
+  touched by this gap-closure set (0 files changed since `5fede65`), so the frontend test gate does
   not apply. Ran no maven and dispatched no workflow — this set changed no maven behavior and
   Criteria 1/3/4 already hold on Railway run 32923081416.
 
 ## Task Commits
 
-1. **Task 1: Rewrite § Testing & Verification against recorded evidence only** - `4dec8a4` (docs)
+1. **Task 1: Rewrite § Testing & Verification against recorded evidence only** - `570914a` (docs)
 
 **Plan metadata:** commit to follow (docs: complete plan)
 
@@ -209,7 +209,7 @@ Criteria 1, 3, and 4 already hold on Railway CI/CD run 32923081416 (`Tests run: 
 Errors: 0`, `BUILD SUCCESS`), so a re-dispatch would re-prove something already proven at the cost
 of seven container starts.
 
-**Frontend touch check:** `frontend_touched=0` (`git diff --name-only dafb917..HEAD -- frontend/`
+**Frontend touch check:** `frontend_touched=0` (`git diff --name-only 5fede65..HEAD -- frontend/`
 returns zero files) — the frontend test gate does not apply to this gap-closure set.
 
 ## Deviations from Plan
@@ -239,7 +239,7 @@ None - no external service configuration required.
 ## Self-Check: PASSED
 
 `CLAUDE.md` confirmed present on disk with the rewritten § Testing & Verification section. Task
-commit `4dec8a4` confirmed present in `git log --oneline --all`. `doc-links.test.sh` re-run on the
+commit `570914a` confirmed present in `git log --oneline --all`. `doc-links.test.sh` re-run on the
 final committed tree: `Results: 6 passed, 0 failed`, `PASS: all 75 checkable cited paths resolve`.
 All four final-sweep suites re-confirmed green in the table above. `git diff .planning/ROADMAP.md
 .planning/REQUIREMENTS.md` confirmed empty.

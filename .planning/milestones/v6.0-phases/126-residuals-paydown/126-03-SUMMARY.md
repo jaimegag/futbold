@@ -18,8 +18,8 @@ actuals:
   tokens: 1000
   tasks: 2
   commits: 3
-plan_head_before: 546d0d051a365e1df2ff208624dfb917b8c32632
-plan_head_after: d0753fcdacc9fa229638db158f4714e8e93bace4
+plan_head_before: 0e25de4b743273da5b21bbb66ad2e728e2210a18
+plan_head_after: 9560c8daaff323a3a6518af523637e92e3ab1cf7
 
 tech-stack:
   added: []
@@ -34,7 +34,7 @@ key-files:
 
 key-decisions:
   - "Tier ranking compares the raw integer minutes each CardBadge already carries; pct stays Math.round from selectCardBadges (cardBadges.ts untouched)"
-  - "TEST-28 is test-only; GetLinkDialog.tsx byte-identical to 5d502f77"
+  - "TEST-28 is test-only; GetLinkDialog.tsx byte-identical to 8d15103d"
 
 requirements-completed: [CARD-27, TEST-28]
 
@@ -80,9 +80,9 @@ status: complete
 ## Task Commits
 
 1. **Task 1: Tracer, tie broken on raw minutes (TDD)**
-   - RED `62165dea` (test)
-   - GREEN `828c228d` (feat)
-2. **Task 2: R7 same-session failed Regenerate** - `d0753fcd` (test)
+   - RED `e778631f` (test)
+   - GREEN `9187801c` (feat)
+2. **Task 2: R7 same-session failed Regenerate** - `9560c8da` (test)
 
 ## RED evidence (Task 1)
 
@@ -91,11 +91,11 @@ Command: `npm run test -- src/features/player-detail/PlayerTradingCard.test.tsx`
 - Row 2 (ST 333, CB 333, GK 202, LB 132) passed (CB primary by pitch order); the two existing tier tests (D-03, CARD-26) passed. 1 failed | 30 passed.
 - Semantic assessment: the target test executed, rendered the expected badge labels (so fixtures reached the card), and failed only on the tier order the plan targets. Valid RED. The formal `gsd_run check tdd-red-evidence` classifier was not run (TDD_MODE not requested and no TAP/JUnit report captured); evidence is the vitest console output.
 
-GREEN run: PlayerTradingCard.test.tsx plus cardBadges.test.ts, 2 files / 39 tests passed. `cardBadges.ts` and `cardBadges.test.ts` byte-identical to `5d502f77`.
+GREEN run: PlayerTradingCard.test.tsx plus cardBadges.test.ts, 2 files / 39 tests passed. `cardBadges.ts` and `cardBadges.test.ts` byte-identical to `8d15103d`.
 
 ## Red-check evidence (Task 2)
 
-R7 passed on the unmodified dialog (32/32 in the file). Each break applied alone, run with `-t R7`, then reverted with `git checkout` (GetLinkDialog.tsx identical to `5d502f77` afterwards):
+R7 passed on the unmodified dialog (32/32 in the file). Each break applied alone, run with `-t R7`, then reverted with `git checkout` (GetLinkDialog.tsx identical to `8d15103d` afterwards):
 1. `setConfirmRegenerate(false)` added to the mutation's onError: R7 failed with `TestingLibraryElementError: Unable to find role="button" and name /^yes, regenerate$/i` (confirm step gone).
 2. Yes, regenerate `disabled={isGenerating || !!generateError}`: R7 failed with `AssertionError: expected true to be false` (disabled assertion).
 
@@ -123,5 +123,5 @@ None; no new input boundary (T-126-07 and T-126-08 mitigated by the two tests ab
 Ready for 126-04, which adds one fixture line to PlayerTradingCard.test.tsx and so runs after this plan.
 
 ## Self-Check: PASSED
-- Files modified exist; commits `62165dea`, `828c228d`, `d0753fcd` are ancestors of HEAD (3 measured via the ledger).
-- `git diff 5d502f77 -- GetLinkDialog.tsx cardBadges.ts` clean.
+- Files modified exist; commits `e778631f`, `9187801c`, `9560c8da` are ancestors of HEAD (3 measured via the ledger).
+- `git diff 8d15103d -- GetLinkDialog.tsx cardBadges.ts` clean.

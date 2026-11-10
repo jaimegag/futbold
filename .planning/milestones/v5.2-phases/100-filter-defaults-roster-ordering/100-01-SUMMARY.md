@@ -140,11 +140,11 @@ status: complete
 
 Each task was committed atomically (Tasks 2 and 3 are `tdd="true"`, so each produced a RED test commit + a GREEN implementation commit):
 
-1. **Task 1: `/cards` tab bar order and default (CARD-21, tracer)** — `abbb483d` (feat)
-2. **Task 2 RED: failing test for CARD-22 Select order/default** — `9fe00e8e` (test)
-2. **Task 2 GREEN: trading card Select order and default** — `c36fc633` (feat)
-3. **Task 3 RED: failing tests for tournament preselection and All-Time fallback** — `232657ad` (test)
-3. **Task 3 GREEN: tournament preselection via shared helper + fallback** — `5df65194` (feat)
+1. **Task 1: `/cards` tab bar order and default (CARD-21, tracer)** — `1c510023` (feat)
+2. **Task 2 RED: failing test for CARD-22 Select order/default** — `638cb60c` (test)
+2. **Task 2 GREEN: trading card Select order and default** — `eea76392` (feat)
+3. **Task 3 RED: failing tests for tournament preselection and All-Time fallback** — `3570747e` (test)
+3. **Task 3 GREEN: tournament preselection via shared helper + fallback** — `ad3748b0` (feat)
 
 **Plan metadata:** commit follows this SUMMARY.
 
@@ -156,8 +156,8 @@ Both `type="auto" tdd="true"` tasks (Task 2, Task 3) completed the full RED → 
 
 | Task | RED commit | GREEN commit | REFACTOR | RED evidence |
 |------|-----------|---------------|----------|---------------|
-| Task 2 (CARD-22) | `9fe00e8e` | `c36fc633` | not needed | `RED_EVIDENCE_OK` — target test "renders the three Select options in DOM order By Tournament, By Season, All Time — manager mode" failed on assertion (exit 1, 3/20 failing as anticipated), verified via `gsd_run check tdd-red-evidence` |
-| Task 3 (preselection + fallback) | `232657ad` | `5df65194` | not needed | `RED_EVIDENCE_OK` — target test "preselects the active-flagged tournament out of three, not tournaments[0]" failed on assertion (exit 1, 5/10 failing as anticipated), verified via `gsd_run check tdd-red-evidence` |
+| Task 2 (CARD-22) | `638cb60c` | `eea76392` | not needed | `RED_EVIDENCE_OK` — target test "renders the three Select options in DOM order By Tournament, By Season, All Time — manager mode" failed on assertion (exit 1, 3/20 failing as anticipated), verified via `gsd_run check tdd-red-evidence` |
+| Task 3 (preselection + fallback) | `3570747e` | `ad3748b0` | not needed | `RED_EVIDENCE_OK` — target test "preselects the active-flagged tournament out of three, not tournaments[0]" failed on assertion (exit 1, 5/10 failing as anticipated), verified via `gsd_run check tdd-red-evidence` |
 
 Both RED evidence records were built from real `vitest --reporter=tap-flat` runs (vitest's default nested TAP reporter does not parse with the node-test-oriented `tapFailedTestNames`/`parseNodeTestSummary` helpers; `tap-flat` produces the flat `not ok N - <full path>` shape those helpers require, with a `# tests`/`# pass`/`# fail` summary footer computed from the real output and appended, since vitest's TAP output carries no such footer natively). Records were written to the session scratchpad, never the repo, per CLAUDE.md's scratch-file rule.
 
@@ -185,7 +185,7 @@ Both RED evidence records were built from real `vitest --reporter=tap-flat` runs
 - **Fix:** Both tests now mock a single non-empty tournament so they test the intended by-tournament-default behavior without being caught by the (separately and correctly tested) All-Time fallback.
 - **Files modified:** `frontend/src/features/player-detail/PlayerTradingCard.test.tsx`
 - **Verification:** Full `PlayerTradingCard.test.tsx` suite green (22/22)
-- **Committed in:** `5df65194` (Task 3 GREEN commit)
+- **Committed in:** `ad3748b0` (Task 3 GREEN commit)
 
 **2. [Rule 1 — Test correctness] Fixed 6 pre-existing tests that assumed synchronous settling on the old `all-time` default**
 - **Found during:** Task 3, same full-suite re-run
@@ -193,15 +193,15 @@ Both RED evidence records were built from real `vitest --reporter=tap-flat` runs
 - **Fix:** Each affected assertion/click now `await waitFor(() => expect(button.disabled).toBe(false))` (or wraps the assertion itself in `waitFor`) before proceeding. No production behavior changed — only the tests' stale synchronous-render assumption.
 - **Files modified:** `frontend/src/features/player-detail/PlayerTradingCard.test.tsx`
 - **Verification:** Full `PlayerTradingCard.test.tsx` suite green (22/22); full frontend suite green (466/466, `--no-file-parallelism`)
-- **Committed in:** `5df65194` (Task 3 GREEN commit)
+- **Committed in:** `ad3748b0` (Task 3 GREEN commit)
 
 **3. [Rule 1 — Plan verify text gap] Task 2's `<verify>` block lacked the "known-red" carve-out Task 1's had**
 - **Found during:** Task 2 GREEN implementation
 - **Issue:** Task 1's tracer `<verify>` explicitly named the class of tests expected to go red as a consequence of the default-tab change (to be repaired by Task 3). Task 2's `<verify>` for `PlayerTradingCard.test.tsx` had no equivalent carve-out, so its literal `fails_when: ... any failed count` was briefly violated by 7 tests (the same class of fallout, on the same file, for the same reason) between the Task 2 GREEN commit and Task 3's fallback landing.
 - **Fix:** No code fix needed — this was a plan-authoring gap, not a defect. The 7 tests were left red at the Task 2 commit (documented in that commit's message) and resolved by Task 3, exactly mirroring how Task 1 explicitly anticipated the same pattern for `CardsPage.test.tsx`. All tests are green as of the final Task 3 commit.
 - **Files modified:** none (documentation of the deviation only)
-- **Verification:** Full test suite green as of `5df65194`
-- **Committed in:** documented in `c36fc633`'s commit message; resolved in `5df65194`
+- **Verification:** Full test suite green as of `ad3748b0`
+- **Committed in:** documented in `eea76392`'s commit message; resolved in `ad3748b0`
 
 ---
 
@@ -226,7 +226,7 @@ None — no external service configuration required.
 ## Self-Check: PASSED
 
 - All created/modified files verified present on disk (`frontend/src/lib/statsFilterOptions.ts`, `CardsPage.tsx`, `CardsPage.test.tsx`, `PlayerTradingCard.tsx`, `PlayerTradingCard.test.tsx`)
-- All 5 task commit hashes verified present in `git log --oneline --all` (`abbb483d`, `9fe00e8e`, `c36fc633`, `232657ad`, `5df65194`)
+- All 5 task commit hashes verified present in `git log --oneline --all` (`1c510023`, `638cb60c`, `eea76392`, `3570747e`, `ad3748b0`)
 - All acceptance criteria for Tasks 1–3 re-verified: grep checks for `STATS_FILTER_OPTIONS`, `useState<Tab>('by-tournament')`, `defaultTournamentSelection`, no leftover `String(tournaments[0]...)`, WR-01 reset resets 3 refs, no `features/stats` back-import
 - Plan-level `<verification>` re-run: `npm run lint` exit 0; `npm run test -- --no-file-parallelism` 466/466 passed across 43 files; `npm run build` exit 0, no `error TS`; `git rev-parse HEAD:frontend/src/features/stats/StatsPage.tsx` == `6a1e5e88b6f8fa0ff1bd15e48d5bb2a1ef2413e2` (oracle unmodified)
 

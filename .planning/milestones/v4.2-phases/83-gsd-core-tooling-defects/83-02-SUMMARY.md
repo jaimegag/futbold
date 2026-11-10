@@ -103,8 +103,8 @@ status: complete
 Each task with in-repo changes was committed atomically. Task 1's only file target (`~/.claude/gsd-core/bin/lib/audit.cjs`) lives outside this repository, so it produced no separate in-repo commit — its patch is captured in Task 3's commit below.
 
 1. **Task 1: Prove the defect on a fixture, patch the count derivation, prove it fixed** - out-of-repo edit only, no in-repo commit (evidence and diff committed in Task 3)
-2. **Task 2: Sweep the count contract across the cap boundary and the empty cases** - `a72b2b7` (test)
-3. **Task 3: Capture the after-fix reproduction, the diff, and the durability registration** - `f4203ba` (docs)
+2. **Task 2: Sweep the count contract across the cap boundary and the empty cases** - `06de3ac` (test)
+3. **Task 3: Capture the after-fix reproduction, the diff, and the durability registration** - `99b0196` (docs)
 
 ## Files Created/Modified
 
@@ -128,7 +128,7 @@ See `key-decisions` in frontmatter. The most consequential one: rather than tryi
 - **Fix:** Located the actual update-time mechanism — `saveLocalPatches` inside the real installer (`@opengsd/gsd-core`'s `bin/install.js`, cached at `~/.npm/_npx/a78857a30883db8e/node_modules/@opengsd/gsd-core/bin/install.js:9809`), which does perform the content-hash comparison the plan wanted (`fileHash(fullPath) !== manifest.files[relPath]`). Manually reproduced that exact comparison: manifest's recorded hash for `audit.cjs` (`488cc69e...`) differs from the current on-disk (patched) hash (`18b792aa...`) — deterministic proof the next `/gsd-update` will detect and back up this file via `saveLocalPatches`, satisfying the actual intent behind Task 3's durability requirement even though the named diagnostic command cannot demonstrate it.
 - **Files affected:** None modified to force the check; `83-POST-FIX-REPRO.md`'s "Durability of the local patch" section documents the correction with both source citations and the reproduced hash comparison.
 - **Verification:** `saveLocalPatches` source read directly at the cited line; hash comparison reproduced with `shasum -a 256` and a one-line `node -e` reading the manifest — both captured verbatim in `83-POST-FIX-REPRO.md`.
-- **Committed in:** `f4203ba`
+- **Committed in:** `99b0196`
 
 ---
 
@@ -161,8 +161,8 @@ None - no external service configuration required.
 - FOUND: `.planning/phases/83-gsd-core-tooling-defects/83-POST-FIX-REPRO.md`
 - FOUND: `.planning/phases/83-gsd-core-tooling-defects/83-02-SUMMARY.md`
 - FOUND: `~/.claude/gsd-pristine/gsd-core/bin/lib/audit.cjs`
-- FOUND commit `a72b2b7` (Task 2)
-- FOUND commit `f4203ba` (Task 3)
-- FOUND commit `116b6e6` (SUMMARY)
+- FOUND commit `06de3ac` (Task 2)
+- FOUND commit `99b0196` (Task 3)
+- FOUND commit `30490c8` (SUMMARY)
 - `node --check ~/.claude/gsd-core/bin/lib/audit.cjs` parses cleanly (verified during Task 1)
 - `bash .planning/phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh` exits 0, 10/10 assertions passing (re-verified after the SUMMARY commit)

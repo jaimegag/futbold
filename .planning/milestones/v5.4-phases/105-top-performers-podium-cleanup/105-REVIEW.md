@@ -25,7 +25,7 @@ status: issues_found
 
 ## Summary
 
-Scope was the phase diff `f3578e04..HEAD -- frontend/`: STAT-20 (`aria-label` on the podium "+N more" / "Show less" toggle), STAT-21 (removing `place` from `PerformerRank`/`rankPlayers`), and TEST-23 (renaming the name-sort test title).
+Scope was the phase diff `43c59016..HEAD -- frontend/`: STAT-20 (`aria-label` on the podium "+N more" / "Show less" toggle), STAT-21 (removing `place` from `PerformerRank`/`rankPlayers`), and TEST-23 (renaming the name-sort test title).
 
 I checked each change against the locked decisions in 105-CONTEXT.md:
 

@@ -27,10 +27,10 @@ status: issues_found
 
 ## Summary
 
-This is an incremental re-review of `git diff da23df4f..HEAD` over the six files. It covers two changes:
+This is an incremental re-review of `git diff 51606d64..HEAD` over the six files. It covers two changes:
 
-- the WR-01/IN-02 fix (`9f2774e9`): `md:w-auto` dropped from the player-page filter row, and F1 now pins that the class is absent.
-- plan 110-03 (`e192ed97`, VIEW-18): `PositionPitchCard` drops `useIsPhoneViewport`, `PHONE_MEDIA_QUERY`, the `sizing` prop and the desktop px formula, and renders `phonePitchSizing` cqw at every viewport.
+- the WR-01/IN-02 fix (`de254f77`): `md:w-auto` dropped from the player-page filter row, and F1 now pins that the class is absent.
+- plan 110-03 (`f8cc4d66`, VIEW-18): `PositionPitchCard` drops `useIsPhoneViewport`, `PHONE_MEDIA_QUERY`, the `sizing` prop and the desktop px formula, and renders `phonePitchSizing` cqw at every viewport.
 
 **Prior findings:**
 - **WR-01: resolved.** From `md` up the row is now `w-full max-w-[357px]`. With the Select at `md:w-40` and `gap-2`, the dropdown slot is `357 - 160 - 8 = 189px`, which clears the ~167px Select all / Clear bar measured last round.

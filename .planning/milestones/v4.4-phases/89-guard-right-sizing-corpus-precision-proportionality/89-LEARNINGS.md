@@ -113,7 +113,7 @@ Task 1 spliced `expected_offenders()` into the live suite with a redirect-then-`
 source's mode bits, so `755` became `644`.
 
 **Context:** Caught immediately from git's own mode-change diff line, fixed in a dedicated commit
-(`586ee37`) before Task 2. `ci-wiring.test.sh`'s `[D-07]` block would have caught it on the next CI
+(`cbcab55`) before Task 2. `ci-wiring.test.sh`'s `[D-07]` block would have caught it on the next CI
 push. When editing an executable with any create-and-replace technique, re-assert the mode.
 **Source:** 89-01-SUMMARY.md (Auto-fixed Issues)
 
@@ -277,7 +277,7 @@ Code review found `wf-or-true` (line 147) and `pom-relocate-trailing-comment` (l
 concrete illustrations of what a rule closes, after both were retired from the array.
 
 **Impact:** Classified Info, not a defect — neither comment asserts the id is still enumerated, and
-both rules stay covered by surviving ids. Fixed anyway in `17de030` before the security audit. The
+both rules stay covered by surviving ids. Fixed anyway in `d1a8d70` before the security audit. The
 general shape: a mechanical retirement updates the three places the *code* references an id, and
 leaves every prose mention behind.
 **Source:** 89-REVIEW.md (IN-01)

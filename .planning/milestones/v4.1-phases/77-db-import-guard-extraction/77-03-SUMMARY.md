@@ -67,9 +67,9 @@ completed: 2026-08-02
 
 Each task was committed atomically:
 
-1. **Task 1: Re-point the golden matrix at the extracted library, expected values unchanged** - `26d5633` (test)
-2. **Task 2: Replace the provisional provenance block with D-09's structural anti-re-inlining assertions** - `596a72c` (test)
-3. **Task 3: Wire the suite into the test-scripts job of BOTH CI workflows** - `65266c6` (ci)
+1. **Task 1: Re-point the golden matrix at the extracted library, expected values unchanged** - `b99a485` (test)
+2. **Task 2: Replace the provisional provenance block with D-09's structural anti-re-inlining assertions** - `2101018` (test)
+3. **Task 3: Wire the suite into the test-scripts job of BOTH CI workflows** - `500f5f1` (ci)
 
 ## Files Created/Modified
 
@@ -125,7 +125,7 @@ None — no external service configuration required. Both CI workflows are `work
 - FOUND: .github/workflows/ci-cloudrun.yml
 - FOUND: .github/workflows/ci-railway.yml
 - FOUND: .planning/phases/77-db-import-guard-extraction/77-03-SUMMARY.md
-- FOUND commit: 26d5633
-- FOUND commit: 596a72c
-- FOUND commit: 65266c6
-- FOUND commit: b396f66
+- FOUND commit: b99a485
+- FOUND commit: 2101018
+- FOUND commit: 500f5f1
+- FOUND commit: 87d91d2

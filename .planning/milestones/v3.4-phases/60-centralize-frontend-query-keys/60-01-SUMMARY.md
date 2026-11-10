@@ -59,8 +59,8 @@ completed: 2026-07-02
 
 Each task was committed atomically:
 
-1. **Task 1: Create the hierarchical queryKeys factory module** - `9983f76` (feat)
-2. **Task 2: Add parity unit tests for the factory** - `7a2a3da` (test)
+1. **Task 1: Create the hierarchical queryKeys factory module** - `cdf0059` (feat)
+2. **Task 2: Add parity unit tests for the factory** - `f73d4d5` (test)
 
 **Plan metadata:** (this commit, pending)
 
@@ -98,5 +98,5 @@ None - no external service configuration required.
 
 - FOUND: frontend/src/lib/queryKeys.ts
 - FOUND: frontend/src/lib/queryKeys.test.ts
-- FOUND: commit 9983f76
-- FOUND: commit 7a2a3da
+- FOUND: commit cdf0059
+- FOUND: commit f73d4d5

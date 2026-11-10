@@ -41,7 +41,7 @@ This closes the gap introduced in plan 13-01 where THIRD_PLACE was added to the 
 
 | # | Task | Commit | Files |
 |---|------|--------|-------|
-| 1 | Add V10 Flyway migration to include THIRD_PLACE | a45bc5b | V10__add_third_place_to_round_constraint.sql |
+| 1 | Add V10 Flyway migration to include THIRD_PLACE | bff8d03 | V10__add_third_place_to_round_constraint.sql |
 
 ## Verification
 
@@ -56,4 +56,4 @@ None - plan executed exactly as written.
 ## Self-Check: PASSED
 
 - [FOUND] backend/src/main/resources/db/migration/V10__add_third_place_to_round_constraint.sql
-- [FOUND] commit a45bc5b
+- [FOUND] commit bff8d03

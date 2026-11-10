@@ -73,8 +73,8 @@ completed: 2026-03-15
 
 Each task was committed atomically:
 
-1. **Task 1: Wave 0 — Add 4 failing integration tests + createCupTournament() helper** - `6534204` (test)
-2. **Task 2: Backend enum + migration + entity/DTO/service changes** - `b199eb6` (feat)
+1. **Task 1: Wave 0 — Add 4 failing integration tests + createCupTournament() helper** - `3c446d0` (test)
+2. **Task 2: Backend enum + migration + entity/DTO/service changes** - `f398fb8` (feat)
 
 ## Files Created/Modified
 - `backend/src/main/java/com/futbold/match/CupRound.java` - New enum: ROUND_OF_16, QUARTER_FINAL, SEMI_FINAL, FINAL
@@ -100,7 +100,7 @@ Each task was committed atomically:
 - **Fix:** Changed to `m -> m.getRound().name()` in toMap collector and `m.getRound().name()` in loop body
 - **Files modified:** `backend/src/main/java/com/futbold/tournament/TournamentService.java`
 - **Verification:** `mvn compile -q` exits 0; full test suite BUILD SUCCESS
-- **Committed in:** `b199eb6` (Task 2 commit)
+- **Committed in:** `f398fb8` (Task 2 commit)
 
 ---
 

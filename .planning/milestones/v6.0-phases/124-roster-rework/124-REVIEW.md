@@ -38,7 +38,7 @@ status: issues_found
 
 ## Summary
 
-I reviewed the phase-124 diff (`1ae6e3bc..HEAD`) for every listed file, plus the code it calls:
+I reviewed the phase-124 diff (`3267dff4..HEAD`) for every listed file, plus the code it calls:
 TanStack table-core 8.21.3's `getSortedRowModel` / `RowSorting`, shadcn `Button` / `TableCell`,
 `SortableHeader`, `PageShell`, `TournamentForm`'s season schema, `SecurityConfig`, and the
 `Match` / `Player` entity id and date types.
@@ -151,13 +151,13 @@ _Depth: standard_
 
 ---
 
-## Incremental review: 2026-10-19 (c75d53ca..f254eb66, depth standard)
+## Incremental review: 2026-10-19 (595ef52c..b3a9e6f5, depth standard)
 
-This covers the two test files the Nyquist commit f254eb66 changed. The new findings are numbered WR-05 and IN-05 so they don't reuse the ids above. **WR-05 was fixed in this session:** both decline tests now let the mutation chain run before checking for requests. The fix was red-checked: with handlers that call confirm() and then ignore the answer, the 2 decline tests fail; against the real file, 4/4 pass.
+This covers the two test files the Nyquist commit b3a9e6f5 changed. The new findings are numbered WR-05 and IN-05 so they don't reuse the ids above. **WR-05 was fixed in this session:** both decline tests now let the mutation chain run before checking for requests. The fix was red-checked: with handlers that call confirm() and then ignore the answer, the 2 decline tests fail; against the real file, 4/4 pass.
 
 ### Summary
 
-This review covers only what commit f254eb66 changed since the last review (c75d53ca): the new
+This review covers only what commit b3a9e6f5 changed since the last review (595ef52c): the new
 `destructive actions stay confirm()-guarded (ROST-20)` describe block and its setup changes in
 `RosterPage.test.tsx`, and two `doesNotContainKey` assertions added to `PlayerViewControllerIT`.
 

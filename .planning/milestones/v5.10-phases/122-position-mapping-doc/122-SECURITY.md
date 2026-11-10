@@ -32,10 +32,10 @@ ASVS L1, block on high, no entry is high. The SUMMARY raised no threat flags.
 
 | Threat ID | Category | Component | Severity | Disposition | Mitigation | Status |
 |-----------|----------|-----------|----------|-------------|------------|--------|
-| T-122-01 | Tampering | docs/POSITION-MAPPING.md tables and prose | medium | mitigate | One-time `translate()` scratch run shows zero diffs against all 25 mapped rows (`122-01-SUMMARY.md`, Row check). TABLES_OK exact-set diff and MESSAGES_OK verbatim-refusal check both re-run green against `976636d7` on 2026-10-16 | closed |
-| T-122-02 | Denial of service | doc-links gate, test-scripts, both deploys | medium | mitigate | Doc-links passed in a clean throwaway worktree of `976636d7` (`Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`), re-run by the orchestrator on 2026-10-16. CONTENT_OK green | closed |
+| T-122-01 | Tampering | docs/POSITION-MAPPING.md tables and prose | medium | mitigate | One-time `translate()` scratch run shows zero diffs against all 25 mapped rows (`122-01-SUMMARY.md`, Row check). TABLES_OK exact-set diff and MESSAGES_OK verbatim-refusal check both re-run green against `f553a465` on 2026-10-16 | closed |
+| T-122-02 | Denial of service | doc-links gate, test-scripts, both deploys | medium | mitigate | Doc-links passed in a clean throwaway worktree of `f553a465` (`Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`), re-run by the orchestrator on 2026-10-16. CONTENT_OK green | closed |
 | T-122-03 | Information disclosure | docs/POSITION-MAPPING.md content (player or team names) | medium | mitigate | CONTENT_OK derives every fixture first name and asserts that none appears in the doc. Re-run green 2026-10-16 | closed |
-| T-122-04 | Tampering | backend, frontend, scripts, .github files | low | mitigate | SCOPE_OK green. `git diff 7130c5a3 HEAD -- backend frontend scripts .github` is empty | closed |
+| T-122-04 | Tampering | backend, frontend, scripts, .github files | low | mitigate | SCOPE_OK green. `git diff 8ad7831d HEAD -- backend frontend scripts .github` is empty | closed |
 | T-122-05 | Tampering | scratch row check left in the repo | low | mitigate | No `rowcheck` directory under the session temp root. `git ls-files` has no match. `git status --porcelain` is clean (checked 2026-10-16) | closed |
 | T-122-SC | Tampering | npm / pip / cargo installs | low | accept | See R-122-01 | closed |
 

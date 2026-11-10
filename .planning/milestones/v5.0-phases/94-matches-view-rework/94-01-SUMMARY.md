@@ -37,7 +37,7 @@ actuals:
   tokens: 7962
   tasks: 2
   commits: 2
-plan_head_before: c74fa92558d44c1c1bd0c2800b01e03b61c2f0e9
+plan_head_before: b7907620c031e587fc284f7fb9223fbc4e93ad15
 status: complete
 ---
 
@@ -105,7 +105,7 @@ Phase 82 origin-aware Back navigation carries that scoped URL through round-trip
   where real seasons exist, `sortedRealSeasons.length > 0` and `seasonOptions.length > 0`
   agree.
 - **Files modified:** `frontend/src/features/match/MatchesPage.tsx`
-- **Commit:** 902f83c
+- **Commit:** a1555e1
 
 No other deviations — Tasks 1 and 2 executed as specified.
 
@@ -156,5 +156,5 @@ suite was green on the first attempt with no cross-file interference observed.
 
 - FOUND: frontend/src/features/match/matchesFilter.ts
 - FOUND: frontend/src/features/match/MatchesPage.test.tsx
-- FOUND commit 902f83c (feat(94-01): season-scoped /matches...)
-- FOUND commit 9ee14af (test(94-01): pin matchesFilter rules...)
+- FOUND commit a1555e1 (feat(94-01): season-scoped /matches...)
+- FOUND commit f699467 (test(94-01): pin matchesFilter rules...)

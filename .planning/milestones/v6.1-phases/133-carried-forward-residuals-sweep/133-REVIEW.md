@@ -23,7 +23,7 @@ status: issues_found
 
 ## Summary
 
-Scope: `git diff f8a052f7 HEAD` over the two listed files. That is the one-line `vi.resetAllMocks()`
+Scope: `git diff f57024c9 HEAD` over the two listed files. That is the one-line `vi.resetAllMocks()`
 change in `GetLinkDialog.test.tsx`, plus two CLAUDE.md edits: the defect-2 re-probe record moved to
 1.18.0, and the new `### REVIEW.md status: is not the record after --fix` subsection.
 
@@ -46,12 +46,12 @@ test.
 **CLAUDE.md defect-2 record: verified.**
 
 - `~/.claude/gsd-core/VERSION` reads `1.18.0`.
-- Tag `v6.0` resolves to `fd6251fe`, and that tree has no `REQUIREMENTS.md`. Its STATE.md carries
+- Tag `v6.0` resolves to `0b52e1b2`, and that tree has no `REQUIREMENTS.md`. Its STATE.md carries
   `milestone_name: Roster Rework, Residuals & Railway Off`.
 - A fresh throwaway-worktree `query progress` returned `milestone_name: null` with
   `milestone_version: v6.0`.
 - `getMilestoneInfo` (`roadmap-parser.cjs:1743`) still reads only `^milestone:` from STATE.md.
-- No repo record shows a 1.17.0 probe. Commit `69d21c8a` re-verified other notes and did not touch
+- No repo record shows a 1.17.0 probe. Commit `64ed95b4` re-verified other notes and did not touch
   defect 2.
 - The cited pending todo exists, and `doc-links.test.sh` passes 6/0.
 
@@ -84,7 +84,7 @@ rewrites it to `status: clean`).
 **Issue:** The sentence offers "all four v6.1 REVIEW.md files (Phases 129 to 132)" as evidence of
 the `--fix` behaviour. Only 129 and 132 have a `NN-REVIEW-FIX.md`, the output of a fixer pass.
 130 and 131 have only `NN-REVIEW-DISPOSITION.md`, with fixes landed by hand in commits
-`a209f9fc`/`3d4ca561`/`0e9f9f56` and `90bae613`/`cc79e84f`. 131 also does not have "every finding
+`5ba11a9b`/`2298dcd2`/`06f0282d` and `6d781166`/`12c41b6d`. 131 also does not have "every finding
 fixed": `131-REVIEW-DISPOSITION.md` carries IN-04 as a NAMED RESIDUAL, so `issues_found` is arguably
 still accurate there. The literal fact (all four read `issues_found`) is true, but the causal claim
 built on it is wrong for half the examples. The reading rule that follows ("when a phase has a

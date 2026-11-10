@@ -71,9 +71,9 @@ completed: 2026-03-16
 
 ## Task Commits
 
-1. **Task 1: V9 Flyway migration** - `83f6af1` (chore)
-2. **Task 2: ImportLog entity, repository, DTO, and controller** - `6595ad7` (feat)
-3. **Task 3: Wire ImportLog write into CsvImportService.confirm()** - `5290557` (feat)
+1. **Task 1: V9 Flyway migration** - `5d16a7a` (chore)
+2. **Task 2: ImportLog entity, repository, DTO, and controller** - `ad1d219` (feat)
+3. **Task 3: Wire ImportLog write into CsvImportService.confirm()** - `c3ef1e1` (feat)
 
 ## Files Created/Modified
 

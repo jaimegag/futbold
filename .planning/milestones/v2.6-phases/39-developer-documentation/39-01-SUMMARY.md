@@ -69,9 +69,9 @@ completed: 2026-06-06
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | Create frontend/.env.example | `8ee214d` | frontend/.env.example (created) |
+| 1 | Create frontend/.env.example | `5820719` | frontend/.env.example (created) |
 | 2 | docker-compose.yml (no-op) | — | docker-compose.yml NOT changed (user decision: --env-file flag approach) |
-| 3 | Remove root .env.example | `637e915` | .env.example (deleted) |
+| 3 | Remove root .env.example | `4323f3f` | .env.example (deleted) |
 
 ## Files Created/Modified/Deleted
 
@@ -150,7 +150,7 @@ None — no new network endpoints, auth paths, or trust boundary changes. `front
 - `docker-compose.yml`: unchanged (no env_file key added)
 
 ### Commits exist:
-- `8ee214d` (Task 1 — create frontend/.env.example): FOUND
-- `637e915` (Task 3 — delete root .env.example): FOUND
+- `5820719` (Task 1 — create frontend/.env.example): FOUND
+- `4323f3f` (Task 3 — delete root .env.example): FOUND
 
 ## Self-Check: PASSED

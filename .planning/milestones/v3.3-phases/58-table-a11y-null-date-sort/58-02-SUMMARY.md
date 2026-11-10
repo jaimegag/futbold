@@ -37,10 +37,10 @@ Wire the shared `SortableHeader` (58-01) into `MatchTable` and `TournamentTable`
 
 | Task | Commit | Description |
 |------|--------|-------------|
-| RED: MatchTable tests | 2f4cbec | Failing tests: null-last matchDate + aria-sort + button assertions |
-| GREEN: MatchTable impl | d0eab7f | Wire SortableHeader; null→undefined accessor + sortUndefined:'last' |
-| RED: TournamentTable tests | cca5bba | Failing tests: null-last startDate + aria-sort + button assertions |
-| GREEN: TournamentTable impl | 8183993 | Wire SortableHeader; null→undefined accessor + sortUndefined:'last' |
+| RED: MatchTable tests | bb28964 | Failing tests: null-last matchDate + aria-sort + button assertions |
+| GREEN: MatchTable impl | 985a0e7 | Wire SortableHeader; null→undefined accessor + sortUndefined:'last' |
+| RED: TournamentTable tests | 40785d3 | Failing tests: null-last startDate + aria-sort + button assertions |
+| GREEN: TournamentTable impl | d4f8b58 | Wire SortableHeader; null→undefined accessor + sortUndefined:'last' |
 | Frontend gate | (Task 3, no source commit) | lint + test (85 passed) + build all green |
 
 ## What Was Built

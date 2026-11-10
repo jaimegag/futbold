@@ -36,16 +36,16 @@ metrics:
 
 ### Task 1: Add shared formatMatchScore helper + refactor MatchTable (D-18)
 
-**TDD RED commit (b07920a):** Added 7 failing `formatMatchScore` tests to `MatchTable.test.tsx` covering: null-goals-for returns `–`, null-goals-against returns `–`, both null returns `–`, goals-only returns `2 : 3`, both penalties returns `2 (4) : 2 (3)`, one-sided penaltyFor-only returns `1 : 1`, one-sided penaltyAgainst-only returns `1 : 1`.
+**TDD RED commit (8903848):** Added 7 failing `formatMatchScore` tests to `MatchTable.test.tsx` covering: null-goals-for returns `–`, null-goals-against returns `–`, both null returns `–`, goals-only returns `2 : 3`, both penalties returns `2 (4) : 2 (3)`, one-sided penaltyFor-only returns `1 : 1`, one-sided penaltyAgainst-only returns `1 : 1`.
 
-**TDD GREEN commit (c90067f):**
+**TDD GREEN commit (4f2cae9):**
 - Exported `formatMatchScore(m: Pick<Match, 'goalsFor' | 'goalsAgainst' | 'penaltyFor' | 'penaltyAgainst'>): string` from `frontend/src/types/match.ts` — placed after the `Match` interface definition so it can reference the type.
 - Replaced MatchTable's inline 7-line score-cell template logic with `<span className="tabular-nums">{formatMatchScore(row.original)}</span>` — no behavior change, no visual regression.
 - All 9 MatchTable tests pass (2 original + 7 new).
 
 ### Task 2: Render penalties in TournamentDetailPage (D-17, CUP-06)
 
-**Commit (30e8e2a):** Replaced the score `<td>` contents in `TournamentDetailPage.tsx` from:
+**Commit (d5b976b):** Replaced the score `<td>` contents in `TournamentDetailPage.tsx` from:
 ```
 match.goalsFor != null && match.goalsAgainst != null
   ? `${match.goalsFor} : ${match.goalsAgainst}`
@@ -57,9 +57,9 @@ with `{formatMatchScore(match)}` — import added. Penalty matches now render `2
 
 | Task | Commit | Type | Files |
 |------|--------|------|-------|
-| 1 RED | b07920a | test | MatchTable.test.tsx |
-| 1 GREEN | c90067f | feat | types/match.ts, MatchTable.tsx, MatchTable.test.tsx |
-| 2 | 30e8e2a | feat | TournamentDetailPage.tsx |
+| 1 RED | 8903848 | test | MatchTable.test.tsx |
+| 1 GREEN | 4f2cae9 | feat | types/match.ts, MatchTable.tsx, MatchTable.test.tsx |
+| 2 | d5b976b | feat | TournamentDetailPage.tsx |
 
 ## Verification
 
@@ -88,4 +88,4 @@ None — this plan formats already-authorized match data for display only. No ne
 - `frontend/src/features/match/MatchTable.tsx` imports and uses `formatMatchScore`
 - `frontend/src/features/tournament/TournamentDetailPage.tsx` imports and uses `formatMatchScore`
 - `frontend/src/features/match/MatchTable.test.tsx` tests `formatMatchScore`
-- Commits b07920a, c90067f, 30e8e2a all exist in git log
+- Commits 8903848, 4f2cae9, d5b976b all exist in git log

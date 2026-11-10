@@ -27,7 +27,7 @@ IN-01 and IN-02 are Info findings and out of scope for `critical_warning`.
 ### WR-01: Guard skips `minutes <= 0`, but translation only skips `== 0`, so a negative LF/RF cell gets past the guard and is stored as LCM/RCM
 
 **Files modified:** `backend/src/main/java/com/futbold/csvimport/CsvImportService.java`
-**Commit:** 937bf6c3
+**Commit:** e858e41f
 **Applied fix:** Changed the zero-minute predicate from `pm.minutes() > 0` to `pm.minutes() != 0` in both `reject9v9ColumnsInA7v7Tournament` and `rejectColumnsOfTheOtherFormation`, so both guards skip exactly what `translatePositionMinutes` skips. Rewrote the two Javadoc sentences the reviewer flagged as false, so they now say the guards skip exactly the zero entries (a negative cell is not skipped) and that no confirm input can reach the translator's 7v7 LF/RF cells. No new test, per the reviewer and the CLAUDE.md calibration.
 
 Status note: this is a predicate change, which the agent's rules treat as a logic fix. A human should confirm the semantics. A negative LF/RF cell in a 9v9 CSV confirmed into a 7v7 tournament is now refused, and a negative foreign-column cell in a 9v9 import is now refused too.

@@ -34,7 +34,7 @@ metrics:
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
 | 1 | Verify three backend files have no active filter | (no code change) | PlayerService.java, PlayerViewInterceptor.java, PlayerViewService.java |
-| 2 | Integration test — deactivated player resolves via manager by-id and token paths | 39069ed | PlayerViewDeactivatedResolutionIT.java |
+| 2 | Integration test — deactivated player resolves via manager by-id and token paths | cd53852 | PlayerViewDeactivatedResolutionIT.java |
 
 ---
 
@@ -116,6 +116,6 @@ No new endpoints, auth paths, or schema changes introduced. Test-only file. T-52
 ## Self-Check: PASSED
 
 - [x] `backend/src/test/java/com/futbold/playerview/PlayerViewDeactivatedResolutionIT.java` — FOUND
-- [x] Commit `39069ed` — verified in git log
+- [x] Commit `cd53852` — verified in git log
 - [x] `mvn -B test -Dtest=PlayerViewDeactivatedResolutionIT` — 2 tests, 0 failures
 - [x] `mvn -B test` — 37 tests, 0 failures (full suite green)

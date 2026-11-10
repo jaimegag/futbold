@@ -40,7 +40,7 @@ status: issues_found
 
 ## Summary
 
-Scope: `git diff ae227b9f HEAD` over the 19 listed files. I read each changed hunk in the context of
+Scope: `git diff c7d49e92 HEAD` over the 19 listed files. I read each changed hunk in the context of
 its full file. I traced callers and consumers across modules: the `players.all` and `tournaments.all`
 observers, `PlayerService`'s activity queries, `MatchService.updateSquad` / `bulkReplaceEvents` /
 `StatsService.syncStatRowsToSquad` / `saveStats`, and TanStack table-core 8.21.3's
@@ -102,7 +102,7 @@ on the same page. That is an accident-class sequence for one manager, not sabota
 `recomputeGoalsAssistsFromEvents`, but the stats table keeps the old goals and assists until a
 refetch. A later EVENT_DERIVED save does not overwrite goals, so nothing is corrupted.
 
-Pre-existing (not in the ae227b9f diff). Record it as a named residual or fix it now; the fix is
+Pre-existing (not in the c7d49e92 diff). Record it as a named residual or fix it now; the fix is
 two lines.
 
 **Fix:**

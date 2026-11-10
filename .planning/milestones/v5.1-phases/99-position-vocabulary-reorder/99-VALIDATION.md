@@ -66,7 +66,7 @@ All 17 `coverage:` entries declared across the four SUMMARYs (99-01 D1–D4, 99-
 99-03 D1–D4, 99-04 D1–D5) report `status: pass`. Exactly one carries `human_judgment: true`
 (99-04 D5, the narrow-width truncation backstop) — resolved below.
 
-Re-confirmed green at HEAD `84cd09a8` during this audit:
+Re-confirmed green at HEAD `9bbd486c` during this audit:
 - `cd backend && mvn -B test` → **76/76**, BUILD SUCCESS
 - `npm run test -- --no-file-parallelism src/types/position.test.ts src/features/stats/PositionBreakdownTable.test.tsx src/features/roster/PlayerTable.test.tsx` → **33/33**
 

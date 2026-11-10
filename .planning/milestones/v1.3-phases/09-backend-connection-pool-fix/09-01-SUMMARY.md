@@ -60,7 +60,7 @@ completed: 2026-03-22
 
 Each task was committed atomically:
 
-1. **Task 1: Add HikariCP pool configuration to application.yml** - `d993a00` (chore)
+1. **Task 1: Add HikariCP pool configuration to application.yml** - `4c6ff18` (chore)
 
 **Plan metadata:** _(see final docs commit below)_
 

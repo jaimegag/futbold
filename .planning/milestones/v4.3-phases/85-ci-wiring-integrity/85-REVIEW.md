@@ -151,7 +151,7 @@ _Depth: standard_
 
 ---
 
-## Resolution (2026-08-29, orchestrator, commit `747df5e`)
+## Resolution (2026-08-29, orchestrator, commit `7d9fb7d`)
 
 **WR-01 — FIXED inline.** Handled inline per D-10, which budgets zero gap-closure
 rounds but explicitly permits inline handling of review findings. No new plan, no new

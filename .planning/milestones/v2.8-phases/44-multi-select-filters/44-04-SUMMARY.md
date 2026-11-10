@@ -89,9 +89,9 @@ completed: 2026-06-14
 
 Each task was committed atomically:
 
-1. **Task 1 (UAT-expanded): player-view stats list params (backend)** - `fa77a7c` (feat)
-2. **Task 2 (UAT-expanded): player-view + card array consumption (frontend)** - `3e770cb` (feat)
-3. **Task 3 (UAT-expanded): selection-aware player breakdown dialog** - `3e427b0` (feat)
+1. **Task 1 (UAT-expanded): player-view stats list params (backend)** - `85896e3` (feat)
+2. **Task 2 (UAT-expanded): player-view + card array consumption (frontend)** - `6952a05` (feat)
+3. **Task 3 (UAT-expanded): selection-aware player breakdown dialog** - `8eacdb6` (feat)
 
 **Plan metadata:** (this docs commit)
 
@@ -125,28 +125,28 @@ The original plan covered only `PlayerTradingCard` array controlled props. UAT r
 - **Issue:** `/api/players/{id}/view/stats` and `/api/player/{token}/stats` only accepted a single `tournamentId`/`season` param; passing arrays sent only the first value
 - **Fix:** Added `findByPlayerIdWithMatchFilteredMulti` repository method; updated `PlayerViewService` and `PlayerViewController` to accept `List<Long>`/`List<String>`; added same IS NULL guard pattern as Plan 01
 - **Files modified:** `PlayerMatchStatRepository.java`, `PlayerViewService.java`, `PlayerViewController.java`, `StatsService.java`, `AggregateStatsController.java`, `playerView.ts`, `stats.ts`
-- **Committed in:** `fa77a7c`, `3e770cb`
+- **Committed in:** `85896e3`, `6952a05`
 
 **2. [Rule 1 - Bug] PlayerTradingCard passing only first element of array to API call**
 - **Found during:** UAT verification — card stats showed single-tournament totals even when multiple were selected
 - **Issue:** `filterParams` in `PlayerTradingCard` was constructing params from only `effectiveTournamentIds[0]` (the original singular prop pattern) rather than the full arrays
 - **Fix:** Updated `filterParams` construction to iterate full `effectiveTournamentIds`/`effectiveSeasons` arrays via `URLSearchParams.append` loop
 - **Files modified:** `PlayerTradingCard.tsx`, `playerView.ts`
-- **Committed in:** `3e770cb`
+- **Committed in:** `6952a05`
 
 **3. [Rule 1 - Bug] Self-managed Clear emptied selection then immediately re-seeded**
 - **Found during:** UAT verification — clicking Clear showed dashes for ~1 frame then jumped back to single-tournament stats
 - **Issue:** Render-time fallback (`effectiveTournamentIds = selectedTournamentIds.length > 0 ? ... : [String(tournaments[0].id)]`) ran on every render, so the empty state immediately re-materialized the default
 - **Fix:** Replaced render-time fallback with seed-once pattern using `useRef` initialised flag — mirrors the pattern established in StatsPage/CardsPage. Clear now correctly empties selection and shows dashes.
 - **Files modified:** `PlayerTradingCard.tsx`
-- **Committed in:** `3e770cb`
+- **Committed in:** `6952a05`
 
 **4. [Rule 2 - Missing Critical] PlayerMatchBreakdownDialog not selection-aware**
 - **Found during:** UAT verification (#1) — breakdown dialog on StatsPage always showed all-time data regardless of active filter
 - **Issue:** `PlayerMatchBreakdownDialog` did not receive the current filter selection; `getPlayerStatBreakdown` was called without `tournamentIds`/`seasons` even when StatsPage was filtered
 - **Fix:** Added `tournamentIds?`/`seasons?` props to the dialog; updated queryKey to include sorted arrays; passed current tab selection from `StatsPage`
 - **Files modified:** `PlayerMatchBreakdownDialog.tsx`, `StatsPage.tsx`
-- **Committed in:** `3e427b0`
+- **Committed in:** `8eacdb6`
 
 ---
 

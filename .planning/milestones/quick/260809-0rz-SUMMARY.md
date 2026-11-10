@@ -78,8 +78,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Replace the six region-flag and registry-host literals with ${REGION}** - `12d39b1` (docs)
-2. **Task 2: Replace both JDBC instance literals with ${SQL_INSTANCE_CONN} and fix C-1's quoting** - `ab86716` (docs)
+1. **Task 1: Replace the six region-flag and registry-host literals with ${REGION}** - `61654f2` (docs)
+2. **Task 2: Replace both JDBC instance literals with ${SQL_INSTANCE_CONN} and fix C-1's quoting** - `1d365bb` (docs)
 
 ## Deviations from Plan
 
@@ -131,5 +131,5 @@ patterns, or schema changes introduced.
 ## Self-Check: PASSED
 
 - `docs/CLOUD-RUN-SETUP.md` — FOUND (modified, present on disk).
-- Commit `12d39b1` — FOUND in `git log --oneline --all`.
-- Commit `ab86716` — FOUND in `git log --oneline --all`.
+- Commit `61654f2` — FOUND in `git log --oneline --all`.
+- Commit `1d365bb` — FOUND in `git log --oneline --all`.

@@ -7,7 +7,7 @@ tags: [react, accessibility, aria, shadcn, multi-select-dropdown, gap-closure]
 # Dependency graph
 requires:
   - phase: 94-matches-view-rework
-    provides: "MultiSelectDropdown used as the Season/Tournament filter on /matches (94-01/02/03), plus its labelledBy fix from commit bd35f1b"
+    provides: "MultiSelectDropdown used as the Season/Tournament filter on /matches (94-01/02/03), plus its labelledBy fix from commit 459de0f"
 provides:
   - "fieldLabel: string (required) prop on MultiSelectDropdownProps composing an sr-only field-identity + value accessible name"
   - "All eight MultiSelectDropdown trigger call sites across /matches, /stats, /cards and PlayerTradingCard carry a field identity"
@@ -135,13 +135,13 @@ status: complete
 
 ## RED evidence (pre-change, observed before any source change)
 
-**Task 1 — MatchesPage (commit `ca0e330`):**
+**Task 1 — MatchesPage (commit `b4e3616`):**
 - Test 1 (`getByRole('button', { name: /^Season\s*2025$/ })`): failed with `Unable to find an accessible element with the role "button" and name /^Season\s*2025$/` — the actual computed name was `"Season"` alone.
 - Test 2 (`getByRole('button', { name: /^Tournament\s*All tournaments$/ })`): same failure shape — computed name was `"Tournament"` alone.
 - Test 3 (`document.querySelector('label[for="matches-season-filter"]')` must be `null`): failed — the query returned the real `<label>` element, confirming the row-D trap was live in the unmodified source.
 - Test 4 (captions still render): passed even pre-change, as expected (a non-regression truth, not a bug assertion).
 
-**Task 2 — CardsPage and PlayerTradingCard (commit `52ac405`):**
+**Task 2 — CardsPage and PlayerTradingCard (commit `a5dc811`):**
 - CardsPage "By Season": `Unable to find role="button" and name /^Season\s/` — the rendered name was the season value alone (e.g. `"2025"`).
 - CardsPage "By Tournament": `Unable to find role="button" and name /^Tournament\s/` — same shape, value alone.
 - PlayerTradingCard by-season and by-tournament: identical failure shape in the compact uncontrolled selector row.
@@ -151,13 +151,13 @@ All four RED failures were on the target assertion for the planned behavior (a r
 ## Task Commits
 
 1. **Task 1: End-to-end "a screen reader hears 'Season 2025' on /matches"** (tracer, tdd=true)
-   - `ca0e330` — `test(94-04): add failing accessible-name assertions for G-94-4` (RED)
-   - `284e36d` — `feat(94-04): compose accessible name from fieldLabel + value (G-94-4)` (GREEN)
+   - `b4e3616` — `test(94-04): add failing accessible-name assertions for G-94-4` (RED)
+   - `82984b6` — `feat(94-04): compose accessible name from fieldLabel + value (G-94-4)` (GREEN)
 2. **Task 2: Expand the fix to StatsPage, CardsPage, PlayerTradingCard** (auto, tdd=true)
-   - `52ac405` — `test(94-04): add failing accessible-name assertions for CardsPage/PlayerTradingCard (G-94-4)` (RED)
-   - `b29d9c7` — `feat(94-04): pass fieldLabel to the remaining six trigger call sites (G-94-4)` (GREEN)
+   - `a5dc811` — `test(94-04): add failing accessible-name assertions for CardsPage/PlayerTradingCard (G-94-4)` (RED)
+   - `e6d6d7e` — `feat(94-04): pass fieldLabel to the remaining six trigger call sites (G-94-4)` (GREEN)
 3. **Task 3: Run the mandatory frontend gate and commit**
-   - No additional source changes were needed — `npm run lint && npm run test && npm run build` all passed green against the state left by Task 2's GREEN commit. `git log --oneline -1 --grep='94-4'` matches `b29d9c7`, satisfying the plan's grep-based verify.
+   - No additional source changes were needed — `npm run lint && npm run test && npm run build` all passed green against the state left by Task 2's GREEN commit. `git log --oneline -1 --grep='94-4'` matches `e6d6d7e`, satisfying the plan's grep-based verify.
 
 **Plan metadata:** this SUMMARY's commit (docs commit follows, per task_commit_protocol)
 
@@ -197,8 +197,8 @@ This is recorded here as a visible decision, not a silent gap, per the plan's ex
 - **Issue:** `renders both controls with Season and Tournament captions...` used `screen.findByText('Season')`, which became ambiguous once the trigger's sr-only span also rendered the text `"Season"`. `the MultiSelectDropdown trigger span can truncate...` used `seasonTrigger.querySelector('span')`, which now resolves the new sr-only span (the first `<span>` child) instead of the value span it intended to test.
 - **Fix:** Scoped the first query to `{ selector: 'label' }` (matching the pattern the same test already used for "Tournament"); scoped the second query to `span:not(.sr-only)`.
 - **Files modified:** `frontend/src/features/match/MatchesPage.test.tsx`
-- **Verification:** Full `MatchesPage.test.tsx` suite green (36/36) after the fix; committed as part of the Task 1 GREEN commit `284e36d`.
-- **Committed in:** `284e36d`
+- **Verification:** Full `MatchesPage.test.tsx` suite green (36/36) after the fix; committed as part of the Task 1 GREEN commit `82984b6`.
+- **Committed in:** `82984b6`
 
 **2. [Rule 1 - Bug] CardsPage's new async assertions needed `staleTime: Infinity` to avoid a false failure**
 - **Found during:** Task 2, writing the RED tests for `CardsPage.test.tsx`.
@@ -206,14 +206,14 @@ This is recorded here as a visible decision, not a silent gap, per the plan's ex
 - **Fix:** Set `staleTime: Infinity` in the two new tests' `QueryClient` `defaultOptions`, matching the pattern already used elsewhere in this codebase (`PlayerTradingCard.test.tsx`'s BUG-03 shared-client test) for tests that need the seeded cache to stay authoritative.
 - **Files modified:** `frontend/src/features/cards/CardsPage.test.tsx`
 - **Verification:** Both new CardsPage tests pass; full file green (6/6).
-- **Committed in:** `52ac405` (RED commit — the fix was applied while authoring the RED tests, before touching source, so the RED failures observed were the genuine accessible-name mismatch, not this test-infrastructure issue).
+- **Committed in:** `a5dc811` (RED commit — the fix was applied while authoring the RED tests, before touching source, so the RED failures observed were the genuine accessible-name mismatch, not this test-infrastructure issue).
 
 **3. [Plan-conflict resolution, not a Rule 1-4 deviation] TDD RED/GREEN commit pairs instead of Task 3's literal "single atomic commit"**
 - **Found during:** Task 3.
 - **Issue:** Task 3's acceptance criteria states "A single commit contains all five source files plus the three touched test files," but Tasks 1 and 2 both carry `tdd="true"`, which mandates the RED → GREEN commit-pair discipline per `gsd-core/references/tdd.md` (explicitly required by this plan's execution context).
 - **Resolution:** Followed the `tdd="true"` RED/GREEN discipline (higher-priority, explicit instruction) rather than the literal single-commit language, producing 4 commits total instead of 1. The plan's actual machine-checked `<verify>` conditions for Task 3 (`npm run lint && npm run test && npm run build` all green; `git log --oneline -1 --grep='94-4'` matches a real commit) both pass regardless of commit count — neither check requires exactly one commit.
 - **Files modified:** none beyond what Tasks 1/2 already committed.
-- **Verification:** `git log --oneline -1 --grep='94-4'` → `b29d9c7 feat(94-04): pass fieldLabel to the remaining six trigger call sites (G-94-4)`.
+- **Verification:** `git log --oneline -1 --grep='94-4'` → `e6d6d7e feat(94-04): pass fieldLabel to the remaining six trigger call sites (G-94-4)`.
 
 ---
 
@@ -256,7 +256,7 @@ None - no external service configuration required.
 ## Self-Check: PASSED
 
 - All 8 source/test files listed in `key-files.modified` verified present on disk.
-- All 5 commits (`ca0e330`, `284e36d`, `52ac405`, `b29d9c7`, and this SUMMARY's own commit `8bc5e20`) verified present in `git log --oneline --all`.
+- All 5 commits (`b4e3616`, `82984b6`, `a5dc811`, `e6d6d7e`, and this SUMMARY's own commit `72a84ca`) verified present in `git log --oneline --all`.
 
 ---
 *Phase: 94-matches-view-rework*

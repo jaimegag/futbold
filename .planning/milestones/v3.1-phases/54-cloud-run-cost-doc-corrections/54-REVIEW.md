@@ -11,7 +11,7 @@ findings:
   info: 0
   total: 2
 resolved:
-  - "CR-01 — fixed in 436b2af (intro line reworded; always-warm no longer pinned to --no-cpu-throttling)"
+  - "CR-01 — fixed in eb21b61 (intro line reworded; always-warm no longer pinned to --no-cpu-throttling)"
 unresolved:
   - "WR-01 — accepted/deferred: 30.4 vs 30.417-day discrepancy is negligible, pre-existing, out of D-01..D-04 scope"
 status: resolved

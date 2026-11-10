@@ -59,13 +59,13 @@ completed: 2026-07-04
 
 Each task was committed atomically:
 
-1. **Task 1: Document the R2 CORS policy and its verification** - `2431d6d` (docs) — Appended §11 CORS Policy for Client-Side Card Export to the R2 runbook: scoped `AllowedOrigins` JSON policy with portable placeholders, dashboard path, curl verification command, r2.dev-vs-custom-domain escalation note, and cache-purge caveat.
+1. **Task 1: Document the R2 CORS policy and its verification** - `23cd364` (docs) — Appended §11 CORS Policy for Client-Side Card Export to the R2 runbook: scoped `AllowedOrigins` JSON policy with portable placeholders, dashboard path, curl verification command, r2.dev-vs-custom-domain escalation note, and cache-purge caveat.
 2. **Task 2: Verify + configure R2 CORS against the real prod bucket** — human-performed checkpoint (no code commit; dashboard-only change). Results recorded in this SUMMARY.
 
 **Plan metadata:** (this commit) `docs: complete plan`
 
 ## Files Created/Modified
-- `docs/CLOUDFLARE-R2-SETUP.md` - §11 CORS Policy for Client-Side Card Export: scoped JSON policy, dashboard steps, curl verification, escalation note, cache-purge caveat (Task 1, commit `2431d6d`)
+- `docs/CLOUDFLARE-R2-SETUP.md` - §11 CORS Policy for Client-Side Card Export: scoped JSON policy, dashboard steps, curl verification, escalation note, cache-purge caveat (Task 1, commit `23cd364`)
 
 ## Human Checkpoint Results (Task 2)
 

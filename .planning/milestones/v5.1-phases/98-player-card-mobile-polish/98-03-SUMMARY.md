@@ -152,11 +152,11 @@ trading card's By Tournament list refreshes instead of serving up to 60s of stal
 Both tasks followed RED → GREEN (no REFACTOR needed — both implementations were minimal on green):
 
 1. **Task 1: Raise the phone pitch dot base (STAT-17)**
-   - `test(98-03)` — `50343355` — failing test for phone pitch sizing floor
-   - `feat(98-03)` — `1385fb59` — raise phone pitch dot base 12->17cqw to clear 7px label floor
+   - `test(98-03)` — `a1648202` — failing test for phone pitch sizing floor
+   - `feat(98-03)` — `6c8370de` — raise phone pitch dot base 12->17cqw to clear 7px label floor
 2. **Task 2: Invalidate the manager tournaments key on squad save (WR-01, WR-02)**
-   - `test(98-03)` — `2120c78b` — failing test for squad-save manager tournaments invalidation
-   - `feat(98-03)` — `4fb42f6c` — invalidate manager tournaments key on squad save
+   - `test(98-03)` — `89696d9f` — failing test for squad-save manager tournaments invalidation
+   - `feat(98-03)` — `834c062a` — invalidate manager tournaments key on squad save
 
 **Plan metadata:** committed alongside this SUMMARY (see final commit below).
 
@@ -197,7 +197,7 @@ Both tasks followed RED → GREEN (no REFACTOR needed — both implementations w
   scoped to exactly the two new exports.
 - **Files modified:** `frontend/src/features/stats/PositionBreakdownTable.tsx`
 - **Verification:** `npm run lint` passes; no broader disable was needed.
-- **Committed in:** `1385fb59` (Task 1's GREEN commit — already committed and documented before this
+- **Committed in:** `6c8370de` (Task 1's GREEN commit — already committed and documented before this
   continuation began; restated here per the orchestrator's carry-forward instruction).
 
 ---
@@ -262,8 +262,8 @@ classify vitest output, so RED was verified manually against the full vitest log
 
 | Task | RED commit | RED verified intentional | GREEN commit | REFACTOR |
 |------|-----------|---------------------------|---------------|----------|
-| Task 1 (STAT-17) | `50343355` | Yes — target `describe('phone pitch sizing floor (STAT-17 gap closure)')` failed on assertions for the un-implemented `phonePitchSizing` export (not a syntax/discovery error) | `1385fb59` | Not needed |
-| Task 2 (WR-01/WR-02) | `2120c78b` | Yes — target test `invalidates the squad key and the manager tournaments key for every player in the saved squad` failed on an `AssertionError` comparing the expected `viewTournamentsManager` invalidation call against the actual squad-only call (captured RED log below); the two `queryKeys.test.ts` guard tests passed immediately since `queryKeys.ts` itself was correctly unchanged (task scope explicitly excludes it) | `4fb42f6c` | Not needed |
+| Task 1 (STAT-17) | `a1648202` | Yes — target `describe('phone pitch sizing floor (STAT-17 gap closure)')` failed on assertions for the un-implemented `phonePitchSizing` export (not a syntax/discovery error) | `6c8370de` | Not needed |
+| Task 2 (WR-01/WR-02) | `89696d9f` | Yes — target test `invalidates the squad key and the manager tournaments key for every player in the saved squad` failed on an `AssertionError` comparing the expected `viewTournamentsManager` invalidation call against the actual squad-only call (captured RED log below); the two `queryKeys.test.ts` guard tests passed immediately since `queryKeys.ts` itself was correctly unchanged (task scope explicitly excludes it) | `834c062a` | Not needed |
 
 RED evidence for Task 2 (captured from the actual vitest run, not narrated):
 ```
@@ -291,7 +291,7 @@ None — no external service configuration required.
 ## Self-Check: PASSED
 
 - All 5 files-modified paths (per plan frontmatter) + this SUMMARY.md confirmed present on disk.
-- All 4 task commits (`50343355`, `1385fb59`, `2120c78b`, `4fb42f6c`) confirmed in `git log --oneline --all`.
+- All 4 task commits (`a1648202`, `6c8370de`, `89696d9f`, `834c062a`) confirmed in `git log --oneline --all`.
 - All acceptance criteria for Task 2 re-verified via grep (see task_commit_protocol run above):
   `viewTournamentsManager` present ≥1 in `useMatchMutations.ts`, `queryKeys.matches.squad` present
   ≥1, zero raw `'player-view'` literals, exactly 1 `it(` block in the new test file, 4 occurrences

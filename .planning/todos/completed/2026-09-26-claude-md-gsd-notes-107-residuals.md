@@ -38,4 +38,4 @@ worktree (per the Archive Policy's step 4) before committing.
 
 ## Resolution
 
-CLOSED at the v5.4 milestone close (2026-09-26), commit ccc58b62. All four wording edits made; WR-03 needed none. The IN-03 claim was re-read against `markdown-table.cjs` `migrateQuickTasksTable` (1.14.0).
+CLOSED at the v5.4 milestone close (2026-09-26), commit 512746cb. All four wording edits made; WR-03 needed none. The IN-03 claim was re-read against `markdown-table.cjs` `migrateQuickTasksTable` (1.14.0).

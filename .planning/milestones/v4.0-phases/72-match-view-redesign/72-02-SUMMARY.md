@@ -62,8 +62,8 @@ completed: 2026-07-22
 - Ran the full mandatory frontend gate: `npm run lint` (0 errors), `npm run build` (tsc + vite build clean), `npm run test` (23 files / 178 tests, all green, no flake this run).
 
 ## Task Commits
-1. **Task 1: Create the MatchScoreboard component + tests** — `078eecf` (feat)
-2. **Task 2: Integrate scoreboard, status pill, and reduced Select into MatchDetailPage** — `6a2fdfd` (feat)
+1. **Task 1: Create the MatchScoreboard component + tests** — `6e6ccf5` (feat)
+2. **Task 2: Integrate scoreboard, status pill, and reduced Select into MatchDetailPage** — `50214ce` (feat)
 3. **Task 3: Run the mandatory frontend gate** — no commit (verification-only task; gate was already green from Tasks 1-2, no fix needed)
 
 ## Files Created/Modified
@@ -96,5 +96,5 @@ None.
 - FOUND: `frontend/src/features/match/MatchScoreboard.tsx`
 - FOUND: `frontend/src/features/match/MatchScoreboard.test.tsx`
 - FOUND: `.planning/phases/72-match-view-redesign/72-02-SUMMARY.md`
-- FOUND commit: `078eecf` (Task 1)
-- FOUND commit: `6a2fdfd` (Task 2)
+- FOUND commit: `6e6ccf5` (Task 1)
+- FOUND commit: `50214ce` (Task 2)

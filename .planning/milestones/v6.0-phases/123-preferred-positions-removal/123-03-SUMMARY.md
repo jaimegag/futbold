@@ -67,13 +67,13 @@ count of position codes across them.
 
 ## Task 3: Push and the single dispatch
 
-- `git log --oneline origin/main..main`: 19 commits, `6cbec603`..`4e8d0d35`.
-- `git push origin main`: `69d21c8a..4e8d0d35  main -> main`. A normal push, not forced.
+- `git log --oneline origin/main..main`: 19 commits, `456f2f33`..`4866bac3`.
+- `git push origin main`: `64ed95b4..4866bac3  main -> main`. A normal push, not forced.
 - `gh workflow run ci-cloudrun.yml --ref main` was dispatched once.
-- The run's headSha is `4e8d0d357f0131ba5ca6beb9c40f78e090e42122`, equal to `git rev-parse origin/main`.
+- The run's headSha is `4866bac31b730edfdb7b9dc38879ba3bd514fc83`, equal to `git rev-parse origin/main`.
 - `gh run watch 39093237727 --exit-status` exited 0.
 
-pushed_sha: 4e8d0d357f0131ba5ca6beb9c40f78e090e42122
+pushed_sha: 4866bac31b730edfdb7b9dc38879ba3bd514fc83
 
 Run: https://github.com/jaimegag/futbold/actions/runs/39093237727
 

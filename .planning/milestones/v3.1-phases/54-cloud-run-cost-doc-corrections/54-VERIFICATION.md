@@ -38,7 +38,7 @@ human_verification: []
 
 ### Code Review Finding: CR-01 (resolved)
 
-The REVIEW.md flagged a BLOCKER (CR-01): intro paragraph pinned always-warm solely to `--no-cpu-throttling`. Commit `436b2af` rewrote line 3 to:
+The REVIEW.md flagged a BLOCKER (CR-01): intro paragraph pinned always-warm solely to `--no-cpu-throttling`. Commit `eb21b61` rewrote line 3 to:
 
 > "comparing scale-to-zero (`min-instances=0`, current config) against always-warm (`min-instances=1`, under both the default request-based `--cpu-throttling` and the instance-based `--no-cpu-throttling` billing modes)"
 
@@ -111,7 +111,7 @@ None — all must-haves are directly verifiable by reading the document. Visual/
 
 ### Gaps Summary
 
-None. All eight must-have truths verified against the live file. Requirements COST-01 and COST-02 are fully satisfied. The single code review BLOCKER (CR-01) was resolved in commit `436b2af` prior to this verification. The one WARNING (WR-01 — 30.4 vs 30.417-day basis discrepancy) was explicitly accepted/deferred in REVIEW.md as pre-existing and immaterial; it is not a gap for this phase.
+None. All eight must-have truths verified against the live file. Requirements COST-01 and COST-02 are fully satisfied. The single code review BLOCKER (CR-01) was resolved in commit `eb21b61` prior to this verification. The one WARNING (WR-01 — 30.4 vs 30.417-day basis discrepancy) was explicitly accepted/deferred in REVIEW.md as pre-existing and immaterial; it is not a gap for this phase.
 
 ---
 

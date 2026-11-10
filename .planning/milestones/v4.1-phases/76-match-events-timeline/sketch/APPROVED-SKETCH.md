@@ -4,7 +4,7 @@ Approved 2026-08-01
 
 This is the binding design contract for `76-02-PLAN.md` through `76-04-PLAN.md`. It was produced by
 human review of `timeline-desktop.html` and `timeline-mobile.html` (final revision, commit
-`cc336d6` — rendering the approved combination after an amendment to the GOAL glyph). Where this
+`ad9873e` — rendering the approved combination after an amendment to the GOAL glyph). Where this
 document conflicts with `76-CONTEXT.md`, **this document wins** — except that D-01 (single column,
 opponent entries offset and dimmed) and D-09 (one inline substitution arrow pair) are closed on
 evidence and may not be overridden by anything, including this document.
@@ -159,10 +159,10 @@ rendered — no additional adjustments beyond the D-03 amendment and the D-11 pi
 ## Reference Artifacts
 
 - `.planning/phases/76-match-events-timeline/sketch/timeline-desktop.html` — approved desktop
-  direction (commit `cc336d6`): "Timeline - baseline" section renders the actual approved
+  direction (commit `ad9873e`): "Timeline - baseline" section renders the actual approved
   combination (custom football goal, Variant A cards/substitution, Offset A); the D-03 and D-11
   comparison sections below it are kept for provenance, explicitly labelled Approved/Rejected.
 - `.planning/phases/76-match-events-timeline/sketch/timeline-mobile.html` — approved mobile
-  direction (commit `cc336d6`): the 375px timeline stress test (D-09 worst-case names, guest-name
+  direction (commit `ad9873e`): the 375px timeline stress test (D-09 worst-case names, guest-name
   wrap) using the approved football glyph, the D-13 edit-grid card-stack, and the D-15 sticky bottom
   action bar.

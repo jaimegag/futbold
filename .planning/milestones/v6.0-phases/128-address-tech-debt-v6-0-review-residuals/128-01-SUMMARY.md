@@ -17,8 +17,8 @@ actuals:
   tokens: 4234
   tasks: 3
   commits: 3
-plan_head_before: ae227b9fa2352afbb2b49f2300e4324fba8f1713
-plan_head_after: 3f4a9a1b25d2a35fe91d191dd63ad4717eebfe6a
+plan_head_before: c7d49e92e075cc1c928dcf8723c65b5462e3048b
+plan_head_after: d8914da0be6ed1f1dfc6af7e29a76146842fc09b
 commits: 3
 
 tech-stack:
@@ -106,11 +106,11 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1 (tracer): delete match refreshes tournaments and players** - `2943968c` (fix, subject carries `126 WR-01`)
-2. **Task 2: create/update/squad/import** - `d9e31bf8` (fix, subject carries `126 WR-01`)
-3. **Task 3: stats save/reset and tournament update** - `3f4a9a1b` (fix, `D-128-02`)
+1. **Task 1 (tracer): delete match refreshes tournaments and players** - `cc984e23` (fix, subject carries `126 WR-01`)
+2. **Task 2: create/update/squad/import** - `eb72321f` (fix, subject carries `126 WR-01`)
+3. **Task 3: stats save/reset and tournament update** - `d8914da0` (fix, `D-128-02`)
 
-Commits whose subjects carry `126 WR-01`: `2943968c`, `d9e31bf8`.
+Commits whose subjects carry `126 WR-01`: `cc984e23`, `eb72321f`.
 
 ## RED evidence (production change absent, tests written first)
 
@@ -132,7 +132,7 @@ Each file was run before its production change and the new cases were seen faili
 
 - Task 1: tournaments.all count in `useDeleteMatch` = 1, players.all = 1; `126 WR-01` in the test file; last commit subject touching `useMatchMutations.ts` carries `126 WR-01`.
 - Task 2: `useCreateMatch` tournaments=1 / players=0; `useUpdateMatch` players=1; `useUpdateSquad` players=1; `useUpdateScore`, `useUpdateStatus`, `useBulkReplaceEvents` = 0 for both keys; `useConfirmImport` matches = 2; `126 WR-01` in `useImportMutations.test.ts`.
-- Task 3: `useStatsMutations.ts` players.all = 2; `useUpdateTournament` players.all = 1 and the file total = 1; `git diff --quiet 9b0677e9 -- frontend/src/lib frontend/src/api` exits 0.
+- Task 3: `useStatsMutations.ts` players.all = 2; `useUpdateTournament` players.all = 1 and the file total = 1; `git diff --quiet e88fbfc7 -- frontend/src/lib frontend/src/api` exits 0.
 
 ## Decisions Made
 
@@ -160,11 +160,11 @@ None - no external service configuration required.
 
 ## Next Phase Readiness
 
-Ready for plan 128-02. Plan 128-04 can find the fixing commits for 126 WR-01 by grepping `126 WR-01` (`2943968c`, `d9e31bf8`).
+Ready for plan 128-02. Plan 128-04 can find the fixing commits for 126 WR-01 by grepping `126 WR-01` (`cc984e23`, `eb72321f`).
 
 ## Self-Check: PASSED
 
-All three new test files exist; commits `2943968c`, `d9e31bf8`, `3f4a9a1b` are ancestors of HEAD; the frontend gate was green.
+All three new test files exist; commits `cc984e23`, `eb72321f`, `d8914da0` are ancestors of HEAD; the frontend gate was green.
 
 ---
 *Phase: 128-address-tech-debt-v6-0-review-residuals*

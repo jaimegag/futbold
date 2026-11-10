@@ -248,7 +248,7 @@ diff in `PlayerMatchStat.java` and must not read that as the audit having been s
 ## Task Commits
 
 1. **Task 1: Add @Builder.Default to Player and lock the three D-03 properties end-to-end** -
-   `0a694ba` (feat) — includes the entity edit and the new guard test, verified by
+   `3decf37` (feat) — includes the entity edit and the new guard test, verified by
    `mvn --batch-mode test -Dtest=PlayerBuilderDefaultsTest` (4/4 pass) and
    `mvn --batch-mode verify` (59/59 pass).
 2. **Task 2: Teeth-prove both annotations and prove the two IT call sites still pass** — no separate
@@ -311,4 +311,4 @@ None — no external service configuration required.
 - FOUND: backend/src/main/java/com/futbold/player/Player.java
 - FOUND: backend/src/test/java/com/futbold/player/PlayerBuilderDefaultsTest.java
 - FOUND: .planning/phases/81-backend-hygiene/81-02-SUMMARY.md
-- FOUND commit: 0a694ba
+- FOUND commit: 3decf37

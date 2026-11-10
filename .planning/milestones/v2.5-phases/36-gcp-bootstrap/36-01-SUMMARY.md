@@ -65,8 +65,8 @@ completed: 2026-05-18
 
 ## Task Commits
 
-1. **Task 1: Add postgres-socket-factory dependency** - `fd618f5` (feat)
-2. **Task 2: Author scripts/bootstrap-gcp.sh** - `413da71` (feat)
+1. **Task 1: Add postgres-socket-factory dependency** - `4613292` (feat)
+2. **Task 2: Author scripts/bootstrap-gcp.sh** - `2b9503c` (feat)
 3. **Task 3: Domain verification checkpoint** - COMPLETE (human-verified: example-project-000000.co confirmed in Google Search Console)
 
 ## Files Created/Modified
@@ -87,7 +87,7 @@ completed: 2026-05-18
 - **Fix:** Used 1.25.1 as instructed by the plan ("verify it is still current; use the latest stable, non-RC release")
 - **Files modified:** backend/pom.xml
 - **Verification:** mvn -q validate exits 0
-- **Committed in:** fd618f5
+- **Committed in:** 4613292
 
 ## Issues Encountered
 None beyond the planned version verification step.
@@ -115,5 +115,5 @@ None — both artifacts are complete. scripts/bootstrap-gcp.sh intentionally exc
 - `scripts/bootstrap-gcp.sh` exists and is executable: CONFIRMED (test -x passed)
 
 ### Commits
-- `fd618f5`: Task 1 pom.xml commit: CONFIRMED
-- `413da71`: Task 2 bootstrap script commit: CONFIRMED
+- `4613292`: Task 1 pom.xml commit: CONFIRMED
+- `2b9503c`: Task 2 bootstrap script commit: CONFIRMED

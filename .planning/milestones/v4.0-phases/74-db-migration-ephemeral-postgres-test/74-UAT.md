@@ -41,7 +41,7 @@ result: pass
 ### 7. CI Wiring Gates Both Deploy Workflows
 expected: Both `.github/workflows/ci-railway.yml` and `.github/workflows/ci-cloudrun.yml` contain a `test-scripts` job that checks `psql --version` / `pg_dump --version` then runs the integration test. In ci-railway.yml the `deploy` job's `needs:` now includes `test-scripts`; in ci-cloudrun.yml the `deploy` job has `needs: [test-scripts]` — its first-ever test gate. The job requests only `contents: read` and references no secrets. Triggers stay `workflow_dispatch`-only.
 result: pass
-note: "User raised a fundamental doubt: why does ci-cloudrun.yml have no test-backend/test-frontend jobs? Verified as a real, PRE-EXISTING gap, not a Phase 74 defect. ci-cloudrun.yml was created deploy-only in Phase 38 (commit f24c1bc) and never grew test jobs; ci-railway.yml got test-backend/test-frontend when Railway was primary. When Cloud Run became primary in v2.5, the gates stayed on the demoted workflow. Phase 74's D-08 explicitly identified this (74-CONTEXT.md:82-85) and added test-scripts to both, giving ci-cloudrun.yml its first-ever gate — but backfilling test-backend/test-frontend was outside this phase's charter. FOLLOW-UP RECOMMENDED: add test-backend + test-frontend jobs to ci-cloudrun.yml so the primary deploy path is gated on the same suite as the secondary."
+note: "User raised a fundamental doubt: why does ci-cloudrun.yml have no test-backend/test-frontend jobs? Verified as a real, PRE-EXISTING gap, not a Phase 74 defect. ci-cloudrun.yml was created deploy-only in Phase 38 (commit cd75160) and never grew test jobs; ci-railway.yml got test-backend/test-frontend when Railway was primary. When Cloud Run became primary in v2.5, the gates stayed on the demoted workflow. Phase 74's D-08 explicitly identified this (74-CONTEXT.md:82-85) and added test-scripts to both, giving ci-cloudrun.yml its first-ever gate — but backfilling test-backend/test-frontend was outside this phase's charter. FOLLOW-UP RECOMMENDED: add test-backend + test-frontend jobs to ci-cloudrun.yml so the primary deploy path is gated on the same suite as the secondary."
 
 ### 8. Docs Tell the Truth About Coverage
 expected: `docs/DB-MIGRATION.md` has a `## Test Coverage` section stating plainly which scripts are directly exercised (railway export/import + local import), that the Cloud SQL pair is covered only *indirectly*, and that the `cloud-sql-proxy` lifecycle is manually verified only — no fake proxy stub. `CLAUDE.md`'s Testing & Verification section documents the test command, its Docker/psql/pg_dump prerequisites, and the skip-vs-hard-fail behavior. Reads as honest, not hedged.
@@ -73,7 +73,7 @@ blocks phase completion.
 - **ci-cloudrun.yml has no `test-backend` / `test-frontend` jobs.** The primary
   deploy path is gated only on `test-scripts` (added by this phase), while the
   demoted secondary (`ci-railway.yml`) carries the full suite. Historical: the
-  Cloud Run workflow was created deploy-only in Phase 38 (`f24c1bc`) and the
+  Cloud Run workflow was created deploy-only in Phase 38 (`cd75160`) and the
   gates were never backfilled when Cloud Run became primary in v2.5.
   Recommended as a real follow-up — see test 7 note.
 - **Two cleanup items in `deferred-items.md`** (stray repo-root `scratchpad/`

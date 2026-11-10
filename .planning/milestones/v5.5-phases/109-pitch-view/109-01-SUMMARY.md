@@ -143,9 +143,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Tracer — page-owned filter drives Card and Pitch through one shared cache key** - `dc51773a` (feat)
-2. **Task 2: Pitch view states and controls** - `6aa3e5f2` (feat)
-3. **Task 3: Page-level guards** - `8f01c6fe` (test)
+1. **Task 1: Tracer — page-owned filter drives Card and Pitch through one shared cache key** - `f7bf6ad4` (feat)
+2. **Task 2: Pitch view states and controls** - `e7fdbb65` (feat)
+3. **Task 3: Page-level guards** - `db8d5784` (test)
 
 **Plan metadata:** (this commit, docs)
 
@@ -173,7 +173,7 @@ _Note: Task 1 is `type="tracer"` and Task 2 is `tdd="true"` — both carried the
 - **Fix:** Defined `clickTab` in Task 1 (used immediately by P1) and moved `chooseFilter`'s definition into Task 3, alongside the tests that call it.
 - **Files modified:** `frontend/src/features/player-detail/PlayerDetailPage.test.tsx`
 - **Verification:** `npm run lint` exits 0 at the end of both Task 1 and Task 3.
-- **Committed in:** `dc51773a` (Task 1, without `chooseFilter`), `8f01c6fe` (Task 3, adds `chooseFilter`)
+- **Committed in:** `f7bf6ad4` (Task 1, without `chooseFilter`), `db8d5784` (Task 3, adds `chooseFilter`)
 
 ---
 
@@ -204,7 +204,7 @@ Failing: C2 (no %/% + min switch existed), C3 and C4 (`Unable to find an element
 
 **Task 3 red-checks (D-15), each restored to HEAD before the next:**
 
-- **Base restore** (`PlayerDetailPage.tsx` replaced with the phase-base commit `d5c3880c` version, test file unchanged): `Tests  6 failed | 7 passed (13)` — failing P1, P2, P3, P5, P6, P7; passing the 6 pre-existing tests plus P4 (a property the base already had — no session/no token already showed the access message and fired no extra request).
+- **Base restore** (`PlayerDetailPage.tsx` replaced with the phase-base commit `4d8a50aa` version, test file unchanged): `Tests  6 failed | 7 passed (13)` — failing P1, P2, P3, P5, P6, P7; passing the 6 pre-existing tests plus P4 (a property the base already had — no session/no token already showed the access message and fired no extra request).
 - **M1** (token routing forced to `undefined` in `usePlayerStatsFilter.ts`): `Tests  4 failed | 9 passed (13)` — failing P1, P3, P5, P6. P1 and P3 are the mutation's intended targets; P5 and P6 are collateral because they are also token-layout tests and the mutation routes every query onto the manager/session endpoints regardless of the actual token.
 - **M2** (both option queries' `enabled` forced to `true` unconditionally): `Tests  1 failed | 12 passed (13)` — failing P4 only, exactly as planned.
 - **M3a** (`placeholderData` replaced with TanStack's plain `keepPreviousData`, dropping the same-player guard): `Tests  1 failed | 12 passed (13)` — failing P7 only, exactly as planned.
@@ -217,7 +217,7 @@ Failing: C2 (no %/% + min switch existed), C3 and C4 (`Unable to find an element
 - `npm run lint` — exits 0, no errors.
 - `npm run test` — 46 files, 552 tests, all passed on the first full run (no `--no-file-parallelism` rerun was needed).
 - `npm run build` — `tsc -b && vite build` exits 0, no `error TS`.
-- `git diff --name-only d5c3880cfb8315ef3eb1b9ac450d99291022fefd -- frontend backend` lists exactly this plan's six files.
+- `git diff --name-only 4d8a50aa9894f390c2b40a628cd5c4dd71d743ef -- frontend backend` lists exactly this plan's six files.
 
 ## Issues Encountered
 None.
@@ -239,6 +239,6 @@ None. Every path (ready, no-minutes, empty-selection, loading, error, refreshing
 ## Self-Check: PASSED
 
 - All six `files_modified` paths confirmed present on disk with `[ -f ]`.
-- `git log --oneline -5` confirms commits `dc51773a`, `6aa3e5f2`, `8f01c6fe` exist on `main`, following `eda46ca9` (phase execution-start commit).
-- `git diff --name-only d5c3880cfb8315ef3eb1b9ac450d99291022fefd -- frontend backend` returns exactly the six planned files.
+- `git log --oneline -5` confirms commits `f7bf6ad4`, `e7fdbb65`, `db8d5784` exist on `main`, following `3e85e486` (phase execution-start commit).
+- `git diff --name-only 4d8a50aa9894f390c2b40a628cd5c4dd71d743ef -- frontend backend` returns exactly the six planned files.
 - Re-ran `npm run lint`, `npm run test` (552 passed) and `npm run build` after all red-checks were restored — all exit 0.

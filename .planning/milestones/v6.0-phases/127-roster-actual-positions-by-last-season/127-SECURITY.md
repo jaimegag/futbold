@@ -32,12 +32,12 @@ failure modes, verified at ASVS L1 (grep depth) against the implementation.
 
 | Threat ID | Category | Component | Severity | Disposition | Mitigation | Status |
 |-----------|----------|-----------|----------|-------------|------------|--------|
-| T-127-01 | Information disclosure | player-view API (token links) | medium | mitigate | Field only on `PlayerDto.PlayerResponse`; `PlayerViewControllerIT.java:214` asserts `doesNotContainKey("lastSeasonPositionMinutes")` on the raw player map (red-checked by mutation, 127-01-SUMMARY); `git diff --quiet 5fbb99f9 HEAD` over `playerview/` exits 0 | closed |
+| T-127-01 | Information disclosure | player-view API (token links) | medium | mitigate | Field only on `PlayerDto.PlayerResponse`; `PlayerViewControllerIT.java:214` asserts `doesNotContainKey("lastSeasonPositionMinutes")` on the raw player map (red-checked by mutation, 127-01-SUMMARY); `git diff --quiet e482b3ec HEAD` over `playerview/` exits 0 | closed |
 | T-127-02 | Tampering (data integrity) | last-season pick | low | mitigate | Four `getAll_lastSeasonPositionMinutes_*` ITs in `PlayerControllerIT.java:336-378` (own last season, null next to real season, all-null fallback, recorded minutes only), RED runs and a mutation red-check recorded in 127-01-SUMMARY | closed |
 | T-127-03 | Denial of service | `GET /api/players` query count | low | mitigate | One `findSeasonPositionMinutes()` call in `PlayerService.java:147`, reduced in memory by `pickLastSeasonPositionMinutes`; one `PlayerResponse` constructor site (`PlayerService.java:186`) | closed |
 | T-127-04 | Denial of service | RosterPage memo meeting a response without the field | low | mitigate | `deriveActualRoles(p.lastSeasonPositionMinutes ?? [])` at `RosterPage.tsx:33`; `ci-cloudrun.yml` deploys the backend (line 216) before the frontend (line 233) in the same job | closed |
 | T-127-05 | Tampering (data integrity) | roster still reading all-time minutes | low | mitigate | `RosterPage.test.tsx` stubs a disagreeing all-time breakdown (GK 500, line 25) and asserts no GK badge (lines 103, 113) and no `/stats/position-breakdown` request (line 118); red-checked against the unchanged RosterPage (127-02-SUMMARY) | closed |
-| T-127-SC | Tampering | package installs | low | accept | No package added: `frontend/package.json`, `package-lock.json` and `backend/pom.xml` unchanged since the phase base `887fad05` | closed |
+| T-127-SC | Tampering | package installs | low | accept | No package added: `frontend/package.json`, `package-lock.json` and `backend/pom.xml` unchanged since the phase base `6bbb23d3` | closed |
 
 *Status: open · closed · open — below high threshold (non-blocking)*
 *Severity: critical > high > medium > low — only open threats at or above workflow.security_block_on count toward threats_open*

@@ -20,7 +20,7 @@
 
   The baseline reports each form's counts separately.
 
-  Why first names and surnames alone: the discussion-time probe at HEAD `0697bc05` found full names
+  Why first names and surnames alone: the discussion-time probe at HEAD `89931271` found full names
   in 19 files but real first names in 42. Seventeen of those 42 carry two or more distinct real first
   names, and 10 of the 17 carry no full name at all. All 10 are CSV-import planning docs under
   `.planning/milestones/` (phases 04, 12, 43, 59, 96): narrated sub lines that use first names only.
@@ -197,7 +197,7 @@
 
 The measurement is best built as **one Python 3 engine (`python3 -I`) behind a thin bash wrapper**, both in `local/`. Python is chosen because it is the same regex engine filter-repo uses (`re` on bytes), so "the measurement and Phase 135's rewrite are identical" holds by construction rather than by careful dialect matching with `git grep -P` or perl. A prototype of the engine was run against this repo (7,034 reachable blobs, 147 MB) and its "commits adding/removing" unit was validated equal to `git log --all -S` for six needles (104=104, 27=27, 17=17, 16=16, 3=3, 15=15). Full run takes about 45 s; a HEAD-only run takes seconds.
 
-Three findings change the plan's shape. (1) **filter-repo's expressions file has no comment syntax** (every line, including one starting `#`, is an expression, and a trailing comment would become part of the replacement), so labels MUST live in a sidecar file keyed by line number. (2) **All 42 fingerprinted archived VERIFICATION reports are already `stale`** at HEAD `6cf2b7fc`, each for non-mechanical reasons from later phases, so D-16's re-fingerprint step has nothing it may legitimately rescue today; the carve-out text is still worth adding for Phases 134-136's own reports. (3) **D-05 resolves cleanly:** no live tracked file carries a custom-domain literal; CORS, the frontend API URL and the team name all arrive through variables (`ALLOWED_ORIGIN`, `vars.VITE_API_URL`, `vars.VITE_TEAM_NAME`).
+Three findings change the plan's shape. (1) **filter-repo's expressions file has no comment syntax** (every line, including one starting `#`, is an expression, and a trailing comment would become part of the replacement), so labels MUST live in a sidecar file keyed by line number. (2) **All 42 fingerprinted archived VERIFICATION reports are already `stale`** at HEAD `6cb829a5`, each for non-mechanical reasons from later phases, so D-16's re-fingerprint step has nothing it may legitimately rescue today; the carve-out text is still worth adding for Phases 134-136's own reports. (3) **D-05 resolves cleanly:** no live tracked file carries a custom-domain literal; CORS, the frontend API URL and the team name all arrive through variables (`ALLOWED_ORIGIN`, `vars.VITE_API_URL`, `vars.VITE_TEAM_NAME`).
 
 The agent could not read the real roster (the PII classifier denied `local/roster_export.sql` and a local DB query, and no workaround was attempted), so name counts at HEAD, the concrete real-to-synthetic map and the per-test name classification are specified as **procedures with exact commands** for the plan to run once the operator writes `local/134-expressions.txt`. Everything not needing a real name was measured here.
 
@@ -469,7 +469,7 @@ Reworded (not swapped) live text per D-15: CLAUDE.md branding-drift bullet (UI C
 
 ### Pitfall 2: Archived reports are already stale (D-16 premise)
 **What goes wrong:** the plan schedules re-fingerprinting 97/100/112/124 and finds it illegitimate.
-**Evidence:** `verification.status` over all 42 fingerprinted VERIFICATION reports (18 v1, 6 v2, 18 v3 by stored prefix) returns `stale` for all 42 at `6cf2b7fc` [VERIFIED: ran for every report]. Reports 97, 100, 112 and 124 are stale because of later non-scrub edits (97: 4 moved files incl. `CsvImportServiceTest.java`; 100: 10; 112: 4; 124: 1, `GetLinkDialog.test.tsx`, changed by commit `668a1219` in Phase 133). Dropping the shared planning docs (`REQUIREMENTS.md`, `ROADMAP.md`, `STATE.md`), 5 reports have an empty remainder; 4 more (107, 118, 132, 133) are stale only through `CLAUDE.md` edits, which were authored work, not token swaps.
+**Evidence:** `verification.status` over all 42 fingerprinted VERIFICATION reports (18 v1, 6 v2, 18 v3 by stored prefix) returns `stale` for all 42 at `6cb829a5` [VERIFIED: ran for every report]. Reports 97, 100, 112 and 124 are stale because of later non-scrub edits (97: 4 moved files incl. `CsvImportServiceTest.java`; 100: 10; 112: 4; 124: 1, `GetLinkDialog.test.tsx`, changed by commit `4343ef64` in Phase 133). Dropping the shared planning docs (`REQUIREMENTS.md`, `ROADMAP.md`, `STATE.md`), 5 reports have an empty remainder; 4 more (107, 118, 132, 133) are stale only through `CLAUDE.md` edits, which were authored work, not token swaps.
 **Consequence:** the scrub cannot newly stale any archived report and cannot be the "only change" for any of them; the D-16 rule as written (every changed line is a scrub replacement) is satisfiable for none. The carve-out text is still valuable for Phase 134/135/136's own reports (their `covered_files` will include CLAUDE.md, `PlayerTable.test.tsx` etc., and Phase 135 repoints SHAs). Installed gsd-core is 1.20.0 and stamps `v4:sha256:` (v3 plus CRLF normalization, `verification.cjs:612,623`), so CLAUDE.md's "new fingerprints are v3" is a version behind.
 **How to avoid:** make the D-16 task = (a) write the carve-out wording, (b) run the per-report check below and record "0 eligible", (c) re-run `bash scripts/__tests__/archive-policy.test.sh` and `doc-links.test.sh`. Re-fingerprint only a report that passes the mechanical proof. Ask the operator (Open Question 3) whether the four named archived reports should be re-verified instead; the rule says re-verify, which is out of scope here.
 
@@ -569,7 +569,7 @@ Both verbs take the phase directory first; archived directories work (verified w
 | A2 | git-filter-repo behavior at Phase 135 time equals the `main`-branch source read here (installed release not known) | Pattern 2 | A release could differ; re-read `get_replace_text` in the installed `git-filter-repo` when Phase 135 installs it |
 | A3 | `brew install git-filter-repo` is the right install path and the package is legitimate | Package Legitimacy | Phase 135 must vet; not done here |
 | A4 | The operator's abbreviations include a 2-4 letter form (TEAM_ABBR) | Pitfall 4 | If none, the gate's min-length concerns vanish |
-| A5 | The 5-form real-name probe totals in CONTEXT (29 files; 19 with full names; 42 with first names) are still current at `6cf2b7fc` | Surface | Re-derived by the baseline; cited, not recomputed |
+| A5 | The 5-form real-name probe totals in CONTEXT (29 files; 19 with full names; 42 with first names) are still current at `6cb829a5` | Surface | Re-derived by the baseline; cited, not recomputed |
 
 ## Open Questions
 
@@ -628,7 +628,7 @@ Suites with content that the scrub can disturb:
 | SC3 backend | verify passes | integration | `cd backend && mvn -B verify` | exists |
 | SC3 scripts | every suite passes | integration | `for t in scripts/__tests__/*.test.sh; do bash "$t" \|\| echo "RED $t"; done` | exists |
 | SC3 not weakened | per edited test file: `it(`/`test(` count and `expect(` count unchanged; vitest "Tests N passed" total unchanged vs pre-phase record | diff check | `git grep -c -E '^\s*(it\|test)\(' HEAD~k -- <file>` vs HEAD; record vitest totals before the first edit | Wave 0 (record baseline totals) |
-| SC4 ordinary commits | every pre-phase commit keeps its hash | smoke | `git merge-base --is-ancestor 6cf2b7fc HEAD && git rev-parse 6cf2b7fc^{commit}` and `git rev-list 6cf2b7fc..HEAD` contains only new commits | exists |
+| SC4 ordinary commits | every pre-phase commit keeps its hash | smoke | `git merge-base --is-ancestor 6cb829a5 HEAD && git rev-parse 6cb829a5^{commit}` and `git rev-list 6cb829a5..HEAD` contains only new commits | exists |
 | SC4 commit messages | new messages measure 0 | smoke | `bash local/134-value-gate.sh --last-commit` after every commit | Wave 0 |
 
 ### Sampling Rate
@@ -688,4 +688,4 @@ Suites with content that the scrub can disturb:
 - Pitfalls: HIGH where measured, MEDIUM where inferred
 
 **Research date:** 2026-11-05
-**Valid until:** 2026-12-05 (git-filter-repo and gsd-core drift slowly; counts are pinned to HEAD `6cf2b7fc`)
+**Valid until:** 2026-12-05 (git-filter-repo and gsd-core drift slowly; counts are pinned to HEAD `6cb829a5`)

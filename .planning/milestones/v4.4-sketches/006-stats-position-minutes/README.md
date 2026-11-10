@@ -61,7 +61,7 @@ open .planning/sketches/006-stats-position-minutes/index.html
 
 Rendered from `futbold_demo` (fabricated Riverbend FC — `scripts/seed-demo.sql`), never real
 player data (D-04). Tournament 2 was re-seeded to a true 9v9 nine-position vocabulary in commit
-`f52d76b`; top share across the squad is 37 / 49 / 60 (min/median/max), against the real dev
+`34c1080`; top share across the squad is 37 / 49 / 60 (min/median/max), against the real dev
 database's 35 / 47 / 60.
 
 ## Outcome — Variant A, refined in sketch 009

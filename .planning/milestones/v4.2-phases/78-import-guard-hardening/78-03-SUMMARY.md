@@ -83,7 +83,7 @@ coverage:
     requirement: "OPS-13"
     verification:
       - kind: integration
-        ref: "shasum -a 256 scripts/__tests__/db-migration.integration.test.sh == 504216b0a665c2b0503a01d490d09cf78d4704eec3db12ec3cc03c8d27b531d1; git log --oneline 0805619..HEAD -- that path == empty; suite output 'Results: 70 passed, 0 failed', no SKIPPED banner; git diff --exit-code .github/ clean"
+        ref: "shasum -a 256 scripts/__tests__/db-migration.integration.test.sh == 504216b0a665c2b0503a01d490d09cf78d4704eec3db12ec3cc03c8d27b531d1; git log --oneline b81703b..HEAD -- that path == empty; suite output 'Results: 70 passed, 0 failed', no SKIPPED banner; git diff --exit-code .github/ clean"
         status: pass
     human_judgment: false
   - id: D6
@@ -120,14 +120,14 @@ status: complete
 - Replaced the four `KNOWN LIMITATION`/`KNOWN BEHAVIOR` entries (trailing slash, no path segment, `?query`-slash hijack, raw unencoded `/` in password) with a description of what the guard does now for each — deriving correctly or aborting, with the exact quoted abort message — plus a dated "was" note tying them back to their v4.1 history and citing OPS-13, per D-13. Also documented the missing-scheme abort as new coverage (not one of the original four).
 - Updated the Test Coverage section's assertion count (77 → 105) and added the two new proof classes under "Directly exercised": the dynamic subshell-wrap regression proof (including the exact F-2 shape) and the static positive presence-and-ordering assertion (with its four-body synthetic teeth proof). Reframed "Known limits" from three items to one (the sentinel's own residual), since two of the original three were closed this phase.
 - Fixed two stale cross-references discovered in scope while rewriting this section: a "67-assertion integration suite" mention (now 70) and the pre-milestone-archival path to `77-SECURITY.md` (now pointing at its archived location under `.planning/milestones/v4.1-phases/`).
-- Ran the D-14 gate: confirmed `scripts/__tests__/db-migration.integration.test.sh`'s SHA-256 matches the pinned value from commit `0805619`, confirmed no commit in the phase touched it (`git log --oneline 0805619..HEAD` empty for that path), then ran it against a real Docker `postgres:16` container — `70 passed, 0 failed`, no SKIPPED banner. `bash scripts/__tests__/confirm-target.test.sh` stayed green at `105 passed, 0 failed`. `git diff --exit-code .github/` confirmed no workflow file was touched anywhere in the phase.
+- Ran the D-14 gate: confirmed `scripts/__tests__/db-migration.integration.test.sh`'s SHA-256 matches the pinned value from commit `b81703b`, confirmed no commit in the phase touched it (`git log --oneline b81703b..HEAD` empty for that path), then ran it against a real Docker `postgres:16` container — `70 passed, 0 failed`, no SKIPPED banner. `bash scripts/__tests__/confirm-target.test.sh` stayed green at `105 passed, 0 failed`. `git diff --exit-code .github/` confirmed no workflow file was touched anywhere in the phase.
 - Human checkpoint (Task 3) approved: operator/auditor read-through of the four flipped golden-matrix cases, the `[D-12]` sanction block, and the rewritten runbook prose raised no issues. Pre-verified the hand-exercised abort path (`derive_target_db` against a URL with no path segment) printed the single expected actionable stderr line, exited non-zero, and leaked no credential.
 
 ## Task Commits
 
 Each task was committed atomically:
 
-1. **Task 1: Rewrite the operator-facing guard contract to current behavior with a dated "was" note** - `f45d767` (docs)
+1. **Task 1: Rewrite the operator-facing guard contract to current behavior with a dated "was" note** - `c202e60` (docs)
 2. **Task 2: Run the D-14 gate — the integration suite green at 70/70 and byte-identical** - no commit (verification-only, no files modified; confirmed unmodified via SHA-256 + `git log`)
 3. **Task 3: Operator and auditor read-through (checkpoint)** - no commit (human-verify checkpoint; approved with no issues, no fix required)
 
@@ -153,7 +153,7 @@ Each task was committed atomically:
 - **Fix:** Updated the reference to "70-assertion integration suite."
 - **Files modified:** `docs/DB-MIGRATION.md`
 - **Verification:** `bash scripts/__tests__/db-migration.integration.test.sh` confirms 70 passed, 0 failed, matching the corrected text.
-- **Committed in:** `f45d767` (Task 1 commit)
+- **Committed in:** `c202e60` (Task 1 commit)
 
 **2. [Rule 1 - Bug] Corrected pre-archival path reference to `77-SECURITY.md`**
 - **Found during:** Task 1, rewriting the Known-limits AR-01 paragraph
@@ -161,7 +161,7 @@ Each task was committed atomically:
 - **Fix:** Updated the citation to the archived path.
 - **Files modified:** `docs/DB-MIGRATION.md`
 - **Verification:** `ls .planning/milestones/v4.1-phases/77-db-import-guard-extraction/77-SECURITY.md` confirms the file exists at the corrected path.
-- **Committed in:** `f45d767` (Task 1 commit)
+- **Committed in:** `c202e60` (Task 1 commit)
 
 ---
 
@@ -191,4 +191,4 @@ None — no external service configuration required.
 
 ## Self-Check: PASSED
 
-All modified files verified present on disk; commit hash `f45d767` verified present in git log; SHA-256 of `scripts/__tests__/db-migration.integration.test.sh` reverified against the pinned value at summary-write time.
+All modified files verified present on disk; commit hash `c202e60` verified present in git log; SHA-256 of `scripts/__tests__/db-migration.integration.test.sh` reverified against the pinned value at summary-write time.

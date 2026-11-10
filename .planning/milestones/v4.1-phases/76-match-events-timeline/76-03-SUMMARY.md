@@ -105,9 +105,9 @@ completed: 2026-08-01
 
 Each task was committed atomically:
 
-1. **Task 1: Create MatchEventsSection and make MatchEventTable manager-edit-only** — `569bafb` (feat)
-2. **Task 2: Mount the section on MatchDetailPage and repoint its test stubs** — `be96d48` (feat)
-3. **Task 3: Prove the gating, the exclusivity and the dirty guard with tests** — `e9d9d1a` (test)
+1. **Task 1: Create MatchEventsSection and make MatchEventTable manager-edit-only** — `9414ba9` (feat)
+2. **Task 2: Mount the section on MatchDetailPage and repoint its test stubs** — `9656586` (feat)
+3. **Task 3: Prove the gating, the exclusivity and the dirty guard with tests** — `6ceafc5` (test)
 
 **Plan metadata:** (this commit, following SUMMARY.md)
 
@@ -169,8 +169,8 @@ None — no external service configuration required.
 
 - FOUND: `frontend/src/features/match/MatchEventsSection.tsx`
 - FOUND: `frontend/src/features/match/MatchEventsSection.test.tsx`
-- FOUND commit `569bafb` (Task 1)
-- FOUND commit `be96d48` (Task 2)
-- FOUND commit `e9d9d1a` (Task 3)
+- FOUND commit `9414ba9` (Task 1)
+- FOUND commit `9656586` (Task 2)
+- FOUND commit `6ceafc5` (Task 3)
 - `grep -c '<th className="py-2 pr-3 text-left font-medium w-36">Type</th>' frontend/src/features/match/MatchEventTable.tsx` = 1 (confirmed)
 - `git diff --stat frontend/package.json frontend/package-lock.json` confirmed empty

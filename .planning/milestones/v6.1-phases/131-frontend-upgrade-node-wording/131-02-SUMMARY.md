@@ -17,8 +17,8 @@ actuals:
   tokens: 68694
   tasks: 2
   commits: 2
-plan_head_before: 1927e9e86166c3950047bc456658c28a6e09075d
-plan_head_after: 66c5c0df17cfbaae98ac052d83ed015c93b0fcda
+plan_head_before: 79b2f6095b9ef5b85ac5b27ecbe2cb7369ab52e8
+plan_head_after: 57e34fad766c09f05fafca4848a97d9887c48e34
 
 tech-stack:
   added: []
@@ -75,9 +75,9 @@ DEP-03 is only partly served by this plan (the image rescan, the browser re-chec
 
 ## Accomplishments
 
-- **Tracer (Task 1):** zod 4.3.6 -> 4.6.7 and react-router-dom 7.13.1 -> 7.18.5 (react-router 7.18.5). Printed: `zod 4.6.7, react-router 7.18.5, react-router-dom 7.18.5`, `T1-GATE-OK`, `CVE-CARRIERS-OK`. Gate lines after the tracer: `Test Files: baseline 53, now 53`, `Tests: baseline 673, now 673`. Commit `86ae140c`.
-- **Sweep (Task 2):** every other direct dependency to Wanted and the whole tree refreshed in place. `GATE-NO-WEAKENING-OK`, `MANIFEST-OK`, `POSTBUMP-SCAN-OK` all printed. Commit `66c5c0df`.
-- **Gate (final):** lint exit 0, build exit 0, vitest ` Test Files  53 passed (53)` and `      Tests  673 passed (673)` (baseline 53 / 673). The parallel run was green on both tasks, so no serial re-run was needed. `git diff 54fdb9a1 -- frontend/src` is empty: no test file deleted, no skip/only/todo/x-prefixed test added.
+- **Tracer (Task 1):** zod 4.3.6 -> 4.6.7 and react-router-dom 7.13.1 -> 7.18.5 (react-router 7.18.5). Printed: `zod 4.6.7, react-router 7.18.5, react-router-dom 7.18.5`, `T1-GATE-OK`, `CVE-CARRIERS-OK`. Gate lines after the tracer: `Test Files: baseline 53, now 53`, `Tests: baseline 673, now 673`. Commit `3dd77416`.
+- **Sweep (Task 2):** every other direct dependency to Wanted and the whole tree refreshed in place. `GATE-NO-WEAKENING-OK`, `MANIFEST-OK`, `POSTBUMP-SCAN-OK` all printed. Commit `57e34fad`.
+- **Gate (final):** lint exit 0, build exit 0, vitest ` Test Files  53 passed (53)` and `      Tests  673 passed (673)` (baseline 53 / 673). The parallel run was green on both tasks, so no serial re-run was needed. `git diff 064c70c2 -- frontend/src` is empty: no test file deleted, no skip/only/todo/x-prefixed test added.
 - **Trivy DB snapshot (one for the phase):** `VulnerabilityDB.UpdatedAt` = `2026-10-28T07:10:42.861393948Z` (DownloadedAt 2026-10-28T11:47:40Z, trivy 0.76.1), stored in `local/131/trivy-db.json`. Every scan below asserted the cached DB still equals it.
 - **Scratch lockfile scan (`--include-dev-deps`):** 158 findings at the tracer step (before the sweep, on the T1 tree) -> 2 after the sweep. The 2 remaining rows are one HIGH, `zod 3.25.76` CVE-2023-54404 (fixed 4.6.6), which is the `node_modules/shadcn/node_modules/zod` nested copy, `dev: true`. It is the known dev-only not-affected row from CONTEXT (its only fix is on the 4.x line).
 - **Runtime-fixable CRITICAL/HIGH after the sweep (`local/131/131-02-runtime-open.tsv`):** empty (0 rows). `npm audit` also dropped from 30 to 3 vulnerabilities (1 low, 2 high).
@@ -127,7 +127,7 @@ Plan-time and day-of `npm outdated` Wanted columns were identical (checked 2026-
 | vite | 7.3.1 | 7.3.7 | ^7.3.7 |
 | vitest | 4.0.18 | 4.1.12 | ^4.1.12 |
 
-`npm outdated --json` after the sweep: current equals wanted for every direct dependency; only Latest-column majors remain (D-04). `npm ls` (depth 0) exits 0. No `overrides` key. The 14 Linux platform-optional packages are all still in the lockfile. The direct-dependency name set equals 54fdb9a1's. No direct dependency changed major line (the `MAJOR-CHANGED` check printed nothing), and `@types/node` stays on 24.
+`npm outdated --json` after the sweep: current equals wanted for every direct dependency; only Latest-column majors remain (D-04). `npm ls` (depth 0) exits 0. No `overrides` key. The 14 Linux platform-optional packages are all still in the lockfile. The direct-dependency name set equals 064c70c2's. No direct dependency changed major line (the `MAJOR-CHANGED` check printed nothing), and `@types/node` stays on 24.
 
 ## Lag count (D-03)
 
@@ -138,8 +138,8 @@ Plan-time and day-of `npm outdated` Wanted columns were identical (checked 2026-
 
 ## Task Commits
 
-1. **Task 1 (tracer): zod and react-router-dom past their CVEs** - `86ae140c` (fix)
-2. **Task 2: every other direct dependency to Wanted, floors raised, tree refreshed** - `66c5c0df` (chore)
+1. **Task 1 (tracer): zod and react-router-dom past their CVEs** - `3dd77416` (fix)
+2. **Task 2: every other direct dependency to Wanted, floors raised, tree refreshed** - `57e34fad` (chore)
 3. **Task 3: D-04 decision** - not raised, no commit
 
 ## Files Created/Modified
@@ -153,11 +153,11 @@ Plan-time and day-of `npm outdated` Wanted columns were identical (checked 2026-
 
 **1. [Rule 3 - Blocking] npm 11.5.1 crashes on vitest 4.1.x; tree refreshed with npm 11.21.1**
 - **Found during:** Task 2
-- **Issue:** `npm update --save` (and every `npm install` that names vitest 4.1.x) failed on the installed npm 11.5.1 with `Cannot read properties of null (reading 'edgesOut')` (`@npmcli/arborist` `#loadPeerSet`). Reproduced from 54fdb9a1's untouched lockfile in a scratch copy, so it is not caused by this plan's state. Every other bump installed fine one at a time. vitest 4.1.x declares `vite` as both a dependency and a peer dependency, which 11.5.1 cannot place; vitest 4.0.18 does not. `--legacy-peer-deps` was rejected: it drops `@testing-library/dom`, `pretty-format` and other peer-resolved packages from the lockfile.
+- **Issue:** `npm update --save` (and every `npm install` that names vitest 4.1.x) failed on the installed npm 11.5.1 with `Cannot read properties of null (reading 'edgesOut')` (`@npmcli/arborist` `#loadPeerSet`). Reproduced from 064c70c2's untouched lockfile in a scratch copy, so it is not caused by this plan's state. Every other bump installed fine one at a time. vitest 4.1.x declares `vite` as both a dependency and a peer dependency, which 11.5.1 cannot place; vitest 4.0.18 does not. `--legacy-peer-deps` was rejected: it drops `@testing-library/dom`, `pretty-format` and other peer-resolved packages from the lockfile.
 - **Fix:** Reset the two files to the Task 1 commit, ran `npx npm@11.21.1 update --save` in `frontend/` (same major line, official registry package, no new dependency), then raised the two floors `npm update` left behind by hand (`@eslint/js` ^9.39.1 -> ^9.39.5, `tailwindcss` ^4.2.1 -> ^4.3.3) and re-synced the lockfile root with `npx npm@11.21.1 install`. Afterwards `npm ls`, `npm outdated`, `npm audit signatures` and `npm ci --dry-run` all ran clean under the installed npm 11.5.1, and `lockfileVersion` is unchanged (3).
 - **Side effect to know:** npm 11.21 reports `esbuild`, `fsevents` and `msw` install scripts as "not yet covered by allowScripts" and does not run them. Lint, tests and build are green without them, so nothing was approved. No `.npmrc` or package.json policy was added.
 - **Files modified:** `frontend/package.json`, `frontend/package-lock.json`
-- **Commit:** `66c5c0df`
+- **Commit:** `57e34fad`
 - **Follow-up for Plan 03:** the Docker build runs `npm ci` with the npm that ships in `node:24-alpine`, which must accept this lockfile. `npm ci --dry-run` under 11.5.1 passes locally.
 
 **2. [Rule 3 - Blocking] ANSI colour codes in vitest output (same as Plan 01)**

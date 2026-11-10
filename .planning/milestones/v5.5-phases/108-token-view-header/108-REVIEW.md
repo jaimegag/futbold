@@ -25,7 +25,7 @@ status: issues_found
 
 ## Summary
 
-I reviewed the phase diff (`git diff 46d29300 HEAD`) for the four files in scope, and checked the two tournament call sites (`TournamentPage.tsx:187`, `TournamentDetailPage.tsx:165`) and `PageShell.tsx` for the D-02 one-h1 contract.
+I reviewed the phase diff (`git diff 9beac529 HEAD`) for the four files in scope, and checked the two tournament call sites (`TournamentPage.tsx:187`, `TournamentDetailPage.tsx:165`) and `PageShell.tsx` for the D-02 one-h1 contract.
 
 The rework matches the locked decisions:
 - D-01/D-03: there is one layout, and the nav slot sits last on the player row for both emphases.

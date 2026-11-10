@@ -71,8 +71,8 @@ completed: 2026-06-12
 
 Each task was committed atomically:
 
-1. **Task 1: Write csv-cleanup.sh structure + transformation pipeline** - `28ba94b` (feat)
-2. **Task 2: Prove the transformation fixes the three parser bugs end-to-end** - `ce9ef56` (test)
+1. **Task 1: Write csv-cleanup.sh structure + transformation pipeline** - `795880a` (feat)
+2. **Task 2: Prove the transformation fixes the three parser bugs end-to-end** - `6610c2f` (test)
 
 ## Files Created/Modified
 

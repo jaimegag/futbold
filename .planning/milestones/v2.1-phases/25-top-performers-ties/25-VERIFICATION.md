@@ -77,7 +77,7 @@ None. All truths are verifiable programmatically. The component is a pure displa
 
 ### Gaps Summary
 
-No gaps. All 6 observable truths are verified. Both artifacts exist and are substantive (not stubs). The component is wired into StatsPage with real query data flowing through. All 8 tests pass. Commits `a344a8f` (RED) and `b4c617b` (GREEN) are present in git history.
+No gaps. All 6 observable truths are verified. Both artifacts exist and are substantive (not stubs). The component is wired into StatsPage with real query data flowing through. All 8 tests pass. Commits `8b18ae1` (RED) and `e2af6eb` (GREEN) are present in git history.
 
 ---
 

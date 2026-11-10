@@ -17,7 +17,7 @@ This is a script-and-docs phase: `scripts/bootstrap-gcp.sh` gains one flag plus 
 `docs/CLOUD-RUN-SETUP.md` gains a verify block and a Troubleshooting row. No `frontend/` or
 `backend/` path changed, so the frontend and backend gates do not apply. Reconstructed from
 artifacts (State B) on 2026-10-04. Every `<automated>` command in 114-01-PLAN.md was re-run at
-HEAD `d9fd0aca`, after the WR-01/IN-01 fix in `624ed061`.
+HEAD `2a982c7f`, after the WR-01/IN-01 fix in `37ad4e4f`.
 
 ---
 

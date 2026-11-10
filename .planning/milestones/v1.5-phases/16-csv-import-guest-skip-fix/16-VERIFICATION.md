@@ -69,7 +69,7 @@ re_verification: false
 |----------|---------|--------|--------|
 | Backend compiles with guest name changes | `mvn compile -q` | No output (clean) | PASS |
 | Frontend TypeScript compiles with guest name types | `npx tsc --noEmit` | No output (clean) | PASS |
-| All 4 summary commits exist in git history | `git log --oneline` grep | 185fc1c, 0dc6c45, c0b857f, 33f650e all present | PASS |
+| All 4 summary commits exist in git history | `git log --oneline` grep | 1369802, 4460528, eea94a1, 2ac958a all present | PASS |
 
 ### Requirements Coverage
 

@@ -148,7 +148,7 @@ In 74-05 Task 3, `git commit` ran for a todo file-move before an in-place `Edit`
 ### The primary deploy path still lacks backend/frontend test gates
 Phase 74 gave `ci-cloudrun.yml` its first-ever test gate, but only on `test-scripts`. Backend and frontend suites still gate solely the demoted, manual-only `ci-railway.yml`.
 
-**Context:** Surfaced by the user during UAT as a "fundamental doubt." Root cause is drift, not decision: `ci-cloudrun.yml` was created deploy-only in Phase 38 (`f24c1bc`) and the gates were never backfilled when Cloud Run became primary in v2.5. Both workflows being `workflow_dispatch`-only bounds the blast radius but doesn't close the gap. Filed as a pending todo.
+**Context:** Surfaced by the user during UAT as a "fundamental doubt." Root cause is drift, not decision: `ci-cloudrun.yml` was created deploy-only in Phase 38 (`cd75160`) and the gates were never backfilled when Cloud Run became primary in v2.5. Both workflows being `workflow_dispatch`-only bounds the blast radius but doesn't close the gap. Filed as a pending todo.
 **Source:** 74-UAT.md (Follow-Ups, test 7)
 
 ---
@@ -240,7 +240,7 @@ The `test-scripts` job is copied across both workflows, with a `diff` in the pla
 ### The plan's safety check would never have passed against its own legitimate target
 Docker's port-forwarding NAT meant the loopback-only `inet_server_addr()` check was unsatisfiable for this container topology — not a subtle edge case but a guaranteed false positive on every run.
 
-**Impact:** Required an in-flight amendment (commit `92a4d0e`) to the phase's most safety-critical function. Later independently assessed by the security auditor as *preserving* rather than weakening the property, since the amendment ANDs a per-run-random subnet with the still-load-bearing marker check.
+**Impact:** Required an in-flight amendment (commit `edb536f`) to the phase's most safety-critical function. Later independently assessed by the security auditor as *preserving* rather than weakening the property, since the amendment ANDs a per-run-random subnet with the still-load-bearing marker check.
 **Source:** 74-03-SUMMARY.md, 74-SECURITY.md
 
 ---

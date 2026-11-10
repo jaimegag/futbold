@@ -18,8 +18,8 @@ actuals:
   tokens: 109000   # chars/4 over the realized diff (436955 chars), dominated by the two trivy JSON files
   tasks: 3
   commits: 4
-plan_head_before: 22c3621c5462db29d28929b6f20a2dd78a609395
-plan_head_after: 1c2f008d1af9f56fe0acd4106452608c8e8e2b8a
+plan_head_before: c323518e090d8cfe1d3a3afe6818c28f939d6cf0
+plan_head_after: 4d53eb7e742655c6df04ef2c5d9e1e528841e485
 
 key-files:
   created:
@@ -45,17 +45,17 @@ Both backend targets were rescanned under one trivy DB snapshot and diffed again
 
 ## What was done
 
-### Task 1 (tracer), commit `3e1d86fd`
+### Task 1 (tracer), commit `56706272`
 - `trivy fs` over `backend/pom.xml` with the phase snapshot (Vulnerability DB 2026-10-26T01:20:01Z, Java DB 2026-10-25T00:59:20Z), recorded in `130-RESCAN.md` with Phase 129's triage rules quoted verbatim, the Version changes table and the BOM-managed package before/after table.
 - backend-deps: **2 findings** (CRITICAL 2). Diff against Phase 129: 125 to 2, cleared 123, new 0, carried 2. No `io.netty` package (D-06).
 - D-01: CVE-2026-47884 (XsltView) and CVE-2026-47890 (SSE with view fragments) on spring-webmvc 6.2.19 are `not-affected`. Evidence re-run at execution: `grep -rnE 'XsltView|SseEmitter|FragmentsRendering|ServerSentEvent' backend/src` found nothing and `backend/pom.xml` declares no view-technology dependency. 6.2.20 fixes both but is Enterprise-only (user-verified 2026-10-25); trivy's only OSS fix is 7.0.9 (Spring Framework 7, Boot 4).
 
-### Task 2, commit `bdf958a0`
+### Task 2, commit `d235f36b`
 - Both floating tags pulled and read: digests are identical to Phase 129's (`eclipse-temurin@sha256:b48e02e0...`, `maven@sha256:2ac8cace...`), so upstream published no new base. Recorded in a Base images table.
 - `futbold-backend:rescan` built with `--pull`, scanned with the same snapshot. It sits on the recorded runtime base by layer prefix, and every RepoDigests entry is a local `futbold-backend@sha256` name (never pushed).
 - The first image scan still showed brotli-libs 1.2.0-r1 with CVE-2026-111497 (HIGH, fixed 1.2.1-r0). Reachability could not be ruled out (freetype via fontconfig/font-dejavu, gnutls via gnupg-dirmngr; the JRE's own freetype use is not provable from the repo), so R3 applied and the row was written as pending D-02.
 
-### Task 3 (checkpoint:decision, D-02), commits `1b67f541` and `1c2f008d`
+### Task 3 (checkpoint:decision, D-02), commits `f2d9925b` and `4d53eb7e`
 - User decision: **fix-in-phase, apk line now.** `backend/Dockerfile` runtime stage gained:
   ```
   RUN apk upgrade --no-cache brotli-libs
@@ -72,7 +72,7 @@ Task 2's record verify was re-run after the update (extracted from the plan, unm
 - `RECORD-CHECK backend-deps: PASS`, `RECORD-CHECK backend-image: PASS`.
 - `SC2 backend-deps: open 0, pending D-02 0`; `SC2 backend-image: open 0, pending D-02 0`.
 - `WORKLIST DEP-01: PASS (none)`, `WORKLIST DEP-02: PASS (none)`; both Diff lines equal their jq-computed lines.
-- The three Phase 129 files are unchanged since `fcaece6e`.
+- The three Phase 129 files are unchanged since `9c807d7b`.
 - `bash scripts/__tests__/doc-links.test.sh`: 6 passed, 0 failed (working-tree run; the change adds no doc citation).
 - No repo test guards `backend/Dockerfile`: grep over `scripts/__tests__` and `.github/workflows` found only a comment in `doc-links.test.sh` and a context note in `scripts/deploy-cloudrun.sh`. No frontend files touched, so the frontend gate does not apply; no backend Java changed, so no `mvn` run was needed for this plan.
 
@@ -83,7 +83,7 @@ Task 2's record verify was re-run after the update (extracted from the plan, unm
 - **Issue:** the fresh base image does not yet carry brotli-libs 1.2.1-r0 although Alpine v3.24 publishes it; the plan's `files_modified` did not list `backend/Dockerfile`, and Task 2's acceptance criterion "backend/Dockerfile is unchanged" is superseded by this decision.
 - **Fix:** the single `RUN apk upgrade --no-cache brotli-libs` line above (the plan's Task 3 named this as an option; D-08's floating-tag stance is unchanged).
 - **Files modified:** `backend/Dockerfile`
-- **Commit:** `1b67f541`
+- **Commit:** `f2d9925b`
 
 No auth gates. No other deviations.
 
@@ -103,4 +103,4 @@ None. The only new surface is an `apk` network fetch at image build time from Al
 
 - `.planning/phases/130-backend-upgrade/130-RESCAN.md`, `130-trivy-backend-deps.json`, `130-trivy-backend-image.json`: found.
 - `backend/Dockerfile` carries the `apk upgrade --no-cache brotli-libs` line: found.
-- Commits `3e1d86fd`, `bdf958a0`, `1b67f541`, `1c2f008d` are ancestors of HEAD: found (`git rev-list --count` from the ledger base reads 4).
+- Commits `56706272`, `d235f36b`, `f2d9925b`, `4d53eb7e` are ancestors of HEAD: found (`git rev-list --count` from the ledger base reads 4).

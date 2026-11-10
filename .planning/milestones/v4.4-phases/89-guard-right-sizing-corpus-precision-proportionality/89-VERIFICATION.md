@@ -114,7 +114,7 @@ ID (D-89-17) and is not a roadmap success criterion — correctly absent from th
 
 None. `grep -n -E "TBD|FIXME|XXX"` over the phase's modified files returns no debt markers (the only
 hits are `mktemp` template strings containing the substring `TMPDIR`, not actual markers). The
-cumulative phase diff (`git diff --stat 4b85f94..HEAD`) is net negative: 242 insertions, 376
+cumulative phase diff (`git diff --stat bcfff67..HEAD`) is net negative: 242 insertions, 376
 deletions across the seven touched files — consistent with "this phase shrinks the guard."
 
 One informational item, not a gap: `.planning/WINDOWS.md` carries one open `deviation` entry (id 1,

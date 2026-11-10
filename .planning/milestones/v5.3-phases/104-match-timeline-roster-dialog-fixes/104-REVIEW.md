@@ -26,7 +26,7 @@ status: clean
 ## Summary
 
 Reviewed the MATCH-12 "Show substitutions" toggle (plan 104-01) at standard depth: full reads of
-both source files and both test files, a diff against `82909e97` to isolate exactly what changed,
+both source files and both test files, a diff against `3f293c7d` to isolate exactly what changed,
 and a cross-file check for every other call site of `MatchEventTimeline` (there is exactly one,
 `MatchEventsSection.tsx`, matching the plan's stated interface contract) and of `MatchEventsSection`
 (exactly one, `MatchDetailPage.tsx`, which mocks it entirely in its own test file, so the new

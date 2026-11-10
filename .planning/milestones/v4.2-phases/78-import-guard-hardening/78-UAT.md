@@ -36,7 +36,7 @@ requirement: OPS-14
 ### 3. Auditor read-through of the flipped cases and sanction block
 expected: The four flipped golden-matrix cases carry the same case numbers and input variables as before with new expected values and HARDENED labels citing OPS-13; the D-12 sanction block names all four moves with case numbers, requirement and decision ids, placed before the flips; the runbook prose matches
 result: pass
-evidence: scripts/__tests__/confirm-target.test.sh:77-92 (D-12 sanction block); flips in commit f60d7bb
+evidence: scripts/__tests__/confirm-target.test.sh:77-92 (D-12 sanction block); flips in commit 1a00993
 coverage_id: 78-03/D6
 requirement: OPS-13
 
@@ -124,7 +124,7 @@ result: pass
 source: automated
 coverage_id: 78-03/D4
 requirement: OPS-13
-note: SUMMARY records 105; the count is now 107 after the code-review-fix cycle added two assertions. docs/DB-MIGRATION.md was corrected to 107 in commit 92d6e90 and re-verified.
+note: SUMMARY records 105; the count is now 107 after the code-review-fix cycle added two assertions. docs/DB-MIGRATION.md was corrected to 107 in commit d4ea7c1 and re-verified.
 
 ### 16. Integration suite unmodified and no workflow edits
 expected: db-migration.integration.test.sh is byte-identical to its pre-phase state and no .github/ file was modified anywhere in the phase
@@ -154,7 +154,7 @@ blocked: 0
   coverage block sets `human_judgment: true` without the required `rationale` field. Cosmetic
   schema gap in the SUMMARY, not a coverage gap; all three were presented and passed.
 - Entry 15 (78-03/D4) records 105 assertions; the suite is at 107 after the code-review-fix
-  cycle. `docs/DB-MIGRATION.md` was corrected to 107 in `92d6e90` and re-verified. The SUMMARY
+  cycle. `docs/DB-MIGRATION.md` was corrected to 107 in `d4ea7c1` and re-verified. The SUMMARY
   itself was left as the historical record of what that plan shipped.
 - Known open item, documented not fixed: an unencoded `@` in the database-name path segment
   (`postgresql://host:5432/db@name`) still produces a misleading "raw slash in password" abort.

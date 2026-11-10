@@ -21,7 +21,7 @@ actuals:
   tokens: 4604
   tasks: 2
   commits: 2
-plan_head_before: a080bdcf2196d5cea2d5b01dc9563e5846a14442
+plan_head_before: 86261a42fc1124a9bab5bc2ce894ece1f0d13fad
 
 # Tech tracking
 tech-stack:
@@ -124,8 +124,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Tournament axis — constrained options, pruning, and the shared trigger truncation fix** - `8f0422d` (feat)
-2. **Task 2: Pin the two-axis contract and the trigger class in tests** - `0c3e39d` (test)
+1. **Task 1: Tournament axis — constrained options, pruning, and the shared trigger truncation fix** - `08c9083` (feat)
+2. **Task 2: Pin the two-axis contract and the trigger class in tests** - `19f9590` (test)
 
 **Plan metadata:** commit follows below (docs).
 
@@ -212,8 +212,8 @@ requirement ID across all three plans in this phase).
 - FOUND: frontend/src/features/match/matchesFilter.ts
 - FOUND: frontend/src/features/match/MatchesPage.tsx
 - FOUND: frontend/src/features/match/MatchesPage.test.tsx
-- FOUND commit 8f0422d (feat(94-02): tournament filter axis + trigger truncation fix)
-- FOUND commit 0c3e39d (test(94-02): pin the tournament axis contract and trigger truncation guard)
+- FOUND commit 08c9083 (feat(94-02): tournament filter axis + trigger truncation fix)
+- FOUND commit 19f9590 (test(94-02): pin the tournament axis contract and trigger truncation guard)
 
 ---
 *Phase: 94-matches-view-rework*

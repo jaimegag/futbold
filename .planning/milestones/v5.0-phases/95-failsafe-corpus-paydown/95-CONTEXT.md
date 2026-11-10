@@ -131,7 +131,7 @@ pin, wall-clock **85s** on this box (bash 3.2.57, yq v4.53.6, perl present).
 - **D-10: Total assertion count must stay 31.** The README pin
   (`scripts/__tests__/README.md`, "**31 assertions.**") is enforced in-process by
   `verify_own_assertion_count`. Nothing in D-01…D-05 should move the count. **If it moves anyway,
-  the README pin moves in the same commit** — that is the established idiom (commit `9e6ba56`,
+  the README pin moves in the same commit** — that is the established idiom (commit `672d4d7`,
   "delete D-08 self-discipline block, move README pin in same commit"), not a follow-up fix.
 
 ### Measure and proof

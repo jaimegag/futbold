@@ -35,7 +35,7 @@ so there is no package-legitimacy row and no supply-chain row.
 
 | Threat ID | Category | Component | Severity | Disposition | Mitigation | Status |
 |-----------|----------|-----------|----------|-------------|------------|--------|
-| T-97-01 | Tampering | `CsvParser` Subs block | medium | mitigate | D-97-07 gates acceptance on an explicit ` OUT` suffix, and the loud-failure guard was repointed rather than deleted. **Hardened after the fact** by commit `a9298e35` (97-REVIEW WR-01): a line meant to name both players but breaking the exact ` IN ` token also ends in `OUT`, and was being silently imported as a one-sided sub with a corrupted name — precisely this threat. Verified at HEAD: `CsvParserTest` carries `missingInSeparatorThrowsIllegalArgument` (:237), `outOnlySubstitutionParsesWithNullPlayerIn` (:256) and `inOnlySubstitutionStillThrowsIllegalArgument` (:275); 26/26 green. | closed |
+| T-97-01 | Tampering | `CsvParser` Subs block | medium | mitigate | D-97-07 gates acceptance on an explicit ` OUT` suffix, and the loud-failure guard was repointed rather than deleted. **Hardened after the fact** by commit `cae9a060` (97-REVIEW WR-01): a line meant to name both players but breaking the exact ` IN ` token also ends in `OUT`, and was being silently imported as a one-sided sub with a corrupted name — precisely this threat. Verified at HEAD: `CsvParserTest` carries `missingInSeparatorThrowsIllegalArgument` (:237), `outOnlySubstitutionParsesWithNullPlayerIn` (:256) and `inOnlySubstitutionStillThrowsIllegalArgument` (:275); 26/26 green. | closed |
 | T-97-02 | Information Disclosure | `test-game-9v9.csv` | high | mitigate | The source line derives from a gitignored capture carrying children's real first names; only the anonymized `Bruno` spelling is committed, under the mapping Phase 96 established, with the real captures left in gitignored `local/`. Verified at HEAD: the anonymized line `53:49,  Sub: Bruno OUT` is present exactly once, and a scan for known real-name spellings returns **0 occurrences** in both this fixture and `csv-cleanup-dirty.csv`. | closed |
 | T-97-03 | Denial of Service | `CsvParser` Subs block | low | accept | File size is already bounded by the existing upload path; the change adds no unbounded loop and no backtracking regex — the suffix test reuses the regex already applied on the two-sided path. Documented as RISK-97-01. | closed |
 | T-97-04 | Elevation of Privilege | `MatchEventTable.validate()` | low | accept | Removing a client-side validation branch cannot weaken authorization: the grid is gated on `useCanWrite()` and `MatchService.java:216-221` enforces the substitution rule server-side. Client validation is a UX affordance, never the security boundary. Documented as RISK-97-02. | closed |
@@ -75,7 +75,7 @@ at HEAD during this audit rather than cited from the executor's narration.
 
 **Note on T-97-02's severity.** This is the only `high` in the register and the only one touching
 real children's data. It is worth recording that the *same* repo-wide PII class was found again
-outside this phase, in `scripts/__tests__/csv-cleanup-dirty.csv` (fixed by `88403bc6`, now recorded
+outside this phase, in `scripts/__tests__/csv-cleanup-dirty.csv` (fixed by `f2d9dafc`, now recorded
 in `.planning/todos/completed/2026-09-16-anonymize-csv-cleanup-dirty-fixture-pii.md`). Both are
 closed; the pattern is that anonymization must be checked repo-wide, not per-phase.
 

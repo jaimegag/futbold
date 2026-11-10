@@ -263,11 +263,11 @@ actually depends on `test-backend`.**
 ## Task Commits
 
 1. **Task 1: The deploy gate is a closed property of the job graph, proven end-to-end on both
-   workflows** - `2be65df` (feat)
+   workflows** - `223a569` (feat)
 2. **Task 2: Lock this round's job-graph spellings in the corpus, and stop a mutation that does
-   nothing from counting as a pass** - `7add918` (feat)
+   nothing from counting as a pass** - `1463ea4` (feat)
 3. **Task 3: Reconcile the assertion count with the README and the runtime parity check** -
-   `aa24450` (docs)
+   `614808b` (docs)
 
 ## Files Created/Modified
 
@@ -354,9 +354,9 @@ None — no external service configuration required. No new package/tool depende
 
 - `[ -f scripts/__tests__/failsafe-binding.test.sh ]` — FOUND
 - `[ -f scripts/__tests__/README.md ]` — FOUND
-- `git log --oneline --all | grep -q 2be65df` — FOUND
-- `git log --oneline --all | grep -q 7add918` — FOUND
-- `git log --oneline --all | grep -q aa24450` — FOUND
+- `git log --oneline --all | grep -q 223a569` — FOUND
+- `git log --oneline --all | grep -q 1463ea4` — FOUND
+- `git log --oneline --all | grep -q 614808b` — FOUND
 - Live run in this session: `bash scripts/__tests__/failsafe-binding.test.sh` → `Results: 30
   passed, 0 failed`
 - `bash scripts/__tests__/ci-wiring.test.sh` → `Results: 52 passed, 0 failed`

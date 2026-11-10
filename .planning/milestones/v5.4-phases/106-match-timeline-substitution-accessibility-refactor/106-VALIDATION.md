@@ -42,7 +42,7 @@ created: "2026-09-25"
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
 | 106-01-01 | 01 | 1 | MATCH-13, MATCH-15 | T-106-01, T-106-02 | Announcement text matches the visible count. Checkbox row and region are the same nodes across the toggle | unit | quick command (test "keeps the checkbox row and its live region as the same nodes…", `MatchEventTimeline.test.tsx:817`) | ✅ | ✅ green |
-| 106-01-02 | 01 | 1 | MATCH-13, MATCH-15 | T-106-01, T-106-02 | Plural, refetch, singular and no-region edges. Existing assertions unedited (D-04: diff since `90eeddb8` adds 147 lines, removes 0) | unit | quick command (`:900`, `:917`, `:941`, `:944`) + full suite | ✅ | ✅ green |
+| 106-01-02 | 01 | 1 | MATCH-13, MATCH-15 | T-106-01, T-106-02 | Plural, refetch, singular and no-region edges. Existing assertions unedited (D-04: diff since `991f9128` adds 147 lines, removes 0) | unit | quick command (`:900`, `:917`, `:941`, `:944`) + full suite | ✅ | ✅ green |
 | 106-02-01 | 02 | 2 | MATCH-14 | T-106-03, T-106-05, T-106-06 | Toggle-off hidden-only state at a measured 1280px. Throwaway-only writes | real-browser (manual) | psql verify gates in 106-02-PLAN Task 1 (`count = 1`, `2\|0`) | n/a | ✅ executed |
 | 106-02-02 | 02 | 2 | MATCH-14 | T-106-03, T-106-04, T-106-05 | Same at a measured 390px. Cleanup; snapshot identical; no image tracked | real-browser (manual) + shell | psql count `= 0`, snapshot `diff` empty, `git status --porcelain -- frontend backend` empty | n/a | ✅ executed |
 

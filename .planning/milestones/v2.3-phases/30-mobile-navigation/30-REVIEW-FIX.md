@@ -25,7 +25,7 @@ status: all_fixed
 ### WR-01: Logout mutation has no error handler — silent failure on network/session error
 
 **Files modified:** `frontend/src/features/auth/useAuthMutations.ts`, `frontend/src/components/layout/AppNav.tsx`
-**Commit:** 9b8a0a1
+**Commit:** 37d2832
 **Applied fix:** Added `onError` callback to `useLogout` in `useAuthMutations.ts` (at the mutation definition level, consistent with TanStack Query v5 patterns) that logs the error to the console. In `AppNav.tsx`, added an inline `logout.isError` check in the mobile Sheet's logout section that renders a destructive-colored error message ("Logout failed. Please try again.") when the mutation fails. This covers both the mobile sheet path and (via shared mutation state) provides visibility without adding toast infrastructure the project does not have.
 
 ---

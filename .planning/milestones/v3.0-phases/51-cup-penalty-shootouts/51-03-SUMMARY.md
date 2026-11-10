@@ -40,9 +40,9 @@ metrics:
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | Frontend penalty types (Match, UpdateScoreDto, MatchEntry) | b538c1c | match.ts, playerView.ts |
-| 2 | Penalty entry on score form + penalty-aware detail display | 262bb57 | MatchDetailPage.tsx |
-| 3 | Penalty notation in MatchTable + MatchHistoryTab | 557bdfa | MatchTable.tsx, MatchHistoryTab.tsx |
+| 1 | Frontend penalty types (Match, UpdateScoreDto, MatchEntry) | ee11579 | match.ts, playerView.ts |
+| 2 | Penalty entry on score form + penalty-aware detail display | a0628ba | MatchDetailPage.tsx |
+| 3 | Penalty notation in MatchTable + MatchHistoryTab | 33afc57 | MatchTable.tsx, MatchHistoryTab.tsx |
 
 ## What Was Built
 
@@ -100,5 +100,5 @@ None — no new network endpoints or auth paths introduced. Penalty inputs live 
 - frontend/src/features/match/MatchDetailPage.tsx: FOUND, contains showPenalty + penaltyFor inputs
 - frontend/src/features/match/MatchTable.tsx: FOUND, contains penaltyFor
 - frontend/src/features/player-view/MatchHistoryTab.tsx: FOUND, contains penaltyFor
-- Commits: b538c1c, 262bb57, 557bdfa — all present in git log
+- Commits: ee11579, a0628ba, 33afc57 — all present in git log
 - Frontend gate: lint PASS, test 35/35 PASS, build PASS

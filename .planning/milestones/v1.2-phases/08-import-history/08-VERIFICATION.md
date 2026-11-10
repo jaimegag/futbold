@@ -112,12 +112,12 @@ All 6 commits documented in summaries verified present in git log:
 
 | Commit    | Description                                                     |
 |-----------|-----------------------------------------------------------------|
-| `83f6af1` | chore(08-01): add V9 Flyway migration for import_log table      |
-| `6595ad7` | feat(08-01): add ImportLog entity, repository, DTO, and controller |
-| `5290557` | feat(08-01): wire ImportLog write into CsvImportService.confirm() |
-| `3f36f55` | feat(08-02): add ImportLogEntry type, listLog API, import-log cache invalidation, and filename in ConfirmRequest |
-| `250dcdb` | feat(08-02): ImportHistoryTable component and ImportPage wiring  |
-| `4d96675` | fix(08-02): add @Transactional(readOnly=true) to ImportLogController.list() |
+| `5d16a7a` | chore(08-01): add V9 Flyway migration for import_log table      |
+| `ad1d219` | feat(08-01): add ImportLog entity, repository, DTO, and controller |
+| `c3ef1e1` | feat(08-01): wire ImportLog write into CsvImportService.confirm() |
+| `536aaa6` | feat(08-02): add ImportLogEntry type, listLog API, import-log cache invalidation, and filename in ConfirmRequest |
+| `d33f5c7` | feat(08-02): ImportHistoryTable component and ImportPage wiring  |
+| `ef0a3e4` | fix(08-02): add @Transactional(readOnly=true) to ImportLogController.list() |
 
 ---
 

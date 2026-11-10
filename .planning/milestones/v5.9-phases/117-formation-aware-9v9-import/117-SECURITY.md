@@ -48,7 +48,7 @@ created: "2026-10-07"
 | T-117-12 | Denial of service | D-117-14 false reject | low | mitigate | Zero-minute foreign columns exempt (tested). Mid-match formation switch carrying both exports' columns: see AR-117-02 | closed |
 | T-117-13 | Tampering | real futbold dev database (117-06) | high | mitigate | Same controls as T-117-08; 117-06 restarted nothing; dev DB at V15 | closed |
 | T-117-14 | Tampering | futbold_demo via a stale backend | low | mitigate | PROBE_OK ran before any browser step; UNCHANGED_OK fingerprint before/after (117-06 SUMMARY) | closed |
-| T-117-15 | Tampering | formation clear on squad-size edit | medium | mitigate | Superseded by `06af9d41`: there is no clear any more (`clearFormationByTournamentId` has 0 references). The formation is hidden at read time by the `squadSize == 9` gate (`MatchService.java:314`), proven by TournamentControllerIT's hide matrix and 9→7→9 round trip | closed |
+| T-117-15 | Tampering | formation clear on squad-size edit | medium | mitigate | Superseded by `f6eed060`: there is no clear any more (`clearFormationByTournamentId` has 0 references). The formation is hidden at read time by the `squadSize == 9` gate (`MatchService.java:314`), proven by TournamentControllerIT's hide matrix and 9→7→9 round trip | closed |
 | T-117-SC | Tampering | npm / pip / cargo installs | low | accept | See Accepted Risks AR-117-03 | closed |
 
 *Status: open · closed · open — below high threshold (non-blocking)*

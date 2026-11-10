@@ -129,11 +129,11 @@ status: complete
 Each task committed as a RED→GREEN pair (no REFACTOR commit needed — both implementations were minimal on first pass):
 
 1. **Task 1: Container-relative pitch dot sizing below 640px (STAT-17)**
-   - `5131096` (test) — RED: 3 failing tests for cqw units, cqw-based label sizing (including the smallest dot), and the numeric value-label threshold
-   - `6678e41` (feat) — GREEN: phone-gated `useIsPhoneViewport()` hook, `container-type: inline-size` on the pitch box, branched dot/label/value sizing
+   - `7ddfe10` (test) — RED: 3 failing tests for cqw units, cqw-based label sizing (including the smallest dot), and the numeric value-label threshold
+   - `a9327fa` (feat) — GREEN: phone-gated `useIsPhoneViewport()` hook, `container-type: inline-size` on the pitch box, branched dot/label/value sizing
 2. **Task 2: Right-align the roster Actions header over its buttons (ROST-10)**
-   - `a160370` (test) — RED: failing test asserting the alignment wrapper is not the header cell itself
-   - `48b366a` (feat) — GREEN: `header: () => <div className="text-right">Actions</div>`
+   - `841ce6a` (test) — RED: failing test asserting the alignment wrapper is not the header cell itself
+   - `c4195c0` (feat) — GREEN: `header: () => <div className="text-right">Actions</div>`
 
 **Plan metadata:** (this commit, following)
 
@@ -159,8 +159,8 @@ Both tasks carry `tdd="true"` and both completed the full RED→GREEN cycle with
 
 | Task | RED | GREEN | REFACTOR | Status |
 |------|-----|-------|----------|--------|
-| 1 (STAT-17) | `5131096` — 3 tests failed for the correct reason (px/8.5px/7.5px instead of cqw) | `6678e41` — same 3 tests pass, full suite green | — (none needed) | Pass |
-| 2 (ROST-10) | `a160370` — 1 test failed (`expected null not to be null`, no `.text-right` wrapper existed) | `48b366a` — test passes, full suite green | — (none needed) | Pass |
+| 1 (STAT-17) | `7ddfe10` — 3 tests failed for the correct reason (px/8.5px/7.5px instead of cqw) | `a9327fa` — same 3 tests pass, full suite green | — (none needed) | Pass |
+| 2 (ROST-10) | `841ce6a` — 1 test failed (`expected null not to be null`, no `.text-right` wrapper existed) | `c4195c0` — test passes, full suite green | — (none needed) | Pass |
 
 Both RED commits were independently re-run against the pre-implementation source and confirmed to fail specifically on the new assertion (not on an unrelated error), satisfying the intentional-RED requirement.
 
@@ -191,10 +191,10 @@ None — no external service configuration required.
 - `justify-end` in `PlayerRowActions.tsx` — exactly 1, unchanged — confirmed
 - `flexRender` in `SortableHeader.tsx` — 3 occurrences, unchanged — confirmed
 - `header: 'Actions'` in `MatchTable.tsx` and `TournamentTable.tsx` — 1 each, unchanged — confirmed
-- Commit `5131096` — FOUND in `git log --oneline`
-- Commit `6678e41` — FOUND in `git log --oneline`
-- Commit `a160370` — FOUND in `git log --oneline`
-- Commit `48b366a` — FOUND in `git log --oneline`
+- Commit `7ddfe10` — FOUND in `git log --oneline`
+- Commit `a9327fa` — FOUND in `git log --oneline`
+- Commit `841ce6a` — FOUND in `git log --oneline`
+- Commit `c4195c0` — FOUND in `git log --oneline`
 - Full frontend gate (`npm run lint && npm run test -- --no-file-parallelism && npm run build`) — PASSED (448 tests, 0 lint errors, clean build)
 
 ---

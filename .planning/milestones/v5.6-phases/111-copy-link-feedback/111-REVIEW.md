@@ -23,12 +23,12 @@ status: issues_found
 
 ## Summary
 
-Scope is `git diff cff2762c..HEAD` over the two files. I read that diff in the context of both
+Scope is `git diff 64195b6e..HEAD` over the two files. I read that diff in the context of both
 whole files. The range holds two frontend commits, not one:
 
-- `704da30d`: the WR-02 fix (`dialogGenRef`, the pinned `playerId`, `generateMutation.reset()` on
+- `5c90881d`: the WR-02 fix (`dialogGenRef`, the pinned `playerId`, `generateMutation.reset()` on
   close, and test C8). It landed after the last review, so it is reviewed here as well.
-- `2637b4eb`: plan 111-02 for G-111-4 (`min-w-0` on the grid item, `pr-8` on the title, the
+- `45b9c9d0`: plan 111-02 for G-111-4 (`min-w-0` on the grid item, `pr-8` on the title, the
   reworded comment, and tests C9 and C10).
 
 **G-111-4 is fixed as intended.** `DialogContent` (`components/ui/dialog.tsx`) is
@@ -69,11 +69,11 @@ of them justifies another round.
 
 ## Resolved Since Prior Review
 
-- **WR-02 (resolved, `704da30d`):** A Generate or Regenerate that settled after close wrote the old
+- **WR-02 (resolved, `5c90881d`):** A Generate or Regenerate that settled after close wrote the old
   player's token into the next dialog. This is fixed by `dialogGenRef` (`GetLinkDialog.tsx:56`,
   `:96`, `:122`), by invalidating on the pinned `playerId` (`:118`), and by
   `generateMutation.reset()` on close (`:102`). C8 guards against regression.
-- **IN-01 (resolved, `72406cc2`, confirmed in the prior review):** The copy-feedback reset had been
+- **IN-01 (resolved, `0444dbdd`, confirmed in the prior review):** The copy-feedback reset had been
   duplicated. 111-REVIEW-DISPOSITION.md still lists it as `open` with "not in the current review".
   That row is stale, and the disposition can be set to `fixed`.
 
@@ -158,7 +158,7 @@ React.useEffect(() => {
 ### IN-07: `generateMutation.reset()` on close re-enables Generate for the same player while the first POST is still in flight (new, WR-02 fix)
 
 **File:** `frontend/src/features/roster/GetLinkDialog.tsx:102`, `:266-267`, `:284-285`
-**Issue:** Before `704da30d`, closing and reopening the same player kept `isPending` true, so
+**Issue:** Before `5c90881d`, closing and reopening the same player kept `isPending` true, so
 "Generate Link" and "Yes, regenerate" stayed disabled until the POST settled. `reset()` now detaches
 the observer on close, so `isPending` reads false on reopen and a second POST can be fired.
 

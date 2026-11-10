@@ -14,7 +14,7 @@ covered_files:
   - .planning/todos/completed/2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md
   - CLAUDE.md
 covered_digest: "v1:sha256:334f3b4ad8ef718dd0cdbc89842f03f4095a623c5fbba3515673dc4db16bf8c9"
-covered_files_note: "Computed with `gsd_run query verification.fingerprint`. REQUIREMENTS.md, ROADMAP.md and STATE.md are left out on purpose, per CLAUDE.md 'Verification fingerprints'. Re-fingerprinted 2026-09-26 after the UAT-1 option (b) one-clause fix to CLAUDE.md line 283 (commit 1a57eeed); doc-links 6/0 in a clean worktree. Re-fingerprinted again 2026-09-26 at the v5.4 close after commit ccc58b62 fixed the named residuals IN-01/IN-03/IN-04/IN-05 in CLAUDE.md; re-verified against source, see the Post-close re-verification section."
+covered_files_note: "Computed with `gsd_run query verification.fingerprint`. REQUIREMENTS.md, ROADMAP.md and STATE.md are left out on purpose, per CLAUDE.md 'Verification fingerprints'. Re-fingerprinted 2026-09-26 after the UAT-1 option (b) one-clause fix to CLAUDE.md line 283 (commit f4b1e04b); doc-links 6/0 in a clean worktree. Re-fingerprinted again 2026-09-26 at the v5.4 close after commit 512746cb fixed the named residuals IN-01/IN-03/IN-04/IN-05 in CLAUDE.md; re-verified against source, see the Post-close re-verification section."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -46,7 +46,7 @@ human_verification:
 
 **Phase Goal:** CLAUDE.md's gsd-core claims accurately reflect the installed 1.14.0 tree, with no stale "not re-checked" markers left behind.
 **Verified:** 2026-09-26T04:55:00Z
-**Status:** passed. The single human item was resolved in UAT on 2026-09-26: the user picked option (b), and the one-clause fix landed in commit 1a57eeed
+**Status:** passed. The single human item was resolved in UAT on 2026-09-26: the user picked option (b), and the one-clause fix landed in commit f4b1e04b
 **Re-verification:** Yes, after gap-closure plan 107-02
 
 Installed tree: `runtime-identity --raw` returns `{"packageName":"@opengsd/gsd-core","version":"1.14.0"}`. Everything under `~/.claude/` was read only. The only gsd-tools verbs run were `runtime-identity` and `verification.fingerprint`, and neither writes state. `git status --porcelain` is clean and `git worktree list` shows only main.
@@ -63,13 +63,13 @@ Installed tree: `runtime-identity --raw` returns `{"packageName":"@opengsd/gsd-c
 | 4 | SC4: the todo is moved to `completed/` | ✓ VERIFIED | Only the `completed/` path is tracked, and it contains `CLOSED at Phase 107` (count 1) |
 | 5 | WR-01 / C1b: `status: planning` is attributed to completePhaseCore's separate `Status` write through the exact-token table, not to a mapping of the stopped-at string | ✓ VERIFIED | `state-transition.cjs`: `const statusValue = intent.isLastPhase ? 'All phases complete' : 'Ready to plan';` written via `stateReplaceFieldWithFallback(body, 'Status', …)`. It separately writes `stoppedAtLine` with `stateReplaceFieldInSession(body, 'Stopped At', 'Stopped at', …)`, next to the comment "The frontmatter `stopped_at` is a projection of this body line". `state-document.cjs` has `'ready to plan': 'planning'` in `STATUS_EXACT_TOKENS`. `normalizeStateStatus` checks the whole field (exact token, then anchored pattern) and otherwise returns the raw value. "Either way" is gone |
 | 6 | WR-02 / C2b: the universal claim is deleted, and item 1 still says verify-work delegates as prose | ✓ VERIFIED | Item 1 now ends "— not a CLI call." `verify-work.md`: `grep -c "phase\.complete"` → 0, `Read and follow \`$HOME/.claude/gsd-core/workflows/transition.md\``, and "All tests passed. Phase {phase} marked complete." is present |
-| 7 | WR-04 / C4d: the under-select warning is restored and the closing count is consistent | ✓ VERIFIED | CLAUDE.md now reads "It also made `phase complete` warn when a ROADMAP `**Requirements**:` line under-selects REQ-IDs …" and "None of these three 1.13.0 changes touches the wall above". In `phase.cjs`, `formatRequirementsLineWarning` contains "Range forms are not expanded" and "is glued to the ID … NOT selected". `REQ_RANGE_OP` includes `…`, so `REQ-01 … REQ-05` is a detected range. The caller at line 3301 sits inside `cmdPhaseComplete` (2826–3999; the next top-level function starts at 4000). The 1.13.0 attribution matches the pre-phase text at `84fba309` |
+| 7 | WR-04 / C4d: the under-select warning is restored and the closing count is consistent | ✓ VERIFIED | CLAUDE.md now reads "It also made `phase complete` warn when a ROADMAP `**Requirements**:` line under-selects REQ-IDs …" and "None of these three 1.13.0 changes touches the wall above". In `phase.cjs`, `formatRequirementsLineWarning` contains "Range forms are not expanded" and "is glued to the ID … NOT selected". `REQ_RANGE_OP` includes `…`, so `REQ-01 … REQ-05` is a detected range. The caller at line 3301 sits inside `cmdPhaseComplete` (2826–3999; the next top-level function starts at 4000). The 1.13.0 attribution matches the pre-phase text at `ba635e14` |
 | 8 | WR-05: no plan- or phase-relative self-reference, and the explicit citation is tracked | ✓ VERIFIED | A joined-text grep of the GSD section for `this (plan\|phase)` returns nothing. The citation `.planning/phases/107-gsd-core-notes-refresh/107-01-SUMMARY.md` is tracked. "Phase 107's probe" and "Phase 107's `**Requirements**:` line" are present |
 | 9 | Each edit is backed by a 107-02 ledger row with a verbatim installed-tree anchor | ✓ VERIFIED | The ledger has rows for WR-05 (×2), IN-05, WR-01, WR-02, WR-04 and IN-02. I re-ran each anchor grep and every one matched |
-| 10 | 107-01 invariants still hold: markers, line citations, shrink, heading order, NN-CONTEXT rule, wall referent | ✓ VERIFIED | Section by one method: 375 lines at `84fba309`, 368 at `1f1d50d2`, 370 at HEAD. The +2 is the restored sentence, and HEAD is still shorter than pre-phase. `###` headings are identical and in order. The NN-CONTEXT rule is present. "Why it silently fails" is present. `FIVE consecutive` / `five archived milestone buckets` → 0. The only `file:NNN` citations in the region are `milestone.cjs:194` / `phase.cjs:3344` in the REQUIREMENTS-enum subsection, which 107-01-PLAN explicitly flags as out of scope and untouched |
-| 11 | Doc-links is green in a clean worktree at HEAD | ✓ VERIFIED | Re-run by me at `ad3dc5dc` in a throwaway worktree under the session scratchpad, since removed: `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===` |
+| 10 | 107-01 invariants still hold: markers, line citations, shrink, heading order, NN-CONTEXT rule, wall referent | ✓ VERIFIED | Section by one method: 375 lines at `ba635e14`, 368 at `c962c8a5`, 370 at HEAD. The +2 is the restored sentence, and HEAD is still shorter than pre-phase. `###` headings are identical and in order. The NN-CONTEXT rule is present. "Why it silently fails" is present. `FIVE consecutive` / `five archived milestone buckets` → 0. The only `file:NNN` citations in the region are `milestone.cjs:194` / `phase.cjs:3344` in the REQUIREMENTS-enum subsection, which 107-01-PLAN explicitly flags as out of scope and untouched |
+| 11 | Doc-links is green in a clean worktree at HEAD | ✓ VERIFIED | Re-run by me at `417793a9` in a throwaway worktree under the session scratchpad, since removed: `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===` |
 | 12 | Optional items are dispositioned: IN-02 and IN-05 fixed, the rest named residuals | ✓ VERIFIED | IN-05: `roadmapUpdated`/`requirementsUpdated`/`stateUpdated` are initialized `false` and assigned only via `contentChangedAfterNormalize` inside `cmdPhaseComplete`, so "all three flags" is correct. IN-02: `fast.md` wraps `gsd_run quick-tasks-migrate \|\| true` in `if grep -q "Quick Tasks Completed" .planning/STATE.md`, which the new wording matches. WR-03, IN-01, IN-03, IN-04 and the IN-05 remainder are listed under 107-02-SUMMARY "Named residuals" |
-| 13 | Scope: CLAUDE.md is the only non-`.planning` change, and the monitor todo is untouched | ✓ VERIFIED | `git diff --name-only 84fba309 HEAD -- . ':!.planning'` and the same from `1f1d50d2` both return only `CLAUDE.md`. Across the phase the only todo change is the completed-todo path |
+| 13 | Scope: CLAUDE.md is the only non-`.planning` change, and the monitor todo is untouched | ✓ VERIFIED | `git diff --name-only ba635e14 HEAD -- . ':!.planning'` and the same from `c962c8a5` both return only `CLAUDE.md`. Across the phase the only todo change is the completed-todo path |
 | 14 | The upgrade count is rewritten only if C2 is re-confirmed | ✓ VERIFIED (regression) | "SIX consecutive upgrades … → 1.14.0" is unchanged. Items 2 and 3 still hold: the `<if mode="interactive" …>` confirm block sits in `verify_completion`, and `verify-work.md` prints the unverified message |
 | 15 | C3a/C4a probe ran in a throwaway worktree and the live tree is untouched | ✓ VERIFIED (regression) | This round added no probe (107-02 is source-read only). The live ROADMAP row still reads `- [ ] **Phase 107…**`, and only the main worktree is registered |
 
@@ -82,7 +82,7 @@ Installed tree: `runtime-identity --raw` returns `{"packageName":"@opengsd/gsd-c
 - The `update_session_continuity_after_transition` step prescribes three lines: `Last session: [today]`, `Stopped at: Phase [X] complete, ready to plan Phase [X+1]` and `Resume file: None`, with one checklist box each. "Only that `Stopped at:` line" is therefore literally false. The only true reading is "not `Status`", which the file itself confirms: "Status shows \"Ready to plan\" (done by phase complete)".
 - The step has no `<if mode=…>` around it. The only mode blocks sit inside `verify_completion` and `offer_next_phase`. `post_completion_mode` says the execute-phase delegation must "BEGIN at `evolve_project` and run every step from there through `offer_next_phase` (… session-continuity, …)". verify-work, execute-phase and autonomous all invoke transition.md. "On the interactive path" is therefore wrong as a restriction.
 
-**Provenance, recorded for honesty.** The review attributes "interactive path" to pre-107 text. It is not: the pre-phase paragraph at `84fba309` has no such phrase, so it was introduced by 107-01's rewrite and missed by the prior verification. The word "only" was not the executor's invention either. It is quoted almost verbatim from the prior VERIFICATION's own gap `missing:` prescription ("re-instructs only the Stopped-at line in prose"). The inaccurate clause was therefore co-authored by the verification step, not slipped in by 107-02.
+**Provenance, recorded for honesty.** The review attributes "interactive path" to pre-107 text. It is not: the pre-phase paragraph at `ba635e14` has no such phrase, so it was introduced by 107-01's rewrite and missed by the prior verification. The word "only" was not the executor's invention either. It is quoted almost verbatim from the prior VERIFICATION's own gap `missing:` prescription ("re-instructs only the Stopped-at line in prose"). The inaccurate clause was therefore co-authored by the verification step, not slipped in by 107-02.
 
 **Weighed against the goal: this is a residual, not a goal blocker.**
 
@@ -116,7 +116,7 @@ Review IN-01 (the 2026-09-25 stamp's file list, and "string" in the singular) is
 |---|---|---|---|---|
 | Installed-tree anchors (`state-transition.cjs`, `state-document.cjs`, `phase.cjs`, `transition.md`, `verify-work.md`, `fast.md`) | Corrected CLAUDE.md sentences | 107-02 ledger rows | WIRED | Every anchor re-grepped read-only and present |
 | New `107-01-SUMMARY.md` citation | `doc-links.test.sh` | Backticked path on one physical line | WIRED | Tracked. The clean-worktree doc-links run passes. Exact-match `ALLOW_ABSENT` means a missed milestone-close repoint will go red, as hand-off (b) intends |
-| Final CLAUDE.md commit | doc-links run | Clean worktree at HEAD | WIRED | Re-run by me at `ad3dc5dc`: 6 passed, 0 failed |
+| Final CLAUDE.md commit | doc-links run | Clean worktree at HEAD | WIRED | Re-run by me at `417793a9`: 6 passed, 0 failed |
 
 ### Data-Flow Trace (Level 4)
 
@@ -127,7 +127,7 @@ Not applicable. This is a docs-only phase.
 | Behavior | Command | Result | Status |
 |---|---|---|---|
 | Installed version is 1.14.0 | `node ~/.claude/gsd-core/bin/gsd-tools.cjs runtime-identity --raw` | `"version":"1.14.0"` | ✓ PASS |
-| Doc-links gate is clean at HEAD | Throwaway worktree at `ad3dc5dc`, then `bash scripts/__tests__/doc-links.test.sh` | `Results: 6 passed, 0 failed` | ✓ PASS |
+| Doc-links gate is clean at HEAD | Throwaway worktree at `417793a9`, then `bash scripts/__tests__/doc-links.test.sh` | `Results: 6 passed, 0 failed` | ✓ PASS |
 | Section still shorter than pre-phase | Line count of the `## Claude Code / GSD Setup` section | 375 → 370 | ✓ PASS |
 
 ### Probe Execution
@@ -138,7 +138,7 @@ No `scripts/*/tests/probe-*.sh` applies. 107-02 declares no behavioral probe; it
 
 | Requirement | Source Plan | Description | Status | Evidence |
 |---|---|---|---|---|
-| DOC-18 | 107-01, 107-02 | Re-check each marked claim by content, update or delete it, leave no marker, close the todo | ✓ SATISFIED (one named residual pending the user's acknowledgment) | Markers 0, todo closed, all six claims re-probed. The three prior accuracy failures are corrected. One over-scoped clause is recorded as a residual. REQUIREMENTS.md currently reads `[ ]` / `Gaps Found` (reverted by `e501d977`), and the phase-close pass should flip it once the human item is resolved |
+| DOC-18 | 107-01, 107-02 | Re-check each marked claim by content, update or delete it, leave no marker, close the todo | ✓ SATISFIED (one named residual pending the user's acknowledgment) | Markers 0, todo closed, all six claims re-probed. The three prior accuracy failures are corrected. One over-scoped clause is recorded as a residual. REQUIREMENTS.md currently reads `[ ]` / `Gaps Found` (reverted by `ce3da14d`), and the phase-close pass should flip it once the human item is resolved |
 
 Orphaned requirements: none. REQUIREMENTS.md maps only DOC-18 to Phase 107.
 
@@ -152,7 +152,7 @@ Orphaned requirements: none. REQUIREMENTS.md maps only DOC-18 to Phase 107.
 | WR-02 deleted, not softened | Holds. Item 1 is the surviving first sentence only |
 | No scratch in the repo | Holds. `git status --porcelain` is clean |
 | No new test or guard | Holds. CLAUDE.md is the only non-planning change |
-| No edit to 107-VERIFICATION.md, 107-01-PLAN or 107-01-SUMMARY by the executor | Holds. None of the three was touched by `70a152f7`/`d99cf2fe`/`9b601d00` |
+| No edit to 107-VERIFICATION.md, 107-01-PLAN or 107-01-SUMMARY by the executor | Holds. None of the three was touched by `245bfaaa`/`881d7e77`/`ee7d2af3` |
 | No second gap-closure round | Holds. This report does not open one either |
 
 ### Anti-Patterns Found
@@ -197,7 +197,7 @@ _Verifier: Claude (gsd-verifier)_
 
 ## Post-close re-verification (2026-09-26, v5.4 close)
 
-Commit `ccc58b62` edited `CLAUDE.md`, a covered file. It changed four sentences, all of them named residuals from 107-02-SUMMARY. Each edit was checked against the installed 1.14.0 tree:
+Commit `512746cb` edited `CLAUDE.md`, a covered file. It changed four sentences, all of them named residuals from 107-02-SUMMARY. Each edit was checked against the installed 1.14.0 tree:
 
 - **IN-01:** `.planning/config.json` has `"mode": "interactive"`, which is the source the sentence now names.
 - **IN-03:** in `markdown-table.cjs`, `migrateQuickTasksTable` returns `migrated: false` whenever `matchTableSchema` resolves to `QuickTasks`. Either registered variant (`no-status`, `with-status`) resolves that way. Otherwise it rewrites onto the `with-status` columns (`#, Description, Date, Commit, Status, Directory`).

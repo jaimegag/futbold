@@ -1,7 +1,7 @@
 ---
 created: 2026-09-21
 resolves_phase: 103
-source: 100-REVIEW.md (WR-02) — carried forward from .planning/todos/completed/2026-09-21-card-filter-tab-override-cr-01.md (commit 0b404a4b)
+source: 100-REVIEW.md (WR-02) — carried forward from .planning/todos/completed/2026-09-21-card-filter-tab-override-cr-01.md (commit cf2c6623)
 severity: warning
 audit_acknowledged:
   milestone: v5.2
@@ -52,7 +52,7 @@ The first is a plausible feature request — treat this as latent, not theoretic
 Move the reset effect **above** the three seed effects. That is the whole change — no logic edit.
 Keep its `[token, playerId]` deps and its comment.
 
-Watch the interaction with CR-01 (commit `0b404a4b`): `seededEmptyTournamentFallback` is now
+Watch the interaction with CR-01 (commit `cf2c6623`): `seededEmptyTournamentFallback` is now
 consumed whenever an empty tournament list is *observed*, not only when the All-Time override is
 applied. That ref is reset by this same effect, so the ordering defect applies to it identically —
 a second player with a non-empty list could be stranded on the first player's All-Time tab.
@@ -73,7 +73,7 @@ expected message, restore.
 
 - `cd frontend && npm run lint && npm run test && npm run build` — mandatory per CLAUDE.md for
   anything touching `frontend/`.
-- Line numbers above are as of commit `0b404a4b`; re-derive with `grep -n "useRef(false)"` rather
+- Line numbers above are as of commit `cf2c6623`; re-derive with `grep -n "useRef(false)"` rather
   than trusting them.
 
 ## Related

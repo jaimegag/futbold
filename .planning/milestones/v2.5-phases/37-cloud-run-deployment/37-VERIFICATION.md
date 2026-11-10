@@ -42,7 +42,7 @@ human_verification:
 | SC-1 | Backend Cloud Run service starts cleanly — Flyway runs V1-V11 on fresh Cloud SQL database and Spring Boot serves API requests | VERIFIED (GCP-state, operator-confirmed) | 37-03-SUMMARY.md: "Successfully applied 11 migrations"; backend /api/auth/me → 401; Spring Boot startup logged. Code support: `postgres-socket-factory` in pom.xml, `application-prod.yml` uses `${DATABASE_JDBC_URL}`, deploy script has `--set-cloudsql-instances`, `--cpu-boost`, `--memory=512Mi`. |
 | SC-2 | All 9 production secrets stored in Secret Manager and mounted via `--set-secrets` — no plaintext credentials in service config or deploy commands | VERIFIED | `scripts/deploy-cloudrun.sh` line 49: `--set-secrets="DATABASE_JDBC_URL=DATABASE_JDBC_URL:1,...R2_PUBLIC_URL=R2_PUBLIC_URL:latest"` — all 9 secrets listed, no plaintext values. SUMMARY operator checkpoint confirmed all 9 mounted. No credentials in committed files. |
 | SC-3 | Frontend Cloud Run service serves React SPA at its Cloud Run URL and API calls from the browser reach the backend service successfully | PARTIAL — SPA serving VERIFIED; API calls DEFERRED to Phase 38 | SPA: SUMMARY confirms 200 + `<div id="root"></div>` + bundled JS. API calls: VITE_API_URL baked to custom domain `https://api.riverbendfc.futbold.example-project-000000.co` (Phase 38); ALLOWED_ORIGIN also set to custom domain — CORS blocks *.run.app→*.run.app calls. 37-03-PLAN.md line 277 explicitly acknowledges this and scopes it to Phase 38. |
-| SC-4 | Backend service runs with `--min-instances 1` (no cold starts) and `--max-instances 3` (bounded Cloud SQL connections) | OVERRIDE PENDING | Script has `--min-instances=0` (D-01 design decision documented in CONTEXT.md) and `--max-instances=1` (user preference, commit 36eb780). Both deviations documented in 37-03-SUMMARY.md key-decisions. Needs owner acceptance. |
+| SC-4 | Backend service runs with `--min-instances 1` (no cold starts) and `--max-instances 3` (bounded Cloud SQL connections) | OVERRIDE PENDING | Script has `--min-instances=0` (D-01 design decision documented in CONTEXT.md) and `--max-instances=1` (user preference, commit b416a2b). Both deviations documented in 37-03-SUMMARY.md key-decisions. Needs owner acceptance. |
 
 **Score:** 2/4 fully verified by code alone; 3/4 when operator-confirmed GCP state is included. SC-4 requires human acceptance of documented deviation. SC-3 API-calls portion is deferred to Phase 38.
 
@@ -163,7 +163,7 @@ Step 7c: SKIPPED — no probe scripts declared in any PLAN.md for this phase, an
 
 **Test:** Review the documented deviation and decide:
 - The ROADMAP specifies `--min-instances 1` and `--max-instances 3` for SC-4.
-- The deployed configuration uses `--min-instances=0` (D-01 decision, scale-to-zero) and `--max-instances=1` (operator preference for initial deploy, commit `36eb780`).
+- The deployed configuration uses `--min-instances=0` (D-01 decision, scale-to-zero) and `--max-instances=1` (operator preference for initial deploy, commit `b416a2b`).
 - The 37-03-PLAN.md notes this: "SC-4 from ROADMAP says 'min-instances 1' — overridden by D-01 to min-instances=0."
 - The 37-03-SUMMARY.md documents: "D-max-instances-1: max-instances set to 1 for initial deploy (user preference); can be raised in Phase 38."
 
@@ -186,8 +186,8 @@ No implementation gaps were found. All code artifacts exist, are substantive, an
 - `scripts/deploy-cloudrun.sh`: 89 lines, executable, bash-n clean, all 6 sections, all mandatory backend flags present, 9 secrets correctly referenced, DATABASE_JDBC_URL pinned to :1, min-instances=0 on both services
 
 **Documented deviations from plans:**
-1. `--max-instances=1` instead of plan's `--max-instances=3` — user preference for initial deploy; documented in SUMMARY and committed in `36eb780`
-2. `--platform linux/amd64` added to both docker build commands — required for Apple Silicon; documented in SUMMARY and committed in `210c83a`
+1. `--max-instances=1` instead of plan's `--max-instances=3` — user preference for initial deploy; documented in SUMMARY and committed in `b416a2b`
+2. `--platform linux/amd64` added to both docker build commands — required for Apple Silicon; documented in SUMMARY and committed in `1115451`
 
 The only items requiring human decision are:
 - Confirming GCP live state remains healthy (verifiable by operator with GCP credentials)

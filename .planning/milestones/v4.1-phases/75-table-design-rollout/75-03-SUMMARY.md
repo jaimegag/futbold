@@ -74,9 +74,9 @@ completed: 2026-07-28
 
 Each task was committed atomically:
 
-1. **Task 1: MatchRowActions icon buttons + MatchTable desktop on BrandTable with column-visibility props** - `18d6df7` (feat)
-2. **Task 2: MatchTable mobile card-stack + update MatchTable.test.tsx** - `5b4827d` (feat)
-3. **Task 3: Apply PageShell to MatchesPage across all three render branches** - `2184a7d` (feat)
+1. **Task 1: MatchRowActions icon buttons + MatchTable desktop on BrandTable with column-visibility props** - `dec0d1f` (feat)
+2. **Task 2: MatchTable mobile card-stack + update MatchTable.test.tsx** - `d5275dd` (feat)
+3. **Task 3: Apply PageShell to MatchesPage across all three render branches** - `fa42054` (feat)
 
 **Plan metadata:** (this commit, docs: complete plan)
 
@@ -102,7 +102,7 @@ Each task was committed atomically:
 - **Fix:** Added the same `eslint-disable-next-line` comment already used for this exact pattern in `MatchScoreboard.tsx` (which exports `RESULT_CLASS`/`resultBadge` alongside a component) and `PlayerAvatar.tsx`/`PositionBadge.tsx`/`button.tsx`/`badge.tsx`.
 - **Files modified:** `frontend/src/features/match/MatchTable.tsx`
 - **Verification:** `npm run lint` returns 0 errors.
-- **Committed in:** `18d6df7` (Task 1 commit)
+- **Committed in:** `dec0d1f` (Task 1 commit)
 
 ---
 
@@ -127,4 +127,4 @@ None - no external service configuration required.
 ## Self-Check: PASSED
 
 All 4 claimed files verified present on disk; all 3 task commit hashes
-(`18d6df7`, `5b4827d`, `2184a7d`) verified present in git log.
+(`dec0d1f`, `d5275dd`, `fa42054`) verified present in git log.

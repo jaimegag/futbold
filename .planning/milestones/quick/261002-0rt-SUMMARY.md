@@ -16,8 +16,8 @@ actuals:
   tokens: 6000
   tasks: 2
   commits: 2
-plan_head_before: 53a8ce64
-plan_head_after: 046f22b0c15469b81de1dca5aac0fe24c2b1c526
+plan_head_before: 1ab6eb8c
+plan_head_after: 276bb6c0ad3c74f4942ec01bbb97c48f42b96904
 ---
 
 # Quick 261002-0rt: v5.7 audit tech debt (CI type-check + README prose) Summary
@@ -26,8 +26,8 @@ CI's frontend Type-check step now runs `npx tsc -b` in both workflows (it previo
 
 ## Commits
 
-- `6b156903` fix(quick-261002-0rt): CI frontend type-check follows tsconfig references (tsc -b)
-- `046f22b0` docs(quick-261002-0rt): fix README Testing/Prerequisites/Deploy prose and CLAUDE.md migration note
+- `a1f4f8be` fix(quick-261002-0rt): CI frontend type-check follows tsconfig references (tsc -b)
+- `276bb6c0` docs(quick-261002-0rt): fix README Testing/Prerequisites/Deploy prose and CLAUDE.md migration note
 
 ## Task 1: CI Type-check (WR-01 defect)
 
@@ -66,4 +66,4 @@ No stubs introduced. No new threat surface.
 
 ## Self-Check: PASSED
 
-Both commits exist (`6b156903`, `046f22b0`); modified files present; worktree list shows main only; `git status --porcelain` shows only untracked `.planning/quick/`.
+Both commits exist (`a1f4f8be`, `276bb6c0`); modified files present; worktree list shows main only; `git status --porcelain` shows only untracked `.planning/quick/`.

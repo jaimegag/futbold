@@ -21,7 +21,7 @@ actuals:
   tokens: 25000
   tasks: 2
   commits: 2
-  plan_head_before: 1c285e937e1e6f0082bf06e49c0708e270a9d214
+  plan_head_before: f068150930876cf2a6df699f3de45d976e23af11
 
 tech-stack:
   added: []
@@ -77,7 +77,7 @@ coverage:
         ref: "grep -c '1.14.0' CLAUDE.md; grep -ci 'sixth' CLAUDE.md; grep -c -- '--files-removed' CLAUDE.md; grep -ci 'not re-checked|unverified' CLAUDE.md"
         status: pass
       - kind: other
-        ref: "bash scripts/__tests__/doc-links.test.sh (clean-checkout worktree at HEAD 20d3796e)"
+        ref: "bash scripts/__tests__/doc-links.test.sh (clean-checkout worktree at HEAD 90ecb6e6)"
         status: pass
     human_judgment: false
 
@@ -324,8 +324,8 @@ under `.planning/todos/pending/` — `git ls-files` confirms it was not moved.
 
 Each task was committed atomically:
 
-1. **Task 2: CLAUDE.md corrections + todo status update** — `f3655fcc` (docs)
-2. **Fix: remove premature SUMMARY.md path citation** — `20d3796e` (fix; self-caught during the
+1. **Task 2: CLAUDE.md corrections + todo status update** — `69cba600` (docs)
+2. **Fix: remove premature SUMMARY.md path citation** — `90ecb6e6` (fix; self-caught during the
    Task 2 verify step, see Deviations)
 
 Task 1 made no repo changes (read-only probing) and has no commit of its own, per its own
@@ -358,8 +358,8 @@ Task 1 made no repo changes (read-only probing) and has no commit of its own, pe
   backticks, so the scanner's `PATH_PREFIX_RE` extractor does not pick it up.
 - **Files modified:** `.planning/todos/pending/2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md`
 - **Verification:** Re-ran `doc-links.test.sh` in a fresh clean-checkout worktree created from the
-  new HEAD (`20d3796e`) — `6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`.
-- **Committed in:** `20d3796e`
+  new HEAD (`90ecb6e6`) — `6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`.
+- **Committed in:** `90ecb6e6`
 
 ### Not committed — caught before it landed
 
@@ -393,7 +393,7 @@ None — no external service configuration required.
 ## Guard Suites Confirmed Green
 
 - `bash scripts/__tests__/doc-links.test.sh` — run in a throwaway `git worktree add --detach`
-  from HEAD `20d3796ec047be2a687cc93186a53210833ab8c7` (created **after** both commits above):
+  from HEAD `90ecb6e64fdc8164363200ec76bb022f48386a16` (created **after** both commits above):
   `Results: 6 passed, 0 failed`, no `UNCOMMITTED:` line. Full output captured under "Task 2"
   acceptance evidence above.
 - `bash scripts/__tests__/archive-policy.test.sh` (sanity check, named in this phase's canonical
@@ -415,6 +415,6 @@ None — no external service configuration required.
 ## Self-Check: PASSED
 
 - `.planning/phases/101-validation-backfill-planning-hygiene/101-03-SUMMARY.md` — FOUND
-- Commit `f3655fcc` (CLAUDE.md corrections + todo status update) — FOUND in `git log --oneline --all`
-- Commit `20d3796e` (dead-path fix) — FOUND in `git log --oneline --all`
-- Commit `62120ce5` (this SUMMARY) — FOUND in `git log --oneline --all`
+- Commit `69cba600` (CLAUDE.md corrections + todo status update) — FOUND in `git log --oneline --all`
+- Commit `90ecb6e6` (dead-path fix) — FOUND in `git log --oneline --all`
+- Commit `7fc42857` (this SUMMARY) — FOUND in `git log --oneline --all`

@@ -13,7 +13,7 @@ object before it can ever go public. This is the blocker SEED-001's precondition
 ("Not covered by this decision: minors' personal data",
 `.planning/seeds/SEED-001-gcp-identity-history-scrub.md`).
 
-## What is exposed (measured 2026-11-03 at `75caafa8`, tag `v6.1`)
+## What is exposed (measured 2026-11-03 at `cda22c36`, tag `v6.1`)
 
 Measured against the real roster in the local database (12 players; confirmed real because 8 of 12
 first names match the operator's untracked SubTime exports in `local/`). Counts and paths only; no
@@ -31,7 +31,7 @@ name is written here, and none may be written into any tracked file while doing 
   pre-Phase-73 `docs/images/roster.png` and `docs/images/match-view.png` (kept in history by Phase 73
   D-13, "replace-forward only"; check the earliest `player-card.png` / `global-stats.png` blobs
   too); and commit messages: 2 with a full name, at least 1 with a first name in the subject
-  (`88403bc6`), and 1 with the team name.
+  (`f2d9dafc`), and 1 with the team name.
 - **Clean:** the five PNGs under `.planning/milestones/v5.0-phases/92-*` and `93-*` (synthetic
   Riverbend FC data, checked by eye).
 - **Not in git, read 2026-11-04 and clean:** GitHub Actions run logs. 61 of 111 are expired
@@ -58,7 +58,7 @@ name is written here, and none may be written into any tracked file while doing 
 
 - **Every SHA changes.** Tracked docs cite at least ~166 distinct SHA-shaped strings (commit
   links in STATE.md's Quick Tasks table, SUMMARY provenance such as `pushed_sha:`, CLAUDE.md's own
-  citations like `9d0f41c` and `f9a1575`). Decide whether to map old→new (filter-repo writes
+  citations like `272d458` and `baf0bb7`). Decide whether to map old→new (filter-repo writes
   `.git/filter-repo/commit-map`) and repoint, or accept historical SHAs as dead references, and
   how `scripts/__tests__/doc-links.test.sh` and the failsafe ledger react.
 - **Verification fingerprints** (`covered_digest`) hash file bytes; a HEAD rewrite of an archived

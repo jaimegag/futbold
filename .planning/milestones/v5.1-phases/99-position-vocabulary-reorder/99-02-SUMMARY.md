@@ -18,7 +18,7 @@ actuals:
   tokens: 1590
   tasks: 2
   commits: 2
-  plan_head_before: 5ccc7272
+  plan_head_before: 705eef8f
 
 # Tech tracking
 tech-stack:
@@ -147,8 +147,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Derive the matrix column rank from POSITIONS** - `6ff59049` (feat)
-2. **Task 2: Re-fixture Test E on codes that actually flip** - `8d94826e` (test)
+1. **Task 1: Derive the matrix column rank from POSITIONS** - `e39b91dc` (feat)
+2. **Task 2: Re-fixture Test E on codes that actually flip** - `1a0929b7` (test)
 
 **Plan metadata:** committed alongside this SUMMARY.
 
@@ -194,7 +194,7 @@ Each task was committed atomically:
   D-99-06` instead, describing the actual current mechanism.
 - **Files modified:** `frontend/src/features/stats/PositionBreakdownTable.tsx`
 - **Verification:** Re-ran the verify grep; `DUPLICATE-LIST-REMOVED ok` printed.
-- **Committed in:** `6ff59049` (part of Task 1 commit)
+- **Committed in:** `e39b91dc` (part of Task 1 commit)
 
 ---
 
@@ -227,7 +227,7 @@ None - no external service configuration required.
   and `PITCH` both present, `columnRank` derives via `POSITIONS.indexOf`.
 - `frontend/src/features/stats/PositionBreakdownTable.test.tsx` FOUND, Test E asserts all three
   D-99-07 flip pairs (`CDM`/`LM`, `RM`/`LCM`, `ST`/`RW`) and the T-90-21 unmapped-code case.
-- Commits `6ff59049` and `8d94826e` both FOUND in `git log --oneline --all`.
+- Commits `e39b91dc` and `1a0929b7` both FOUND in `git log --oneline --all`.
 - Re-ran all plan-level `<verification>` commands: `cd frontend && npm run lint && npm run test &&
   npm run build` — all green (lint clean, 456/456 tests, build clean).
 - `git status --short` confirmed silent for `frontend/src/types/player.ts` — no transient

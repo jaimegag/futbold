@@ -15,8 +15,8 @@ affects: [PlayerDetailPage, CardsPage, public token view (all render PlayerTradi
 
 status: complete
 commits: 3
-plan_head_before: 367af47ae57235fa91c739d36bdde9e4863742e2
-plan_head_after: 1fc497af116e2d9794b0fab66d80d7a5735497b9
+plan_head_before: e2cc2dc4fb087391a0a9e86836dbaa04755ecd57
+plan_head_after: 4ac19ecb99fa481b0b422a50021b55b4505c88ce
 
 actuals:
   tokens: 3844
@@ -65,9 +65,9 @@ completed: 2026-10-15
 
 ## Task Commits
 
-1. **Task 1 (tracer), RED:** `299106e4` test(121-01): add failing test for 6-badge cap on 8-position card
-2. **Task 1 (tracer), GREEN:** `6a28b37f` feat(121-01): cap trading card badges at 6 via selectCardBadges
-3. **Task 3:** `1fc497af` test(121-01): pin badge selection tie-break, raw-minutes ranking, all-minutes pct and tiers
+1. **Task 1 (tracer), RED:** `7b6c2a3c` test(121-01): add failing test for 6-badge cap on 8-position card
+2. **Task 1 (tracer), GREEN:** `14bddda1` feat(121-01): cap trading card badges at 6 via selectCardBadges
+3. **Task 3:** `4ac19ecb` test(121-01): pin badge selection tie-break, raw-minutes ranking, all-minutes pct and tiers
 4. **Task 2:** no tracked-file change (D-06 did not fire; harness was scratch and deleted; skill edits are local and gitignored), so no commit.
 
 ## TDD Evidence
@@ -82,7 +82,7 @@ AssertionError: expected [ 'GK 3% of minutes', …(7) ] to deeply equal [ 'LCB 9
 ```
 
 Semantic assessment: the target test executed, 8 labels were rendered (GK and LB present), failing for the intended reason (no cap). The formal `gsd_run check tdd-red-evidence` classifier was not run; the plan asks for the failing assertion to be quoted, which is done above.
-**GREEN:** `6a28b37f`; tracer run `Test Files 1 passed (1) / Tests 27 passed (27)`, TRACER_OK and WIRING_OK. Tracer feedback gate (interactive, `end-of-phase`, automated-only verify): re-ran verify end-to-end, passed, expanded.
+**GREEN:** `14bddda1`; tracer run `Test Files 1 passed (1) / Tests 27 passed (27)`, TRACER_OK and WIRING_OK. Tracer feedback gate (interactive, `end-of-phase`, automated-only verify): re-ran verify end-to-end, passed, expanded.
 **REFACTOR:** none needed.
 
 ## Browser Proof (Task 2, D-05/D-09)
@@ -126,7 +126,7 @@ Final gate on the finished tree (harness gone, mutations restored), `cd frontend
 - `npm run lint` exit 0
 - `npm run test` exit 0: `Test Files 48 passed (48)`, `Tests 627 passed (627)` (no parallel flake seen, no serial re-run needed)
 - `npm run build` exit 0
-- STYLE_OK (fontSize multiset identical to base `840f6aa`, row keeps `flex-wrap`, cap 6) and SCOPE_OK (only the four frontend files changed since base; `frontend/local/card-proof` gone; `git ls-files -- .claude` empty).
+- STYLE_OK (fontSize multiset identical to base `f7fd22a`, row keeps `flex-wrap`, cap 6) and SCOPE_OK (only the four frontend files changed since base; `frontend/local/card-proof` gone; `git ls-files -- .claude` empty).
 
 ## Deviations from Plan
 
@@ -163,5 +163,5 @@ At the card's fixed 357x476:
 ## Self-Check: PASSED
 
 - FOUND: frontend/src/features/player-detail/cardBadges.ts, cardBadges.test.ts
-- FOUND commits 299106e4, 6a28b37f, 1fc497af (ancestors of HEAD)
+- FOUND commits 7b6c2a3c, 14bddda1, 4ac19ecb (ancestors of HEAD)
 - frontend/local/card-proof absent; `.claude` untracked

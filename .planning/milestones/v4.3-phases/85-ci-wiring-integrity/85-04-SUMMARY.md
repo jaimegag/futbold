@@ -101,7 +101,7 @@ Both legs were exercised locally in this run; nothing is deferred as an un-exerc
 
 Each task with a file diff was committed atomically:
 
-1. **Task 1: Wire db-migration.integration.test.sh on the normal completion path only** - `f021243` (feat)
+1. **Task 1: Wire db-migration.integration.test.sh on the normal completion path only** - `413ba7b` (feat)
 2. **Task 2: Prove the SKIPPED path stays silent (Docker-down leg)** - no commit (produced no file diff by design — evidentiary proof only, `git diff --exit-code` confirmed clean against Task 1's change)
 3. **Task 3: Attempt the Docker-up leg, then record it green or name it un-exercised** - no commit (Docker-up leg came up green with the README figure already matching the observed count; no edit was needed to `scripts/__tests__/README.md`)
 
@@ -151,4 +151,4 @@ None - no external service configuration required.
 ## Self-Check: PASSED
 
 - FOUND: scripts/__tests__/db-migration.integration.test.sh
-- FOUND: f021243 (Task 1 commit)
+- FOUND: 413ba7b (Task 1 commit)

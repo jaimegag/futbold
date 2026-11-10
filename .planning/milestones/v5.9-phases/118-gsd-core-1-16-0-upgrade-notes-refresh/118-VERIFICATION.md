@@ -23,7 +23,7 @@ overrides_applied: 0
 re_verification:
   previous_status: passed
   previous_score: 12/12
-  trigger: "Report went stale after 6aaa62d7 when e12dc657 (Phase 116 review IN-01, 2026-10-09) edited CLAUDE.md. `git diff 6aaa62d7 HEAD` over the covered set shows only CLAUDE.md, 1 insertion and 1 deletion: in the D-06 classification-banner bullet, 'Container startup under seven containers' became 'Container startup across the full IT set'. That bullet is Testcontainers/CI prose, not a gsd-core claim. No other commit since 6aaa62d7 touched a covered file; the pending defect-2 monitor todo is byte-identical."
+  trigger: "Report went stale after f86521f3 when 614a0f6b (Phase 116 review IN-01, 2026-10-09) edited CLAUDE.md. `git diff f86521f3 HEAD` over the covered set shows only CLAUDE.md, 1 insertion and 1 deletion: in the D-06 classification-banner bullet, 'Container startup under seven containers' became 'Container startup across the full IT set'. That bullet is Testcontainers/CI prose, not a gsd-core claim. No other commit since f86521f3 touched a covered file; the pending defect-2 monitor todo is byte-identical."
   gaps_closed: []
   gaps_remaining: []
   regressions: []
@@ -34,15 +34,15 @@ re_verification:
 **Phase Goal:** The installed GSD toolchain is 1.16.0, and every claim CLAUDE.md and the memory notes make about it is true on 1.16.0: re-verified, then updated, shrunk or retired, with the standing regression probes re-run and recorded. Docs and probes only, no new guards (CLAUDE.md calibration rules 1 and 5).
 **Verified:** 2026-10-09T20:40:46Z
 **Status:** passed
-**Re-verification:** Yes. The prior report (passed, 12/12, commit 6aaa62d7) read `stale` after e12dc657 edited CLAUDE.md.
+**Re-verification:** Yes. The prior report (passed, 12/12, commit f86521f3) read `stale` after 614a0f6b edited CLAUDE.md.
 
 ## Goal Achievement
 
-**What changed since 6aaa62d7:** `git log 6aaa62d7..HEAD` over the covered files, the phase directory and `.planning/config.json` lists exactly one commit, e12dc657 (`docs(116): fix review IN-01, IN-02, IN-03`). Over the covered set, `git diff --stat 6aaa62d7 HEAD` shows only `CLAUDE.md | 2 +-`. The hunk is at CLAUDE.md:144, in the "A red `test-backend` prints a classification banner first (D-06)" bullet. It replaces "Container startup under seven containers" with "Container startup across the full IT set". That bullet covers Testcontainers and CI. It makes no gsd-core or 1.16.0 claim, and no must-have depends on it. Because the edit swaps one line for one line, no CLAUDE.md line number shifts: the `###` headings sit at the same lines as in the prior report (278 "A closed phase hands off to", 331 "Phase completion", 548 the `audit.cjs` section).
+**What changed since f86521f3:** `git log f86521f3..HEAD` over the covered files, the phase directory and `.planning/config.json` lists exactly one commit, 614a0f6b (`docs(116): fix review IN-01, IN-02, IN-03`). Over the covered set, `git diff --stat f86521f3 HEAD` shows only `CLAUDE.md | 2 +-`. The hunk is at CLAUDE.md:144, in the "A red `test-backend` prints a classification banner first (D-06)" bullet. It replaces "Container startup under seven containers" with "Container startup across the full IT set". That bullet covers Testcontainers and CI. It makes no gsd-core or 1.16.0 claim, and no must-have depends on it. Because the edit swaps one line for one line, no CLAUDE.md line number shifts: the `###` headings sit at the same lines as in the prior report (278 "A closed phase hands off to", 331 "Phase completion", 548 the `audit.cjs` section).
 
-`.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md` has no diff since 6aaa62d7 and is still tracked under `pending/`. The phase's PLAN and SUMMARY files and `.planning/config.json` are also unchanged. e12dc657 also edited `scripts/__tests__/README.md`, `CsvImportServiceTest.java` and `PositionBreakdownTable.tsx`. That is Phase 116 work, and none of those files is covered by Phase 118.
+`.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md` has no diff since f86521f3 and is still tracked under `pending/`. The phase's PLAN and SUMMARY files and `.planning/config.json` are also unchanged. 614a0f6b also edited `scripts/__tests__/README.md`, `CsvImportServiceTest.java` and `PositionBreakdownTable.tsx`. That is Phase 116 work, and none of those files is covered by Phase 118.
 
-I re-ran the regression checks below against the live install and HEAD `bb2ab3e5`. None regressed.
+I re-ran the regression checks below against the live install and HEAD `f121e0ba`. None regressed.
 
 ### Observable Truths
 
@@ -50,14 +50,14 @@ I re-ran the regression checks below against the live install and HEAD `bb2ab3e5
 |---|-------|--------|----------|
 | 1 | SC1: 1.16.0 installed, installer output and local-patches outcome recorded | ✓ VERIFIED (regression) | `~/.claude/gsd-core/VERSION` = `1.16.0`; `~/.claude/gsd-local-patches` absent (`No such file or directory`) |
 | 2 | SC2: three standing probes re-run and recorded | ✓ VERIFIED (regression) | Sweep re-run this round: `PASS [non-vacuity] executed 10/10 assertions, 0 failed`, `=== SWEEP PASSED ===`. `init.phase-op 87 --raw`: `phase_found true`, absolute `phase_dir` `.../.planning/milestones/v4.3-phases/87-frontend-fixes`, `has_plans true`, `plan_count 2`, `has_verification true`. The 33-hook hash check is unchanged from earlier rounds. No commit since touches hook text, and VERSION is unchanged |
-| 3 | SC3: defect 2 re-probed at v5.8, monitor todo restamped | ✓ VERIFIED (regression) | Monitor todo still in `pending/`, no diff since 6aaa62d7. CLAUDE.md:594 "Still broken on 1.16.0 ... eighth version running" and :603 "...and now 1.16.0 — the **eighth**" are intact |
-| 4 | SC4a: confirm_transition probe recorded and applied | ✓ VERIFIED (regression) | `config-get gates.confirm_transition` returns `false`; `mode` returns `"interactive"`. `git diff --stat 5ab0ae1b..HEAD -- .planning/config.json` is empty |
+| 3 | SC3: defect 2 re-probed at v5.8, monitor todo restamped | ✓ VERIFIED (regression) | Monitor todo still in `pending/`, no diff since f86521f3. CLAUDE.md:594 "Still broken on 1.16.0 ... eighth version running" and :603 "...and now 1.16.0 — the **eighth**" are intact |
+| 4 | SC4a: confirm_transition probe recorded and applied | ✓ VERIFIED (regression) | `config-get gates.confirm_transition` returns `false`; `mode` returns `"interactive"`. `git diff --stat 1e1a2390..HEAD -- .planning/config.json` is empty |
 | 5 | SC4b / goal: every CLAUDE.md claim the changelog touches is true on 1.16.0 | ✓ VERIFIED (regression) | The only CLAUDE.md change since the prior report is the non-gsd-core D-06 phrase. Source anchors re-grepped: `audit.cjs:295` `if (entry.name === DEBUG_KNOWLEDGE_BASE_FILENAME)`, `audit.cjs:272` `const DEBUG_KNOWLEDGE_BASE_FILENAME = 'knowledge-base.md';`, `verify-work.md:731` `` `/gsd-plan-phase {next}` — Plan next phase ``. CLAUDE.md:210 still quotes both audit.cjs anchors. CLAUDE.md carries 25 `1.16.0` mentions |
 | 6 | SC4c: memory notes re-verified/updated/shrunk/retired | ✓ VERIFIED (regression) | Out-of-repo, unchanged by any repo commit. The MEMORY.md index still points to the 1.16.0-stamped notes (`gsd-record-session-zeroes-phase-progress.md`, `gsd-core-migration-2026-08-03.md`, etc.) |
-| 7 | SC5: doc-links clean in a throwaway worktree, scratch worktrees removed | ✓ VERIFIED | Re-ran this round in a detached worktree at HEAD bb2ab3e5 (session scratchpad): `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`. Worktree removed; `git worktree list` shows only main |
-| 8 | Docs and probes only, no new guards | ✓ VERIFIED (regression) | Every Phase 118 commit is unchanged, and no Phase 118 commit exists after 6aaa62d7. The later `scripts/__tests__/README.md` edit in e12dc657 is a Phase 116 prose fix: it adds no guard and is outside this phase |
-| 9 | Plan 01: T1–T5 ledger and 1.16.0 stamps, per-version chains collapsed | ✓ VERIFIED (regression) | e12dc657 does not touch those sections |
-| 10 | Plan 02 / 04: no line-number citations into gsd-core; `###` heading order preserved | ✓ VERIFIED (regression) | The e12dc657 hunk adds no citation and no heading. The `###` list and line numbers are identical to the prior report |
+| 7 | SC5: doc-links clean in a throwaway worktree, scratch worktrees removed | ✓ VERIFIED | Re-ran this round in a detached worktree at HEAD f121e0ba (session scratchpad): `Results: 6 passed, 0 failed`, `=== DOC-LINKS PASSED ===`. Worktree removed; `git worktree list` shows only main |
+| 8 | Docs and probes only, no new guards | ✓ VERIFIED (regression) | Every Phase 118 commit is unchanged, and no Phase 118 commit exists after f86521f3. The later `scripts/__tests__/README.md` edit in 614a0f6b is a Phase 116 prose fix: it adds no guard and is outside this phase |
+| 9 | Plan 01: T1–T5 ledger and 1.16.0 stamps, per-version chains collapsed | ✓ VERIFIED (regression) | 614a0f6b does not touch those sections |
+| 10 | Plan 02 / 04: no line-number citations into gsd-core; `###` heading order preserved | ✓ VERIFIED (regression) | The 614a0f6b hunk adds no citation and no heading. The `###` list and line numbers are identical to the prior report |
 | 11 | Plan 03: folded todo closed under `completed/` | ✓ VERIFIED (regression) | `git ls-files` lists only `.planning/todos/completed/2026-10-05-upgrade-gsd-core-...md` |
 | 12 | Plans 01–04: ROADMAP checkbox and requirement flips handled at phase completion; review findings recorded | ✓ VERIFIED (regression) | ROADMAP:63 `- [x] **Phase 118: ...** (completed 2026-10-08)`. REQUIREMENTS:24–26 `[x]` and :61–63 `Complete` (a valid enum value) for TOOL-03, TOOL-04 and DOC-25. 118-REVIEW-DISPOSITION.md unchanged (`open: 0`) |
 
@@ -69,9 +69,9 @@ I re-ran the regression checks below against the live install and HEAD `bb2ab3e5
 |---|---|---|---|
 | `CLAUDE.md` | 1.16.0-stamped gsd-core sections, confirm_transition routing text, IN-01..IN-04 fixes | ✓ VERIFIED | Unchanged in every gsd-core section; the single edit since the prior report is in the D-06 CI bullet |
 | `.planning/config.json` | `gates.confirm_transition: false`, `mode: interactive` | ✓ VERIFIED | Read back via `config-get` |
-| `.planning/todos/pending/2026-08-03-...md` | Defect-2 monitor restamped | ✓ VERIFIED | No diff since 6aaa62d7 |
+| `.planning/todos/pending/2026-08-03-...md` | Defect-2 monitor restamped | ✓ VERIFIED | No diff since f86521f3 |
 | `.planning/todos/completed/2026-10-05-...md` | Folded upgrade todo closed | ✓ VERIFIED | Tracked under `completed/` only |
-| 118-01..04 PLAN/SUMMARY | As prior report | ✓ VERIFIED | No diff since 6aaa62d7 |
+| 118-01..04 PLAN/SUMMARY | As prior report | ✓ VERIFIED | No diff since f86521f3 |
 
 ### Key Link Verification
 
@@ -80,7 +80,7 @@ I re-ran the regression checks below against the live install and HEAD `bb2ab3e5
 | verify-work.md post-transition list | CLAUDE.md phase-completion sentence | first entry `/gsd-plan-phase {next}` | ✓ WIRED | `verify-work.md:731` |
 | CLAUDE.md phase-completion sentence | "A closed phase hands off to" section | heading cross-reference | ✓ WIRED | Heading still at line 278 |
 | CLAUDE.md debug row | `audit.cjs` | literal anchors | ✓ WIRED | `audit.cjs:272`, `audit.cjs:295` |
-| HEAD bb2ab3e5 | clean-checkout doc-links | detached worktree | ✓ WIRED | 6 passed, 0 failed |
+| HEAD f121e0ba | clean-checkout doc-links | detached worktree | ✓ WIRED | 6 passed, 0 failed |
 
 ### Data-Flow Trace (Level 4)
 
@@ -99,7 +99,7 @@ Not applicable. The phase touches docs and config only.
 
 | Probe | Command | Result | Status |
 |---|---|---|---|
-| `scripts/__tests__/doc-links.test.sh` (clean worktree at bb2ab3e5) | `bash scripts/__tests__/doc-links.test.sh` | `Results: 6 passed, 0 failed`, DOC-LINKS PASSED | PASS |
+| `scripts/__tests__/doc-links.test.sh` (clean worktree at f121e0ba) | `bash scripts/__tests__/doc-links.test.sh` | `Results: 6 passed, 0 failed`, DOC-LINKS PASSED | PASS |
 
 ### Requirements Coverage
 
@@ -113,7 +113,7 @@ No orphaned requirements. REQUIREMENTS.md maps only TOOL-03, TOOL-04 and DOC-25 
 
 ### Anti-Patterns Found
 
-None. The e12dc657 hunk adds no `TBD`/`FIXME`/`XXX` marker.
+None. The 614a0f6b hunk adds no `TBD`/`FIXME`/`XXX` marker.
 
 ### Human Verification Required
 
@@ -121,7 +121,7 @@ None. The hand-off noted in the prior report is not a gate. It asks for the firs
 
 ### Gaps Summary
 
-There are no gaps or regressions. The report went stale only because e12dc657 made a one-phrase edit to CLAUDE.md's D-06 Testcontainers bullet as Phase 116 review cleanup. That bullet makes no gsd-core claim. No gsd-core or 1.16.0 claim this phase verified was altered. The covered pending todo and every phase artifact are byte-identical since 6aaa62d7. The probes still pass on the installed 1.16.0, and doc-links passes in a clean checkout.
+There are no gaps or regressions. The report went stale only because 614a0f6b made a one-phrase edit to CLAUDE.md's D-06 Testcontainers bullet as Phase 116 review cleanup. That bullet makes no gsd-core claim. No gsd-core or 1.16.0 claim this phase verified was altered. The covered pending todo and every phase artifact are byte-identical since f86521f3. The probes still pass on the installed 1.16.0, and doc-links passes in a clean checkout.
 
 ---
 

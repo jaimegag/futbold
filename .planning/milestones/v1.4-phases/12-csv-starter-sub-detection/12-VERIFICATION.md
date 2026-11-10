@@ -116,7 +116,7 @@ The three `placeholder=` matches found in `ImportPreviewTable.tsx` and `ImportDi
 
 ### Gaps Summary
 
-None. All 9 must-have truths are verified. All 7 artifacts exist and are substantive and wired. All 5 key links are verified. IMPT-08 is satisfied. Tests pass. TypeScript compiles clean. Five commits confirmed in git history (846d789, ebeabdc, 9c2196d, 3b4a3e3, 57df096).
+None. All 9 must-have truths are verified. All 7 artifacts exist and are substantive and wired. All 5 key links are verified. IMPT-08 is satisfied. Tests pass. TypeScript compiles clean. Five commits confirmed in git history (0cb35e3, c3d71cb, f71df7f, 07623bc, 8093695).
 
 ---
 

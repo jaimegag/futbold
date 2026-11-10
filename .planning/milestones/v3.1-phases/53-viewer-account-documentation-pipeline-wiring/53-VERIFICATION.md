@@ -84,7 +84,7 @@ None — all acceptance criteria for this phase are greppable. No visual appeara
 
 ### Gaps Summary
 
-No gaps. All 5 must-have truths are VERIFIED with direct grep evidence in the actual codebase files. The two commits (1098243, 5db5e3a) exist in git log and the content they introduced is confirmed present. Phase goal achieved.
+No gaps. All 5 must-have truths are VERIFIED with direct grep evidence in the actual codebase files. The two commits (fc19675, e81b674) exist in git log and the content they introduced is confirmed present. Phase goal achieved.
 
 ---
 

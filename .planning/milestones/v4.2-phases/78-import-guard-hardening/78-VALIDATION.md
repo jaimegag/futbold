@@ -146,7 +146,7 @@ normal cost of a strategy authored before the plan order settled.
 
 **2. The D-14 byte-identical condition was superseded, not broken.** The sign-off required
 `db-migration.integration.test.sh` to stay byte-identical at 70 assertions. It now reports 57.
-The change is commit `6743943` (`feat(80-01): strengthen ci-wiring enumeration, slim db-migration
+The change is commit `a249ba7` (`feat(80-01): strengthen ci-wiring enumeration, slim db-migration
 integration test`) — a later phase **in this same milestone** deliberately deleted the relocated
 `[D-08]`/GAP-1/GAP-2 static wiring blocks because ownership moved to `ci-wiring.test.sh`, replacing
 them with the D-06 anti-circularity backstop. Coverage changed owner; it was not lost. Phase 80's

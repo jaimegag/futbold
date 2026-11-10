@@ -76,7 +76,7 @@ completed: 2026-07-15
 
 ## Commits
 
-- `8facffd` docs(69-01): authoritative DEBT-01 closure doc
-- `479f4c6` docs(69-01): close DEBT-01 across UAT + STATE + REQUIREMENTS
+- `af099fe` docs(69-01): authoritative DEBT-01 closure doc
+- `3eb8d0f` docs(69-01): close DEBT-01 across UAT + STATE + REQUIREMENTS
 
 (Task 1 produced no file changes — evidence capture only — so no separate commit.)

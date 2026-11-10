@@ -93,7 +93,7 @@ coverage:
     requirement: "OPS-16"
     verification:
       - kind: e2e
-        ref: "gh run view 31260616734 — conclusion success, headSha 851b98f (current HEAD); gh run view --log shows literal '--min-instances=1' and '--port=80' in the deploy job output; curl https://riverbendfc.futbold.example-project-000000.co/ -> 200; curl https://api.riverbendfc.futbold.example-project-000000.co/api/auth/me -> 401 (correct unauthenticated response)"
+        ref: "gh run view 31260616734 — conclusion success, headSha ff927dd (current HEAD); gh run view --log shows literal '--min-instances=1' and '--port=80' in the deploy job output; curl https://riverbendfc.futbold.example-project-000000.co/ -> 200; curl https://api.riverbendfc.futbold.example-project-000000.co/api/auth/me -> 401 (correct unauthenticated response)"
         status: pass
     human_judgment: false
 
@@ -121,20 +121,20 @@ status: complete
 - **Task 2 — `docs/DB-MIGRATION.md` and `backend/README.md`:** added a terse D-06 export preamble after the direction-choosing table; replaced all three real-project-id occurrences (the manual verification transcript's `Instance:` line, the cleanup-confirmation `gcloud sql databases list` example, and a troubleshooting line) with references to the preamble variables; left the Prod-Import Safety Guard section byte-identical (confirmed via `git diff`); replaced `backend/README.md`'s example origin's real subdomain label with a neutral placeholder.
 - **Task 3 — proof + gate:** ran a repo-wide working-tree search for every real identity value (project id, project number, both service-account addresses, the instance connection name, the Artifact Registry path, both hostnames) across `scripts/`, both workflow files, `docs/`, `backend/`, and the repo root — zero hits (commands and output below). Built `scripts/__tests__/identity-scrub.test.sh`, a **pattern-based**, not literal-based, regression gate: four structural-shape patterns (literal-project service account, literal-project Cloud SQL instance connection name, literal-project Artifact Registry path, numeric project number in a `projects/` path), each proven to fire on a synthetic offending string, stay silent on nine real scrub-target files, and stay silent on this phase's own parameterized forms (`${VAR}`, `${{ secrets.* }}`, `<placeholder>`) via an explicit negative-control section — 45/45 assertions pass. A live spot-check (temporarily reintroducing a synthetic literal-shaped service account into `bootstrap-gcp.sh`, confirming the suite drops to 44/1, then reverting) proves the gate is not silently inert.
 - **Task 4 (checkpoint:human-action) — repository configuration, resolved:** the operator created all ten repository secrets/variables following § A-8. While doing so, they found and fixed **three genuine defects in the runbook I wrote** — see Deviations below. Independently re-verified via `gh variable list` / `gh secret list`: 5 new/refreshed secrets, 5 new variables, and the three pre-existing branding variables (`VITE_TEAM_NAME`, `VITE_TEAM_LOGO_URL`, `VITE_CARD_TEMPLATE_URL`) survived with their original May/June 2026 timestamps — untouched.
-- **Task 5 (checkpoint:human-verify) — live deploy, resolved:** a real `workflow_dispatch` of "Cloud Run CI/CD" (run `31260616734`) completed successfully at `headSha 851b98f` — the pushed HEAD carrying every fix from Task 4, confirmed against the remote (zero `example-project-000000` literals). All four jobs passed (`test-backend`, `test-frontend`, `test-scripts`, `deploy`); the preflight step ran and passed before any build; the deploy log literally shows `--min-instances=1` and `--port=80`. Post-deploy: frontend `200`, backend `/api/auth/me` `401` (correct unauthenticated response) — both re-checked independently, not taken on faith.
+- **Task 5 (checkpoint:human-verify) — live deploy, resolved:** a real `workflow_dispatch` of "Cloud Run CI/CD" (run `31260616734`) completed successfully at `headSha ff927dd` — the pushed HEAD carrying every fix from Task 4, confirmed against the remote (zero `example-project-000000` literals). All four jobs passed (`test-backend`, `test-frontend`, `test-scripts`, `deploy`); the preflight step ran and passed before any build; the deploy log literally shows `--min-instances=1` and `--port=80`. Post-deploy: frontend `200`, backend `/api/auth/me` `401` (correct unauthenticated response) — both re-checked independently, not taken on faith.
 - Marked **OPS-15 and OPS-16 complete** in `.planning/REQUIREMENTS.md` (checkbox + traceability table) — verified genuinely satisfied before marking, not assumed: `db-import-cloudsql.sh` has zero hardcoded `SQL_DATABASE`/`SQL_INSTANCE_CONN` constants (both resolve from `CLOUDSQL_DATABASE_URL`/required config), and the repo-wide zero-hit search plus the live green deploy prove OPS-16.
 
 ## Task Commits
 
-1. **Task 1: Cloud Run runbook documents full configuration contract** - `268fc06` (docs)
-2. **Task 2: Migration runbook and backend README stop naming the live deployment** - `8962af2` (docs)
-3. **Task 3: Prove zero committed hits, and pin a regression gate against re-hardcoding** - `a4ca144` (test)
-4. **Task 3 fix: gate stops naming the retired literals in its own header** - `1e55f1e` (fix) — self-correction after the gate's own zero-real-identity verify check caught two literal mentions in its explanatory comments and one synthetic teeth-proof string starting with the real `futbold-runtime@` prefix
-5. **Task 4 finding 1: A-8 reads the A-1 preamble instead of restating its values** - `e5b0696` (fix)
-6. **Task 4 finding 2: A-8 warns before overwriting pre-existing branding variables** - `a9bf9d1` (fix)
-7. **Task 4 finding 3: A-8 documents the gh CLI prerequisite and auth guard** - `851b98f` (docs)
+1. **Task 1: Cloud Run runbook documents full configuration contract** - `fc40487` (docs)
+2. **Task 2: Migration runbook and backend README stop naming the live deployment** - `a0d8b06` (docs)
+3. **Task 3: Prove zero committed hits, and pin a regression gate against re-hardcoding** - `31966d6` (test)
+4. **Task 3 fix: gate stops naming the retired literals in its own header** - `f0c383c` (fix) — self-correction after the gate's own zero-real-identity verify check caught two literal mentions in its explanatory comments and one synthetic teeth-proof string starting with the real `futbold-runtime@` prefix
+5. **Task 4 finding 1: A-8 reads the A-1 preamble instead of restating its values** - `2cc4e16` (fix)
+6. **Task 4 finding 2: A-8 warns before overwriting pre-existing branding variables** - `317949e` (fix)
+7. **Task 4 finding 3: A-8 documents the gh CLI prerequisite and auth guard** - `ff927dd` (docs)
 
-Related, not a task commit: `27278b2` — filed a todo (`.planning/todos/pending/2026-08-07-backend-origin-named-twice-across-deploy-paths.md`) for a coupling the operator noticed while doing Task 4 (the backend origin is named `BACKEND_URL` locally but `VITE_API_URL` in CI, two names for one fact, nothing detects drift). Not fixed here — correctly deferred, no runtime risk today.
+Related, not a task commit: `3ef83ae` — filed a todo (`.planning/todos/pending/2026-08-07-backend-origin-named-twice-across-deploy-paths.md`) for a coupling the operator noticed while doing Task 4 (the backend origin is named `BACKEND_URL` locally but `VITE_API_URL` in CI, two names for one fact, nothing detects drift). Not fixed here — correctly deferred, no runtime risk today.
 
 **Plan metadata:** this commit (docs: complete plan) + REQUIREMENTS.md/STATE.md/ROADMAP.md updates.
 
@@ -162,15 +162,15 @@ Related, not a task commit: `27278b2` — filed a todo (`.planning/todos/pending
 - **Fix:** Reworded the header generically (no real values named); changed the synthetic SA prefix to `example-runtime@`.
 - **Files modified:** scripts/__tests__/identity-scrub.test.sh
 - **Verification:** re-ran the plan's exact verify command — `grep -cE 'example-project-000000|000000000000|riverbendfc|futbold-runtime@[a-z]|futbold-deployer@[a-z]' scripts/__tests__/identity-scrub.test.sh` — 0.
-- **Committed in:** `1e55f1e`
+- **Committed in:** `f0c383c`
 
 **2–4. [Runbook defects found during Task 4, fixed by the operator, all genuine findings from following § A-8 as written]**
 
 These are the checkpoint's actual purpose — Task 4 explicitly asks the operator to follow the runbook rather than work from the plan, specifically to find out whether it's correct. It wasn't fully correct:
 
-- **A-8 restated A-1's preamble values as literals** (`e5b0696`), breaking A-1's own "one place to edit" promise — `GCP_SQL_INSTANCE_CONN`'s worked example hardcoded `us-central1` while the adjacent line told the operator to set a different `GCP_REGION`, guaranteeing drift for any non-`us-central1` deployment. Fixed: A-8's `gh` block now reads `${PROJECT_ID}`, `${REGION}`, `${SQL_INSTANCE_CONN}`, `${RUNTIME_SA}`, `${DEPLOYER_SA}`, `${BACKEND_URL}` from the session preamble, and derives the project number live via `gcloud projects describe`.
-- **A-8's `gh variable set` block would have silently overwritten three pre-existing branding variables** with placeholders (`VITE_TEAM_NAME` → "My Team Name") on any repository that had already deployed — a genuinely dangerous silent failure mode: the deploy succeeds, the wrong team name ships to the browser, baked into the bundle, no error anywhere. Fixed (`a9bf9d1`): added a `⚠ Existing deployment: stop here` marker splitting new-configuration-safe-to-run from fresh-setup-only, gated on checking `gh variable list` first.
-- **A-8 assumed an authenticated `gh` CLI with zero documented prerequisite** — no mention anywhere in the runbook of installing `gh`, authenticating it, or the admin-scope requirement (which fails on the *first* `gh secret set` with a 403, not at login, so a partial run half-populates the config before the operator discovers the gap). Fixed (`851b98f`): added install/auth/verify steps, named the admin-scope trap explicitly, pointed to the browser fallback for anyone who can't/won't install `gh`, and added a runtime `gh auth status` guard to the CLI block itself so a broken auth session fails fast instead of partway through.
+- **A-8 restated A-1's preamble values as literals** (`2cc4e16`), breaking A-1's own "one place to edit" promise — `GCP_SQL_INSTANCE_CONN`'s worked example hardcoded `us-central1` while the adjacent line told the operator to set a different `GCP_REGION`, guaranteeing drift for any non-`us-central1` deployment. Fixed: A-8's `gh` block now reads `${PROJECT_ID}`, `${REGION}`, `${SQL_INSTANCE_CONN}`, `${RUNTIME_SA}`, `${DEPLOYER_SA}`, `${BACKEND_URL}` from the session preamble, and derives the project number live via `gcloud projects describe`.
+- **A-8's `gh variable set` block would have silently overwritten three pre-existing branding variables** with placeholders (`VITE_TEAM_NAME` → "My Team Name") on any repository that had already deployed — a genuinely dangerous silent failure mode: the deploy succeeds, the wrong team name ships to the browser, baked into the bundle, no error anywhere. Fixed (`317949e`): added a `⚠ Existing deployment: stop here` marker splitting new-configuration-safe-to-run from fresh-setup-only, gated on checking `gh variable list` first.
+- **A-8 assumed an authenticated `gh` CLI with zero documented prerequisite** — no mention anywhere in the runbook of installing `gh`, authenticating it, or the admin-scope requirement (which fails on the *first* `gh secret set` with a 403, not at login, so a partial run half-populates the config before the operator discovers the gap). Fixed (`ff927dd`): added install/auth/verify steps, named the admin-scope trap explicitly, pointed to the browser fallback for anyone who can't/won't install `gh`, and added a runtime `gh auth status` guard to the CLI block itself so a broken auth session fails fast instead of partway through.
 
 ---
 
@@ -212,7 +212,7 @@ Each pattern is proven, in the suite itself, to (a) fire on a synthetic offendin
 ## Live Deploy Evidence (D-08)
 
 - **Run:** [`31260616734`](https://github.com/jaimegag/futbold/actions/runs/31260616734), workflow "Cloud Run CI/CD", `workflow_dispatch`, conclusion `success`.
-- **SHA:** `851b98f` — the pushed HEAD carrying every fix from Task 4 (confirmed the remote has zero `example-project-000000` literals before trusting this as evidence of the real change, not a stale copy).
+- **SHA:** `ff927dd` — the pushed HEAD carrying every fix from Task 4 (confirmed the remote has zero `example-project-000000` literals before trusting this as evidence of the real change, not a stale copy).
 - **Jobs:** `test-backend` ✓, `test-scripts` ✓, `test-frontend` ✓, `deploy` ✓ — all four passed.
 - **Preflight:** the "Verify required repository configuration" step ran and passed before any image build, per the log.
 - **Deploy flags confirmed in the actual log** (not assumed): `--min-instances=1` and `--port=80` both present verbatim in the `deploy` job output.
@@ -240,14 +240,14 @@ None further. Task 4's repository secret/variable creation is complete and indep
 - FOUND: docs/DB-MIGRATION.md
 - FOUND: backend/README.md
 - FOUND: scripts/__tests__/identity-scrub.test.sh
-- FOUND: commit 268fc06 (Task 1)
-- FOUND: commit 8962af2 (Task 2)
-- FOUND: commit a4ca144 (Task 3)
-- FOUND: commit 1e55f1e (Task 3 self-fix)
-- FOUND: commit e5b0696 (Task 4 finding 1)
-- FOUND: commit a9bf9d1 (Task 4 finding 2)
-- FOUND: commit 851b98f (Task 4 finding 3)
-- FOUND: live run 31260616734, conclusion success, headSha 851b98f
+- FOUND: commit fc40487 (Task 1)
+- FOUND: commit a0d8b06 (Task 2)
+- FOUND: commit 31966d6 (Task 3)
+- FOUND: commit f0c383c (Task 3 self-fix)
+- FOUND: commit 2cc4e16 (Task 4 finding 1)
+- FOUND: commit 317949e (Task 4 finding 2)
+- FOUND: commit ff927dd (Task 4 finding 3)
+- FOUND: live run 31260616734, conclusion success, headSha ff927dd
 
 ---
 *Phase: 79-cloud-identity-de-hardcoding*

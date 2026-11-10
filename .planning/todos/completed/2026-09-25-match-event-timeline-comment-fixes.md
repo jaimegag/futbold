@@ -34,4 +34,4 @@ These are comment-only edits, but the CLAUDE.md frontend gate still applies:
 
 ## Resolution
 
-CLOSED at the v5.4 milestone close (2026-09-26), commit f4c1098c. Comment-only; frontend lint, build and full vitest (528/528) green.
+CLOSED at the v5.4 milestone close (2026-09-26), commit e1c4a147. Comment-only; frontend lint, build and full vitest (528/528) green.

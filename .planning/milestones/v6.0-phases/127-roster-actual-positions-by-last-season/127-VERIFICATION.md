@@ -25,20 +25,20 @@ covered_files:
   - frontend/src/features/roster/columns.tsx
   - frontend/src/types/player.ts
 covered_digest: "v3:sha256:481d3385182e9c56d239f05b27a77019d8bc3503473cebab03afefd96971b2a2"
-covered_files_note: "Same covered set as the 53af9029 report. No covered file was added, deleted or renamed. The digest changed only because Phase 128's review-fix commits b3ea027a, ad967817 and d5c9e122 edited columns.tsx and PlayerTable.tsx."
+covered_files_note: "Same covered set as the d5951b5b report. No covered file was added, deleted or renamed. The digest changed only because Phase 128's review-fix commits 3d1ce9a9, bf5ad6ca and 785875d1 edited columns.tsx and PlayerTable.tsx."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
   previous_status: passed
   previous_score: 15/16
-  reason: "verification.status read stale: Phase 128 review fixes b3ea027a, ad967817 and d5c9e122 edited columns.tsx and PlayerTable.tsx"
+  reason: "verification.status read stale: Phase 128 review fixes 3d1ce9a9, bf5ad6ca and 785875d1 edited columns.tsx and PlayerTable.tsx"
   gaps_closed: []
   gaps_remaining: []
   regressions: []
   intended_changes:
-    - "b3ea027a (128 IN-01): comment-only rewording of the nullsLastSortingFn doc block in columns.tsx"
-    - "ad967817 (128 IN-02): comment-only rewording of the jerseyTiebreak comments in columns.tsx and PlayerTable.tsx (equal dates or seasons, or two missing values)"
-    - "d5c9e122 (128 IN-03): buildColumns' 4th parameter `sorting: SortingState` lost its `= []` default and is now required. The only caller (PlayerTable.tsx:74) already passes it. The 3rd parameter actualRoleByPlayerId and its default are unchanged"
+    - "3d1ce9a9 (128 IN-01): comment-only rewording of the nullsLastSortingFn doc block in columns.tsx"
+    - "bf5ad6ca (128 IN-02): comment-only rewording of the jerseyTiebreak comments in columns.tsx and PlayerTable.tsx (equal dates or seasons, or two missing values)"
+    - "785875d1 (128 IN-03): buildColumns' 4th parameter `sorting: SortingState` lost its `= []` default and is now required. The only caller (PlayerTable.tsx:74) already passes it. The 3rd parameter actualRoleByPlayerId and its default are unchanged"
 ---
 
 # Phase 127: Roster Actual Positions by Last Season Verification Report
@@ -50,9 +50,9 @@ re_verification:
 
 ## Goal Achievement
 
-The goal still holds at HEAD (`e697ecc9`). Since the previous report (`53af9029`), only two covered files changed: `frontend/src/features/roster/columns.tsx` and `frontend/src/features/roster/PlayerTable.tsx` (`git diff --stat 53af9029 HEAD` over the covered set: 2 files, +10/-9). I read the full diff. Every hunk is either comment rewording (b3ea027a, ad967817) or the removal of the `= []` default on `buildColumns`' trailing `sorting` parameter (d5c9e122). None touches the `actualRole` column cell (`columns.tsx:112-115`), the card stack's Actual row (`PlayerTable.tsx:141`), the `actualRoleByPlayerId` prop or its position as `buildColumns`' third argument. `grep -rn "buildColumns("` finds one caller, `PlayerTable.tsx:74`, and it passes `sorting`.
+The goal still holds at HEAD (`aa2b8751`). Since the previous report (`d5951b5b`), only two covered files changed: `frontend/src/features/roster/columns.tsx` and `frontend/src/features/roster/PlayerTable.tsx` (`git diff --stat d5951b5b HEAD` over the covered set: 2 files, +10/-9). I read the full diff. Every hunk is either comment rewording (3d1ce9a9, bf5ad6ca) or the removal of the `= []` default on `buildColumns`' trailing `sorting` parameter (785875d1). None touches the `actualRole` column cell (`columns.tsx:112-115`), the card stack's Actual row (`PlayerTable.tsx:141`), the `actualRoleByPlayerId` prop or its position as `buildColumns`' third argument. `grep -rn "buildColumns("` finds one caller, `PlayerTable.tsx:74`, and it passes `sorting`.
 
-No backend file changed since `53af9029`, and nothing else under `frontend/src` changed except `useMatchMutations.ts` (adds `stats.match` invalidations; the `players.all` invalidation that refreshes the badges is kept) and `TournamentTable.tsx` (unrelated surface). So the backend IT evidence recorded in the previous report still applies to unchanged code, and the orchestrator's HEAD `mvn -B verify` is green.
+No backend file changed since `d5951b5b`, and nothing else under `frontend/src` changed except `useMatchMutations.ts` (adds `stats.match` invalidations; the `players.all` invalidation that refreshes the badges is kept) and `TournamentTable.tsx` (unrelated surface). So the backend IT evidence recorded in the previous report still applies to unchanged code, and the orchestrator's HEAD `mvn -B verify` is green.
 
 ### Observable Truths
 
@@ -61,8 +61,8 @@ No backend file changed since `53af9029`, and nothing else under `frontend/src` 
 | 1 | SC1: badges come from each player's own last season (latest season with recorded minutes); selection rules unchanged (10% floor, top 3) | ✓ VERIFIED | `PlayerService.pickLastSeasonPositionMinutes` (line 166) is unchanged: lexical MAX, other seasons skipped (`if (chosen != null && !chosen.equals(season))`, line 181). `RosterPage.tsx:33` runs `deriveActualRoles(p.lastSeasonPositionMinutes ?? [])`. `actualRole.test.ts` 7/7 in my run. IT `getAll_lastSeasonPositionMinutes_isEachPlayersOwnLastSeason` is on unchanged code and green in the HEAD gate |
 | 2 | SC2: a player whose last season differs from the team's newest keeps that season's badges; no minutes means no badges | ✓ VERIFIED | IT fixtures unchanged: Lapsed (2024-25 only) reads LB 45, CM 15; Never reads `[]`. R2 in RosterPage.test.tsx (Dana `[]` renders no badge) passed in my run |
 | 3 | SC3: table and card stack show the same badges in group colours; player-view API gains no field | ✓ VERIFIED | `PositionBadge.tsx` unchanged. The new `columns.tsx`/`PlayerTable.tsx` hunks are comments plus the `sorting` default removal, outside the badge render path (read in full). R2's `roster-cards` assertions passed. `PlayerViewControllerIT:214` `doesNotContainKey("lastSeasonPositionMinutes")` on unchanged code. Visual check passed in 127-UAT test 1, and nothing in the render path changed since |
-| 4 | SC4: a test proves two players with different last seasons are each scored on their own; frontend gate passes; `mvn -B verify` passes | ✓ VERIFIED | Orchestrator's HEAD gate: frontend lint and build exit 0, 673 vitest tests passed with `--no-file-parallelism`, backend `mvn -B verify` green. My targeted run: RosterPage, PlayerTable and actualRole, 3 files / 64 tests passed. The build being green also proves d5c9e122's now-required parameter is satisfied at every call site |
-| 5 | Field shape: `lastSeasonPositionMinutes` on every player, a list of `{position, minutes}` reusing `StatsDto.PositionMinuteResponse` (D-127-06) | ✓ VERIFIED | `PlayerDto.java` unchanged since 53af9029. `types/player.ts:23` `lastSeasonPositionMinutes: PositionMinute[];` |
+| 4 | SC4: a test proves two players with different last seasons are each scored on their own; frontend gate passes; `mvn -B verify` passes | ✓ VERIFIED | Orchestrator's HEAD gate: frontend lint and build exit 0, 673 vitest tests passed with `--no-file-parallelism`, backend `mvn -B verify` green. My targeted run: RosterPage, PlayerTable and actualRole, 3 files / 64 tests passed. The build being green also proves 785875d1's now-required parameter is satisfied at every call site |
+| 5 | Field shape: `lastSeasonPositionMinutes` on every player, a list of `{position, minutes}` reusing `StatsDto.PositionMinuteResponse` (D-127-06) | ✓ VERIFIED | `PlayerDto.java` unchanged since d5951b5b. `types/player.ts:23` `lastSeasonPositionMinutes: PositionMinute[];` |
 | 6 | D-127-02: tournaments sharing a season string merge (Current CB = 30 + 20 = 50, one entry) | ✓ VERIFIED | `PlayerRepository.java:68` `GROUP BY pms.player.id, t.season, pmpm.position`, unchanged |
 | 7 | D-127-05: last season comes from position-minute rows, not `minutes_played` | ✓ VERIFIED | Query unchanged; reads `PlayerMatchPositionMinute` only |
 | 8 | D-127-03: null-season minutes ignored next to a real season (MixedNull reads RB 25 only) | ✓ VERIFIED | `PlayerService.java:181` guard unchanged; IT unchanged |
@@ -72,8 +72,8 @@ No backend file changed since `53af9029`, and nothing else under `frontend/src` 
 | 12 | Tie-break: equal minutes ordered by position code ascending (`verification: backstop`) | ? insufficient_spec (human-accepted) | ORDER BY present; no fixture exercises a tie. The manager accepted it in 127-UAT test 2 (result: pass). `PlayerRepository.java` unchanged since, so the acceptance holds and no new human item is raised. Not counted in the score |
 | 13 | One aggregate query per request, never one per player | ✓ VERIFIED | `findSeasonPositionMinutes` called once (`PlayerService.java:153`) in `loadActivity` |
 | 14 | D-127-07: `/roster` makes no `/api/stats/position-breakdown` request | ✓ VERIFIED | RosterPage has one `useQuery` and no `statsApi` reference. R2's no-breakdown assertion passed in my run |
-| 15 | Frontend `Player.lastSeasonPositionMinutes: PositionMinute[]`; all seven typed fixtures updated | ✓ VERIFIED | No fixture file changed since 53af9029; the build is green |
-| 16 | D-127-10: every other surface stays all-time | ✓ VERIFIED | Since 53af9029 no backend file changed, and the only other frontend changes are `useMatchMutations.ts` (cache invalidation) and `TournamentTable.tsx` (tournament list sort). No stats, player-view, cards or player-detail data source changed |
+| 15 | Frontend `Player.lastSeasonPositionMinutes: PositionMinute[]`; all seven typed fixtures updated | ✓ VERIFIED | No fixture file changed since d5951b5b; the build is green |
+| 16 | D-127-10: every other surface stays all-time | ✓ VERIFIED | Since d5951b5b no backend file changed, and the only other frontend changes are `useMatchMutations.ts` (cache invalidation) and `TournamentTable.tsx` (tournament list sort). No stats, player-view, cards or player-detail data source changed |
 
 **Score:** 15/16 truths verified (0 present-behavior-unverified; 1 backstop truth abstained as insufficient_spec and accepted by the manager in 127-UAT)
 
@@ -81,8 +81,8 @@ No backend file changed since `53af9029`, and nothing else under `frontend/src` 
 
 | Prohibition | Tier | Disposition | Evidence |
 |---|---|---|---|
-| MUST NOT add the field to the token-reachable player-view API | test | ✓ enforced | `PlayerViewControllerIT:214` `doesNotContainKey("lastSeasonPositionMinutes")`; backend unchanged since 53af9029 and green in the HEAD gate |
-| MUST NOT change the stats package / all-time data | test | ✓ enforced (observed) | No backend change since 53af9029 |
+| MUST NOT add the field to the token-reachable player-view API | test | ✓ enforced | `PlayerViewControllerIT:214` `doesNotContainKey("lastSeasonPositionMinutes")`; backend unchanged since d5951b5b and green in the HEAD gate |
+| MUST NOT change the stats package / all-time data | test | ✓ enforced (observed) | No backend change since d5951b5b |
 | MUST NOT say which season the badges come from | test | ✓ enforced (observed); visual confirmed in 127-UAT test 1 | The new hunks add no rendered text; they are comments and a parameter default |
 | MUST NOT move another frontend surface to last-season data | test | ✓ enforced (observed) | See truth 16 |
 | MUST NOT add a second roster request | test | ✓ enforced | R2 no-breakdown assertion passed; single `useQuery` in RosterPage |
@@ -91,7 +91,7 @@ No backend file changed since `53af9029`, and nothing else under `frontend/src` 
 
 | Artifact | Expected | Status | Details |
 |---|---|---|---|
-| `backend/.../player/PlayerDto.java` | `List<StatsDto.PositionMinuteResponse> lastSeasonPositionMinutes` | ✓ VERIFIED | Unchanged since 53af9029 |
+| `backend/.../player/PlayerDto.java` | `List<StatsDto.PositionMinuteResponse> lastSeasonPositionMinutes` | ✓ VERIFIED | Unchanged since d5951b5b |
 | `backend/.../player/PlayerRepository.java` | `findSeasonPositionMinutes` | ✓ VERIFIED | Unchanged; GROUP BY season, HAVING > 0, ORDER BY |
 | `backend/.../player/PlayerService.java` | `pickLastSeasonPositionMinutes` | ✓ VERIFIED | Unchanged; wired through `loadActivity` → `toResponse` |
 | `backend/.../player/PlayerControllerIT.java` | `seedPositionMinutes` + four ITs | ✓ VERIFIED | Unchanged |
@@ -123,7 +123,7 @@ No backend file changed since `53af9029`, and nothing else under `frontend/src` 
 |---|---|---|---|
 | Roster render, sort, selection rules | `npx vitest run --no-file-parallelism src/features/roster/RosterPage.test.tsx src/features/roster/PlayerTable.test.tsx src/features/roster/actualRole.test.ts` | 3 files, 64 tests passed | ✓ PASS |
 | Frontend gate (orchestrator, same HEAD) | `npm run lint`, `npm run build`, `npm run test -- --no-file-parallelism` | exit 0, exit 0, 673 tests passed | ✓ PASS |
-| Full backend gate (orchestrator, same HEAD) | `cd backend && mvn -B verify` | green; no backend change since 53af9029 | ✓ PASS |
+| Full backend gate (orchestrator, same HEAD) | `cd backend && mvn -B verify` | green; no backend change since d5951b5b | ✓ PASS |
 | Sole `buildColumns` caller passes `sorting` | `grep -rn "buildColumns(" frontend/src` | one caller, `PlayerTable.tsx:74`, passes `sorting` | ✓ PASS |
 
 ### Probe Execution

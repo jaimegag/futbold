@@ -26,7 +26,7 @@ recorded: 2026-10-07T18:40:00Z
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved.
 
-## Prior review round (superseded REVIEW.md, commit `0f919cf2`)
+## Prior review round (superseded REVIEW.md, commit `ab388d34`)
 
 The first review's three findings were all closed by gap plan 117-05, and the re-review confirmed each one fixed:
 WR-01 (fixed, 117-05), IN-01 (fixed, 117-05), IN-02 (fixed by D-117-14). The IDs above are the

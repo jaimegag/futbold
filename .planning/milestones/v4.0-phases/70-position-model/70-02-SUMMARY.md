@@ -65,8 +65,8 @@ completed: 2026-07-18
 
 ## Task Commits
 
-1. **Task 1: Widen POSITIONS, extend POSITION_GROUP, collapse the PlayerForm duplicate** - `187fd90` (feat)
-2. **Task 2: Add the frontend vocabulary drift-guard test** - `70fcc79` (test)
+1. **Task 1: Widen POSITIONS, extend POSITION_GROUP, collapse the PlayerForm duplicate** - `113075d` (feat)
+2. **Task 2: Add the frontend vocabulary drift-guard test** - `24afb29` (test)
 
 ## Files Created/Modified
 - `frontend/src/types/player.ts` - `POSITIONS` widened from 10 to 14 codes, D-01 ordering
@@ -107,4 +107,4 @@ None - no external service configuration required.
 
 ## Self-Check: PASSED
 
-All 4 claimed files verified present on disk (`frontend/src/types/position.test.ts`, `frontend/src/types/player.ts`, `frontend/src/features/roster/PositionBadge.tsx`, `frontend/src/features/roster/PlayerForm.tsx`); both task commit hashes (187fd90, 70fcc79) verified present in git log.
+All 4 claimed files verified present on disk (`frontend/src/types/position.test.ts`, `frontend/src/types/player.ts`, `frontend/src/features/roster/PositionBadge.tsx`, `frontend/src/features/roster/PlayerForm.tsx`); both task commit hashes (113075d, 24afb29) verified present in git log.

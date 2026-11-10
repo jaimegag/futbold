@@ -153,12 +153,12 @@ an id pass by tripping a rule it never targeted.**
 
 Each task was committed atomically:
 
-1. **Task 1: End-to-end exact-set assertion for the full bypass corpus** - `d73ac34` (feat)
-   - Deviation follow-up: **`586ee37`** (fix) — restored the 755 exec bit an `awk`-redirect-then-`mv`
+1. **Task 1: End-to-end exact-set assertion for the full bypass corpus** - `bf03d8f` (feat)
+   - Deviation follow-up: **`cbcab55`** (fix) — restored the 755 exec bit an `awk`-redirect-then-`mv`
      edit technique silently dropped (Rule 1 auto-fix, caught via git's own mode-change diff output
      immediately after the task commit).
-2. **Task 2: WR-01 — surface both probe stderr captures in the capability-probe FATAL branch** - `62c35ba` (fix)
-3. **Task 3: Negative control — prove the per-id assertion is load-bearing** - `2414884` (docs)
+2. **Task 2: WR-01 — surface both probe stderr captures in the capability-probe FATAL branch** - `57b3302` (fix)
+3. **Task 3: Negative control — prove the per-id assertion is load-bearing** - `1eda498` (docs)
 
 **Plan metadata:** committed separately below.
 
@@ -237,7 +237,7 @@ exactly as the plan's must_haves described it.
 - **Files modified:** `scripts/__tests__/failsafe-binding.test.sh` (mode only, no content change)
 - **Verification:** `git diff --stat` showed `0 insertions/deletions`, confirming a mode-only
   change; `bash scripts/__tests__/failsafe-binding.test.sh` re-run green (33 passed, 0 failed)
-- **Committed in:** `586ee37`
+- **Committed in:** `cbcab55`
 
 ---
 
@@ -271,7 +271,7 @@ None - no external service configuration required.
 
 - `[ -f scripts/__tests__/failsafe-binding.test.sh ]` — FOUND
 - `[ -f .planning/phases/89-guard-right-sizing-corpus-precision-proportionality/89-VERIFICATION.md ]` — FOUND
-- `git log --oneline --all --grep="89-01"` returns 4 commits (`d73ac34`, `586ee37`, `62c35ba`, `2414884`)
+- `git log --oneline --all --grep="89-01"` returns 4 commits (`bf03d8f`, `cbcab55`, `57b3302`, `1eda498`)
 - All plan-level `<verification>` commands re-run and green: `failsafe-binding.test.sh` (bash and
   `/bin/bash`), `ci-wiring.test.sh`, `doc-links.test.sh`
 - `git status --porcelain -- scripts/` clean; no untracked repo-root `scratchpad/`

@@ -51,7 +51,7 @@ CI runs `npm run test`.
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
-Evidence, 2026-09-23 at HEAD `c930111`: the quick run command gave 4 files / 55 tests passed. Both
+Evidence, 2026-09-23 at HEAD `8884615`: the quick run command gave 4 files / 55 tests passed. Both
 structural greps are clean. `STATS_FILTER_OPTIONS` is consumed by `CardsPage.tsx`, `StatsPage.tsx`
 and `PlayerTradingCard.tsx`. The only remaining `stats/StatsPage` import is the route in `App.tsx`.
 The same day's re-verification ran the full suite (`103-VERIFICATION.md`): 44 files / 510 tests,
@@ -69,7 +69,7 @@ Existing infrastructure covers all phase requirements.
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Filter order, default selection and `/stats` active-tab styling unchanged from shipped v5.2 (SC-2) | CARD-23 | jsdom has no layout or style engine, so rendered visual equivalence can't be observed in vitest. Order and default *are* automated (above). Only the styling and visual no-regression check is manual | `103-UAT.md` test 1, **passed 2026-09-23** (commit `29a20946`) on `/cards`, `/stats`, `/players/ID` at 1280px |
+| Filter order, default selection and `/stats` active-tab styling unchanged from shipped v5.2 (SC-2) | CARD-23 | jsdom has no layout or style engine, so rendered visual equivalence can't be observed in vitest. Order and default *are* automated (above). Only the styling and visual no-regression check is manual | `103-UAT.md` test 1, **passed 2026-09-23** (commit `c733d1a2`) on `/cards`, `/stats`, `/players/ID` at 1280px |
 
 ---
 

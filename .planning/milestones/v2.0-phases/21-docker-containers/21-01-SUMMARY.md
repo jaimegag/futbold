@@ -41,7 +41,7 @@ metrics:
 
 ## What Was Built
 
-### Task 1: Frontend API Layer Wiring (commit fdd5dbd)
+### Task 1: Frontend API Layer Wiring (commit c081aa3)
 
 Created `frontend/src/api/config.ts` that exports `API_BASE = import.meta.env.VITE_API_URL ?? ''`. Updated all 7 frontend API files to:
 - Import `API_BASE` from `./config`
@@ -52,7 +52,7 @@ Also fixed 4 inline hardcoded `/api/...` paths in `playerView.ts` that bypassed 
 
 The empty-string default means all existing Vite dev proxy behavior is preserved — no env var change needed in dev.
 
-### Task 2: Backend CORS (commit 4643c1a)
+### Task 2: Backend CORS (commit 5a1518c)
 
 Added `.cors()` configuration as the first entry in `SecurityConfig.filterChain()`. Configuration:
 - Allowed origins: `http://localhost` and `http://localhost:80`

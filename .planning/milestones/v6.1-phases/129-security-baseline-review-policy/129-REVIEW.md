@@ -22,7 +22,7 @@ status: issues_found
 
 ## Summary
 
-This is an incremental re-review of `git diff acff1d77 HEAD -- CLAUDE.md`. That diff is plan 129-05's
+This is an incremental re-review of `git diff 4922a967 HEAD -- CLAUDE.md`. That diff is plan 129-05's
 rewrite of the Calibration lead-in (CLAUDE.md:22-23) and rule 2 (CLAUDE.md:33-54). I checked the new
 text against the eight prior findings in `129-REVIEW-FIX.md`, against rules 1, 3, 4 and 5, against the
 rest of CLAUDE.md, against the repo's actual practice (quick tasks, CI workflows,

@@ -57,7 +57,7 @@ describe('LeagueStandingsTable', () => {
     vi.clearAllMocks();
   });
 
-  describe('horizontal-scroll shell (regression guard for commit e239f5a)', () => {
+  describe('horizontal-scroll shell (regression guard for commit 2b71045)', () => {
     it('applies min-w-[620px] to the radius-clipped shell div, not the <table>, inside an overflow-x-auto parent', async () => {
       mockGetStandings.mockResolvedValue({ rows: [ourTeamRow(), opponentRow()] });
       renderTable();

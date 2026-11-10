@@ -12,7 +12,7 @@ actuals:
   tokens: 3900
   tasks: 3
   commits: 1
-  plan_head_before: fcdd8b13aeaba08c7b8621b96be6922fd826eab3
+  plan_head_before: 9c79ad4b8a76c80bcb7db1f90c86071a45719b02
 
 tech-stack:
   added: []
@@ -56,7 +56,7 @@ changed; the todo is closed with its evidence, and ROST-12 is complete.**
 Both dev servers were reused (this session's own pre-existing background shells; frontend `:5173`
 served 200 with a clean process environment — `grep -c VITE_` returned 0 — and backend `:8080`
 answered `401` on `/api/auth/me`, a healthy unauthenticated response). Every `PlayerForm` close path
-was re-derived against the current tree (commit `fcdd8b13`) and matched the plan's `<interfaces>`
+was re-derived against the current tree (commit `9c79ad4b`) and matched the plan's `<interfaces>`
 citations exactly, with two off-by-one line corrections noted (Cancel's `onClick`/`disabled` sit on
 `PlayerForm.tsx:181` specifically, not the 181-183 range; `PlayerDetailPage`'s `PlayerForm` mount
 starts at line 223, not 222, since 222 is the wrapping fragment). Confirmed: the reset effect's deps
@@ -129,7 +129,7 @@ reasoning is written into the todo's Diagnosis section for anyone auditing this 
 - Moved the todo to `.planning/todos/completed/` with `git mv`, in the same commit as the Diagnosis
   edit.
 - **No file under `frontend/` was touched.** Confirmed:
-  `git diff --stat 863e7b53b2066e0f917d2d48d406bdac189eeceb -- frontend/src/features/roster
+  `git diff --stat cce2a4b24f7cae33c63e679f81ae774170cb377a -- frontend/src/features/roster
   frontend/src/features/player-detail` prints nothing.
 
 ### Frontend gate (run per plan step 5, even though no frontend file changed)
@@ -148,7 +148,7 @@ check under D-12.
 
 | Task | Commit | Message |
 |------|--------|---------|
-| 3 | `76778209` | `docs(phase-104): close ROST-12 with data-state evidence` |
+| 3 | `9ecee63a` | `docs(phase-104): close ROST-12 with data-state evidence` |
 
 `git show --stat HEAD` confirmed the commit records the pending→completed move (55 lines removed
 from the old path, 136 lines added at the new path — the Diagnosis section plus the unchanged body),
@@ -190,7 +190,7 @@ Deactivate/Delete action was driven by automation, and no frontend file was spec
 
 - `FOUND: .planning/todos/completed/2026-09-22-playerform-dialog-remains-mounted-after-close.md`
   (confirmed present; `pending/` copy confirmed absent).
-- `FOUND: 76778209` (`git log --oneline --all | grep 76778209` matches).
+- `FOUND: 9ecee63a` (`git log --oneline --all | grep 9ecee63a` matches).
 - Diagnosis section verified present with `grep -c '^Verdict: '` → 1, and the six-row table with
   `grep -cE '^\| C[1-5]'` → 6.
 

@@ -245,9 +245,9 @@ decision from an oversight.**
 ## Task Commits
 
 1. **Task 1: Narrow the self-discipline assertion's label to what it checks, and say what carries
-   the guarantee instead** - `3b9a35a` (test)
+   the guarantee instead** - `c2425c8` (test)
 2. **Task 2: Reconcile CLAUDE.md and the README against this round's evidence, name every
-   residual, and sweep every gate** - `6af474a` (docs)
+   residual, and sweep every gate** - `38e113d` (docs)
 
 ## Files Created/Modified
 
@@ -306,8 +306,8 @@ None — no external service configuration required. No new package/tool depende
 - `[ -f scripts/__tests__/failsafe-binding.test.sh ]` — FOUND
 - `[ -f scripts/__tests__/README.md ]` — FOUND
 - `[ -f CLAUDE.md ]` — FOUND
-- `git log --oneline --all | grep -q 3b9a35a` — FOUND
-- `git log --oneline --all | grep -q 6af474a` — FOUND
+- `git log --oneline --all | grep -q c2425c8` — FOUND
+- `git log --oneline --all | grep -q 38e113d` — FOUND
 - Live run in this session: `bash scripts/__tests__/failsafe-binding.test.sh` → `Results: 30
   passed, 0 failed`
 - `bash scripts/__tests__/ci-wiring.test.sh` → `Results: 52 passed, 0 failed`

@@ -34,7 +34,7 @@ overrides_applied: 0
 re_verification:
   previous_status: passed
   previous_score: 5/5
-  staleness_cause: "CLAUDE.md, a covered file, was edited after the prior report (commit 50c2609b) by later v6.1 phases: 3a9c8f5c and cfbd2184 (132-02 close step 0 and security-scan bullet), 3316f257 and 3d67e337 (Phase 132 review fixes), 9eea6cf0, e1f14e3c and 583a75fc (133-02), and acdc0a95 (360px phone-width rule). No other covered file changed."
+  staleness_cause: "CLAUDE.md, a covered file, was edited after the prior report (commit a13e28cf) by later v6.1 phases: f653d7ea and 00911f23 (132-02 close step 0 and security-scan bullet), 2561bae8 and fdf99657 (Phase 132 review fixes), 5cf6641d, 64df4db6 and 2c532d43 (133-02), and f2dc5987 (360px phone-width rule). No other covered file changed."
   gaps_closed: []
   gaps_remaining: []
   regressions: []
@@ -43,13 +43,13 @@ re_verification:
 # Phase 129: Security Baseline & Review Policy Verification Report
 
 **Phase Goal:** The app's exposure is measured before anything is changed. What trivy finds in the backend and frontend dependencies and in both runtime images, and where real GCP identity values sit in HEAD and in history, are recorded and triaged into a worklist and a decision. The review policy that governs the rest of v6.1, found defects are fixed by default, is in place before the next phase's review findings arrive.
-**Verified:** 2026-11-01T23:11:59Z (HEAD `d85c238e`)
+**Verified:** 2026-11-01T23:11:59Z (HEAD `25a48b4d`)
 **Status:** passed
-**Re-verification:** Yes. The prior report (`50c2609b`, status passed after UAT, 5/5) read `stale` because later phases edited CLAUDE.md. This pass checks whether those edits regress anything Phase 129 verified, then regenerates the digest.
+**Re-verification:** Yes. The prior report (`a13e28cf`, status passed after UAT, 5/5) read `stale` because later phases edited CLAUDE.md. This pass checks whether those edits regress anything Phase 129 verified, then regenerates the digest.
 
 ## Goal Achievement
 
-None of the later CLAUDE.md edits touch what this phase delivered. The `### Calibration` section, from its heading through "down rather than executing it as scoped.", is byte-identical between `50c2609b` and HEAD (81 lines, sha256 `f20ac28d…` at both revisions). So rule 2(a), rule 2(b) with its "Where (a) ends and (b) begins" dividing line, the cheap-prose bullet and rules 1/3/4/5 are exactly the text the operator approved in 129-UAT.md test 1. All eight hunks of `git diff 50c2609b HEAD -- CLAUDE.md` land outside that section: the deploy job-set sentence, the new security-scan bullet, close procedure step 0, the new "REVIEW.md `status:` is not the record" subsection, the defect-2 re-probe paragraph and the 360px UI rule. Every other covered file (the phase dir, SEED-001, archived 84-REVIEW.md) is unchanged since `50c2609b`.
+None of the later CLAUDE.md edits touch what this phase delivered. The `### Calibration` section, from its heading through "down rather than executing it as scoped.", is byte-identical between `a13e28cf` and HEAD (81 lines, sha256 `f20ac28d…` at both revisions). So rule 2(a), rule 2(b) with its "Where (a) ends and (b) begins" dividing line, the cheap-prose bullet and rules 1/3/4/5 are exactly the text the operator approved in 129-UAT.md test 1. All eight hunks of `git diff a13e28cf HEAD -- CLAUDE.md` land outside that section: the deploy job-set sentence, the new security-scan bullet, close procedure step 0, the new "REVIEW.md `status:` is not the record" subsection, the defect-2 re-probe paragraph and the 360px UI rule. Every other covered file (the phase dir, SEED-001, archived 84-REVIEW.md) is unchanged since `a13e28cf`.
 
 Two of the new passages cite this phase or rule 2. I read both against the phase's artifacts, and neither contradicts them:
 
@@ -60,11 +60,11 @@ Two of the new passages cite this phase or rule 2. I read both against the phase
 
 | # | Truth | Status | Evidence |
 |---|---|---|---|
-| 1 | Scan record covers all four targets, names tool version and scan date, and gives severity, package, installed and fixed-in version per finding (SEC-01) | VERIFIED (regression check) | `git diff --stat 50c2609b HEAD` over the phase directory is empty, so 129-SCAN-BASELINE.md and the four trivy JSONs are byte-identical to what the prior report recomputed (trivy 0.76.1; unique counts 125/163/126/1 matching the record's Findings lines) |
+| 1 | Scan record covers all four targets, names tool version and scan date, and gives severity, package, installed and fixed-in version per finding (SEC-01) | VERIFIED (regression check) | `git diff --stat a13e28cf HEAD` over the phase directory is empty, so 129-SCAN-BASELINE.md and the four trivy JSONs are byte-identical to what the prior report recomputed (trivy 0.76.1; unique counts 125/163/126/1 matching the record's Findings lines) |
 | 2 | Every finding triaged (fix naming DEP-0N, not-affected with a reason, or no-fix-upstream) into a worklist for Phases 130/131 (SEC-01) | VERIFIED (regression check) | Bytes unchanged. Advisory-scope correctness of the not-affected rows was resolved by the operator in 129-UAT.md test 2 (pass; five advisories fetched, each limited to the feature its row names) |
-| 3 | Every SEED-001 GCP identity value inventoried in HEAD and history, per value and per path, with reproducible commands (SEC-04) | VERIFIED (regression check) | 129-SEED-001-ASSESSMENT.md and the seed file are unchanged since `50c2609b`. Labels-only check over the later edits: 0 of the 13 values appear in the lines `git diff 50c2609b HEAD -- CLAUDE.md` adds, or anywhere in CLAUDE.md at HEAD. `bash local/129-value-gate.sh`: `VALUE-GATE: clean (13 values checked)` (the gate only covers pending changes, and the tree is clean, hence the separate check over the added lines) |
-| 4 | Scrub options compared on cost and reversibility, written go/no-go, no history rewritten (SEC-04) | VERIFIED (regression check) | Decision line unchanged (`NO-GO`). No-rewrite re-run at HEAD `d85c238e`: 0 revs from `local/129-pre-phase/revs.txt` missing from `git rev-list --all`. `git show-ref --tags` is byte-identical to `local/129-pre-phase/tags.txt`. Pre-phase `29b83c80` is an ancestor of HEAD |
-| 5 | CLAUDE.md rule 2 reads in two parts: the one-round limit still bounds new guards and hardening, found defects are fixed by default with a written reason to carry one, and the prose-fix and named-residuals wording do not contradict it (DOC-32) | VERIFIED | The Calibration section is byte-identical to `50c2609b`, where the prior report verified this truth and walked the operator-approved routing table (84-REVIEW.md WR-03 → (a); 84-REVIEW-GAPS.md IN-02 → (a); WR-04 second half → (b); wording gap → (b) cheap-prose; post-close defect → (b) via `/gsd-quick` or a new phase), and the UAT approved its wording (test 1, pass). Phrases present at HEAD: "fixed in the current plan by default" (line 39), "Where (a) ends and (b) begins:" (line 46), "hardening under (a), not a defect under (b)" (line 49), the application-controls sentence (line 50), "A docs-only fix needs no test" (line 57), "simplest case of (b)" (line 62), NAMED RESIDUALS (lines 37, 61). The new text elsewhere in CLAUDE.md does not restate or contradict rule 2 |
+| 3 | Every SEED-001 GCP identity value inventoried in HEAD and history, per value and per path, with reproducible commands (SEC-04) | VERIFIED (regression check) | 129-SEED-001-ASSESSMENT.md and the seed file are unchanged since `a13e28cf`. Labels-only check over the later edits: 0 of the 13 values appear in the lines `git diff a13e28cf HEAD -- CLAUDE.md` adds, or anywhere in CLAUDE.md at HEAD. `bash local/129-value-gate.sh`: `VALUE-GATE: clean (13 values checked)` (the gate only covers pending changes, and the tree is clean, hence the separate check over the added lines) |
+| 4 | Scrub options compared on cost and reversibility, written go/no-go, no history rewritten (SEC-04) | VERIFIED (regression check) | Decision line unchanged (`NO-GO`). No-rewrite re-run at HEAD `25a48b4d`: 0 revs from `local/129-pre-phase/revs.txt` missing from `git rev-list --all`. `git show-ref --tags` is byte-identical to `local/129-pre-phase/tags.txt`. Pre-phase `c7757edc` is an ancestor of HEAD |
+| 5 | CLAUDE.md rule 2 reads in two parts: the one-round limit still bounds new guards and hardening, found defects are fixed by default with a written reason to carry one, and the prose-fix and named-residuals wording do not contradict it (DOC-32) | VERIFIED | The Calibration section is byte-identical to `a13e28cf`, where the prior report verified this truth and walked the operator-approved routing table (84-REVIEW.md WR-03 → (a); 84-REVIEW-GAPS.md IN-02 → (a); WR-04 second half → (b); wording gap → (b) cheap-prose; post-close defect → (b) via `/gsd-quick` or a new phase), and the UAT approved its wording (test 1, pass). Phrases present at HEAD: "fixed in the current plan by default" (line 39), "Where (a) ends and (b) begins:" (line 46), "hardening under (a), not a defect under (b)" (line 49), the application-controls sentence (line 50), "A docs-only fix needs no test" (line 57), "simplest case of (b)" (line 62), NAMED RESIDUALS (lines 37, 61). The new text elsewhere in CLAUDE.md does not restate or contradict rule 2 |
 
 **Score:** 5/5 truths verified (0 present, behavior-unverified)
 
@@ -72,14 +72,14 @@ Two of the new passages cite this phase or rule 2. I read both against the phase
 
 | Item | Status | Evidence |
 |---|---|---|
-| (a) unchanged; rule 2 hunks only in the lead-in and item 2; rules 1, 3, 4, 5 unchanged | VERIFIED | The Calibration section is identical from `50c2609b` to HEAD, so the prior diff against `2e1285f5` still holds |
-| Memory mirror agrees; `feedback-milestone-clean-slate.md` untouched | VERIFIED (out of repo) | `feedback-test-guard-calibration.md` mtime is 2026-10-25 13:26 (before `50c2609b`) and it still holds "misses another spelling, route or shape". The MEMORY.md index line still reads "(test-guard-miss findings included)". `feedback-milestone-clean-slate.md` mtime is 2026-10-24 18:45, before the phase |
+| (a) unchanged; rule 2 hunks only in the lead-in and item 2; rules 1, 3, 4, 5 unchanged | VERIFIED | The Calibration section is identical from `a13e28cf` to HEAD, so the prior diff against `62a1f930` still holds |
+| Memory mirror agrees; `feedback-milestone-clean-slate.md` untouched | VERIFIED (out of repo) | `feedback-test-guard-calibration.md` mtime is 2026-10-25 13:26 (before `a13e28cf`) and it still holds "misses another spelling, route or shape". The MEMORY.md index line still reads "(test-guard-miss findings included)". `feedback-milestone-clean-slate.md` mtime is 2026-10-24 18:45, before the phase |
 | Disposition all fixed; REVIEW-FIX reconciles | VERIFIED | 7/7 `fixed`; REVIEW-FIX `all_fixed`, 7/0. Consistent with CLAUDE.md's new REVIEW.md-status note |
 | MUST NOT commit a real GCP identity value | verified | 0 hits (Truth 3) |
 | MUST NOT rewrite history | verified | Truth 4 |
-| MUST NOT fix a finding / touch backend, frontend, scripts, .github, docs during the phase | verified | `git diff --stat 29b83c80 50c2609b -- backend frontend scripts .github docs` is empty. Later phases' changes there are their own scope |
+| MUST NOT fix a finding / touch backend, frontend, scripts, .github, docs during the phase | verified | `git diff --stat c7757edc a13e28cf -- backend frontend scripts .github docs` is empty. Later phases' changes there are their own scope |
 | MUST NOT measure GitHub-side surfaces (04), judgment tier | verified (human-resolved) | The prior report flagged this one as unverified-prohibition. 129-UAT.md test 3 resolved it: pass, the operator confirmed no `gh` reads. Nothing since reopens it |
-| Other prohibitions (no guard for rule 2, no secret/misconfig scanners, SEED-001 status unchanged, no hand-edit of REQUIREMENTS/ROADMAP/REVIEW.md) | verified | Covered artifacts unchanged since `50c2609b`; the prior evidence stands |
+| Other prohibitions (no guard for rule 2, no secret/misconfig scanners, SEED-001 status unchanged, no hand-edit of REQUIREMENTS/ROADMAP/REVIEW.md) | verified | Covered artifacts unchanged since `a13e28cf`; the prior evidence stands |
 
 ### Required Artifacts
 
@@ -107,11 +107,11 @@ Not applicable. The phase delivers documents and committed tool output, and noth
 
 | Behavior | Command | Result | Status |
 |---|---|---|---|
-| Calibration section unchanged since the prior verification | awk-extract `### Calibration` → "down rather than…" at `50c2609b` and HEAD, `cmp` | identical, sha256 `f20ac28d…` both | PASS |
-| Other covered files unchanged | `git diff --stat 50c2609b HEAD -- <phase dir, SEED-001, 84-REVIEW.md>` | empty | PASS |
-| No identity value in later CLAUDE.md edits | `grep -ciFf` (13 needles) over the lines `git diff 50c2609b HEAD -- CLAUDE.md` adds, and over CLAUDE.md | 0 and 0 | PASS |
+| Calibration section unchanged since the prior verification | awk-extract `### Calibration` → "down rather than…" at `a13e28cf` and HEAD, `cmp` | identical, sha256 `f20ac28d…` both | PASS |
+| Other covered files unchanged | `git diff --stat a13e28cf HEAD -- <phase dir, SEED-001, 84-REVIEW.md>` | empty | PASS |
+| No identity value in later CLAUDE.md edits | `grep -ciFf` (13 needles) over the lines `git diff a13e28cf HEAD -- CLAUDE.md` adds, and over CLAUDE.md | 0 and 0 | PASS |
 | Value gate | `bash local/129-value-gate.sh` | `VALUE-GATE: clean (13 values checked)` | PASS |
-| No-rewrite invariant | `comm` on revs, `cmp` on show-ref tags, `merge-base --is-ancestor 29b83c80 HEAD` | 0 missing; identical; ancestor | PASS |
+| No-rewrite invariant | `comm` on revs, `cmp` on show-ref tags, `merge-base --is-ancestor c7757edc HEAD` | 0 missing; identical; ancestor | PASS |
 | Doc-links and archive policy at HEAD | orchestrator regression gate logs (2026-11-01) | `=== DOC-LINKS PASSED ===`, `=== ARCHIVE-POLICY PASSED ===` | PASS |
 
 Full suites were not re-run here, by instruction. The orchestrator's HEAD gate (2026-11-01) recorded `mvn -B verify` BUILD SUCCESS (119 IT tests, 0 failures/skips), vitest 53 files / 675 tests passed, lint and build OK, and all 13 `scripts/__tests__/*.test.sh` suites passed. The logs are under `/private/tmp/claude-501/-Users-jaime-workspace-futbold/e985b9e8-8e17-4ef3-bfe7-36d7e6624a71/scratchpad/regress/`. The phase itself changed no code.
@@ -134,7 +134,7 @@ No orphaned requirements. REQUIREMENTS.md maps exactly SEC-01, SEC-04 and DOC-32
 
 | File | Line | Pattern | Severity | Impact |
 |---|---|---|---|---|
-| CLAUDE.md (later edits) | — | No TBD/FIXME/XXX introduced in the hunks since `50c2609b` | — | — |
+| CLAUDE.md (later edits) | — | No TBD/FIXME/XXX introduced in the hunks since `a13e28cf` | — | — |
 | CLAUDE.md security-scan bullet and close step 0 | "triage it not-affected … with a reason, rule 2(b)" | A not-affected finding is not strictly a "defect carried forward", which is what (b)'s written-reason clause covers. The citation reads as "(b) governs this, and a reason is required", which is consistent | Info | Reading note only. Not a contradiction of DOC-32, and not this phase's text |
 
 ### Human Verification Required

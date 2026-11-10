@@ -106,9 +106,9 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1 (RED):** `test(79-02): add failing coverage for AR-78-05 unencoded @ in database name` — `49f63ea`
-2. **Task 1 (GREEN):** `fix(79-02): accurate abort for unencoded @ in database name (AR-78-05)` — `6bd7dad`
-3. **Task 2:** `docs(79-02): record AR-78-05 as closed in the guard contract` — `3ec83f1`
+1. **Task 1 (RED):** `test(79-02): add failing coverage for AR-78-05 unencoded @ in database name` — `0fa8b3e`
+2. **Task 1 (GREEN):** `fix(79-02): accurate abort for unencoded @ in database name (AR-78-05)` — `68ada0a`
+3. **Task 2:** `docs(79-02): record AR-78-05 as closed in the guard contract` — `c451084`
 
 ## Before/After: the five new-behavior cases
 
@@ -175,9 +175,9 @@ None.
 - FOUND: scripts/lib/confirm-target.sh
 - FOUND: scripts/__tests__/confirm-target.test.sh
 - FOUND: docs/DB-MIGRATION.md
-- FOUND: commit 49f63ea (Task 1 RED)
-- FOUND: commit 6bd7dad (Task 1 GREEN)
-- FOUND: commit 3ec83f1 (Task 2)
+- FOUND: commit 0fa8b3e (Task 1 RED)
+- FOUND: commit 68ada0a (Task 1 GREEN)
+- FOUND: commit c451084 (Task 2)
 
 ---
 *Phase: 79-cloud-identity-de-hardcoding*

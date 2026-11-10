@@ -6,7 +6,7 @@ tags: [vitest, vite-preview, claude-in-chrome, baseline, console-check]
 
 requires:
   - phase: 130
-    provides: untouched frontend tree at 54fdb9a1 (pre-upgrade)
+    provides: untouched frontend tree at 064c70c2 (pre-upgrade)
 provides:
   - Green frontend gate (lint, test, build) on the untouched tree with recorded vitest counts (53 files, 673 tests)
   - Pre-upgrade browser baseline, 6 surfaces x 2 widths, in 131-BROWSER-CHECK.md
@@ -16,8 +16,8 @@ actuals:
   tokens: 959
   tasks: 2
   commits: 1
-plan_head_before: 9e53f1d1d03861b40a5a082514d6c2f76d5af5a2
-plan_head_after: 2bd7bb93e1f0f51bcfb9c4ecae97d10f1b04a69f
+plan_head_before: d7503d61268c0354e536aa0261f5d4a8fd397e11
+plan_head_after: 7915fc1890fbca41e45e6febde0e0e5108451cc0
 
 tech-stack:
   added: []
@@ -75,7 +75,7 @@ DEP-03 is only partly served here (baseline only). It is not marked complete.
 
 ## Accomplishments
 
-- Frontend gate green on the untouched tree (frontend/ identical to 54fdb9a1). Vitest summary lines from `local/131/131-01-test.log`:
+- Frontend gate green on the untouched tree (frontend/ identical to 064c70c2). Vitest summary lines from `local/131/131-01-test.log`:
   - ` Test Files  53 passed (53)`
   - `      Tests  673 passed (673)`
   - 0 skipped, 0 todo. The parallel run was green, so the serial `--no-file-parallelism` re-run was not needed.
@@ -85,7 +85,7 @@ DEP-03 is only partly served here (baseline only). It is not marked complete.
 ## Task Commits
 
 1. **Task 1 (tracer): pre-upgrade gate and preview stack** - no commit (logs only, gitignored `local/131/`)
-2. **Task 2: browser baseline** - `2bd7bb93` (docs)
+2. **Task 2: browser baseline** - `7915fc18` (docs)
 
 **Plan metadata:** see the tracking commit that adds this SUMMARY.
 

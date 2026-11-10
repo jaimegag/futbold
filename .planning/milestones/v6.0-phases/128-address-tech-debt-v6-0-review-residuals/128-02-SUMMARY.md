@@ -18,8 +18,8 @@ actuals:
   tokens: 5585
   tasks: 2
   commits: 2
-plan_head_before: b7db8ba4ec369757a8f1fbb95735d3a0e5da28b3
-plan_head_after: fe10460e7e629f22b9a077d6be8f35d64ccd5cb4
+plan_head_before: 8b6c8b857e6626feea22bae25c5743297a74e303
+plan_head_after: 248d231e5b8e5b1021603984804d46be9be68300
 commits: 2
 
 tech-stack:
@@ -100,10 +100,10 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1 (tracer): comparator and jersey tiebreak** - `75e781db` (`fix(128-02): consistent nulls-last comparator with jersey tiebreak (124 IN-01)`)
-2. **Task 2: grouped divider and per-button confirm tests** - `fe10460e` (`fix(128-02): keep the divider with Delete when pills wrap; confirm tests cover both surfaces (124 IN-04, 124 IN-05)`)
+1. **Task 1 (tracer): comparator and jersey tiebreak** - `5c06c0ff` (`fix(128-02): consistent nulls-last comparator with jersey tiebreak (124 IN-01)`)
+2. **Task 2: grouped divider and per-button confirm tests** - `248d231e` (`fix(128-02): keep the divider with Delete when pills wrap; confirm tests cover both surfaces (124 IN-04, 124 IN-05)`)
 
-Commit subjects carrying the finding ids: `124 IN-01` is `75e781db`; `124 IN-04` and `124 IN-05` are `fe10460e`.
+Commit subjects carrying the finding ids: `124 IN-01` is `5c06c0ff`; `124 IN-04` and `124 IN-05` are `248d231e`.
 
 ## RED evidence (tests written first, seen failing against unfixed code)
 
@@ -135,7 +135,7 @@ Commit subjects carrying the finding ids: `124 IN-01` is `75e781db`; `124 IN-04`
 - **Issue:** Removing the explicit `sortUndefined` option does not remove the behavior. TanStack table-core 8.21.3's default column def sets `sortUndefined: 1`, which runs before the `sortingFn`, returns a non-zero result for a missing row and negates it for desc. The comparator was never called with a missing value (debug log showed only present-value pairs), so missing rows sorted first when descending.
 - **Fix:** `accessorFn` on both columns now returns `?? null` (was `?? undefined`), so the undefined-placement branch is skipped and `nullsLastSortingFn` sees every missing value. Cell `getValue` types updated to `string | null`; the JSDoc on `nullsLastSortingFn` records why. The plan said to keep the accessors byte-identical; this change was required for the comparator to take effect and keeps the acceptance criterion (no `sortUndefined` code line).
 - **Files modified:** `frontend/src/features/roster/columns.tsx`
-- **Commit:** `75e781db`
+- **Commit:** `5c06c0ff`
 
 **Total deviations:** 1 auto-fixed (1 bug). **Impact:** none on scope; the plan's mechanism (comparator plus pinned tiebreak) is unchanged.
 
@@ -161,11 +161,11 @@ None.
 
 ## Next Phase Readiness
 
-Ready for plan 128-03 / 128-04. Plan 128-04 can find the fixing commits by grepping `124 IN-01` (`75e781db`), `124 IN-04` and `124 IN-05` (`fe10460e`).
+Ready for plan 128-03 / 128-04. Plan 128-04 can find the fixing commits by grepping `124 IN-01` (`5c06c0ff`), `124 IN-04` and `124 IN-05` (`248d231e`).
 
 ## Self-Check: PASSED
 
-Modified files exist; commits `75e781db` and `fe10460e` are ancestors of HEAD; the frontend gate was green.
+Modified files exist; commits `5c06c0ff` and `248d231e` are ancestors of HEAD; the frontend gate was green.
 
 ---
 *Phase: 128-address-tech-debt-v6-0-review-residuals*

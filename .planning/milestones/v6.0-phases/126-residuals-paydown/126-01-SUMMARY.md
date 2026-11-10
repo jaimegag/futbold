@@ -13,8 +13,8 @@ provides:
   - "409 on PUT /api/tournaments/{id} when the squad size changes and the tournament has matches"
 affects: [126-04, frontend Tournament type, Edit tournament form]
 
-plan_head_before: a0a6cdcc959e389852f8f89572e7f35409578ae6
-plan_head_after: 2bec972e679b71f72e6c0e0d69a71dc6237ff691
+plan_head_before: ee4676261bcbe18da4c772aef3ee75b48ec3ea41
+plan_head_after: 07019962dca95150cd7e1d668d345bfc7ed7a7d8
 
 actuals:
   tokens: 2300    # chars/4 over the added/removed backend diff lines (9111 chars)
@@ -130,8 +130,8 @@ semanticAssessment: the target test executed and failed on the planned assertion
 
 ## Task Commits
 
-1. **Task 1: hasMatches tracer** - `c96823ae` (feat)
-2. **Task 2: 409 on changed squad size, formation-gate tests moved, comments** - `2bec972e` (feat)
+1. **Task 1: hasMatches tracer** - `d87ecfa4` (feat)
+2. **Task 2: 409 on changed squad size, formation-gate tests moved, comments** - `07019962` (feat)
 
 **Plan metadata:** committed separately as `docs(126-01): complete ...`.
 
@@ -160,7 +160,7 @@ None for code. Two small additions within scope:
 - **Issue:** The plan's truth "a PUT with no squadSize is still the 400 whether or not the tournament has matches" had only a `verification: backstop` marker and no test for the with-matches case.
 - **Fix:** Added `updateTournament_withMatches_missingSquadSize_stillReturns400`.
 - **Files modified:** `TournamentControllerIT.java`
-- **Committed in:** `2bec972e`
+- **Committed in:** `07019962`
 
 **2. [Process] RED captured twice for Task 1**
 - The plan allows a compile error or the missing key as RED; both were recorded so the failure is on the planned assertion, not only on compilation.
@@ -188,9 +188,9 @@ None - no external service configuration required.
 
 ## Self-Check: PASSED
 
-- All five modified files exist; both commits `c96823ae` and `2bec972e` are ancestors of HEAD.
+- All five modified files exist; both commits `d87ecfa4` and `07019962` are ancestors of HEAD.
 - All Task 1 and Task 2 acceptance greps passed, including the comment-only diff check on `MatchService.java` and the unchanged gate line.
-- `git diff --quiet 5d502f77 -- backend/src/main/resources/db/migration frontend/src/types/tournament.ts frontend/src/features/tournament` exits 0.
+- `git diff --quiet 8d15103d -- backend/src/main/resources/db/migration frontend/src/types/tournament.ts frontend/src/features/tournament` exits 0.
 
 ---
 *Phase: 126-residuals-paydown*

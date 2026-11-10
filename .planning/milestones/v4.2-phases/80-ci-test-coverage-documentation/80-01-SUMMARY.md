@@ -104,8 +104,8 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1: End-to-end "a suite on disk is proven wired in both workflows"** — `9173267` (feat) — exec-bit normalization, both workflow files rewritten, `ci-wiring.test.sh` created with the relocated `[D-08]`/GAP-1/GAP-2 blocks and the D-07(1) enumeration.
-2. **Task 2: Strengthen ci-wiring.test.sh with the remaining enumeration properties** — `6743943` (feat) — added D-07(2)/(3)/(4) to `ci-wiring.test.sh`; deleted the relocated blocks from `db-migration.integration.test.sh` and added the D-06 backstop.
+1. **Task 1: End-to-end "a suite on disk is proven wired in both workflows"** — `7181f91` (feat) — exec-bit normalization, both workflow files rewritten, `ci-wiring.test.sh` created with the relocated `[D-08]`/GAP-1/GAP-2 blocks and the D-07(1) enumeration.
+2. **Task 2: Strengthen ci-wiring.test.sh with the remaining enumeration properties** — `a249ba7` (feat) — added D-07(2)/(3)/(4) to `ci-wiring.test.sh`; deleted the relocated blocks from `db-migration.integration.test.sh` and added the D-06 backstop.
 
 _Note: `.planning/STATE.md` shows as modified in the working tree from the orchestrator's phase-start marker (pre-existing, unrelated to this plan's file scope) and is left for the state_updates step below._
 
@@ -148,8 +148,8 @@ None - no external service configuration required. All changes are to committed 
 - FOUND: .github/workflows/ci-cloudrun.yml
 - FOUND: .github/workflows/ci-railway.yml
 - FOUND: scripts/__tests__/db-migration.integration.test.sh
-- FOUND commit: 9173267 (Task 1)
-- FOUND commit: 6743943 (Task 2)
+- FOUND commit: 7181f91 (Task 1)
+- FOUND commit: a249ba7 (Task 2)
 
 ---
 *Phase: 80-ci-test-coverage-documentation*

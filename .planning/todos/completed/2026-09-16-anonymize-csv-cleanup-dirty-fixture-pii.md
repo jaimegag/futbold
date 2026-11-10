@@ -4,7 +4,7 @@ title: "Anonymize scripts/__tests__/csv-cleanup-dirty.csv — pre-existing PII e
 area: testing
 resolves_phase: null  # not a phase deliverable — a deliberate scope extension during Phase 96 code review
 status: already-resolved
-resolved_by_commit: 88403bc6
+resolved_by_commit: f2d9dafc
 resolved_at: 2026-09-16T15:40:48.000Z
 recorded_retroactively: 2026-09-19
 files:
@@ -31,13 +31,13 @@ milestone deliverables, and matches the verifier's own suggested remedy.
 
 `scripts/__tests__/csv-cleanup-dirty.csv` carried **five real children's first names** (12
 occurrences), plus the real team code, opponent and match date — the same real match as the
-pre-refresh `test-game.csv`. It had been committed since **Phase 43** (commit `ce9ef56f`), so the
+pre-refresh `test-game.csv`. It had been committed since **Phase 43** (commit `6610c2f1`), so the
 exposure sat in the repository across many milestones before a repo-wide sweep during Phase 96's
 code review found it.
 
 ## What was done
 
-Commit **`88403bc6`** — *"fix(96): anonymize csv-cleanup dirty fixture and re-key its Otto
+Commit **`f2d9dafc`** — *"fix(96): anonymize csv-cleanup dirty fixture and re-key its Otto
 assertion"*:
 
 - Byte-level substitution that preserves every structural quirk the parser-bug-fix assertions

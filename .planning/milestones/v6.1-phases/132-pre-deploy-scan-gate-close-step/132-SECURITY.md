@@ -46,7 +46,7 @@ verifying anything, a close that skips the scan, and one dispatched deploy.
 | T-132-SC-01 | Tampering | package installs (132-01) | high | mitigate | No npm/pip/cargo install in the plan; only external binary is the digest-pinned trivy tarball (T-132-01) | closed |
 | T-132-08 | Repudiation | milestone close skipping the scan | medium | mitigate | CLAUDE.md Close procedure step 0 sits ahead of every archive step and says a red scan blocks the close; `.planning/MILESTONES.md:3` requires one `**Security posture:**` line per entry from v6.1 on | closed |
 | T-132-09 | Tampering | close-procedure citations by step number | low | mitigate | Added as step 0, steps 1-7 keep numbers and text; archive-policy suite 11 passed / 0 failed (132-02-SUMMARY:51) | closed |
-| T-132-10 | Denial of service | dead citation blocking both deploys | low | mitigate | Only `scripts/security-scan.sh` cited; doc-links 6/0 in a clean worktree of `cfbd2184` (132-02-SUMMARY:50) | closed |
+| T-132-10 | Denial of service | dead citation blocking both deploys | low | mitigate | Only `scripts/security-scan.sh` cited; doc-links 6/0 in a clean worktree of `00911f23` (132-02-SUMMARY:50) | closed |
 | T-132-SC-02 | Tampering | package installs (132-02) | low | accept | Documentation only; no package installed or added | closed |
 | T-132-11 | Spoofing (provenance) | a verified run that is not the pushed tree | low | mitigate | `pushed_sha` recorded in 132-03-SUMMARY:39; runs 40947481551 and 40950956351 selected by `headSha` equal to the pushed sha | closed |
 | T-132-12 | Denial of service | redeploy failing to start a service | low | mitigate | Both runs `deploy=success` (revisions ready); backend/ and frontend/ unchanged since Phase 131's deploy | closed |

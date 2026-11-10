@@ -112,7 +112,7 @@ are VERIFIED (`97-VERIFICATION.md`). None of these four was auto-passed on a jsd
 
 ## Post-UAT Blockers (not gaps)
 
-- **`97-VERIFICATION.md` is STALE.** It shipped at commit `de32c0a9`; commit `a9298e35` (the WR-01
+- **`97-VERIFICATION.md` is STALE.** It shipped at commit `ef49a486`; commit `cae9a060` (the WR-01
   fix) subsequently modified `backend/src/main/java/com/futbold/csvimport/CsvParser.java`, which is
   listed in that report's own `covered_files` and folded into its `covered_digest`. The digest
   therefore no longer matches HEAD and `gsd_run query verification.status` returns `stale`, which

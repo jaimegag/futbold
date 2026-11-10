@@ -126,8 +126,8 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1: End-to-end vocabulary rename — migration through to the rendered pitch map** - `0a9cf42` (feat)
-2. **Task 2: Demo seed — rename the retired codes and close review finding CR-01** - `5d9138f` (fix)
+1. **Task 1: End-to-end vocabulary rename — migration through to the rendered pitch map** - `8f6a3a7` (feat)
+2. **Task 2: Demo seed — rename the retired codes and close review finding CR-01** - `c1d95a1` (fix)
 3. **Task 3: Full frontend + backend gate, and a live no-op proof of the V14 migration** - no code changes; verification results recorded in this SUMMARY, committed with the plan-metadata commit below.
 
 **Plan metadata:** committed alongside this SUMMARY (see final commit).
@@ -163,7 +163,7 @@ None — both code tasks matched the plan's action text exactly; every acceptanc
 - **Fix:** No action needed; the pre-existing bookkeeping diff and this plan's Flyway migration-count line edit were committed together as part of the normal STATE.md lifecycle (the workflow's own `state.advance-plan`/`state.record-metric` steps update these same fields at plan close anyway).
 - **Files modified:** `.planning/STATE.md` (already covered above)
 - **Verification:** `grep -c '^| # | Description | Date | Commit | Directory |$' .planning/STATE.md` still prints `1` — the Quick Tasks table header (parsed by `markdown-table.cjs`) was untouched.
-- **Committed in:** `5d9138f` (Task 2 commit)
+- **Committed in:** `c1d95a1` (Task 2 commit)
 
 ---
 
@@ -192,6 +192,6 @@ None - no external service configuration required.
 
 ## Self-Check: PASSED
 - FOUND: backend/src/main/resources/db/migration/V14__rename_wing_back_to_winger_positions.sql
-- FOUND: commit 0a9cf42 (Task 1)
-- FOUND: commit 5d9138f (Task 2)
+- FOUND: commit 8f6a3a7 (Task 1)
+- FOUND: commit c1d95a1 (Task 2)
 - All acceptance criteria for Tasks 1-3 re-verified passing per the coverage block above.

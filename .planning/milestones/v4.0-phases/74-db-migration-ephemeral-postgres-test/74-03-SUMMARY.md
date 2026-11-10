@@ -67,8 +67,8 @@ completed: 2026-07-26
 
 Each task was committed atomically:
 
-1. **Task 1: Header, preflight, and ephemeral container lifecycle** - `be456d8` (feat)
-2. **Task 2: Two Flyway-migrated databases, ephemeral marker, target guard, and fixture load** - `8407557` (feat, includes the `inet_server_addr()` bug fix described below)
+1. **Task 1: Header, preflight, and ephemeral container lifecycle** - `35c75ef` (feat)
+2. **Task 2: Two Flyway-migrated databases, ephemeral marker, target guard, and fixture load** - `ee013c5` (feat, includes the `inet_server_addr()` bug fix described below)
 
 **Plan metadata:** (this commit, following SUMMARY.md write)
 
@@ -89,7 +89,7 @@ Each task was committed atomically:
 - **Fix:** Added a `NETWORK_SUBNET` variable captured via `docker network inspect "${NETWORK_NAME}"` immediately after network creation, and extended the guard's address check to additionally accept `inet_server_addr() <<= inet '${NETWORK_SUBNET}'`. This subnet is randomly assigned by Docker per network at creation time and scoped to this test's own private network, so it preserves the intended security property (only a database inside our own throwaway network, carrying our marker, can pass) while matching the actual Docker networking behavior on this host.
 - **Files modified:** scripts/__tests__/db-migration.integration.test.sh
 - **Verification:** Re-ran the full harness after the fix — all 13 assertions pass including both `assert_ephemeral_target` calls; separately verified via a disposable scratch copy (run from the session scratchpad, never committed) that the same guard still hard-aborts with exit 1 against the unmarked `postgres` maintenance database on the identical container/network, proving the fix did not weaken the guard's ability to reject a genuinely different target.
-- **Committed in:** `8407557` (part of Task 2 commit)
+- **Committed in:** `ee013c5` (part of Task 2 commit)
 
 ---
 
@@ -116,6 +116,6 @@ None - no external service configuration required.
 
 - FOUND: scripts/__tests__/db-migration.integration.test.sh
 - FOUND: .planning/phases/74-db-migration-ephemeral-postgres-test/74-03-SUMMARY.md
-- FOUND commit: be456d8
-- FOUND commit: 8407557
-- FOUND commit: b2c29b3
+- FOUND commit: 35c75ef
+- FOUND commit: ee013c5
+- FOUND commit: 62d110e

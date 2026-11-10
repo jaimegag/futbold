@@ -1,7 +1,7 @@
 ---
 created: 2026-09-21
 resolves_phase: null
-source: 100-REVIEW.md (CR-01, WR-01) — commit 3db2b93f
+source: 100-REVIEW.md (CR-01, WR-01) — commit 095f6da4
 severity: blocker
 ---
 

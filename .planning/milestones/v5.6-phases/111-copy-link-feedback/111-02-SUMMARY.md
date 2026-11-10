@@ -17,8 +17,8 @@ actuals:
   tokens: 1911
   tasks: 2
   commits: 2
-  plan_head_before: def2141b3ffd75952a8badad27ae437cdfbdfa07
-  plan_head_after: fed1ee8ad470aaf2062cf2d11ebf64276661daec
+  plan_head_before: 9188f3138e0be4151fd360df3f8e2a43f75e2bf4
+  plan_head_after: ee997612f098116e91e356adaa80e50efa9cd677
 
 # Tech tracking
 tech-stack:
@@ -82,7 +82,7 @@ coverage:
     description: "Only the two GetLinkDialog files changed from the phase base; components/ui/dialog.tsx, package.json and package-lock.json are untouched"
     verification:
       - kind: other
-        ref: "git diff --name-only b9a16fcbc7d1ed9f011d0724bd1bfbc4b2e25ad1 -- frontend backend"
+        ref: "git diff --name-only 727fe9f809ef7adf5223d82a72afbc87736ea905 -- frontend backend"
         status: pass
     human_judgment: false
   - id: D5
@@ -106,7 +106,7 @@ status: complete
 ## Performance
 
 - **Duration:** ~15 min (across two sessions: Task 1 executed and reached the blocking-human checkpoint; this continuation ran Task 2 after "approved")
-- **Started:** 2026-09-29 (plan_head_before `def2141b`)
+- **Started:** 2026-09-29 (plan_head_before `9188f313`)
 - **Completed:** 2026-09-29
 - **Tasks:** 2
 - **Files modified:** 3
@@ -125,8 +125,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: `min-w-0` grid-item fix + `pr-8` title + C9/C10 red-checked + frontend gate + blocking-human checkpoint** — `2637b4eb` (fix) — completed in the prior session, developer replied "approved"
-2. **Task 2: Amend UC-4, add UC-6, record the measured proof** — `fed1ee8a` (docs)
+1. **Task 1: `min-w-0` grid-item fix + `pr-8` title + C9/C10 red-checked + frontend gate + blocking-human checkpoint** — `45b9c9d0` (fix) — completed in the prior session, developer replied "approved"
+2. **Task 2: Amend UC-4, add UC-6, record the measured proof** — `ee997612` (docs)
 
 **Plan metadata:** this SUMMARY committed separately after this file (see below).
 
@@ -162,7 +162,7 @@ on `expect(title.classList.contains('pr-8')).toBe(true);`. Class restored, rerun
 
 ### Scope diff (Task 1)
 
-`git diff --name-only b9a16fcbc7d1ed9f011d0724bd1bfbc4b2e25ad1 -- frontend backend` listed exactly the two `GetLinkDialog` files; `components/ui/dialog.tsx` untouched. Hunks landed at old lines 240, 248 and 295, all inside the 236-300 window the plan bounded.
+`git diff --name-only 727fe9f809ef7adf5223d82a72afbc87736ea905 -- frontend backend` listed exactly the two `GetLinkDialog` files; `components/ui/dialog.tsx` untouched. Hunks landed at old lines 240, 248 and 295, all inside the 236-300 window the plan bounded.
 
 ### Real-browser measurement (M) — developer's reply "approved", M lines verbatim by step
 
@@ -234,5 +234,5 @@ None.
 - FOUND: `frontend/src/features/roster/GetLinkDialog.tsx`
 - FOUND: `frontend/src/features/roster/GetLinkDialog.test.tsx`
 - FOUND: `.planning/phases/111-copy-link-feedback/111-UI-SPEC.md`
-- FOUND: commit `2637b4eb` in `git log --oneline --all`
-- FOUND: commit `fed1ee8a` in `git log --oneline --all`
+- FOUND: commit `45b9c9d0` in `git log --oneline --all`
+- FOUND: commit `ee997612` in `git log --oneline --all`

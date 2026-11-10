@@ -66,8 +66,8 @@ completed: 2026-07-26
 
 Each task was committed atomically:
 
-1. **Task 1: Extract the shared assert-helper library** - `e7ce922` (feat)
-2. **Task 2: Author and validate the DB-migration fixture** - `06a9b69` (feat)
+1. **Task 1: Extract the shared assert-helper library** - `f7efbd2` (feat)
+2. **Task 2: Author and validate the DB-migration fixture** - `9a5dc72` (feat)
 
 **Plan metadata:** (this commit, following SUMMARY.md write)
 
@@ -104,5 +104,5 @@ None - no external service configuration required.
 
 - FOUND: scripts/__tests__/_helpers.sh
 - FOUND: scripts/__tests__/db-migration-fixture.sql
-- FOUND commit: e7ce922
-- FOUND commit: 06a9b69
+- FOUND commit: f7efbd2
+- FOUND commit: 9a5dc72

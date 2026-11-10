@@ -50,7 +50,7 @@ behavior_unverified_resolved:
 human_verification_completed: 2026-09-14  # both items below were answered by 94-UAT.md tests 5 and 6
 human_verification:
   - test: "Open http://localhost:5173/matches in Chrome, DevTools -> Elements -> select the Season filter button -> Accessibility pane -> Computed Properties -> Name. Repeat for the Tournament trigger and PlayerTradingCard's 'By Season' trigger."
-    expected: "Each computed Name reads '<Field> <value>' (e.g. 'Season 2025-26'), confirming the fieldLabel fix (commit b29d9c7, plan 94-04) produces the intended accessible name in a real browser, not just in dom-accessibility-api's jsdom approximation."
+    expected: "Each computed Name reads '<Field> <value>' (e.g. 'Season 2025-26'), confirming the fieldLabel fix (commit e6d6d7e, plan 94-04) produces the intended accessible name in a real browser, not just in dom-accessibility-api's jsdom approximation."
     why_human: "The one property in G-94-4 that no automated tool in this repo can read — 94-UAT.md test 5 tried and recorded genuinely pending, not a pass. ~30 seconds, 3 reads."
   - test: "With a screen reader (VoiceOver/NVDA), tab to the Season and Tournament filter triggers on /matches and decide whether hearing '<Field> <value>' (once the item above confirms it) is sufficient disclosure, or whether a further UX change is warranted."
     expected: "A product decision, not a pass/fail — recorded for completeness since it was raised as a 'major' issue in 94-UAT.md test 4 before the 94-04 fix shipped."
@@ -87,7 +87,7 @@ Both `human_verification` entries in the frontmatter are therefore answered. Sco
 
 **`covered_digest` was refreshed** (`7cb41660…` -> `85fc1db0…`) because recording these results
 rewrote `94-UAT.md`, which is itself a covered file — so UAT completion necessarily invalidates the
-digest that covers it. `git diff --name-only 1d9a1fa HEAD` confirms the ONLY covered file that
+digest that covers it. `git diff --name-only 532a3cd HEAD` confirms the ONLY covered file that
 changed since this report was written is `94-UAT.md` (`.planning/STATE.md` also changed but is not
 covered). **Zero source drift** — no file under `frontend/` or `backend/` was touched, so nothing in
 the findings below was invalidated. The frontend gate was re-run against HEAD anyway and is green:
@@ -108,7 +108,7 @@ below, cited to the UAT observation, not left as still-outstanding.
 Separately, two gap-closure plans executed:
 - **94-04** shipped a code fix for **G-94-4** (an accessibility regression the live-browser UAT pass
   itself surfaced, filed as UAT test 4/"major issue", concerning the WR-02 fix from the *previous*
-  re-verification round): commit `bd35f1b`'s `aria-labelledby` fix replaced rather than augmented
+  re-verification round): commit `459de0f`'s `aria-labelledby` fix replaced rather than augmented
   the accessible name, so a screen-reader user no longer heard the selected value. 94-04 made
   `fieldLabel` a required prop composing an sr-only field-identity span + the visible value across
   all eight `MultiSelectDropdown` call sites on all four surfaces (an operator-approved widening of
@@ -122,7 +122,7 @@ Separately, two gap-closure plans executed:
   accessibility inspector — could not be obtained with available tooling this session. Recorded
   honestly as `result: pending`, not a pass. 94-05 also filed the two unrelated code-review residuals
   (IN-01, IN-03) from the prior round as todos; no source was touched by 94-05.
-- **94-REVIEW.md** (today, commit `3f69064`) reviewed the `0f5d6d0..HEAD` gap-closure diff: 0
+- **94-REVIEW.md** (today, commit `8d9da0b`) reviewed the `23055e8..HEAD` gap-closure diff: 0
   blockers, 4 warnings (durability of the new fix — a docstring that still documents the exact trap
   the fix guards against, a load-bearing whitespace separator not pinned by the `/matches` tests
   specifically, two orphan `<label>` elements one attribute away from the regression, and a
@@ -145,7 +145,7 @@ reproduced, by the reviewer), but did independently re-run all touched suites gr
 | 3 | SC3: Phase 82's origin-aware back-navigation into `/matches` is preserved | ✓ VERIFIED | `MatchTable.tsx` and `MatchDetailPage.tsx` untouched by 94-04/94-05; both `navigate` calls still carry `location.pathname + location.search` (`grep -c` = 2, re-confirmed). |
 | 4 | D-01/D-02: scoped default + filter-as-escape-hatch, no separate "Show all" | ✓ VERIFIED | Unchanged. `ALL_SEASONS_VALUE` sentinel confirmed, no separate "Show all" affordance in `MatchesPage.tsx`. |
 | 5 | D-04: `MatchTable` stays a dumb renderer, `MatchTableProps` still exactly 6 members | ✓ VERIFIED | `MatchTable.tsx` untouched by 94-04/94-05. |
-| 6 | D-05/D-06: newest-season default via client-side join, no backend change | ✓ VERIFIED | `matchesFilter.ts` untouched by 94-04/94-05; `git diff --stat 92143ba..HEAD -- backend/` empty. |
+| 6 | D-05/D-06: newest-season default via client-side join, no backend change | ✓ VERIFIED | `matchesFilter.ts` untouched by 94-04/94-05; `git diff --stat 34486bb..HEAD -- backend/` empty. |
 | 7 | D-07: null-season matches form a `— No season` bucket, listed last, never default | ✓ VERIFIED | Unchanged. `matchesFilter.ts` untouched. |
 | 8 | D-08: real seasons sorted newest-first via `localeCompare` | ✓ VERIFIED | `matchesFilter.ts:56` unchanged, untouched by gap closure. |
 | 9 | D-09: with no season data, or a zero-match newest candidate, fall back to all matches | ✓ VERIFIED | Unchanged, `matchesFilter.ts` untouched. |
@@ -198,7 +198,7 @@ commit message:
 
 | File | Line | Pattern | Severity | Impact |
 |------|------|---------|----------|--------|
-| `frontend/src/components/ui/multi-select-dropdown.tsx` | 16 | `id` prop's docstring still documents the exact `<Label htmlFor>` pattern the `fieldLabel` docstring 14 lines below calls a silent trap (WR-01, 94-REVIEW.md) | ⚠️ Warning | Not a live defect — a future contributor reading only the `id` docstring is invited to reintroduce the exact regression `bd35f1b` shipped and 94-04 removed. Independently confirmed: the docstring text is unchanged from what 94-REVIEW.md quotes. |
+| `frontend/src/components/ui/multi-select-dropdown.tsx` | 16 | `id` prop's docstring still documents the exact `<Label htmlFor>` pattern the `fieldLabel` docstring 14 lines below calls a silent trap (WR-01, 94-REVIEW.md) | ⚠️ Warning | Not a live defect — a future contributor reading only the `id` docstring is invited to reintroduce the exact regression `459de0f` shipped and 94-04 removed. Independently confirmed: the docstring text is unchanged from what 94-REVIEW.md quotes. |
 | `frontend/src/components/ui/multi-select-dropdown.tsx:86`, `frontend/src/features/match/MatchesPage.test.tsx:822,834` | — | The `{' '}` separator between the sr-only field-identity span and the value is load-bearing but the `/matches` tests use `\s*` (zero-or-more), which would also pass against `"Season2025"` (WR-02, 94-REVIEW.md) | ⚠️ Warning | Independently confirmed: `MatchesPage.test.tsx:822` reads `/^Season\s*2025$/`, while `CardsPage.test.tsx:132` and `PlayerTradingCard.test.tsx:534` both use `/^Season\s/` (one-or-more). The `/matches` surface — the one G-94-4 was originally filed against — is the one surface whose own tests do not pin the separator. Not a current functional defect (the space is genuinely rendered; confirmed by direct source read and by the live-browser structural DOM check in `94-UAT.md` test 5), but a real coverage-durability gap: a future refactor could silently drop the separator on `/matches` specifically with no red test. |
 | `frontend/src/features/match/MatchesPage.tsx:179,193` | — | The two filter captions are still real `<Label>` (`<label>`) elements with their `id`s intact, one `htmlFor` attribute away from reverting the fix (WR-03, 94-REVIEW.md) | ⚠️ Warning | Confirmed. Currently harmless (no `htmlFor` present, and Test 3 would catch its reintroduction), but the element choice itself invites the regression rather than making it structurally unreachable. |
 | `frontend/src/features/match/MatchesPage.tsx:180 vs 184`, `193 vs 197` | — | `"Season"`/`"Tournament"` each appear twice as independent string literals — once as the visible caption, once as `fieldLabel` — with no test catching drift between them (WR-04, 94-REVIEW.md) | ⚠️ Warning | Confirmed: the visible caption and `fieldLabel` are two separate JSX literals. A rename of one alone would desynchronize the sighted and screen-reader field names undetected by the current suite. |
@@ -308,7 +308,7 @@ _Verifier: Claude (gsd-verifier)_
 `covered_digest` was re-stamped at the v5.0 close. The verdict below is **unchanged**.
 
 At the time the staleness was diagnosed, **zero** covered SOURCE files had changed since this
-phase's last verification (`45d026e`) — the drift was entirely `.planning/` bookkeeping
+phase's last verification (`bb99854`) — the drift was entirely `.planning/` bookkeeping
 (`REQUIREMENTS.md` gaining Phase 95's rows, `STATE.md`, this phase's own UAT record).
 
 One covered source file changed after that diagnosis and before the re-stamp:

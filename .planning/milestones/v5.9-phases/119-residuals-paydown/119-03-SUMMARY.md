@@ -195,7 +195,7 @@ Not captured: no Cloud SQL instance exists (`gcloud sql instances list`: `Listed
 
 ## Task Commits
 
-No code commits: this plan changes no repository file except this SUMMARY. `git diff --quiet 832ce3a76c0af0e4e18becf1c872518cd2300254 -- scripts/bootstrap-gcp.sh` exits 0.
+No code commits: this plan changes no repository file except this SUMMARY. `git diff --quiet b047c3af47dee18c7854a6d7fbcb95844768bf22 -- scripts/bootstrap-gcp.sh` exits 0.
 
 ## Deviations from Plan
 

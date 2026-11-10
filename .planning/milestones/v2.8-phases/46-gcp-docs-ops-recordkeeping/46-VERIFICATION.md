@@ -93,7 +93,7 @@ REQUIREMENTS.md line 28 describes DOCS-03 as "`openssl rand -hex 24` + `gcloud s
 
 ## Code Review Fixes Verification
 
-The 46-REVIEW.md identified CR-01 (critical), WR-01, WR-02, WR-03 (warnings), and IN-01, IN-02 (info). Commit `5c6dcfb` applied fixes. Each is verified:
+The 46-REVIEW.md identified CR-01 (critical), WR-01, WR-02, WR-03 (warnings), and IN-01, IN-02 (info). Commit `08051b5` applied fixes. Each is verified:
 
 | Finding | Fix Applied | Evidence in Final Doc |
 |---------|-------------|----------------------|
@@ -141,8 +141,8 @@ Only two files were created/modified by this phase:
 
 | Commit | File | Action |
 |--------|------|--------|
-| a8250fc | `docs/CLOUD-RUN-SETUP.md` | Created (new) |
-| c2ce6e9 | `backend/README.md` | Modified (GCP section replaced) |
+| f9c91c9 | `docs/CLOUD-RUN-SETUP.md` | Created (new) |
+| 2855514 | `backend/README.md` | Modified (GCP section replaced) |
 
 No scripts, source files, configs, workflows, or other files were modified. Phase scope constraint ("PURE DOCUMENTATION phase") is satisfied.
 
@@ -156,7 +156,7 @@ None. All must-haves are verifiable via grep/file inspection. The documentation 
 
 ## Summary
 
-Phase 46 goal is fully achieved. `docs/CLOUD-RUN-SETUP.md` exists as a 290-line standalone runbook covering fresh GCP Cloud Run setup end-to-end (auth/config order, bootstrap script, Cloud SQL DB+user creation via gcloud sql commands, Secret Manager population, Docker configuration, domain mapping, first deploy, ongoing ops, both rotation procedures). `backend/README.md` GCP section is a single pointer line. All six requirement IDs (DOCS-01 through DOCS-05, OPS-06) are satisfied. The code review critical fix (CR-01: empty-password bug) and all three warnings (WR-01/WR-02/WR-03) were applied in commit `5c6dcfb`. No secret values leaked. No scope violations.
+Phase 46 goal is fully achieved. `docs/CLOUD-RUN-SETUP.md` exists as a 290-line standalone runbook covering fresh GCP Cloud Run setup end-to-end (auth/config order, bootstrap script, Cloud SQL DB+user creation via gcloud sql commands, Secret Manager population, Docker configuration, domain mapping, first deploy, ongoing ops, both rotation procedures). `backend/README.md` GCP section is a single pointer line. All six requirement IDs (DOCS-01 through DOCS-05, OPS-06) are satisfied. The code review critical fix (CR-01: empty-password bug) and all three warnings (WR-01/WR-02/WR-03) were applied in commit `08051b5`. No secret values leaked. No scope violations.
 
 ---
 

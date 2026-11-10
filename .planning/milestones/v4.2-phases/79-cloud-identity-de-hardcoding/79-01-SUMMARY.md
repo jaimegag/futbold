@@ -110,9 +110,9 @@ gitignored-config + shell-precedence resolution chain, proved byte-identical to 
 ## Task Commits
 
 1. **Task 1: One identity path, end to end — config file to emitted gcloud command line, proven
-   byte-identical** - `abb7a91` (feat)
+   byte-identical** - `68e76f2` (feat)
 2. **Task 2: Pin the resolution contract as a committed regression test using synthetic identity
-   values** - `77d8841` (test)
+   values** - `0f91cfd` (test)
 
 ## Baseline Capture (redacted)
 
@@ -228,8 +228,8 @@ name each one.
 
 - FOUND: scripts/deploy-cloudrun.sh
 - FOUND: scripts/__tests__/deploy-cloudrun-resolution.test.sh
-- FOUND: commit abb7a91 (Task 1)
-- FOUND: commit 77d8841 (Task 2)
+- FOUND: commit 68e76f2 (Task 1)
+- FOUND: commit 0f91cfd (Task 2)
 
 ---
 *Phase: 79-cloud-identity-de-hardcoding*

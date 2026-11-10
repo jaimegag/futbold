@@ -51,10 +51,10 @@ AWS SDK v2 Maven dependencies added, five R2 env-var bindings wired into both YA
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | Add AWS SDK v2 dependencies to pom.xml | 8ea6cdc | backend/pom.xml |
-| 2 | Wire R2_* env vars into YAML files | 73b1129 | application.yml, application-prod.yml |
-| 3 (RED) | Failing contract test for StorageService | da40da9 | StorageServiceContractTest.java |
-| 3 (GREEN) | Create StorageService interface | 67443f7 | StorageService.java |
+| 1 | Add AWS SDK v2 dependencies to pom.xml | d500638 | backend/pom.xml |
+| 2 | Wire R2_* env vars into YAML files | 7a7e8e7 | application.yml, application-prod.yml |
+| 3 (RED) | Failing contract test for StorageService | 4fb5ea3 | StorageServiceContractTest.java |
+| 3 (GREEN) | Create StorageService interface | 45325ae | StorageService.java |
 
 ## Files Modified
 
@@ -115,8 +115,8 @@ All plan verification criteria confirmed passing:
 
 ## TDD Gate Compliance
 
-- RED gate: commit `da40da9` — test fails to compile (StorageService not found)
-- GREEN gate: commit `67443f7` — interface created, all 3 contract tests pass
+- RED gate: commit `4fb5ea3` — test fails to compile (StorageService not found)
+- GREEN gate: commit `45325ae` — interface created, all 3 contract tests pass
 
 ## Deviations from Plan
 
@@ -143,7 +143,7 @@ None — this plan only adds build dependencies, binds env vars via existing Spr
 ## Self-Check: PASSED
 
 All files confirmed present on disk. All task commits confirmed in git log:
-- 8ea6cdc — Task 1: pom.xml AWS SDK deps
-- 73b1129 — Task 2: YAML R2 property bindings
-- da40da9 — Task 3 RED: failing contract test
-- 67443f7 — Task 3 GREEN: StorageService interface
+- d500638 — Task 1: pom.xml AWS SDK deps
+- 7a7e8e7 — Task 2: YAML R2 property bindings
+- 4fb5ea3 — Task 3 RED: failing contract test
+- 45325ae — Task 3 GREEN: StorageService interface

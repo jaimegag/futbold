@@ -70,7 +70,7 @@ hold production deploy credentials.
 ## Notable Finding — Amended Safety Guard (assessed, not a defect)
 
 `assert_ephemeral_target()` is the load-bearing control for T-74-01 and T-74-02. Its network-address
-clause was **amended during execution** (commit `92a4d0e`) to accept the harness's own dynamically
+clause was **amended during execution** (commit `edb536f`) to accept the harness's own dynamically
 queried Docker bridge subnet (`NETWORK_SUBNET`, line 104) in addition to loopback / `::1`.
 
 **Independent auditor assessment: the amendment PRESERVES the safety property rather than weakening it.**

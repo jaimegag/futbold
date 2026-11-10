@@ -25,7 +25,7 @@ detail: |
   to be created with the right owner during execution, so this never surfaced then — exactly
   the class of bug a cold-start test exists to catch.
 
-  Fixed in commit 454abee:
+  Fixed in commit 49b0afd:
     - scripts/seed-demo.sh now prechecks has_schema_privilege(futbold,'public','CREATE') and
       fails early with the exact remedy, instead of letting Flyway fail opaquely later
     - the auto-create fallback message now says `createdb -O futbold futbold_demo`
@@ -74,7 +74,7 @@ skipped: 0
 severity: high
 found_by: UAT test 1
 status: resolved
-commit: 454abee
+commit: 49b0afd
 summary: |
   The documented `createdb futbold_demo` made the shell user the DB owner; Postgres 15+
   revokes CREATE on schema public from PUBLIC, so Flyway failed with "permission denied for

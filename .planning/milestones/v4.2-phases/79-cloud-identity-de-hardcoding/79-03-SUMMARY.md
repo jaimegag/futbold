@@ -128,8 +128,8 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1: Cloud SQL instance connection name from required configuration in both helpers (OPS-15)** - `3cf5665` (feat)
-2. **Task 2: Provisioning script resolves project, repository, and domain from configuration** - `a99e20a` (feat)
+1. **Task 1: Cloud SQL instance connection name from required configuration in both helpers (OPS-15)** - `286f373` (feat)
+2. **Task 2: Provisioning script resolves project, repository, and domain from configuration** - `80fbee0` (feat)
 
 ## Files Created/Modified
 
@@ -181,8 +181,8 @@ None yet. An operator running `scripts/bootstrap-gcp.sh` or either Cloud SQL hel
 - FOUND: scripts/db-import-cloudsql.sh
 - FOUND: scripts/db-export-cloudsql.sh
 - FOUND: scripts/bootstrap-gcp.sh
-- FOUND: commit 3cf5665 (Task 1)
-- FOUND: commit a99e20a (Task 2)
+- FOUND: commit 286f373 (Task 1)
+- FOUND: commit 80fbee0 (Task 2)
 
 ---
 *Phase: 79-cloud-identity-de-hardcoding*

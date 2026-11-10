@@ -17,7 +17,7 @@ status: issues_found
 
 **Reviewed:** 2026-10-08
 **Depth:** standard
-**Files Reviewed:** 1 (CLAUDE.md, incremental: `git diff 2d3c6f32 -- CLAUDE.md`, i.e. the 118-04 gap-closure edit, commit `2cc69946`)
+**Files Reviewed:** 1 (CLAUDE.md, incremental: `git diff 96819a0f -- CLAUDE.md`, i.e. the 118-04 gap-closure edit, commit `87ae6c6b`)
 **Status:** issues_found
 
 ## Summary
@@ -58,7 +58,7 @@ unchanged from the prior review (still `open` in 118-REVIEW-DISPOSITION.md).
 
 ## Resolved
 
-### WR-01 (prior review): RESOLVED by 118-04, commit `2cc69946`
+### WR-01 (prior review): RESOLVED by 118-04, commit `87ae6c6b`
 
 The prior finding said the text called the skipped Next Up blocks harmless because "`verify-work.md`
 prints its own next-step list", when that list goes straight to `/gsd-plan-phase`. The source check
@@ -77,7 +77,7 @@ The "acts on" vs "runs" distinction is accurate: the `ls` sits outside both `<if
 
 ### IN-01: The phase dropped the "phase.complete leaves fields stale" caveat even though its own evidence shows a stale field
 
-_Carried forward verbatim from the prior review (still `open`). Line numbers are as of `2d3c6f32`. The cited sentence is now at CLAUDE.md:368._
+_Carried forward verbatim from the prior review (still `open`). Line numbers are as of `96819a0f`. The cited sentence is now at CLAUDE.md:368._
 
 **File:** `CLAUDE.md:361-362`
 **Issue:** The old note named two stale halves: the ROADMAP descriptive text and `last_activity`. This phase removed both because neither was reproduced (118-02-SUMMARY W5, decision D-06), so only the PROJECT.md sentence is left. However, the same phase's probes recorded that `phase.complete` leaves `completed_plans` stale while `completed_phases` advances (`preservation_warnings: preserved-over-disagreeing-derived`, 118-02-SUMMARY:208 and 118-03-SUMMARY:131). The section now reads as "only PROJECT.md needs a manual pass", which this phase's own evidence contradicts. The memory note on record-session/phase.complete progress covers it, so this is a pointer gap, not a missing rule.

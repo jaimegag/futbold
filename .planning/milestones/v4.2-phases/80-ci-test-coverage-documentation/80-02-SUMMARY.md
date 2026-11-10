@@ -125,10 +125,10 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1: Retrofit csv-cleanup and db-import-local onto _helpers.sh, proven byte-identical** — `3a41985` (refactor)
-2. **Task 2: Write scripts/__tests__/README.md, guard it by D-11 assertion, point DB-MIGRATION.md at it** — `9cc625c` (docs)
-3. **Task 3: Amend REQUIREMENTS.md and ROADMAP.md to the true suite inventory** — `db96368` (docs)
-4. **Deviation fix: correct README's stale ci-wiring.test.sh count and missing seed-demo run command** — `16da477` (fix)
+1. **Task 1: Retrofit csv-cleanup and db-import-local onto _helpers.sh, proven byte-identical** — `50a98bf` (refactor)
+2. **Task 2: Write scripts/__tests__/README.md, guard it by D-11 assertion, point DB-MIGRATION.md at it** — `1a76f72` (docs)
+3. **Task 3: Amend REQUIREMENTS.md and ROADMAP.md to the true suite inventory** — `5bc8c1c` (docs)
+4. **Deviation fix: correct README's stale ci-wiring.test.sh count and missing seed-demo run command** — `b5eb721` (fix)
 
 ## Files Created/Modified
 
@@ -157,7 +157,7 @@ status: complete
 - **Fix:** Confirmed via self-diff (two consecutive runs of the *unmodified* script) that this exact nondeterminism pattern is inherent and predates the retrofit — zero code was changed between the two self-diff runs. Normalized the volatile `tmp\.[A-Za-z0-9]+` component with `sed` before diffing; the normalized diff was empty, and `db-import-local.test.sh`'s diff was already empty with no normalization needed.
 - **Files modified:** none beyond the planned retrofit (no test/subject code changed to accommodate this — only the verification method was adjusted)
 - **Verification:** `diff <(normalize before) <(normalize after)` exit 0 for both suites; `bash scripts/__tests__/csv-cleanup.test.sh` and `bash scripts/__tests__/db-import-local.test.sh` both exit 0 with unchanged pass counts (13/0 and 4/0)
-- **Committed in:** `3a41985` (Task 1 commit)
+- **Committed in:** `50a98bf` (Task 1 commit)
 
 **2. [Rule 1 - Bug] README.md quoted a stale assertion count and omitted a run command**
 - **Found during:** post-Task-3 holistic re-verification (not caught by any single task's acceptance criteria, since Task 2's checks ran before the count could drift and Task 3 didn't touch the README)
@@ -165,7 +165,7 @@ status: complete
 - **Fix:** Re-ran every suite fresh, cross-checked every count in the README against the observed `Results:` line, corrected the ci-wiring.test.sh count to 26, and added the missing seed-demo.test.sh run command.
 - **Files modified:** `scripts/__tests__/README.md`
 - **Verification:** `bash scripts/__tests__/ci-wiring.test.sh` (26 passed, 0 failed, matching the corrected README text); per-suite filename and run-command coverage checks re-run and passed
-- **Committed in:** `16da477` (follow-up fix commit, since Task 2's commit had already landed)
+- **Committed in:** `b5eb721` (follow-up fix commit, since Task 2's commit had already landed)
 
 ---
 
@@ -197,10 +197,10 @@ None - no external service configuration required. All changes are to committed 
 - FOUND: docs/DB-MIGRATION.md (pointer + corrected counts)
 - FOUND: .planning/REQUIREMENTS.md (amended)
 - FOUND: .planning/ROADMAP.md (amended)
-- FOUND commit: 3a41985 (Task 1)
-- FOUND commit: 9cc625c (Task 2)
-- FOUND commit: db96368 (Task 3)
-- FOUND commit: 16da477 (deviation fix)
+- FOUND commit: 50a98bf (Task 1)
+- FOUND commit: 1a76f72 (Task 2)
+- FOUND commit: 5bc8c1c (Task 3)
+- FOUND commit: b5eb721 (deviation fix)
 
 ---
 *Phase: 80-ci-test-coverage-documentation*

@@ -94,9 +94,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Triage defect 1 end-to-end and create 83-TRIAGE.md** - `f33a5ce` (docs)
-2. **Task 2: Triage defects 2 and 3 and record their routes** - `fefd330` (docs)
-3. **Task 3: Write the authorization verdict that gates plan 83-02** - `1319e17` (docs)
+1. **Task 1: Triage defect 1 end-to-end and create 83-TRIAGE.md** - `52cd070` (docs)
+2. **Task 2: Triage defects 2 and 3 and record their routes** - `dc2db0a` (docs)
+3. **Task 3: Write the authorization verdict that gates plan 83-02** - `abb354d` (docs)
 
 _Note: this plan wrote no code — the deliverable is exclusively the triage document._
 
@@ -140,8 +140,8 @@ None - no external service configuration required.
 
 - FOUND: `.planning/phases/83-gsd-core-tooling-defects/83-TRIAGE.md`
 - FOUND: `.planning/phases/83-gsd-core-tooling-defects/83-01-SUMMARY.md`
-- FOUND commit `f33a5ce` (Task 1)
-- FOUND commit `fefd330` (Task 2)
-- FOUND commit `1319e17` (Task 3)
-- FOUND commit `d12543a` (SUMMARY)
+- FOUND commit `52cd070` (Task 1)
+- FOUND commit `dc2db0a` (Task 2)
+- FOUND commit `abb354d` (Task 3)
+- FOUND commit `e450f58` (SUMMARY)
 - `detect-custom-files --config-dir ~/.claude` reports `custom_count: 0` — installed gsd-core tree unmodified throughout

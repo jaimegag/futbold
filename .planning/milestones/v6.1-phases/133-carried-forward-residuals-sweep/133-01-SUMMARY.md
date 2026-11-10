@@ -16,8 +16,8 @@ actuals:
   tokens: 880
   tasks: 3
   commits: 2
-plan_head_before: 20ea7c9680c781d73987a5a2f836f90b6cd1de63
-plan_head_after: 7ecc9009d966613107e8002420c96eacaa63f2f6
+plan_head_before: f607eb33d39510672c400f7ee01489acddb2435e
+plan_head_after: 272c8b0023c3b5c13c6b16e0482507469e25c135
 
 tech-stack:
   added: []
@@ -47,7 +47,7 @@ status: complete
 
 ## Accomplishments
 
-- **C8 fixed (D-07).** The top-level `beforeEach` in `frontend/src/features/roster/GetLinkDialog.test.tsx` now opens with `vi.resetAllMocks();` instead of the clear-only call, which left queued `mockResolvedValueOnce` values in place. Fix commit: `668a1219` (`test(133-01): reset mocks before each GetLinkDialog test (C8, D-07)`), touching only that file (1 line).
+- **C8 fixed (D-07).** The top-level `beforeEach` in `frontend/src/features/roster/GetLinkDialog.test.tsx` now opens with `vi.resetAllMocks();` instead of the clear-only call, which left queued `mockResolvedValueOnce` values in place. Fix commit: `4343ef64` (`test(133-01): reset mocks before each GetLinkDialog test (C8, D-07)`), touching only that file (1 line).
 - **Red-check.** In a scratch `mktemp -d` worktree (removed afterwards) with the WR-02 generation guard deleted from `GetLinkDialog.tsx` and C6 made to throw right after queueing its two values, `-t "C6:|C8:"` gave:
   - pre-fix test file: `Tests  1 failed | 1 passed | 30 skipped (32)` (C8 masked by C6's leaked queue)
   - fixed test file: `Tests  2 failed | 30 skipped (32)` (C8 unmasked)
@@ -55,7 +55,7 @@ status: complete
   - `Test Files  53 passed (53)`
   - `Tests  675 passed (675)`
   - The file keeps 32 `it(` blocks, none skipped or focused; `GetLinkDialog.test.tsx` is the only frontend file changed since the plan base; `GetLinkDialog.tsx` still has both `aria-live="polite"` attributes (D-05).
-- **360px browser check (D-06).** Measured in a Claude-in-Chrome tab through a same-origin 360px iframe with the M harness and a fetch stub that rejects every POST to the token endpoint and serves a synthetic token or 404 on GET. Record committed in `7ecc9009` (`.planning/phases/133-carried-forward-residuals-sweep/133-BROWSER-CHECK.md`). M lines, verbatim:
+- **360px browser check (D-06).** Measured in a Claude-in-Chrome tab through a same-origin 360px iframe with the M harness and a fetch stub that rejects every POST to the token endpoint and serves a synthetic token or 404 on GET. Record committed in `272c8b00` (`.planning/phases/133-carried-forward-residuals-sweep/133-BROWSER-CHECK.md`). M lines, verbatim:
   - confirm-regenerate: `{"width":360,"label":null,"rowOver":null,"buttonOver":null,"alertOver":null,"contentOver":0,"dialogOverflowX":0,"inputWidth":null,"buttonWidth":null,"titleRoom":24}`
   - generate: `{"width":360,"label":null,"rowOver":null,"buttonOver":null,"alertOver":null,"contentOver":0,"dialogOverflowX":0,"inputWidth":null,"buttonWidth":null,"titleRoom":24}`
   - `Verdict: PASS — both views end inside the content box at 360px (contentOver 0 and 0, dialogOverflowX 0 and 0)`
@@ -65,9 +65,9 @@ status: complete
 
 | Task | Name | Commit | Files |
 | ---- | ---- | ------ | ----- |
-| 1 (tracer) | C8 fix, red-checked (D-07) | 668a1219 | frontend/src/features/roster/GetLinkDialog.test.tsx |
+| 1 (tracer) | C8 fix, red-checked (D-07) | 4343ef64 | frontend/src/features/roster/GetLinkDialog.test.tsx |
 | 2 | Frontend gate, no test weakened | none (no file changes) | none |
-| 3 | 360px browser check (D-06) | 7ecc9009 | .planning/phases/133-carried-forward-residuals-sweep/133-BROWSER-CHECK.md |
+| 3 | 360px browser check (D-06) | 272c8b00 | .planning/phases/133-carried-forward-residuals-sweep/133-BROWSER-CHECK.md |
 
 ## Deviations from Plan
 
@@ -89,10 +89,10 @@ None. The record carries M JSON lines and method notes only: no token, player na
 
 ## Next
 
-133-03 quotes each view's `contentOver` (0 and 0) from `133-BROWSER-CHECK.md` and the `(C8, D-07)` commit `668a1219` in its PROJECT.md dispositions.
+133-03 quotes each view's `contentOver` (0 and 0) from `133-BROWSER-CHECK.md` and the `(C8, D-07)` commit `4343ef64` in its PROJECT.md dispositions.
 
 ## Self-Check: PASSED
 
 - FOUND: `frontend/src/features/roster/GetLinkDialog.test.tsx` (modified)
 - FOUND: `.planning/phases/133-carried-forward-residuals-sweep/133-BROWSER-CHECK.md`
-- FOUND: commit 668a1219, commit 7ecc9009 (both ancestors of HEAD)
+- FOUND: commit 4343ef64, commit 272c8b00 (both ancestors of HEAD)

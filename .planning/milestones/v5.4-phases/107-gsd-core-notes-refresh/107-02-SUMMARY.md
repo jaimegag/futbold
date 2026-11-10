@@ -27,7 +27,7 @@ actuals:
   tokens: 1900
   tasks: 2
   commits: 3
-  plan_head_before: 380091684915c0c65a1fd7f5afe38174369bdb03
+  plan_head_before: c43f4a9959352ca932563d36c98e3e545dbbe483
 
 tech-stack:
   added: []
@@ -222,7 +222,7 @@ Results: 6 passed, 0 failed
 
 ### Task 2 post-commit doc-links gate (D-10)
 
-HEAD SHA the worktree was created from: `d99cf2fe2f29706f2221ecbece32cc4c9d6dd999`
+HEAD SHA the worktree was created from: `881d7e7769a4fb6ef8a07d0503b1e29e12df77ef`
 
 ```
 Results: 6 passed, 0 failed
@@ -326,8 +326,8 @@ Results: 6 passed, 0 failed
 
 Each task was committed atomically:
 
-1. **Task 1: WR-05 tracer (citation + IN-05 flag count)** — `70a152f7` (docs)
-2. **Task 2: WR-01/WR-02/WR-04/IN-02 re-check + edit** — `d99cf2fe` (docs)
+1. **Task 1: WR-05 tracer (citation + IN-05 flag count)** — `245bfaaa` (docs)
+2. **Task 2: WR-01/WR-02/WR-04/IN-02 re-check + edit** — `881d7e77` (docs)
 
 **Plan metadata:** committed together with this SUMMARY (see below).
 
@@ -384,5 +384,5 @@ None - no external service configuration required.
 
 - `CLAUDE.md` — FOUND
 - `.planning/phases/107-gsd-core-notes-refresh/107-02-SUMMARY.md` — FOUND
-- Commit `70a152f7` (Task 1: WR-05 tracer) — FOUND in `git log --oneline --all`
-- Commit `d99cf2fe` (Task 2: WR-01/WR-02/WR-04/IN-02) — FOUND in `git log --oneline --all`
+- Commit `245bfaaa` (Task 1: WR-05 tracer) — FOUND in `git log --oneline --all`
+- Commit `881d7e77` (Task 2: WR-01/WR-02/WR-04/IN-02) — FOUND in `git log --oneline --all`

@@ -25,7 +25,7 @@ status: issues_found
 
 ## Summary
 
-Reviewed the phase-106 diff (`git diff e6e3b73e`) to `MatchEventTimeline.tsx` and its test file.
+Reviewed the phase-106 diff (`git diff 5f11a84d`) to `MatchEventTimeline.tsx` and its test file.
 The diff folds the empty and hidden-only returns into one render path with a local
 `TimelineMessage` component (MATCH-15), and adds an `sr-only` `role="status"` / `aria-live="polite"`
 span inside `checkboxRow` (MATCH-13).

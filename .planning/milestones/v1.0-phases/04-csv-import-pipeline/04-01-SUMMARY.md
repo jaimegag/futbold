@@ -77,8 +77,8 @@ completed: 2026-03-07
 
 ## Task Commits
 
-1. **Task 1: V4 migration + CsvParser TDD + CsvImportDto** - `c3d6602` (feat)
-2. **Task 2: CsvImportService.parse() + CsvImportController parse endpoint** - `62bf4f0` (feat)
+1. **Task 1: V4 migration + CsvParser TDD + CsvImportDto** - `a4f8dd8` (feat)
+2. **Task 2: CsvImportService.parse() + CsvImportController parse endpoint** - `d233946` (feat)
 
 ## Files Created/Modified
 - `backend/src/main/resources/db/migration/V4__match_events_source.sql` - Adds source column to match_events
@@ -104,7 +104,7 @@ completed: 2026-03-07
 - **Fix:** Changed path to `uploads/Game1769265579865.csv` (relative to backend/)
 - **Files modified:** `backend/src/test/java/com/futbold/csvimport/CsvParserTest.java`
 - **Verification:** All 8 tests pass: `Tests run: 8, Failures: 0, Errors: 0`
-- **Committed in:** c3d6602
+- **Committed in:** a4f8dd8
 
 ---
 

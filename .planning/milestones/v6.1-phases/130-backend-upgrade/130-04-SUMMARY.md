@@ -18,8 +18,8 @@ actuals:
   tokens: 1800   # chars/4 over the realized diff (this SUMMARY only; no code changed)
   tasks: 3
   commits: 0
-plan_head_before: f468e8a55e9509d6b8d8ca1f85a79f6d47dfedf6
-plan_head_after: f468e8a55e9509d6b8d8ca1f85a79f6d47dfedf6
+plan_head_before: d995a364792fd843d3295d4d2ab5d06abb5b45fb
+plan_head_after: d995a364792fd843d3295d4d2ab5d06abb5b45fb
 
 key-files:
   created:
@@ -41,13 +41,13 @@ The upgraded backend (Spring Boot 3.5.16, explicit bumps, netty-nio-client exclu
 
 ## Provenance
 
-pushed_sha: f468e8a55e9509d6b8d8ca1f85a79f6d47dfedf6
+pushed_sha: d995a364792fd843d3295d4d2ab5d06abb5b45fb
 
-- Push: `git push origin main` moved `fd6251fe..f468e8a5`, main only, not forced. The sha was read from origin/main right after the push and saved to `local/130/pushed_sha.txt`.
+- Push: `git push origin main` moved `0b52e1b2..d995a364`, main only, not forced. The sha was read from origin/main right after the push and saved to `local/130/pushed_sha.txt`.
 - Run: `gh workflow run ci-cloudrun.yml --ref main`, Cloud Run only.
   - Run id: 40271157275
   - URL: https://github.com/jaimegag/futbold/actions/runs/40271157275
-  - headSha: f468e8a55e9509d6b8d8ca1f85a79f6d47dfedf6 (equals the pushed sha)
+  - headSha: d995a364792fd843d3295d4d2ab5d06abb5b45fb (equals the pushed sha)
   - Event: workflow_dispatch
 - `ci-railway.yml` was not dispatched, and no Railway CI/CD run exists for the sha.
 

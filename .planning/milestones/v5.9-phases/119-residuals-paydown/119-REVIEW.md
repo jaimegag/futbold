@@ -25,7 +25,7 @@ status: issues_found
 
 ## Summary
 
-Scope: the changes since `832ce3a7` (commits `d567eb3f` ROST-18, `dbd663c2` ROST-17, `ae794a66` DOC-26).
+Scope: the changes since `b047c3af` (commits `9f105ca9` ROST-18, `52b5e1c7` ROST-17, `83993dc0` DOC-26).
 
 - **ROST-18 is correct for the path it targets.** I checked the mechanism against the installed `@tanstack/query-core` 5.90.20 source:
   - `MutationObserver.reset()` only detaches the observer.

@@ -12,8 +12,8 @@ provides:
   - "Confirm-level proof that a NULL squad size translates as 7 (D-126-02)"
 affects: [126-05, docs/POSITION-MAPPING.md]
 
-plan_head_before: ede13457dbbdd7d1be41cca83dc84109f0550396
-plan_head_after: e3ea72c05c1baf2f3c113d730321ee59345eec1c
+plan_head_before: 71e9e67e3bfc639647129bdbe1392a4f7eebe8e6
+plan_head_after: e2dd6e075cae9e07c7f92f315a5fd5e753ac8540
 
 actuals:
   tokens: 890    # chars/4 over the added/removed backend diff lines (3547 chars)
@@ -78,12 +78,12 @@ status: complete
 ## Accomplishments
 
 - IMPT-21 / D-126-01: `reject9v9ColumnsInA7v7Tournament(players, squadSize, boolean attach)` builds one shared head and branches only the tail. Attach: "...but the match's tournament is 7v7 — import it into a 9v9 tournament's match instead." Create: unchanged "...but the tournament is 7v7 — pick a 9v9 tournament and import again." Predicate, guard and loop untouched; both modes still write nothing (`verifyNothingWritten`).
-- TEST-27 / D-126-02: `confirm_attachMode_translatesByTheAttachedMatchTournament` takes `Integer`, carries `@org.junit.jupiter.params.provider.NullSource` above its `@ValueSource(ints = {7, 9})`, and expects the 7v7 translation for null. No new test method (annotation count equals `5d502f77`).
+- TEST-27 / D-126-02: `confirm_attachMode_translatesByTheAttachedMatchTournament` takes `Integer`, carries `@org.junit.jupiter.params.provider.NullSource` above its `@ValueSource(ints = {7, 9})`, and expects the 7v7 translation for null. No new test method (annotation count equals `8d15103d`).
 
 ## Task Commits
 
-1. **Task 1: tracer, attach-mode refusal wording** - `113f6458` (test, RED) then `a133d426` (feat, GREEN)
-2. **Task 2: null row, red-checked, full gate** - `e3ea72c0` (test)
+1. **Task 1: tracer, attach-mode refusal wording** - `31ef6cfc` (test, RED) then `dd429683` (feat, GREEN)
+2. **Task 2: null row, red-checked, full gate** - `e2dd6e07` (test)
 
 **Plan metadata:** the docs commit following this file.
 
@@ -110,7 +110,7 @@ expected: {"CM"=5, "LCB"=2, "RCB"=3}
  but was: {"CDM"=5, "LCB"=2, "RCB"=3}
 ```
 
-The other failure, `confirm_rejectsAFormationForANonNineVNineMatch:609`, is the pre-existing NullSource row of that test, which depends on the same null-as-7 mapping; it confirms the mapping is guarded from two places. After revert, `git status --porcelain -- backend/src/main` was empty and `PositionLabelTranslator.java` is identical to `5d502f77`.
+The other failure, `confirm_rejectsAFormationForANonNineVNineMatch:609`, is the pre-existing NullSource row of that test, which depends on the same null-as-7 mapping; it confirms the mapping is guarded from two places. After revert, `git status --porcelain -- backend/src/main` was empty and `PositionLabelTranslator.java` is identical to `8d15103d`.
 
 ## Full backend gate
 
@@ -144,7 +144,7 @@ None. No new endpoint, input or trust boundary; T-126-05 (predicate untouched, `
 
 ## TDD Gate Compliance
 
-RED `113f6458` (`test(126-02)`) precedes GREEN `a133d426` (`feat(126-02)`). No refactor commit. Task 2's null row is a test-only addition over already-correct production code, validated by the red check above rather than a RED/GREEN pair.
+RED `31ef6cfc` (`test(126-02)`) precedes GREEN `dd429683` (`feat(126-02)`). No refactor commit. Task 2's null row is a test-only addition over already-correct production code, validated by the red check above rather than a RED/GREEN pair.
 
 ## Next Phase Readiness
 
@@ -152,7 +152,7 @@ Plan 05 can quote the attach-mode message in `docs/POSITION-MAPPING.md` (line 13
 
 ## Self-Check: PASSED
 
-- `CsvImportService.java` and `CsvImportServiceTest.java` found; commits `113f6458`, `a133d426`, `e3ea72c0` are ancestors of HEAD.
+- `CsvImportService.java` and `CsvImportServiceTest.java` found; commits `31ef6cfc`, `dd429683`, `e2dd6e07` are ancestors of HEAD.
 
 ---
 *Phase: 126-residuals-paydown*

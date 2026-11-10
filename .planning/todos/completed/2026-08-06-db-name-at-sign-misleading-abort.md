@@ -31,7 +31,7 @@ There is no password in that URL at all.
 ## Why the Phase 78 fix did not close it
 
 Phase 78's WR-01 fix bound the userinfo/host split to `before_query` instead of `before_frag`
-(`scripts/lib/confirm-target.sh`, commit `bdeab92`), implementing the documented rule: *the
+(`scripts/lib/confirm-target.sh`, commit `ea47438`), implementing the documented rule: *the
 userinfo/host split takes the last `@` before the first `?` or `#`*.
 
 That rule is **satisfied** by an `@` sitting in the path segment when no `?` follows — at that
@@ -40,7 +40,7 @@ still lands on the path's `@`, the "userinfo" it extracts contains the path's `/
 raw-slash-in-password guard fires.
 
 The query-string variant (`?opt=a@b`) **is** fixed and has a golden-matrix case pinning it
-(commit `7850425`). Only the path-segment variant remains.
+(commit `4b5beeb`). Only the path-segment variant remains.
 
 ## Severity: low — it fails closed
 

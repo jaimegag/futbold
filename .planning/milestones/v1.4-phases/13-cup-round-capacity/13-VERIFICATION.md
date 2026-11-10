@@ -42,7 +42,7 @@ human_verification:
 
 The previous VERIFICATION.md (2026-03-25T00:00:00Z, score 7/7) was written after plan 13-03 closed the DB constraint gap but BEFORE plan 13-04 was executed. Human UAT (13-HUMAN-UAT.md) ran after that verification and found a new gap: the "Add additional match to new round" form at the bottom of CupBracketSection used a free-text `<Input>` for round name instead of a `<Select>` dropdown with CUP_ROUNDS options. This defeated capacity enforcement for the new-round path entirely.
 
-Plan 13-04 closed that gap (commits fa24659, 4fb489a, 7f4aa3f). This re-verification adds truth 8 to the verified set and confirms no regressions in truths 1–7.
+Plan 13-04 closed that gap (commits 6423fb4, 01c8a64, 1711322). This re-verification adds truth 8 to the verified set and confirms no regressions in truths 1–7.
 
 ---
 
@@ -58,8 +58,8 @@ Plan 13-04 closed that gap (commits fa24659, 4fb489a, 7f4aa3f). This re-verifica
 | 4 | The per-round "+ Add additional match" button is hidden when that bracket round has reached its maximum match count | VERIFIED | CupBracketSection.tsx:124–125, 138–140 — isAtCapacity computed from round.matches.length vs CUP_ROUND_CAPACITY; AddExternalMatchForm wrapped in `{!isAtCapacity && (...)}` |
 | 5 | In the MatchForm round dropdown, rounds at capacity are greyed out and cannot be selected | VERIFIED | MatchForm.tsx:79–86 — isRoundAtCapacity with edit-mode adjustment; `disabled={isRoundAtCapacity(r)}` on each SelectItem at line 262 |
 | 6 | The global "+ Add additional match" button at the bottom of the bracket is always visible and functional | VERIFIED | CupBracketSection.tsx:172 — button controlled by showNewRound state, outside the sortedRounds.map() capacity check block |
-| 7 | Saving a cup match with round=THIRD_PLACE succeeds without a DB constraint violation | VERIFIED | V10__add_third_place_to_round_constraint.sql: drops chk_matches_round and recreates with all 5 values; commit a45bc5b |
-| 8 | The "Add additional match to new round" form shows a Select dropdown with CUP_ROUNDS options, not a free-text Input | VERIFIED | CupBracketSection.tsx:149–163 — Select with value={newRound \|\| undefined} onValueChange={setNewRound}; CUP_ROUNDS.map with CUP_ROUND_LABELS display and disabled={atCapacity}; roundMatchCounts Map drives capacity; commit 4fb489a |
+| 7 | Saving a cup match with round=THIRD_PLACE succeeds without a DB constraint violation | VERIFIED | V10__add_third_place_to_round_constraint.sql: drops chk_matches_round and recreates with all 5 values; commit bff8d03 |
+| 8 | The "Add additional match to new round" form shows a Select dropdown with CUP_ROUNDS options, not a free-text Input | VERIFIED | CupBracketSection.tsx:149–163 — Select with value={newRound \|\| undefined} onValueChange={setNewRound}; CUP_ROUNDS.map with CUP_ROUND_LABELS display and disabled={atCapacity}; roundMatchCounts Map drives capacity; commit 01c8a64 |
 
 **Score:** 8/8 truths verified
 
@@ -73,7 +73,7 @@ Plan 13-04 closed that gap (commits fa24659, 4fb489a, 7f4aa3f). This re-verifica
 | `frontend/src/types/match.ts` | CUP_ROUNDS with THIRD_PLACE; CUP_ROUND_CAPACITY; CUP_ROUND_LABELS | VERIFIED | Lines 1–18: all three constants exported; THIRD_PLACE at index 3, capacity 1, label '3rd Place' |
 | `frontend/src/features/match/MatchForm.tsx` | CUP_ROUNDS.map SelectItems; bracket useQuery; isRoundAtCapacity with edit-mode adjustment | VERIFIED | Lines 20, 66–86, 261–265: all imports, query, helper, and disabled prop substantive |
 | `frontend/src/features/tournament/CupBracketSection.tsx` | Per-round isAtCapacity hiding AddExternalMatchForm; sorted rounds; capacity-aware Select in new-round form | VERIFIED | Lines 7–9: Select + match type imports; 106–107: roundMatchCounts Map; 123–143: per-round capacity check; 149–163: new-round Select with CUP_ROUNDS.map and disabled items |
-| `backend/src/main/resources/db/migration/V10__add_third_place_to_round_constraint.sql` | DB CHECK constraint updated to allow THIRD_PLACE | VERIFIED | 2 SQL statements: DROP then ADD with all 5 values including THIRD_PLACE; commit a45bc5b |
+| `backend/src/main/resources/db/migration/V10__add_third_place_to_round_constraint.sql` | DB CHECK constraint updated to allow THIRD_PLACE | VERIFIED | 2 SQL statements: DROP then ADD with all 5 values including THIRD_PLACE; commit bff8d03 |
 
 ---
 
@@ -86,7 +86,7 @@ Plan 13-04 closed that gap (commits fa24659, 4fb489a, 7f4aa3f). This re-verifica
 | `frontend/src/features/tournament/CupBracketSection.tsx` | `frontend/src/types/match.ts` | CUP_ROUNDS, CUP_ROUND_CAPACITY, CUP_ROUND_LABELS all imported and used | VERIFIED | Line 9: all three imported; used at 107 (counts), 124 (isAtCapacity), 156 (atCapacity), 159 (CUP_ROUND_LABELS display) |
 | `frontend/src/features/match/MatchForm.tsx` | `frontend/src/api/tournaments.ts` | getBracket query for round match counts | VERIFIED | MatchForm.tsx:66–70: useQuery calling tournamentsApi.getBracket with enabled guard; result consumed at 73–76 |
 | `frontend/src/features/tournament/CupBracketSection.tsx` | `@/components/ui/select` | Select, SelectContent, SelectItem, SelectTrigger, SelectValue | VERIFIED | Line 7: all 5 Radix Select components imported; used at 149–163 in new-round form |
-| `V10__add_third_place_to_round_constraint.sql` | `matches.round` column | CHECK constraint chk_matches_round | VERIFIED | Migration drops and recreates constraint with THIRD_PLACE; applied commit a45bc5b |
+| `V10__add_third_place_to_round_constraint.sql` | `matches.round` column | CHECK constraint chk_matches_round | VERIFIED | Migration drops and recreates constraint with THIRD_PLACE; applied commit bff8d03 |
 
 ---
 

@@ -122,8 +122,8 @@ After every mutation was reverted: `git diff --exit-code -- scripts/__tests__/RE
 
 Each task with a file diff was committed atomically:
 
-1. **Task 1: Add the shared self-count mechanism to `_helpers.sh`** - `87b3e87` (feat)
-2. **Task 2: Wire `identity-scrub.test.sh` as the single tracer call site** - `bb2952d` (feat)
+1. **Task 1: Add the shared self-count mechanism to `_helpers.sh`** - `18f96e2` (feat)
+2. **Task 2: Wire `identity-scrub.test.sh` as the single tracer call site** - `542b09d` (feat)
 3. **Task 3: Adversarial RED-on-drift proof, then revert to a clean tree** - no commit (produced no net file diff by design — all three mutations were reverted; evidence recorded above)
 
 **Plan metadata:** committed alongside this SUMMARY.
@@ -160,5 +160,5 @@ None - no external service configuration required.
 
 - FOUND: scripts/__tests__/_helpers.sh
 - FOUND: scripts/__tests__/identity-scrub.test.sh
-- FOUND: 87b3e87 (Task 1 commit)
-- FOUND: bb2952d (Task 2 commit)
+- FOUND: 18f96e2 (Task 1 commit)
+- FOUND: 542b09d (Task 2 commit)

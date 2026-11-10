@@ -18,7 +18,7 @@ actuals:
   tokens: 1200
   tasks: 2
   commits: 2
-  plan_head_before: 10029603
+  plan_head_before: 5dc714fb
 
 # Tech tracking
 tech-stack:
@@ -127,8 +127,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Sort preferred positions by enum ordinal in the response DTO** - `af49dadd` (feat)
-2. **Task 2: Pin the response position order with a regression assertion** - `dd4727aa` (test)
+1. **Task 1: Sort preferred positions by enum ordinal in the response DTO** - `035d4193` (feat)
+2. **Task 2: Pin the response position order with a regression assertion** - `de2a0913` (test)
 
 **Plan metadata:** committed alongside this SUMMARY.
 
@@ -168,7 +168,7 @@ Each task was committed atomically:
 | Gate | Commit | Status |
 |------|--------|--------|
 | RED | (manual proof, not a committed failing-test artifact — the feature under test was implemented in Task 1 and already correct at commit time) | Proven via transient mutation + revert; see "Decisions Made" above |
-| GREEN | `dd4727aa` (`test(99-03): pin response position order with regression assertion`) | Assertion passes against the correct (Task 1) implementation |
+| GREEN | `de2a0913` (`test(99-03): pin response position order with regression assertion`) | Assertion passes against the correct (Task 1) implementation |
 | REFACTOR | N/A | No refactor needed |
 
 **Note on gate shape:** this task's structure differs from a textbook TDD RED→GREEN pair because the
@@ -211,7 +211,7 @@ None - no external service configuration required.
   mapping, `java.util.Set` import retained.
 - `backend/src/test/java/com/futbold/player/PlayerControllerIT.java` FOUND, contains
   `createPlayer_returnsPositionsInCanonicalOrder` with an order-sensitive `containsExactly` assertion.
-- Commits `af49dadd` and `dd4727aa` both FOUND in `git log --oneline --all`.
+- Commits `035d4193` and `de2a0913` both FOUND in `git log --oneline --all`.
 - Re-ran all plan-level `<verification>` commands: `cd backend && mvn -B test` (76/76 pass);
   `cd backend && mvn -B verify` (93 tests, 0 failures, all seven ITs executed) — both green.
 - `git status --short` confirmed silent (no untracked files, no unexpected deletions) after both commits.

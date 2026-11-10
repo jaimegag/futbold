@@ -65,8 +65,8 @@ completed: 2026-03-22
 
 Each task was committed atomically:
 
-1. **Task 1: Fix team name display in cup bracket and league standings** - `3d046a2` (fix)
-2. **Task 2: Fix positions label and stats tab order** - `ff6cfb1` (fix)
+1. **Task 1: Fix team name display in cup bracket and league standings** - `0edbedc` (fix)
+2. **Task 2: Fix positions label and stats tab order** - `d43edb6` (fix)
 
 ## Files Created/Modified
 - `frontend/src/features/tournament/CupBracketSection.tsx` - Added module-level teamName const, replaced 'Us' literals in MatchCard

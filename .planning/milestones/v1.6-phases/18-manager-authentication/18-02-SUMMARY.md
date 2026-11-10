@@ -82,10 +82,10 @@ completed: 2026-03-29
 
 Each task was committed atomically:
 
-1. **Task 1: Create auth API layer, AuthContext, ProtectedRoute, and LoginPage** - `a9cfb07` (feat)
-2. **Task 2: Install dropdown-menu, update App.tsx routing, and add user menu to AppNav** - `1527015` (feat)
+1. **Task 1: Create auth API layer, AuthContext, ProtectedRoute, and LoginPage** - `d17e25c` (feat)
+2. **Task 2: Install dropdown-menu, update App.tsx routing, and add user menu to AppNav** - `7803e9d` (feat)
 3. **Task 3: Verify full auth flow end-to-end** - human checkpoint, approved by user
-4. **Bug fix: encode password at startup** - `f71cf19` (fix)
+4. **Bug fix: encode password at startup** - `958aa8c` (fix)
 
 ## Files Created/Modified
 
@@ -115,7 +115,7 @@ Each task was committed atomically:
 - **Fix:** Changed `application.yml` to store plaintext `admin` password (wrapped in `{noop}` prefix handled by `InMemoryUserDetailsManager`) and updated `SecurityConfig.java` to use `PasswordEncoderFactories.createDelegatingPasswordEncoder()` at startup so the encoding happens correctly
 - **Files modified:** `backend/src/main/resources/application.yml`, `backend/src/main/java/com/futbold/auth/SecurityConfig.java`
 - **Verification:** Login with admin/admin succeeds; 10-step end-to-end flow all pass
-- **Committed in:** `f71cf19` (dedicated fix commit)
+- **Committed in:** `958aa8c` (dedicated fix commit)
 
 ---
 

@@ -88,6 +88,6 @@ completed: 2026-07-15
 
 ## Commits
 
-- `8c09f89` feat(68-01): author three architecture Excalidraw sources
-- `ee70438` feat(68-01): render three architecture diagram PNGs
-- `6458bae` feat(68-01): wire README diagram embeds, remove old arch asset
+- `e4b0ee4` feat(68-01): author three architecture Excalidraw sources
+- `91520a0` feat(68-01): render three architecture diagram PNGs
+- `0c453e6` feat(68-01): wire README diagram embeds, remove old arch asset

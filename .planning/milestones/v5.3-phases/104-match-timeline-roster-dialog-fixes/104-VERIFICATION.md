@@ -39,7 +39,7 @@ mismatch.
 | SC-1 | A viewer of the match events timeline, wherever it renders, can toggle a control that hides/re-shows substitutions including OUT-only ones | ✓ VERIFIED | `MatchEventTimeline.tsx:80-92,314-334` — `isSubstitution` predicate (type-only, so OUT-only counts); checkbox row gated on `substitutionCount > 0`. Tracer test (`MatchEventTimeline.test.tsx:433`) drives real components through a real `QueryClient`, uses an OUT-only fixture, asserts hide/re-show/idempotent-cycle. Re-ran: 45/45 pass. |
 | SC-2 | Substitutions visible by default; hide state resets on reload/revisit (no persistence) | ✓ VERIFIED | `MatchEventsSection.tsx:42` `useState(true)`. `grep -c 'localStorage\|sessionStorage'` over both files = 0 (re-verified). `MatchEventsSection.test.tsx` describe 'MatchEventsSection substitution toggle state (MATCH-12)' test (c): toggle false, unmount, fresh render → reads 'true'. |
 | SC-3 | Goal and card events unaffected by the toggle in either state | ✓ VERIFIED | `MatchEventTimeline.test.tsx` 'hidden-state feedback' Test 6: own goal, opponent goal, assist line, yellow card, red card render identically in both states; filter reads `eventType` only (D-10), no second predicate exists (`grep -c "function isSubstitution"` = 1). |
-| SC-4 | `PlayerForm` `data-state` checked after successful create and after Cancel; disposition follows the reading (fix if open, close-with-evidence if closed) | ✓ VERIFIED | Real-browser readings for all 6 D-11 rows (C1–C5 + C2-repeat) recorded in the todo's Diagnosis section, post-commit reading is `closed` in every case, full unmount ≥1.2s later in every case. D-12 branch executed: todo moved to `completed/`, zero `frontend/` files changed (`git diff --stat 863e7b53… -- frontend/src/features/roster frontend/src/features/player-detail` prints nothing, re-confirmed). See "ROST-12 Judgment Call" below for the one interpretive nuance. |
+| SC-4 | `PlayerForm` `data-state` checked after successful create and after Cancel; disposition follows the reading (fix if open, close-with-evidence if closed) | ✓ VERIFIED | Real-browser readings for all 6 D-11 rows (C1–C5 + C2-repeat) recorded in the todo's Diagnosis section, post-commit reading is `closed` in every case, full unmount ≥1.2s later in every case. D-12 branch executed: todo moved to `completed/`, zero `frontend/` files changed (`git diff --stat cce2a4b2… -- frontend/src/features/roster frontend/src/features/player-detail` prints nothing, re-confirmed). See "ROST-12 Judgment Call" below for the one interpretive nuance. |
 
 **Score:** 4/4 roadmap success criteria verified.
 
@@ -129,7 +129,7 @@ B (the truly settled reading) never shows an open dialog in any case.
 | Full frontend unit suite (regression check) | `npx vitest run --no-file-parallelism` | 44 files / 523 tests passed | ✓ PASS |
 | Lint | `npm run lint` | clean, 0 errors | ✓ PASS |
 | Type-check / build | `npm run build` | `tsc -b && vite build` succeeded, no `error TS` | ✓ PASS |
-| No backend touched | `git log --oneline 863e7b53b2066e0f917d2d48d406bdac189eeceb..HEAD -- backend/` | empty | ✓ PASS |
+| No backend touched | `git log --oneline cce2a4b24f7cae33c63e679f81ae774170cb377a..HEAD -- backend/` | empty | ✓ PASS |
 | No storage persistence | `grep -c 'localStorage\|sessionStorage'` over both changed components | 0/0 | ✓ PASS |
 | Concurrency guard survives | `grep -c 'onClick={onClose} disabled={isPending}' PlayerForm.tsx` | 1 | ✓ PASS |
 

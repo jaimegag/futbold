@@ -91,7 +91,7 @@ status: complete
 
 Both tasks were staged and landed together in the single commit D-14 mandates (Task 1 makes no commit of its own; Task 2 creates commit 1):
 
-1. **Task 1 + Task 2 (combined, per D-14):** `8192d66` — `docs(91): archive policy, doc-links allow-list, and the quick/ archive destination`
+1. **Task 1 + Task 2 (combined, per D-14):** `069bd03` — `docs(91): archive policy, doc-links allow-list, and the quick/ archive destination`
 
 _No plan-metadata-only commit follows this SUMMARY's own commit — see `create_summary` step below._
 
@@ -172,4 +172,4 @@ Plan 91-02 can now execute the archive (move `.planning/quick/` → `.planning/m
 - FOUND: CLAUDE.md
 - FOUND: scripts/__tests__/doc-links.test.sh
 - FOUND: .planning/milestones/quick/README.md
-- FOUND: commit 8192d66 in git log
+- FOUND: commit 069bd03 in git log

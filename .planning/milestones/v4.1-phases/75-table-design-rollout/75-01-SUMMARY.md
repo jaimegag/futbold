@@ -49,7 +49,7 @@ completed: 2026-07-28
 
 ## Performance
 
-- **Duration:** 2h21m elapsed (899b5a5 to 89a9060), including a checkpoint pause for human sketch review
+- **Duration:** 2h21m elapsed (023ab58 to e67ba3d), including a checkpoint pause for human sketch review
 - **Started:** 2026-07-28T19:37:52-04:00
 - **Completed:** 2026-07-28T21:59:04-04:00
 - **Tasks:** 3 (1 auto, 1 checkpoint:human-verify, 1 auto)
@@ -64,10 +64,10 @@ completed: 2026-07-28
 
 Each task was committed atomically:
 
-1. **Task 1: Build the throwaway desktop + mobile table sketches** - `899b5a5` (feat)
+1. **Task 1: Build the throwaway desktop + mobile table sketches** - `023ab58` (feat)
 2. **Task 2: Human approval checkpoint** - no code commit (human-verify gate; picks relayed by the orchestrator)
-   - Follow-up: **Render the approved standings tint+bold combination** - `9517159` (feat) — added after approval, since pick 2 combined two variants that weren't rendered together in the original sketch
-3. **Task 3: Record the approved design contract** - `89a9060` (docs)
+   - Follow-up: **Render the approved standings tint+bold combination** - `86a7737` (feat) — added after approval, since pick 2 combined two variants that weren't rendered together in the original sketch
+3. **Task 3: Record the approved design contract** - `e67ba3d` (docs)
 
 **Plan metadata:** (this commit, docs: complete plan)
 
@@ -78,7 +78,7 @@ Each task was committed atomically:
 
 ## Decisions Made
 - **D-12 (matches):** Retuned Pass A won — neither today's `bg-*-50` values nor fully neutral. Same hues, lower opacity, so the scanning value survives without fighting the maroon header.
-- **D-12 (standings):** The human asked for a combination not pre-rendered as a single option — tint (today's `bg-muted/50`) AND bold together, explicitly rejecting the left-marker/badge cue. The sketch was updated post-approval (separate commit `9517159`) to render this combination directly, so the design contract doesn't describe an unrendered treatment.
+- **D-12 (standings):** The human asked for a combination not pre-rendered as a single option — tint (today's `bg-muted/50`) AND bold together, explicitly rejecting the left-marker/badge cue. The sketch was updated post-approval (separate commit `86a7737`) to render this combination directly, so the design contract doesn't describe an unrendered treatment.
 - **D-15 (tournament card):** Candidate A — consistent with the roster's already-shipped Compact A mobile card pattern, minimizing new visual vocabulary.
 
 ## Deviations from Plan
@@ -91,7 +91,7 @@ Each task was committed atomically:
 - **Fix:** Reworded both occurrences to describe the removal without using the literal word (e.g. "the old scheduling-state field is dropped entirely").
 - **Files modified:** `.planning/phases/75-table-design-rollout/sketch/tables-mobile.html`
 - **Verification:** Re-ran the plan's automated verify block; `! grep -qi "Status"` now passes.
-- **Committed in:** `899b5a5` (part of Task 1 commit — fixed before the initial commit, not a separate commit)
+- **Committed in:** `023ab58` (part of Task 1 commit — fixed before the initial commit, not a separate commit)
 
 **2. [Rule 2 - Missing functionality, orchestrator-directed] Rendered the approved standings tint+bold combination in the sketch**
 - **Found during:** After the human-verify checkpoint, when the coordinator relayed a picked combination (tint + bold) that had not been rendered as a single variant in the original four-set sketch.
@@ -99,7 +99,7 @@ Each task was committed atomically:
 - **Fix:** Added a fourth, explicitly labeled "(d) APPROVED — Tinted + Bold" variant to `tables-desktop.html`'s standings section and updated the combined-page section to use it, per the coordinator's explicit request to do this as a separate commit before writing the contract.
 - **Files modified:** `.planning/phases/75-table-design-rollout/sketch/tables-desktop.html`
 - **Verification:** Re-ran the plan's automated verify block after the edit; all assertions still pass. `grep -c "our-tinted-bold"` confirms the new class is used in both the labeled variant and the combined page.
-- **Committed in:** `9517159` (separate commit, as requested)
+- **Committed in:** `86a7737` (separate commit, as requested)
 
 ---
 

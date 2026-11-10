@@ -126,7 +126,7 @@ useEffect(() => {
 
 **File:** `frontend/src/features/tournament/TournamentForm.tsx:60` vs `:76`
 
-**Issue:** Pre-existing (not introduced by this phase — confirmed via `git show bc0fa6c`, which only added `squadSize` around these lines without touching the `gameDuration` values), but touched by this phase's edits and worth flagging since a reviewer would otherwise miss it: `useForm`'s `defaultValues` sets `gameDuration: 60`, but the `useEffect`'s "new tournament" branch immediately resets to `gameDuration: 90` on mount (because `open` is in the dependency array and the effect runs on initial render too). The `60` value is therefore always overwritten before paint and is effectively dead code — harmless today, but a maintenance trap if someone later reads `defaultValues` as the source of truth.
+**Issue:** Pre-existing (not introduced by this phase — confirmed via `git show 67e8e69`, which only added `squadSize` around these lines without touching the `gameDuration` values), but touched by this phase's edits and worth flagging since a reviewer would otherwise miss it: `useForm`'s `defaultValues` sets `gameDuration: 60`, but the `useEffect`'s "new tournament" branch immediately resets to `gameDuration: 90` on mount (because `open` is in the dependency array and the effect runs on initial render too). The `60` value is therefore always overwritten before paint and is effectively dead code — harmless today, but a maintenance trap if someone later reads `defaultValues` as the source of truth.
 
 **Fix:** Align both to `90` (or extract a shared `DEFAULT_GAME_DURATION` constant) for clarity. Not a functional bug; out of this phase's touched-lines but adjacent to `squadSize`'s newly-added (and correctly consistent) `9`/`9` pair.
 

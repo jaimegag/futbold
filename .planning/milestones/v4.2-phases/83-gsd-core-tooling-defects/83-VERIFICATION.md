@@ -57,7 +57,7 @@ None — no gap was found that maps to a later milestone phase.
 | `.planning/phases/83-gsd-core-tooling-defects/83-TRIAGE.md` | Per-defect triage + Authorization Verdict | ✓ VERIFIED | 326 lines, all sections present, operator decision recorded 2026-08-20 |
 | `.planning/phases/83-gsd-core-tooling-defects/83-PRE-UPGRADE-REPRO.md` | Before-fix (1.9.1) evidence + post-upgrade (1.10.0) re-check | ✓ VERIFIED | Present, includes both the 1.9.1 capture and the 1.10.0 post-upgrade re-check appended below it |
 | `.planning/phases/83-gsd-core-tooling-defects/83-POST-FIX-REPRO.md` | After-fix evidence, equality-based assertions | ✓ VERIFIED | Present, 234 lines; asserts `counts.todos == on-disk count` and `counts.total == sum(siblings)` as equalities, not hardcoded literals |
-| `.planning/phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh` | Re-runnable fixture sweep | ✓ VERIFIED, ran live | Executable, exits 0, 10/10 PASS when run directly by this verifier (not just per SUMMARY claim). Also re-tested with a caller-supplied `$BASE` to confirm the post-review cleanup fix (commit `0907408`) leaves zero residue |
+| `.planning/phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh` | Re-runnable fixture sweep | ✓ VERIFIED, ran live | Executable, exits 0, 10/10 PASS when run directly by this verifier (not just per SUMMARY claim). Also re-tested with a caller-supplied `$BASE` to confirm the post-review cleanup fix (commit `60e5fcd`) leaves zero residue |
 | `.planning/phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch` | Reviewable unified diff, recovery path | ✓ VERIFIED | Non-empty, headers name target path/baseline version/baseline SHA-256, mentions `countReal` |
 | `~/.claude/gsd-core/bin/lib/audit.cjs` (out-of-repo) | Patched `countReal` accumulator | ✓ VERIFIED, read live | `countReal` at lines 688-696 is the reduce-based fix; `slice(0, 5)`, sentinel push, and renderer all intact |
 | `~/.claude/gsd-pristine/gsd-core/bin/lib/audit.cjs` (out-of-repo) | Pristine 1.10.0 baseline for `/gsd-reapply-patches` | ✓ VERIFIED, checked live | Exists, `shasum -a 256` = `488cc69e...`, matches the manifest's recorded hash exactly |
@@ -118,7 +118,7 @@ UI/API code.
 
 Two findings from `83-REVIEW.md` (WR-01: `cleanup()` skipped non-directory temp files; IN-01:
 no guard on a caller-supplied `$BASE`) were both fixed in the immediately following commit
-(`0907408`, same day). Re-verified live by this verifier: the fixed sweep now leaves zero residue
+(`60e5fcd`, same day). Re-verified live by this verifier: the fixed sweep now leaves zero residue
 under both the default `mktemp -d` path and a caller-supplied `$BASE`. `83-REVIEW.md`'s frontmatter
 still reads `status: issues_found` (stale — the fix landed in the same commit that added the review
 doc) but this is cosmetic; the underlying code is fixed and re-confirmed.

@@ -131,11 +131,11 @@ status: complete
 Each task was executed with a TDD RED → GREEN cycle, committed atomically:
 
 1. **Task 1: Plumb canWrite and gate per-row Edit/Del/Save/Cancel**
-   - `623f9f7` (test) - add failing authz gating tests for the canWrite prop (RED)
-   - `1fef89e` (feat) - plumb canWrite into LeagueStandingsTable, gate the actions cell, update TournamentDetailPage call site (GREEN)
+   - `6da6184` (test) - add failing authz gating tests for the canWrite prop (RED)
+   - `1f1edc5` (feat) - plumb canWrite into LeagueStandingsTable, gate the actions cell, update TournamentDetailPage call site (GREEN)
 2. **Task 2: Gate the add-team block, complete the three-control-group matrix**
-   - `94d0b85` (test) - add failing add-team/mid-edit/empty-standings authz cases (RED)
-   - `b61d743` (feat) - wrap the add-team ternary in `canWrite && (...)`, full frontend gate green (GREEN)
+   - `df15000` (test) - add failing add-team/mid-edit/empty-standings authz cases (RED)
+   - `3cc27fb` (feat) - wrap the add-team ternary in `canWrite && (...)`, full frontend gate green (GREEN)
 
 **Plan metadata:** committed separately (see `<final_commit>` in the execute-plan workflow).
 
@@ -177,4 +177,4 @@ None - no external service configuration required.
 
 ## Self-Check: PASSED
 
-All 4 modified/created files confirmed present on disk; all 4 task commit hashes (`623f9f7`, `1fef89e`, `94d0b85`, `b61d743`) confirmed present in `git log --all`.
+All 4 modified/created files confirmed present on disk; all 4 task commit hashes (`6da6184`, `1f1edc5`, `df15000`, `3cc27fb`) confirmed present in `git log --all`.

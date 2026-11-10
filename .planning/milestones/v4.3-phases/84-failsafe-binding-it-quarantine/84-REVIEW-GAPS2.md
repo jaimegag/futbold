@@ -2,7 +2,7 @@
 phase: 84-failsafe-binding-it-quarantine
 reviewed: 2026-08-27T00:00:00Z
 depth: standard
-scope: second gap-closure review of a8057ad..HEAD (plans 84-09..84-13, the D-08 parser migration)
+scope: second gap-closure review of 213049a..HEAD (plans 84-09..84-13, the D-08 parser migration)
 files_reviewed: 8
 files_reviewed_list:
   - scripts/__tests__/failsafe-binding.test.sh

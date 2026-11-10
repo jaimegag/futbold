@@ -64,8 +64,8 @@ completed: 2026-03-31
 
 Each task was committed atomically:
 
-1. **Task 1: TopPerformersTable component** - `7cafe14` (feat)
-2. **Task 2: Insert TopPerformersTable into StatsPage** - `77e5f25` (feat)
+1. **Task 1: TopPerformersTable component** - `d66098d` (feat)
+2. **Task 2: Insert TopPerformersTable into StatsPage** - `361abb5` (feat)
 
 **Plan metadata:** (docs commit — see below)
 
@@ -103,5 +103,5 @@ None - no external service configuration required.
 - FOUND: frontend/src/features/stats/TopPerformersTable.tsx
 - FOUND: frontend/src/features/stats/StatsPage.tsx
 - FOUND: .planning/phases/19-unified-player-detail-top-performers/19-02-SUMMARY.md
-- FOUND: commit 7cafe14 (feat: TopPerformersTable component)
-- FOUND: commit 77e5f25 (feat: Insert TopPerformersTable into StatsPage)
+- FOUND: commit d66098d (feat: TopPerformersTable component)
+- FOUND: commit 361abb5 (feat: Insert TopPerformersTable into StatsPage)

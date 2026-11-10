@@ -96,9 +96,9 @@ completed: 2026-03-26
 
 Each task was committed atomically:
 
-1. **Task 1: onFocusSelectAll helper and all numeric inputs** — `bbaea98` (feat)
-2. **Task 2: Cup bracket winner/loser styling** — `e3d08d6` (feat)
-3. **Task 3: Header logo as home link** — `05b297b` (feat)
+1. **Task 1: onFocusSelectAll helper and all numeric inputs** — `8a32f46` (feat)
+2. **Task 2: Cup bracket winner/loser styling** — `a0ae830` (feat)
+3. **Task 3: Header logo as home link** — `7f89036` (feat)
 
 ## Verification Results
 
@@ -135,7 +135,7 @@ Files verified:
 - `/Users/jaime/workspace/futbold/frontend/src/features/tournament/CupBracketSection.tsx` — FOUND
 - `/Users/jaime/workspace/futbold/frontend/src/components/layout/AppNav.tsx` — FOUND
 
-Commits verified: bbaea98, e3d08d6, 05b297b (all present in git log)
+Commits verified: 8a32f46, a0ae830, 7f89036 (all present in git log)
 
 *Phase: 15-frontend-ux-polish*
 *Completed: 2026-03-26*

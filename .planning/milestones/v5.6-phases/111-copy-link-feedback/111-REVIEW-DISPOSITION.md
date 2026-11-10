@@ -52,16 +52,16 @@ recorded: 2026-09-30T03:31:44.042Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| IN-02 | info | fixed | 9264ed54 |
+| IN-02 | info | fixed | f0ab294f |
 | IN-03 | info | skipped | UI-SPEC deliberately put aria-live on the Button to mirror Download QR; announcing the revert is accepted |
-| IN-04 | info | fixed | 9264ed54 |
-| IN-05 | info | fixed | 9264ed54 (real-browser check at 360px: rowOver 85 -> 0) |
-| IN-06 | info | fixed | 9264ed54 |
+| IN-04 | info | fixed | f0ab294f |
+| IN-05 | info | fixed | f0ab294f (real-browser check at 360px: rowOver 85 -> 0) |
+| IN-06 | info | fixed | f0ab294f |
 | IN-07 | info | deferred | Needs an in-flight player-id ref; transient error only, needs close+reopen+click inside POST latency; the displayed link self-corrects |
-| IN-08 | info | fixed | 9264ed54 |
+| IN-08 | info | fixed | f0ab294f |
 | WR-02 | warning | fixed | 111-REVIEW-FIX.md (not in the current review) |
 | WR-01 | warning | fixed | 111-REVIEW-FIX.md (not in the current review) |
-| IN-01 | info | fixed | 72406cc2 (confirmed resolved by the prior review; not in the current review) |
+| IN-01 | info | fixed | 0444dbdd (confirmed resolved by the prior review; not in the current review) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

@@ -78,10 +78,10 @@ completed: 2026-03-14
 
 ## Task Commits
 
-1. **Task 1: Types, API client, AggregateStatsTable, dialog, StatsTab** — `4e9777b`
-2. **Task 2: PositionBreakdownTable + StatsPage wiring** — `4bf5dd8`
+1. **Task 1: Types, API client, AggregateStatsTable, dialog, StatsTab** — `bbe430a`
+2. **Task 2: PositionBreakdownTable + StatsPage wiring** — `8da0c92`
 3. **Task 3: Human-verify checkpoint** — approved by user
-4. **Post-checkpoint fixes** — `0eae21c`
+4. **Post-checkpoint fixes** — `e5a6907`
 
 ## Files Created/Modified
 

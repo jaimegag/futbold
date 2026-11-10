@@ -61,8 +61,8 @@ completed: 2026-04-17
 ## Task Commits
 
 1. **Task 1: Diagnose prod session cookie** — human checkpoint, no commit (confirmed SameSite absent, ALLOWED_ORIGIN correct)
-2. **Task 2: Add SameSite=None + Secure** — `e7faa41` (fix: application-prod.yml cookie config)
-3. **Task 2b: Fix PlayerDetailPage inline fetch** — `af828b2` (fix: playersApi.getById with credentials)
+2. **Task 2: Add SameSite=None + Secure** — `cb063ac` (fix: application-prod.yml cookie config)
+3. **Task 2b: Fix PlayerDetailPage inline fetch** — `af54d7a` (fix: playersApi.getById with credentials)
 4. **Task 3: Railway deploy + UAT** — human checkpoint, UAT passed
 
 ## Files Created/Modified
@@ -84,7 +84,7 @@ completed: 2026-04-17
 - **Fix:** Added `playersApi.getById()` to `players.ts`; updated component to use it.
 - **Files modified:** `frontend/src/api/players.ts`, `frontend/src/features/player-detail/PlayerDetailPage.tsx`
 - **Verification:** TypeScript clean (`tsc --noEmit`); UAT confirmed buttons clickable after deploy
-- **Committed in:** `af828b2`
+- **Committed in:** `af54d7a`
 
 ---
 

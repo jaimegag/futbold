@@ -18,8 +18,8 @@ actuals:
   tokens: 10508
   tasks: 2
   commits: 0
-plan_head_before: 0461a12de61e716920bb9c6f3caeba63a68f95f7
-plan_head_after: 0461a12de61e716920bb9c6f3caeba63a68f95f7
+plan_head_before: 221bc33f6003e4541b01bdedf4531863c9b703a0
+plan_head_after: 221bc33f6003e4541b01bdedf4531863c9b703a0
 
 tech-stack:
   added: []
@@ -103,7 +103,7 @@ Extra spot checks (not part of the plan's verifies, counts only): no `==>`, unco
 
 ## SC4 pre-phase snapshot (local/134-pre-phase/, untracked, gitignored)
 
-Taken at the start of this plan, before any fixture commit, with HEAD `0461a12de61e716920bb9c6f3caeba63a68f95f7`. Three more doc commits sit between the plan's 3,676-commit figure and now, so the counts differ from the planning-time facts.
+Taken at the start of this plan, before any fixture commit, with HEAD `221bc33f6003e4541b01bdedf4531863c9b703a0`. Three more doc commits sit between the plan's 3,676-commit figure and now, so the counts differ from the planning-time facts.
 
 | File | Lines | sha256 |
 |---|---:|---|

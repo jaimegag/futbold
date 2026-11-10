@@ -38,13 +38,13 @@ Migrated all six tournament- and roster-feature consumer components to derive th
 
 ## What Was Built
 
-**Task 1 — tournament pages, bracket, standings** (commit a036408):
+**Task 1 — tournament pages, bracket, standings** (commit 9e57414):
 - `TournamentPage`: `TOURNAMENTS_KEY` import dropped → `queryKeys.tournaments.all`.
 - `TournamentDetailPage`: `['tournament', id]` → `queryKeys.tournaments.detail(id)`; `MATCHES_KEY` import dropped → `queryKeys.matches.all`.
 - `CupBracketSection`: all 5 occurrences of `['bracket', tournamentId]` (1 query + 4 invalidations across `MatchCard`, `AddExternalMatchForm`, and the two `CupBracketSection` mutations) → `queryKeys.tournaments.bracket(tournamentId)`.
 - `LeagueStandingsTable`: local `const STANDINGS_KEY = ['standings', tournamentId]` deleted; the query and all three invalidations → `queryKeys.tournaments.standings(tournamentId)`.
 
-**Task 2 — roster consumers** (commit 3bee43e):
+**Task 2 — roster consumers** (commit 28d7646):
 - `RosterPage`: `['players']` → `queryKeys.players.all`.
 - `GetLinkDialog`: both `['player-token', id]` sites (query + invalidate) → `queryKeys.players.token(player?.id as number)`.
 
@@ -73,4 +73,4 @@ None. Internal frontend refactor; cache keys are client-only compile-time consta
 ## Self-Check: PASSED
 
 - Files modified all present on disk (6/6 confirmed via edits).
-- Commits present: a036408 (Task 1), 3bee43e (Task 2).
+- Commits present: 9e57414 (Task 1), 28d7646 (Task 2).

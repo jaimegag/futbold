@@ -53,7 +53,7 @@ independent, reproducible evidence:
 concrete evidence rather than rubber-stamped (byte-identical invalid-token copy confirmed by
 grep; bracket-card `scrollWidth == clientWidth` measured at 390px). Two defects found after
 the plans completed were fixed in-session with regression tests verified RED against the
-unfixed source: `2dabb1b` (ungated bracket write-invitation copy) and `0d7cde1` (WR-01,
+unfixed source: `ec04962` (ungated bracket write-invitation copy) and `488b2be` (WR-01,
 session-wins token precedence).
 
 ## Summary
@@ -106,8 +106,8 @@ space was enumerated directly rather than assumed covered:
 
 | Edge | Behaviour | Status |
 |---|---|---|
-| Unknown tournament id — detail / standings / bracket | 404 via `TournamentService.findOrThrow` | **Was untested → now pinned** (`986dcc2`) |
-| Unknown tournament id — matches | was 200 + `[]`; now 404 | **IN-01 fixed + pinned** (`986dcc2`) |
+| Unknown tournament id — detail / standings / bracket | 404 via `TournamentService.findOrThrow` | **Was untested → now pinned** (`58a3487`) |
+| Unknown tournament id — matches | was 200 + `[]`; now 404 | **IN-01 fixed + pinned** (`58a3487`) |
 | Real tournament, zero matches | 200 + `[]` | **Now pinned** — stops the 404 above passing by rejecting everything |
 | Standings on a CUP / bracket on a LEAGUE | 400 | Unreachable from the UI — `TournamentDetailPage.tsx:210,238` gate both on `tournament.format` |
 | Non-numeric tournament id | 400 type mismatch | Unreachable — route param is `Long`; fail-closed |

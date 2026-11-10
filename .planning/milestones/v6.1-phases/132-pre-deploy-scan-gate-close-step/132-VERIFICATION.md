@@ -30,7 +30,7 @@ re_verification:
   previous_status: passed
   previous_score: 26/30
   previous_verified: 2026-10-29T20:50:30Z
-  stale_cause: "verification.status read `stale` (moved_files: CLAUDE.md). CLAUDE.md, a covered file, was edited after the prior report by Phase 133 commits 9eea6cf0 (gsd-core defect 2 re-probe on 1.18.0, CLAUDE.md:626-638), e1f14e3c and 583a75fc (new section `REVIEW.md status: is not the record after --fix`, CLAUDE.md:560-562). No other covered file changed since 114b47ec (git diff --stat over every covered file lists CLAUDE.md only; 132-VALIDATION.md also changed but is not covered)."
+  stale_cause: "verification.status read `stale` (moved_files: CLAUDE.md). CLAUDE.md, a covered file, was edited after the prior report by Phase 133 commits 5cf6641d (gsd-core defect 2 re-probe on 1.18.0, CLAUDE.md:626-638), 64df4db6 and 2c532d43 (new section `REVIEW.md status: is not the record after --fix`, CLAUDE.md:560-562). No other covered file changed since b9fd16ba (git diff --stat over every covered file lists CLAUDE.md only; 132-VALIDATION.md also changed but is not covered)."
   gaps_closed: []
   gaps_remaining: []
   regressions: []
@@ -50,17 +50,17 @@ human_verification_resolved:
 
 ## Re-verification scope
 
-`git diff 114b47ec HEAD -- CLAUDE.md` shows two edits, both outside this phase's text:
+`git diff b9fd16ba HEAD -- CLAUDE.md` shows two edits, both outside this phase's text:
 
-1. **CLAUDE.md:560-562 (e1f14e3c, 583a75fc):** a new section, "REVIEW.md `status:` is not the record after `--fix`". It names Phase 132 as one whose REVIEW.md keeps `status: issues_found` after the fixes. That matches the phase's files: `132-REVIEW.md:20` is `status: issues_found` and `132-REVIEW-FIX.md:9` is `status: all_fixed`. The note backs up this report's claim that all four review findings were fixed. It does not contradict it.
-2. **CLAUDE.md:626-638 (9eea6cf0):** the gsd-core defect 2 paragraph was re-probed on 1.18.0. It cites `.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`, and that path exists. The paragraph has nothing to do with the scan gate.
+1. **CLAUDE.md:560-562 (64df4db6, 2c532d43):** a new section, "REVIEW.md `status:` is not the record after `--fix`". It names Phase 132 as one whose REVIEW.md keeps `status: issues_found` after the fixes. That matches the phase's files: `132-REVIEW.md:20` is `status: issues_found` and `132-REVIEW-FIX.md:9` is `status: all_fixed`. The note backs up this report's claim that all four review findings were fixed. It does not contradict it.
+2. **CLAUDE.md:626-638 (5cf6641d):** the gsd-core defect 2 paragraph was re-probed on 1.18.0. It cites `.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`, and that path exists. The paragraph has nothing to do with the scan gate.
 
 The text this phase owns is unchanged and still at the same lines:
 - **CLAUDE.md:101:** the four-job sentence ("an identical `test-backend` / `test-frontend` / `test-scripts` / `security-scan` job set, and both gate `deploy` on all four").
 - **CLAUDE.md:210:** the security scan gate bullet, including the WR-02 banner wording.
 - **CLAUDE.md:247:** close procedure step `0.`, directly above step `1.` at :248. Steps 1-7 at :248-254 are unchanged.
 
-No other covered file changed. `scripts/security-scan.sh`, both workflows, `.trivyignore.yaml`, README.md, docs/RAILWAY-SETUP.md and failsafe-binding.test.sh have no commits since 114b47ec. `.planning/MILESTONES.md` is also unchanged since then.
+No other covered file changed. `scripts/security-scan.sh`, both workflows, `.trivyignore.yaml`, README.md, docs/RAILWAY-SETUP.md and failsafe-binding.test.sh have no commits since b9fd16ba. `.planning/MILESTONES.md` is also unchanged since then.
 
 **Verdict: no regression to SEC-02 or SEC-03.**
 
@@ -68,7 +68,7 @@ No other covered file changed. `scripts/security-scan.sh`, both workflows, `.tri
 
 ### Observable Truths
 
-Rows 1-24, 28 and 30 were verified in the prior report. Each one was rechecked at HEAD d85c238e, either directly (the commands below) or through the 2026-11-01 regression gate logs. Where a row's evidence depends on a real-runner run or a captured log, that evidence is unchanged, because none of the files it rests on has changed.
+Rows 1-24, 28 and 30 were verified in the prior report. Each one was rechecked at HEAD 25a48b4d, either directly (the commands below) or through the 2026-11-01 regression gate logs. Where a row's evidence depends on a real-runner run or a captured log, that evidence is unchanged, because none of the files it rests on has changed.
 
 | # | Truth | Status | Evidence (re-checked at HEAD unless noted) |
 |---|-------|--------|----------|
@@ -92,8 +92,8 @@ Rows 1-24, 28 and 30 were verified in the prior report. Each one was rechecked a
 | 18 | SEC-03 adjacency and empty: the rule is position-independent, zero is written as 0, and pre-v6.1 entries carry no line | ✓ VERIFIED | MILESTONES.md:3 text re-read |
 | 19 | D-12: no new top-level `.planning/` entry and no classification row | ✓ VERIFIED | archive-policy green at HEAD |
 | 20 | D-09/SC3 docs: CLAUDE.md, README.md and RAILWAY-SETUP name the four-job set and the gate | ✓ VERIFIED | CLAUDE.md:101 and :210 re-read. README.md and docs/RAILWAY-SETUP.md are unchanged since the prior verification |
-| 21 | doc-links green in a clean checkout of HEAD | ✓ VERIFIED | Re-run now in a throwaway worktree of d85c238e: `Results: 6 passed, 0 failed`, `DOC-LINKS PASSED`. The worktree was removed. This covers the new CLAUDE.md todo citation |
-| 22 | 132-03: run selected by pushed sha, sha on origin/main, no Railway run | ✓ VERIFIED (carried) | Prior `gh` evidence. The gated files are unchanged since b797a5ea |
+| 21 | doc-links green in a clean checkout of HEAD | ✓ VERIFIED | Re-run now in a throwaway worktree of 25a48b4d: `Results: 6 passed, 0 failed`, `DOC-LINKS PASSED`. The worktree was removed. This covers the new CLAUDE.md todo citation |
+| 22 | 132-03: run selected by pushed sha, sha on origin/main, no Railway run | ✓ VERIFIED (carried) | Prior `gh` evidence. The gated files are unchanged since 4821073b |
 | 23 | 132-03: the runner scan-job log shows PASSED, four clean lines and fresh DB dates | ✓ VERIFIED (carried) | `local/132/132-03-scan-job.run2.log` |
 | 24 | Edge interrupted run: a red security-scan means deploy does not run | ✓ VERIFIED | needs includes security-scan, and deploy has no `if:` (re-run now) |
 | 25 | Backstop: a fixable MEDIUM/LOW never reds the gate | ? insufficient_spec (operator-accepted) | Still no live sample. `--severity "${SEVERITY}"` at :174 is unchanged. Accepted in 132-UAT.md test 1 |
@@ -147,7 +147,7 @@ Rows 1-24, 28 and 30 were verified in the prior report. Each one was rechecked a
 
 Unchanged from the prior report, because the script has not changed. The posture line's DB date, unfixed count and matched ids come from `trivy version` and `--show-suppressed` JSON through jq (:240-242). `N_ENTRIES` comes from the anchored sed at :244 and is 3. Status: ✓ FLOWING.
 
-### Behavioral Spot-Checks (run by this verifier at HEAD d85c238e)
+### Behavioral Spot-Checks (run by this verifier at HEAD 25a48b4d)
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|

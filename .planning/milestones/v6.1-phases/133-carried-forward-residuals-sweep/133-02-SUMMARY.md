@@ -14,8 +14,8 @@ actuals:
   tokens: 814
   tasks: 2
   commits: 2
-plan_head_before: 2a31b148fafc1b6b8d8f5d66eceacf01517866fb
-plan_head_after: e1f14e3cd4d999ab16720944f4529db63c873bf0
+plan_head_before: 2b29200ee3e902f38912ff5122b6dfa0af469074
+plan_head_after: 64df4db67e36ee7383149f6c053eddbb15a9c04a
 tech-stack:
   added: []
   patterns: []
@@ -37,7 +37,7 @@ status: complete
 ## Probe outcome: STILL BROKEN (no operator action needed)
 
 - Installed gsd-core: **1.18.0** (`~/.claude/gsd-core/VERSION`). D-11 said "1.17.0"; the probe ran on what is installed.
-- Throwaway worktree at tag `v6.0` (`fd6251fe`; the tag object itself is `ee51215f`, an annotated tag), no `REQUIREMENTS.md`.
+- Throwaway worktree at tag `v6.0` (`0b52e1b2`; the tag object itself is `452a3932`, an annotated tag), no `REQUIREMENTS.md`.
 - `query progress` returned `milestone_name: null` (`milestone_version: v6.0`, correct).
 - That checkout's STATE.md carries `milestone_name: Roster Rework, Residuals & Railway Off`.
 - Mechanism unchanged: `getMilestoneInfo` (`roadmap-parser.cjs`, line 1743 on 1.18.0) reads only `milestone:` from STATE.md and scrapes ROADMAP.md for the name; with no active milestone, it yields `name: null`.
@@ -51,8 +51,8 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1 (tracer): re-probe defect 2 and rewrite its CLAUDE.md record** - `9eea6cf0` (docs)
-2. **Task 2: REVIEW.md reading note** - `e1f14e3c` (docs)
+1. **Task 1 (tracer): re-probe defect 2 and rewrite its CLAUDE.md record** - `5cf6641d` (docs)
+2. **Task 2: REVIEW.md reading note** - `64df4db6` (docs)
 
 Tracer gate: the verify was automated-only and re-ran green after the commit (`T1-PROBE-OK`), so expansion proceeded.
 
@@ -64,7 +64,7 @@ Tracer gate: the verify was automated-only and re-ran green after the commit (`T
 
 - `T1-PROBE-OK`: bold lead matches the probe outcome, old "eighth version running" lead gone, todo cited, no change under `.planning/todos` since the phase base.
 - `T2-NOTE-OK`: heading sits between the two named headings; no `*-REVIEW.md` file changed since the phase base; archive-policy `Results: 11 passed, 0 failed`.
-- `DOCS-AND-SUITES-OK`: doc-links in a clean worktree of committed HEAD `e1f14e3c`: `Results: 6 passed, 0 failed`; the full `scripts/__tests__/*.test.sh` loop printed no `FAILED:` line. `git worktree list` shows only the main checkout.
+- `DOCS-AND-SUITES-OK`: doc-links in a clean worktree of committed HEAD `64df4db6`: `Results: 6 passed, 0 failed`; the full `scripts/__tests__/*.test.sh` loop printed no `FAILED:` line. `git worktree list` shows only the main checkout.
 - Evidence files (gitignored): `local/133/133-02-probe.txt`, `133-02-progress.json`, `133-02-note.txt`, `133-02-doclinks.log`.
 
 ## Decisions Made
@@ -85,5 +85,5 @@ None. Documentation and a read-only probe only.
 
 ## Self-Check: PASSED
 
-- `CLAUDE.md` modified; commits `9eea6cf0` and `e1f14e3c` are ancestors of HEAD.
+- `CLAUDE.md` modified; commits `5cf6641d` and `64df4db6` are ancestors of HEAD.
 - Phase 133 plan 02 touches no STATE.md or ROADMAP.md (orchestrator owns them).

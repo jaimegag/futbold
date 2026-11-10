@@ -116,9 +116,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Sweep CLAUDE.md — version wording, limitation item removal, calibration pointer** - `049fd6c` (docs)
-2. **Task 2: Sweep the five parser mentions in scripts/__tests__/README.md** - `2a2f7bb` (docs)
-3. **Task 3: Sweep both workflow comments as a matched pair, clear the STATE.md gap, strike the todo section** - `ac4112e` (docs)
+1. **Task 1: Sweep CLAUDE.md — version wording, limitation item removal, calibration pointer** - `99f68de` (docs)
+2. **Task 2: Sweep the five parser mentions in scripts/__tests__/README.md** - `ec3ea09` (docs)
+3. **Task 3: Sweep both workflow comments as a matched pair, clear the STATE.md gap, strike the todo section** - `75937bf` (docs)
 
 **Plan metadata:** committed alongside this SUMMARY per the standard close-out flow.
 
@@ -156,14 +156,14 @@ Every live doc surface now agrees with 88-01's shipped behavior: no reader-facin
 
 ## Self-Check: PASSED
 
-- `CLAUDE.md` — FOUND (modified, committed `049fd6c`)
-- `scripts/__tests__/README.md` — FOUND (modified, committed `2a2f7bb`)
-- `.github/workflows/ci-cloudrun.yml` — FOUND (modified, committed `ac4112e`)
-- `.github/workflows/ci-railway.yml` — FOUND (modified, committed `ac4112e`)
-- `.planning/STATE.md` — FOUND (modified, committed `ac4112e`)
-- `.planning/todos/pending/2026-08-31-failsafe-guard-outgrew-what-it-guards.md` — FOUND (still in pending/, modified, committed `ac4112e`)
-- `git log --oneline --all --grep="88-02"` — 3 matching commits found (`049fd6c`, `2a2f7bb`, `ac4112e`)
-- Re-ran the plan-level `<verification>` in order: `bash scripts/__tests__/failsafe-binding.test.sh` exits 0 with `Results: 33 passed, 0 failed` / `self-count OK: failsafe-binding.test.sh — 33 == README` / `=== FAILSAFE-BINDING PASSED ===`; `bash scripts/__tests__/ci-wiring.test.sh` exits 0 with `Results: 41 passed, 0 failed` / `self-count OK: ci-wiring.test.sh — 41 == README`; `bash scripts/__tests__/doc-links.test.sh` exits 0 with `Results: 6 passed, 0 failed` / `=== DOC-LINKS PASSED ===`; all four sweep gates (`CLAUDE-SWEEP-OK`, `README-SWEEP-OK`, `WORKFLOW-PAIR-IDENTICAL`, `STATE-TODO-OK`) printed; `git diff --name-only d2d4a9f HEAD` lists exactly the six `files_modified` from plan frontmatter, nothing else.
+- `CLAUDE.md` — FOUND (modified, committed `99f68de`)
+- `scripts/__tests__/README.md` — FOUND (modified, committed `ec3ea09`)
+- `.github/workflows/ci-cloudrun.yml` — FOUND (modified, committed `75937bf`)
+- `.github/workflows/ci-railway.yml` — FOUND (modified, committed `75937bf`)
+- `.planning/STATE.md` — FOUND (modified, committed `75937bf`)
+- `.planning/todos/pending/2026-08-31-failsafe-guard-outgrew-what-it-guards.md` — FOUND (still in pending/, modified, committed `75937bf`)
+- `git log --oneline --all --grep="88-02"` — 3 matching commits found (`99f68de`, `ec3ea09`, `75937bf`)
+- Re-ran the plan-level `<verification>` in order: `bash scripts/__tests__/failsafe-binding.test.sh` exits 0 with `Results: 33 passed, 0 failed` / `self-count OK: failsafe-binding.test.sh — 33 == README` / `=== FAILSAFE-BINDING PASSED ===`; `bash scripts/__tests__/ci-wiring.test.sh` exits 0 with `Results: 41 passed, 0 failed` / `self-count OK: ci-wiring.test.sh — 41 == README`; `bash scripts/__tests__/doc-links.test.sh` exits 0 with `Results: 6 passed, 0 failed` / `=== DOC-LINKS PASSED ===`; all four sweep gates (`CLAUDE-SWEEP-OK`, `README-SWEEP-OK`, `WORKFLOW-PAIR-IDENTICAL`, `STATE-TODO-OK`) printed; `git diff --name-only bdcc317 HEAD` lists exactly the six `files_modified` from plan frontmatter, nothing else.
 
 ---
 *Phase: 88-guard-portability-yq-v5-escape-hatch*

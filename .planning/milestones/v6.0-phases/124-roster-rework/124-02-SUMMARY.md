@@ -18,8 +18,8 @@ actuals:
   tokens: 7057
   tasks: 2
   commits: 2
-plan_head_before: f2e18afa02b55931b8109c85d35f13d6eaf3af77
-plan_head_after: 24d8fda02d76044d97d1dc1a30f4e3e26fae1dd9
+plan_head_before: 37691d3b110e399fbe70b75a36c9cd16475f9973
+plan_head_after: 05a523715ebb2074b7a6449762735b5681686c0e
 
 tech-stack:
   added: []
@@ -105,12 +105,12 @@ status: complete
 - `Player` mirrors `PlayerResponse` with `lastAppeared` and `joinedSeason`; every Player-typed fixture updated so `tsc -b` stays green.
 - Last appeared column (date-fns `MMM d, yyyy`) sorts most recent first, Joined sorts earliest first even when the first row has no season. `undefined` is last in both directions, and the pinned active-first grouping is untouched (`ACTIVE_GROUP_SORT`, `withActiveFirst` and the sorting-change handler have no diff).
 - Mobile cards always render the activity line; the four null combinations are covered.
-- No new request: `RosterPage.tsx` and `api/players.ts` are byte-identical to `049f240a`.
+- No new request: `RosterPage.tsx` and `api/players.ts` are byte-identical to `6bcfea3f`.
 
 ## Task Commits
 
-1. **Task 1 (tracer): Last appeared column through the real players query** - `f5145803` (feat)
-2. **Task 2: Joined column, null-last sorting, mobile activity line** - `24d8fda0` (feat)
+1. **Task 1 (tracer): Last appeared column through the real players query** - `93f68f17` (feat)
+2. **Task 2: Joined column, null-last sorting, mobile activity line** - `05a52371` (feat)
 
 ## RED evidence
 
@@ -156,5 +156,5 @@ Ready for 124-03 (badges, pills, names in the same two renderers). The real-brow
 ## Self-Check: PASSED
 
 - FOUND: frontend/src/features/roster/RosterPage.test.tsx
-- FOUND commits f5145803, 24d8fda0 (ancestors of HEAD)
+- FOUND commits 93f68f17, 05a52371 (ancestors of HEAD)
 - Lint, test (641 passed) and build green; D-03 diff check on RosterPage.tsx and api/players.ts exits 0

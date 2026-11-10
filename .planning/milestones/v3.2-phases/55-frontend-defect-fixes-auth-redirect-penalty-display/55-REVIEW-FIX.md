@@ -25,7 +25,7 @@ status: all_fixed
 ### WR-01: Missing required `canWrite` prop in `MatchTable` test renders
 
 **Files modified:** `frontend/src/features/match/MatchTable.test.tsx`
-**Commit:** `b1b0c00` (combined with WR-02)
+**Commit:** `0f63506` (combined with WR-02)
 **Applied fix:** Added `canWrite={false}` to both existing `<MatchTable>` renders in the `describe('MatchTable')` block (lines 35 and 62). Also added a new test `'renders the Delete button when canWrite={true}'` that renders the table with `canWrite={true}` and asserts the `Actions` column header and `Delete` button are defined — matching the existing project assertion style (`toBeDefined()` rather than `toBeInTheDocument()`).
 
 ---
@@ -33,7 +33,7 @@ status: all_fixed
 ### WR-02: Exemption regex is not end-anchored — would over-match hypothetical sub-paths under `/matches`
 
 **Files modified:** `frontend/src/lib/queryClient.ts`
-**Commit:** `b1b0c00` (combined with WR-01)
+**Commit:** `0f63506` (combined with WR-01)
 **Applied fix:** Replaced `\b` with the lookahead `(?=[/?#]|$)` in the `shouldRedirectOn401` exemption regex. The new pattern `/\/api\/player\/[^/]+\/(stats|matches)(?=[/?#]|$)/` requires the verb segment to be followed only by a query string, hash, path separator, or end-of-string. All 9 existing `queryClient.test.ts` cases continue to pass: `/api/player/abc/stats` and `/api/player/abc/matches` remain exempt; `/api/player/42/token` remains non-exempt.
 
 ---
@@ -41,7 +41,7 @@ status: all_fixed
 ### WR-03: `SecurityConfig` uses `BCryptPasswordEncoder` directly, diverging from CLAUDE.md canonical pattern
 
 **Files modified:** `backend/src/main/java/com/futbold/config/SecurityConfig.java`
-**Commit:** `3f7ae57`
+**Commit:** `abded89`
 **Applied fix:** Replaced `return new BCryptPasswordEncoder()` with `return PasswordEncoderFactories.createDelegatingPasswordEncoder()`. Removed the unused `import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder` and added `import org.springframework.security.crypto.factory.PasswordEncoderFactories`. Behavior is preserved: plaintext passwords from `application.yml` are encoded at startup via `passwordEncoder.encode()`; the delegating encoder produces `{bcrypt}`-prefixed hashes that match correctly. All 39 backend tests pass including `ViewerAuthorizationTest` (14 tests).
 
 ---

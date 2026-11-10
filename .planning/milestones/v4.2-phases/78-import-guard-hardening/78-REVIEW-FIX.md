@@ -31,7 +31,7 @@ reproducible from this tree.
 ### WR-01: `_parse_db_url` finds the userinfo/host boundary using the wrong intermediate string
 
 **Files modified:** `scripts/lib/confirm-target.sh`
-**Commit:** `bdeab92`
+**Commit:** `ea47438`
 **Applied fix:** Bound the presence-check `case` and the `userinfo` extraction to `before_query`
 (query and fragment both stripped) instead of `before_frag` (fragment only), matching the rule
 already used two lines below for `hostlist_and_path="${before_query##*@}"`. Applied exactly as
@@ -42,7 +42,7 @@ prints `futbold` instead of the false "raw slash in password" abort.
 ### WR-02: `docs/DB-MIGRATION.md` overstates how completely OPS-13 closed the degenerate-URL class
 
 **Files modified:** `docs/DB-MIGRATION.md`
-**Commit:** `86be9d1`
+**Commit:** `de999a7`
 **Applied fix:** Added an explicitly-labeled fifth entry to the "Degenerate connection URLs"
 section describing the query-string/db-name `@` shape found during code review and closed by the
 WR-01 fix, rather than leaving the "four shapes... Closed in v4.2 (OPS-13)" framing implicitly
@@ -52,7 +52,7 @@ standard, instead of deleting or softening the existing caveats.
 ### IN-01: Dead fields `_P_OK` and `_P_HOSTLIST` in `_parse_db_url`
 
 **Files modified:** `scripts/lib/confirm-target.sh`
-**Commit:** `5afecf7`
+**Commit:** `b6e759f`
 **Applied fix:** Deleted `_P_OK` (initialized every call, never assigned again, never read) and
 `_P_HOSTLIST` (computed, never consumed by either caller) — both callers already rely on the
 function's actual return code, as the reviewer noted. Also removed the local `hostlist` variable
@@ -62,7 +62,7 @@ would otherwise have become new dead code as a side effect of this fix.
 ### IN-02: Loose scheme validation glob
 
 **Files modified:** `scripts/lib/confirm-target.sh`
-**Commit:** `3420d5c`
+**Commit:** `d1ee744`
 **Applied fix:** Changed `[a-zA-Z]*://*)` to `[a-zA-Z][a-zA-Z0-9+.-]*://*)`, constraining the
 scheme's charset per RFC 3986 as suggested. Verified `postgresql://...` URLs still parse
 identically and a malformed scheme (`a!$%^://host/db`) now correctly aborts with the
@@ -71,7 +71,7 @@ missing-scheme message (previously it passed the check).
 ### IN-03: No test case exercises an `@` embedded in the query string
 
 **Files modified:** `scripts/__tests__/confirm-target.test.sh`
-**Commit:** `7850425`
+**Commit:** `4b5beeb`
 **Applied fix:** Added the `derive_target_db`/`sanitize_db_url` golden-matrix case the reviewer
 specified (`application_name=foo@bar` in the query string of an otherwise-normal URL), proving
 the ordering rule from `78-02-PLAN.md` line 30. Note: the review's Issue text also mentioned "the
@@ -88,7 +88,7 @@ assertions), 0 failing.
 ### IN-04: `assert_not_grep_re_code`'s local-scoping check is order-dependent, not comment-aware
 
 **Files modified:** `scripts/__tests__/confirm-target.test.sh`
-**Commit:** `42a01c7`
+**Commit:** `2ecf3c0`
 **Applied fix:** Anchored the regex at the `lib: sentinel assignment is never local-scoped`
 assertion to `^[[:space:]]*local\b[^=]*\bCONFIRM_TARGET_DB_OK\b` (line-start anchor), rather than
 modifying the shared `assert_not_grep_re_code` helper's comment-stripping (which would also touch

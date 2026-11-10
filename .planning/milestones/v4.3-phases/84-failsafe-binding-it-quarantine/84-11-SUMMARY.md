@@ -154,7 +154,7 @@ coverage:
     requirement: "TEST-08"
     verification:
       - kind: other
-        ref: "Task 1 commit 98acc05: Results: 23 passed, 0 failed. Task 2 commit 6a3cdba (24/8
+        ref: "Task 1 commit 6fcc746: Results: 23 passed, 0 failed. Task 2 commit 7c59d7b (24/8
           ids): Results: 23 passed, 0 failed. Throwaway 25th id (added, then removed before
           commit): Results: 23 passed, 0 failed with BYPASS_CORPUS carries 25 id(s) printed.
           README's quoted count needed no edit in Task 2's commit, proving stability across a
@@ -184,7 +184,7 @@ directions and count-stable under a throwaway 25th-id extension test.**
 
 ## Performance
 
-- **Duration:** ~15 min (98acc05 09:54:23 → f3f8b3b 10:09:17, 2026-08-27, America/New_York)
+- **Duration:** ~15 min (6fcc746 09:54:23 → 83e6851 10:09:17, 2026-08-27, America/New_York)
 - **Started:** 2026-08-27T13:54:23Z
 - **Completed:** 2026-08-27T14:09:17Z
 - **Tasks:** 3
@@ -211,9 +211,9 @@ directions and count-stable under a throwaway 25th-id extension test.**
 
 ## Task Commits
 
-1. **Task 1: Corpus harness with count-stable accumulators, seeded with the nine mandatory spellings** - `98acc05` (feat)
-2. **Task 2: Complete both corpora** - `6a3cdba` (feat)
-3. **Task 3: Document the corpus as the extension point, resolve TEST-08's edge disposition, sweep** - `f3f8b3b` (docs)
+1. **Task 1: Corpus harness with count-stable accumulators, seeded with the nine mandatory spellings** - `6fcc746` (feat)
+2. **Task 2: Complete both corpora** - `7c59d7b` (feat)
+3. **Task 3: Document the corpus as the extension point, resolve TEST-08's edge disposition, sweep** - `83e6851` (docs)
 
 ## Files Created/Modified
 
@@ -323,8 +323,8 @@ passed, 0 failed`.
 
 | Point in history | BYPASS_CORPUS size | HEALTHY_CORPUS size | `Results:` line |
 |---|---|---|---|
-| Task 1 commit (98acc05) | 9 | 1 | `23 passed, 0 failed` |
-| Task 2 commit (6a3cdba), full corpus | 24 | 8 | `23 passed, 0 failed` |
+| Task 1 commit (6fcc746) | 9 | 1 | `23 passed, 0 failed` |
+| Task 2 commit (7c59d7b), full corpus | 24 | 8 | `23 passed, 0 failed` |
 | Task 2, throwaway 25th id added (not committed) | 25 | 8 | `23 passed, 0 failed` |
 | Task 2, throwaway id removed (committed state) | 24 | 8 | `23 passed, 0 failed` |
 
@@ -483,9 +483,9 @@ pass ultimately re-examines the full TEST-07/08/09 requirement set.
 
 - `[ -f scripts/__tests__/failsafe-binding.test.sh ]` — FOUND
 - `[ -f scripts/__tests__/README.md ]` — FOUND
-- `git log --oneline --all | grep -q 98acc05` — FOUND
-- `git log --oneline --all | grep -q 6a3cdba` — FOUND
-- `git log --oneline --all | grep -q f3f8b3b` — FOUND
+- `git log --oneline --all | grep -q 6fcc746` — FOUND
+- `git log --oneline --all | grep -q 7c59d7b` — FOUND
+- `git log --oneline --all | grep -q 83e6851` — FOUND
 - Live run in this session: `bash scripts/__tests__/failsafe-binding.test.sh` → `Results: 23
   passed, 0 failed`
 - `bash scripts/__tests__/ci-wiring.test.sh` → `Results: 52 passed, 0 failed`

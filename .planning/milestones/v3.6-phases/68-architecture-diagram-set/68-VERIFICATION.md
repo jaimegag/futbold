@@ -26,7 +26,7 @@ overrides_applied: 0
 | 4 | D-01: three committed `.excalidraw` sources exist and are valid JSON (hand-drawn Excalidraw) | ✓ VERIFIED | `node JSON.parse` succeeds for all three `docs/diagrams/arch-{logical,gcp,railway}.excalidraw`; each has top-level `"type": "excalidraw"`. Authored via a deterministic Node generator producing Excalidraw v2 JSON (rectangles/text/arrows, roughness 1 hand-drawn style). |
 | 5 | D-02: three PNGs exist in `docs/images/` and are non-trivial in size | ✓ VERIFIED | `arch-logical.png` 322,551 B; `arch-gcp.png` 312,350 B; `arch-railway.png` 219,705 B — all valid PNGs (magic `89 50 4e 47`), all far above the 8 KB floor. Rendered via manual excalidraw.com export (plan's documented fallback; browser automation of the app proved unreliable). |
 | 6 | D-03: logical under `## Architecture`; deployment diagrams in the existing `## Deploy` area — no second `## Deployment` heading | ✓ VERIFIED | Embeds placed under `## Architecture`, `## Deploy to GCP Cloud Run`, `## Deploy to Railway` respectively. `grep -c '^## Deployment' README.md` = 0 — no colliding heading introduced. |
-| 7 | D-05: old `docs/futbold-arch.excalidraw` and `docs/images/futbold-arch.png` removed; no README link points at `futbold-arch.png` | ✓ VERIFIED | Both files `git rm`'d (commit `6458bae`); `test ! -e` confirms absence. Repo grep for `futbold-arch` in `README.md` returns zero matches. |
+| 7 | D-05: old `docs/futbold-arch.excalidraw` and `docs/images/futbold-arch.png` removed; no README link points at `futbold-arch.png` | ✓ VERIFIED | Both files `git rm`'d (commit `0c453e6`); `test ! -e` confirms absence. Repo grep for `futbold-arch` in `README.md` returns zero matches. |
 
 ## Requirement Traceability
 

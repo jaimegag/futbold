@@ -72,7 +72,7 @@ position-view form.
   — **Reversibility:** one-way — a real name committed under `.planning/sketches/` or into the
   `sketch-findings-futbold` skill is in git history; undoing it means rewriting history, not a revert.
 
-- **D-04a: The demo seed was UNUSABLE for this sketch as it stood, and was fixed before sketching (commit `53003a2`, 2026-09-03).** `futbold_demo` gave 11 of 12 players a single position at 100% —
+- **D-04a: The demo seed was UNUSABLE for this sketch as it stood, and was fixed before sketching (commit `3b202f3`, 2026-09-03).** `futbold_demo` gave 11 of 12 players a single position at 100% —
   the one shape in which the D-01 defect is invisible, because the per-row rescale only shows when
   top shares differ. Measured against the real dev database the same day (aggregates only, no names):
   real has **0** players at a single position, avg 7.0 positions per player, and top share

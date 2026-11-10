@@ -57,9 +57,9 @@ completed: 2026-04-12
 
 Each task was committed atomically:
 
-1. **Task 1: Bump GitHub Actions to Node 24-native versions and remove workaround** - `2aa0f76` (chore)
+1. **Task 1: Bump GitHub Actions to Node 24-native versions and remove workaround** - `19acd0c` (chore)
 
-**Plan metadata:** `ab68b50` (chore: restore planning files)
+**Plan metadata:** `959a0e7` (chore: restore planning files)
 
 ## Files Created/Modified
 
@@ -75,7 +75,7 @@ None - plan executed exactly as written.
 
 ## Issues Encountered
 
-Worktree branch had been initialized from an older commit (`2c77cd3`) rather than the correct base (`aecbe36`). The `git reset --soft` corrected the branch position but inadvertently staged the planning files (PLAN.md files, REQUIREMENTS.md) as deleted in the first task commit. These were restored immediately in a follow-up commit (`ab68b50`) before SUMMARY creation.
+Worktree branch had been initialized from an older commit (`3171f3e`) rather than the correct base (`e73b1d5`). The `git reset --soft` corrected the branch position but inadvertently staged the planning files (PLAN.md files, REQUIREMENTS.md) as deleted in the first task commit. These were restored immediately in a follow-up commit (`959a0e7`) before SUMMARY creation.
 
 ## User Setup Required
 

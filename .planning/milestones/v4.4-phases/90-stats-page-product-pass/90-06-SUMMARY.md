@@ -115,8 +115,8 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1: Static defense-to-offense matrix column order (D-13)** - `fd626f8` (feat)
-2. **Task 2: Group-coloured pitch bubbles (G-90-3b) and a readable minutes line (G-90-3c)** - `f9ef22e` (fix)
+1. **Task 1: Static defense-to-offense matrix column order (D-13)** - `62bad15` (feat)
+2. **Task 2: Group-coloured pitch bubbles (G-90-3b) and a readable minutes line (G-90-3c)** - `bd64d82` (fix)
 3. **Task 3: Full frontend gate on the Actual Positions changes** - no code changes; verification results recorded in this SUMMARY, committed with the plan-metadata commit.
 
 **Plan metadata:** committed alongside this SUMMARY (see final commit).
@@ -144,7 +144,7 @@ status: complete
 - **Fix:** Rewrote the three positive assertions and the one negative assertion to check for the RGB channel-value substring (e.g. `'37, 99, 235'`) via `toContain`, which matches both jsdom's `rgb(...)` and the source's own `rgba(...)` forms regardless of alpha.
 - **Files modified:** `frontend/src/features/stats/PositionBreakdownTable.test.tsx`
 - **Verification:** Re-ran the file's suite; all 7 tests pass.
-- **Committed in:** `f9ef22e` (Task 2 commit)
+- **Committed in:** `bd64d82` (Task 2 commit)
 
 ---
 
@@ -173,6 +173,6 @@ None - no external service configuration required.
 ## Self-Check: PASSED
 - FOUND: frontend/src/features/stats/PositionBreakdownTable.tsx (modified)
 - FOUND: frontend/src/features/stats/PositionBreakdownTable.test.tsx (modified)
-- FOUND: commit fd626f8 (Task 1)
-- FOUND: commit f9ef22e (Task 2)
+- FOUND: commit 62bad15 (Task 1)
+- FOUND: commit bd64d82 (Task 2)
 - All acceptance criteria for Tasks 1-3 re-verified passing per the coverage block above.

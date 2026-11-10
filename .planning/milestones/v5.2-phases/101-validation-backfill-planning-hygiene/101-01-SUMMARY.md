@@ -15,7 +15,7 @@ actuals:
   tokens: 6000
   tasks: 3
   commits: 2
-  plan_head_before: 078c9492bd66261035e1f3e6d844b1ff0883cb7c
+  plan_head_before: 2bc7227e6583e04f823361bace5cea4cd4047d3b
 
 # Tech tracking
 tech-stack:
@@ -140,8 +140,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: End-to-end triage of Phase 81 — one phase, every step, ledger created** - `c98c26c2` (test)
-2. **Task 2: Expand the same screen across the remaining nine phases and measure the flag count** - `be7e501a` (test)
+1. **Task 1: End-to-end triage of Phase 81 — one phase, every step, ledger created** - `f62f92cc` (test)
+2. **Task 2: Expand the same screen across the remaining nine phases and measure the flag count** - `6c97be0d` (test)
 3. **Task 3: Confirm the D-101-03 deep-pass route against the measured flag count** - checkpoint:decision, no code commit of its own; the operator's confirmed route (`inline`) is recorded in this SUMMARY and folded into the plan metadata commit below.
 
 **Plan metadata:** (this commit) `docs(101-01): complete validation backfill triage plan`
@@ -196,7 +196,7 @@ None - no external service configuration required.
 
 - `101-VALIDATION-LEDGER.md` found on disk at the expected path.
 - `101-01-SUMMARY.md` found on disk at the expected path.
-- Commits `c98c26c2` (Task 1), `be7e501a` (Task 2), and `e6e21776` (plan metadata) all confirmed
+- Commits `f62f92cc` (Task 1), `6c97be0d` (Task 2), and `e3091e3c` (plan metadata) all confirmed
   present in `git log --oneline --all`.
 - Post-commit deletion check: no file deletions in the metadata commit.
 - `git status --short` clean after the metadata commit — nothing untracked or uncommitted remains.

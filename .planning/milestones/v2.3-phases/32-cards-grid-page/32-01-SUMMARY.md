@@ -66,7 +66,7 @@ completed: "2026-04-26"
 
 ## Task Commits
 
-1. **Tasks 1 + 2: Extend props, add isControlled/activeTab, hide selector row, conditional max-w-xs** - `96d1112` (feat)
+1. **Tasks 1 + 2: Extend props, add isControlled/activeTab, hide selector row, conditional max-w-xs** - `52b40e6` (feat)
 
 **Plan metadata:** (docs commit pending)
 

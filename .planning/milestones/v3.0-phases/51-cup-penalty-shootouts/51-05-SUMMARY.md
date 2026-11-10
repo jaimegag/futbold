@@ -62,9 +62,9 @@ completed: 2026-06-23
 
 ## Task Commits
 
-1. **Task 1: Invalidate bracket cache on score save (G1)** - `16ce91c` (feat)
-2. **Task 2: NaN-strip penalty fields + revert path (G2, G3)** - `a3b4c7f` (fix)
-3. **Task 3: Intertwined penalty notation in MatchTable (G4)** - `52a2547` (feat)
+1. **Task 1: Invalidate bracket cache on score save (G1)** - `53e879e` (feat)
+2. **Task 2: NaN-strip penalty fields + revert path (G2, G3)** - `4b95c82` (fix)
+3. **Task 3: Intertwined penalty notation in MatchTable (G4)** - `bdead2a` (feat)
 
 ## Files Created/Modified
 
@@ -89,7 +89,7 @@ completed: 2026-06-23
 - **Fix:** Switched to `z.union([z.number(), z.nan()]).optional().transform()` + dual-type `useForm<ScoreFormInput, unknown, ScoreFormValues>` — cleanly separates input and output types without making the input `unknown`
 - **Files modified:** `frontend/src/features/match/MatchDetailPage.tsx`
 - **Verification:** `npm run build` (tsc) passes with zero errors
-- **Committed in:** `a3b4c7f` (Task 2 commit)
+- **Committed in:** `4b95c82` (Task 2 commit)
 
 ---
 

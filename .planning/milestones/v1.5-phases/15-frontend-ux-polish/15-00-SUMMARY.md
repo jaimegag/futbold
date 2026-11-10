@@ -62,8 +62,8 @@ completed: 2026-03-26
 
 Each task was committed atomically:
 
-1. **Task 1: Create Vitest config and test script** - `9419001` (chore)
-2. **Task 2: Create RED test stubs for onFocusSelectAll and CupBracketSection logic** - `c2262cb` (test)
+1. **Task 1: Create Vitest config and test script** - `4482d32` (chore)
+2. **Task 2: Create RED test stubs for onFocusSelectAll and CupBracketSection logic** - `9325f14` (test)
 
 ## Files Created/Modified
 
@@ -89,7 +89,7 @@ Each task was committed atomically:
 - **Fix:** Ran `npm install -D jsdom`
 - **Files modified:** frontend/package.json, frontend/package-lock.json
 - **Verification:** Re-ran `npm test`; no jsdom warning; config runs cleanly
-- **Committed in:** `9419001` (part of Task 1 commit)
+- **Committed in:** `4482d32` (part of Task 1 commit)
 
 ---
 

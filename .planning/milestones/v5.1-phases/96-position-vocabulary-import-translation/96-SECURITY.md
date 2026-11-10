@@ -63,12 +63,12 @@ ignored.
 
 That sweep was not a rubber stamp — it **found two genuine leaks**, both now fixed:
 
-1. `275f062a` — a real child's first name left in a `CsvImportServiceTest.java` comment by the
+1. `6e0ad689` — a real child's first name left in a `CsvImportServiceTest.java` comment by the
    anonymization pass (surfaced as WR-01 in `96-REVIEW.md`; the assertion below it was always
    correct, only the comment was stale).
-2. `88403bc6` — a **pre-existing** leak outside this phase's scope: `scripts/__tests__/csv-cleanup-dirty.csv`
+2. `f2d9dafc` — a **pre-existing** leak outside this phase's scope: `scripts/__tests__/csv-cleanup-dirty.csv`
    carried five real children's first names across 12 occurrences, plus the real team code,
-   opponent and match date, committed since Phase 43 (`ce9ef56f`). Fixed at operator direction as a
+   opponent and match date, committed since Phase 43 (`6610c2f1`). Fixed at operator direction as a
    deliberate scope extension, with byte-level substitution preserving the leading UTF-8 BOM and all
    load-bearing trailing whitespace; `csv-cleanup.test.sh` holds at 13/13 with its self-count intact.
 

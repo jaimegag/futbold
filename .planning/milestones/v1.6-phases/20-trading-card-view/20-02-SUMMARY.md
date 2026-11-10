@@ -69,8 +69,8 @@ completed: 2026-04-01
 
 Each task was committed atomically:
 
-1. **Task 1: Export PALETTE + initials, extend getManagerStats** - `5a450b1` (feat)
-2. **Task 2: Create PlayerTradingCard and wire toggle** - `89b046b` (feat)
+1. **Task 1: Export PALETTE + initials, extend getManagerStats** - `91b1dad` (feat)
+2. **Task 2: Create PlayerTradingCard and wire toggle** - `3837068` (feat)
 3. **Task 3: Apply checkpoint feedback fixes** - `467e387` (fix)
 
 ## Files Created/Modified
@@ -139,9 +139,9 @@ None - no external service configuration required.
 - FOUND: frontend/src/features/roster/PlayerAvatar.tsx
 - FOUND: frontend/src/api/playerView.ts
 - FOUND: .planning/phases/20-trading-card-view/20-02-SUMMARY.md
-- FOUND commit: 5a450b1 (Task 1)
-- FOUND commit: 89b046b (Task 2)
-- FOUND commit: 4edce05 (Task 3 checkpoint feedback — cherry-picked to main)
+- FOUND commit: 91b1dad (Task 1)
+- FOUND commit: 3837068 (Task 2)
+- FOUND commit: 4c012a9 (Task 3 checkpoint feedback — cherry-picked to main)
 - Fix 1 verified: external layout has cardView toggle (PlayerDetailPage.tsx line 208+)
 - Fix 2 verified: card has border border-slate-600 and p-3
 - Fix 3 verified: redBadgeStyle() function with rgba(239,68,68,opacity) scaling

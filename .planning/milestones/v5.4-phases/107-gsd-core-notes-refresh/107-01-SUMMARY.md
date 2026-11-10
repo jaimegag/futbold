@@ -18,7 +18,7 @@ actuals:
   tokens: 12200
   tasks: 3
   commits: 5
-  plan_head_before: 84fba3097779ab4c7a1369365f4424a88e7f961c
+  plan_head_before: ba635e1405b65e236b8437808bb99b4bc1a310f8
 
 tech-stack:
   added: []
@@ -174,8 +174,8 @@ does not change what that logic does once reached.
 ```
 $ W="$(mktemp -d)/probe"
 $ git worktree add --detach "$W" HEAD
-Preparing worktree (detached HEAD 84fba309)
-HEAD is now at 84fba309 docs(107): create phase plan
+Preparing worktree (detached HEAD ba635e14)
+HEAD is now at ba635e14 docs(107): create phase plan
 $ mkdir -p "$W/.planning/phases/107-gsd-core-notes-refresh"
 $ cat > "$W/.planning/phases/107-gsd-core-notes-refresh/107-01-SUMMARY.md" <<'FIX'
 ---
@@ -323,7 +323,7 @@ Cleanup:
 $ git worktree remove --force "$W"
 $ git worktree prune
 $ git worktree list
-/Users/jaime/workspace/futbold 84fba309 [main]
+/Users/jaime/workspace/futbold ba635e14 [main]
 ```
 
 Live baseline re-confirmed unchanged after cleanup:
@@ -635,10 +635,10 @@ Every GSD-section sentence pointing at rewritten text was re-read after all edit
 
 Each task was committed atomically:
 
-1. **Task 1: D-02 probe + C3 re-probe + CLAUDE.md edit** — `995b6e5b` (docs)
-2. **Task 2: C1, C2, C4-C6 re-probe + CLAUDE.md edit** — `f1aabd42` (docs)
-3. **Task 3a: todo git mv (status rewrite dropped, see Deviations)** — `dfebb6e7` (docs)
-4. **Task 3b: fix — the actual status rewrite** — `fb96cc45` (fix)
+1. **Task 1: D-02 probe + C3 re-probe + CLAUDE.md edit** — `b18764ea` (docs)
+2. **Task 2: C1, C2, C4-C6 re-probe + CLAUDE.md edit** — `377d99f0` (docs)
+3. **Task 3a: todo git mv (status rewrite dropped, see Deviations)** — `69582216` (docs)
+4. **Task 3b: fix — the actual status rewrite** — `2bc4ce76` (fix)
 
 **Plan metadata:** committed together with this SUMMARY (see below).
 
@@ -683,22 +683,22 @@ figure.
 - **Verification:** Run 1 and run 2 JSON quoted verbatim in this SUMMARY's Task 1 evidence section;
   live ROADMAP/REQUIREMENTS/STATE baseline confirmed unchanged after cleanup; `git worktree list`
   showed exactly one worktree.
-- **Committed in:** `995b6e5b` (the CLAUDE.md edit that used this evidence).
+- **Committed in:** `b18764ea` (the CLAUDE.md edit that used this evidence).
 
 **2. [Rule 1 - Bug] The todo's status-rewrite Edit was dropped from its intended commit**
 - **Found during:** Task 3, step 4 (verifying `git show --stat --name-status HEAD` before running
   the final doc-links gate)
 - **Issue:** `git mv` stages a rename immediately; the subsequent `Edit` on the destination path
   modified the working-tree file but was never re-`git add`'d before `git commit` ran, so the
-  commit (`dfebb6e7`) landed as a pure `R100` rename carrying the OLD "PARTIALLY CLOSED at Phase
+  commit (`69582216`) landed as a pure `R100` rename carrying the OLD "PARTIALLY CLOSED at Phase
   101" status text, not the new closure text.
-- **Fix:** Staged and committed the actual status rewrite as a follow-up commit (`fb96cc45`),
+- **Fix:** Staged and committed the actual status rewrite as a follow-up commit (`2bc4ce76`),
   since the working-tree content was still correct (the Edit itself had succeeded — only the `git
   add` step was missed).
 - **Files modified:** `.planning/todos/completed/2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md`
 - **Verification:** `grep -n "CLOSED at Phase 107"` and `grep -c "Remains OPEN"` re-run against
   `HEAD` after the follow-up commit — both correct.
-- **Committed in:** `fb96cc45`
+- **Committed in:** `2bc4ce76`
 
 ---
 
@@ -719,7 +719,7 @@ None — no external service configuration required.
 ## Guard Suites Confirmed Green
 
 - `bash scripts/__tests__/doc-links.test.sh` — run in a throwaway `git worktree add --detach` from
-  HEAD `fb96cc454d06916f9d22c4e81854eec2a82da30a` (created **after** all four content commits, with
+  HEAD `2bc4ce765441d5042bd8baa4731093f1438fa349` (created **after** all four content commits, with
   a clean `git status --porcelain -- CLAUDE.md .planning/todos`): `Results: 6 passed, 0 failed`, no
   `UNCOMMITTED:` line. Also run twice earlier (overlay mode, CLAUDE.md-only) after Task 1's and
   Task 2's commits — both green.
@@ -730,10 +730,10 @@ The status-rewrite content landed across two commits (see Deviation 2); both are
 full picture is visible:
 
 ```
-$ git show --stat --name-status dfebb6e71998008886460dddbcda16354b2163df
+$ git show --stat --name-status 695822169382bc98f94f31decde62d7b2385599b
 R100	.planning/todos/pending/2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md	.planning/todos/completed/2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md
 
-$ git show --stat --name-status fb96cc454d06916f9d22c4e81854eec2a82da30a
+$ git show --stat --name-status 2bc4ce765441d5042bd8baa4731093f1438fa349
 M	.planning/todos/completed/2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md
 ```
 
@@ -789,7 +789,7 @@ here.
 - `CLAUDE.md` — FOUND
 - `.planning/todos/completed/2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md` — FOUND
 - `.planning/phases/107-gsd-core-notes-refresh/107-01-SUMMARY.md` — FOUND
-- Commit `995b6e5b` (Task 1: C3 re-probe) — FOUND in `git log --oneline --all`
-- Commit `f1aabd42` (Task 2: C1/C2/C4-C6 re-probe) — FOUND in `git log --oneline --all`
-- Commit `dfebb6e7` (Task 3a: todo git mv) — FOUND in `git log --oneline --all`
-- Commit `fb96cc45` (Task 3b: status-rewrite fix) — FOUND in `git log --oneline --all`
+- Commit `b18764ea` (Task 1: C3 re-probe) — FOUND in `git log --oneline --all`
+- Commit `377d99f0` (Task 2: C1/C2/C4-C6 re-probe) — FOUND in `git log --oneline --all`
+- Commit `69582216` (Task 3a: todo git mv) — FOUND in `git log --oneline --all`
+- Commit `2bc4ce76` (Task 3b: status-rewrite fix) — FOUND in `git log --oneline --all`

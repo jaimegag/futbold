@@ -19,7 +19,7 @@ actuals:
   tokens: 3670
   tasks: 2
   commits: 2
-  plan_head_before: 93b26b55
+  plan_head_before: 79a4958f
 
 # Tech tracking
 tech-stack:
@@ -129,10 +129,10 @@ ends of the sort range.**
 Each task was committed atomically:
 
 1. **Task 1: End-to-end "deactivated players sort last on /roster" — the default sort state
-   only** — `da159862` (feat) — hidden column, composed sort, columnCount fix, and the first
+   only** — `90206041` (feat) — hidden column, composed sort, columnCount fix, and the first
    ROST-11 test (default state, both renderers)
 2. **Task 2: Expand to every sort state and direction, plus the boundary and empty cases** —
-   `4bed9803` (test) — the remaining 8 tests plus the discovered jerseyNumber-column divergence
+   `6283a849` (test) — the remaining 8 tests plus the discovered jerseyNumber-column divergence
    noted below
 
 **Plan metadata:** (this commit)
@@ -174,7 +174,7 @@ Each task was committed atomically:
   asc→desc→removed cycle, and its tests needed no adjustment.
 - **Files modified:** `frontend/src/features/roster/PlayerTable.test.tsx`
 - **Verification:** Re-ran the full `ROST-11` suite; all 22 tests pass.
-- **Committed in:** `4bed9803` (Task 2 commit)
+- **Committed in:** `6283a849` (Task 2 commit)
 
 **2. [Rule 1 - Bug] Duplicate-text query in the empty-roster test**
 - **Found during:** Task 2 (writing the empty-roster test)
@@ -186,7 +186,7 @@ Each task was committed atomically:
   `within(screen.getByTestId('roster-cards'))`).
 - **Files modified:** `frontend/src/features/roster/PlayerTable.test.tsx`
 - **Verification:** Test passes.
-- **Committed in:** `4bed9803` (Task 2 commit)
+- **Committed in:** `6283a849` (Task 2 commit)
 
 ---
 
@@ -231,7 +231,7 @@ disposition table. No new trust boundary or surface was introduced beyond what t
 - FOUND: frontend/src/features/roster/columns.tsx
 - FOUND: frontend/src/features/roster/PlayerTable.tsx
 - FOUND: frontend/src/features/roster/PlayerTable.test.tsx
-- FOUND commit: da159862
-- FOUND commit: 4bed9803
+- FOUND commit: 90206041
+- FOUND commit: 6283a849
 - Re-ran all acceptance criteria and plan-level `<verification>`: `npm run lint` clean,
   `npm run test` 475/475 passed, `npm run build` succeeded with no TS errors.

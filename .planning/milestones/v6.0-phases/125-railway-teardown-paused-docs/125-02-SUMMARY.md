@@ -12,8 +12,8 @@ provides:
 affects: [125 phase verification, /gsd-verify-work 125]
 status: complete
 commits: 0
-plan_head_before: 2112bd030f5b48f8e343f85eb85d31f7ba2e3bf5
-plan_head_after: 2112bd030f5b48f8e343f85eb85d31f7ba2e3bf5
+plan_head_before: d443de46117c6f2d46942c74d4db7150764abd99
+plan_head_after: d443de46117c6f2d46942c74d4db7150764abd99
 actuals:
   tokens: 1500
   tasks: 3

@@ -20,7 +20,7 @@ actuals:
   tokens: 2565
   tasks: 3
   commits: 1
-  plan_head_before: bfaa555eb2b46a52f8f46ae340b9bcab81796153
+  plan_head_before: 24794694f4773e6e96cab044b3d07c0fa31d6707
 
 # Tech tracking
 tech-stack:
@@ -60,10 +60,10 @@ coverage:
         ref: "grep -c '^## Triage Result$' .planning/phases/101-validation-backfill-planning-hygiene/101-VALIDATION-LEDGER.md"
         status: pass
       - kind: other
-        ref: "bash scripts/__tests__/archive-policy.test.sh (in a throwaway worktree at commit a70a9160)"
+        ref: "bash scripts/__tests__/archive-policy.test.sh (in a throwaway worktree at commit cb200c0d)"
         status: pass
       - kind: other
-        ref: "bash scripts/__tests__/doc-links.test.sh (in a throwaway worktree at commit a70a9160)"
+        ref: "bash scripts/__tests__/doc-links.test.sh (in a throwaway worktree at commit cb200c0d)"
         status: pass
     human_judgment: false
   - id: D3
@@ -147,7 +147,7 @@ status: complete
   plan's own "zero VALIDATION.md files" branch, reached here not because the flag count
   was 0 (it was 1) but because the one flag's outcome did not warrant one.
 - **Both guard suites verified green in a throwaway worktree created from HEAD after this
-  plan's commit (`a70a9160`), with no `UNCOMMITTED:` line:**
+  plan's commit (`cb200c0d`), with no `UNCOMMITTED:` line:**
   - `archive-policy.test.sh`: `Results: 11 passed, 0 failed`, `self-count OK: archive-policy.test.sh — 11 == README`.
   - `doc-links.test.sh`: `Results: 6 passed, 0 failed`, `self-count OK: doc-links.test.sh — 6 == README`.
   - **Honest scope statement, as required:** neither suite's scan set reaches this plan's
@@ -178,7 +178,7 @@ plan's only code/doc changes and are committed as one atomic commit, per the pla
 declared file scope (only Task 3 lists `101-VALIDATION-LEDGER.md` and `MILESTONES.md` as
 files it modifies):
 
-1. **Tasks 1–3 combined (ledger finalization + MILESTONES.md correction)** - `a70a9160` (docs)
+1. **Tasks 1–3 combined (ledger finalization + MILESTONES.md correction)** - `cb200c0d` (docs)
 
 **Plan metadata:** (this commit, next) `docs(101-04): complete TEST-22 deep-pass-and-closure plan`
 
@@ -235,8 +235,8 @@ None - no external service configuration required.
   on disk, containing `## Deep-Pass Outcome` and `## Closing Summary`.
 - `.planning/MILESTONES.md` found on disk, containing the ten-phase set and not the six-phase
   set.
-- Commit `a70a9160` confirmed present in `git log --oneline --all`.
+- Commit `cb200c0d` confirmed present in `git log --oneline --all`.
 - Post-commit deletion check: `git diff --diff-filter=D --name-only HEAD~1 HEAD` reports no
   deletions.
 - Both guard suites (`archive-policy.test.sh`, `doc-links.test.sh`) re-confirmed green in a
-  throwaway worktree at commit `a70a9160`, immediately before writing this SUMMARY.
+  throwaway worktree at commit `cb200c0d`, immediately before writing this SUMMARY.

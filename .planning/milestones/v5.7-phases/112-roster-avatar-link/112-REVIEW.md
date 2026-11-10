@@ -27,7 +27,7 @@ status: issues_found
 
 ## Summary
 
-I reviewed the diff `c9f79c3b..HEAD` for the four roster files. The change adds `PlayerAvatarLink`,
+I reviewed the diff `3b2cd279..HEAD` for the four roster files. The change adds `PlayerAvatarLink`,
 uses it in the desktop photo cell and the phone card row, and adds tests A1 to A6. I found no
 blockers and no warnings. Two info items follow.
 

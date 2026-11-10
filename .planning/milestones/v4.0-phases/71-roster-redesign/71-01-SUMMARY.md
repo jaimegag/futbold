@@ -59,14 +59,14 @@ completed: 2026-07-20
 
 ## Accomplishments
 - Built two throwaway HTML sketches (`roster-desktop.html`, `roster-mobile.html`) rendering the redesigned roster with fabricated data only, presenting both row-action treatments and both mobile treatments for comparison
-- Human reviewed and iterated on the sketches through several revision rounds (committed at `4f3eefb`), converging on a header-maroon/neutral-rows visual direction that refines `71-CONTEXT.md` D-01
+- Human reviewed and iterated on the sketches through several revision rounds (committed at `9a82843`), converging on a header-maroon/neutral-rows visual direction that refines `71-CONTEXT.md` D-01
 - Recorded the approved direction, both picks (icon buttons; card-stack Compact A), and all no-regress conventions in `APPROVED-SKETCH.md` — the SC-1 gate is satisfied and 71-02/71-03 can now proceed
 
 ## Task Commits
 
-1. **Task 1: Build the throwaway desktop + mobile roster sketch** - `fdcc57a` (feat)
-2. **(Human revision round, coordinator-committed)** - `4f3eefb` (feat) — applied approved sketch tweaks: maroon inverted onto table header, neutral data rows, tightened avatars/rows, icon-button actions confirmed, Compact A/B mobile card variants added
-3. **Task 3: Record the approved design contract** - `deb0afa` (docs)
+1. **Task 1: Build the throwaway desktop + mobile roster sketch** - `0f888aa` (feat)
+2. **(Human revision round, coordinator-committed)** - `9a82843` (feat) — applied approved sketch tweaks: maroon inverted onto table header, neutral data rows, tightened avatars/rows, icon-button actions confirmed, Compact A/B mobile card variants added
+3. **Task 3: Record the approved design contract** - `91170db` (docs)
 
 _Task 2 (checkpoint:human-verify) required no code commit — it was the blocking approval gate between Tasks 1 and 3._
 
@@ -83,7 +83,7 @@ _Task 2 (checkpoint:human-verify) required no code commit — it was the blockin
 
 ## Deviations from Plan
 
-None — plan executed exactly as written. The blocking checkpoint (Task 2) worked as designed: the executor stopped after Task 1, the human iterated on the sketch directly (producing commit `4f3eefb`, outside the executor's control but within the same throwaway-sketch scope defined by Task 1), and the executor resumed at Task 3 once explicit approval and both picks were relayed.
+None — plan executed exactly as written. The blocking checkpoint (Task 2) worked as designed: the executor stopped after Task 1, the human iterated on the sketch directly (producing commit `9a82843`, outside the executor's control but within the same throwaway-sketch scope defined by Task 1), and the executor resumed at Task 3 once explicit approval and both picks were relayed.
 
 ## Issues Encountered
 None.
@@ -106,6 +106,6 @@ None - no external service configuration required.
 - FOUND: `.planning/phases/71-roster-redesign/sketch/roster-mobile.html`
 - FOUND: `.planning/phases/71-roster-redesign/sketch/APPROVED-SKETCH.md`
 - FOUND: `.planning/phases/71-roster-redesign/71-01-SUMMARY.md`
-- FOUND commit: `fdcc57a` (Task 1)
-- FOUND commit: `4f3eefb` (human revision round)
-- FOUND commit: `deb0afa` (Task 3)
+- FOUND commit: `0f888aa` (Task 1)
+- FOUND commit: `9a82843` (human revision round)
+- FOUND commit: `91170db` (Task 3)

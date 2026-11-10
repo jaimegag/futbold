@@ -81,10 +81,10 @@ completed: 2026-04-04
 
 ## Task Commits
 
-1. **Task 1: Create backend Dockerfile and .dockerignore** - `903aa98` (feat)
-2. **Task 2: Create frontend Dockerfile, nginx.conf, and .dockerignore** - `1e7ff83` (feat)
-3. **Task 3: Extend docker-compose.yml with backend and frontend services** - `412994c` (feat)
-4. **Checkpoint fix: VITE_TEAM_NAME/VITE_TEAM_LOGO_URL build arg wiring** - `ac41036` (fix)
+1. **Task 1: Create backend Dockerfile and .dockerignore** - `1f1f9b3` (feat)
+2. **Task 2: Create frontend Dockerfile, nginx.conf, and .dockerignore** - `0c2e779` (feat)
+3. **Task 3: Extend docker-compose.yml with backend and frontend services** - `22e31bf` (feat)
+4. **Checkpoint fix: VITE_TEAM_NAME/VITE_TEAM_LOGO_URL build arg wiring** - `9619bf7` (fix)
 
 ## Files Created/Modified
 
@@ -112,7 +112,7 @@ completed: 2026-04-04
 - **Fix:** Added `ARG VITE_TEAM_NAME=""`, `ARG VITE_TEAM_LOGO_URL=""`, and their `ENV` counterparts to frontend/Dockerfile. Updated docker-compose.yml to pass `${VITE_TEAM_NAME:-}` and `${VITE_TEAM_LOGO_URL:-}` from root .env. Created root .env with actual values and .env.example documenting the vars.
 - **Files modified:** frontend/Dockerfile, docker-compose.yml, .env.example (created)
 - **Verification:** `docker exec futbold-frontend-1 grep -r "My Team Name" /usr/share/nginx/html/assets/` confirmed the team name is in the JS bundle after rebuild.
-- **Committed in:** `ac41036`
+- **Committed in:** `9619bf7`
 
 ---
 

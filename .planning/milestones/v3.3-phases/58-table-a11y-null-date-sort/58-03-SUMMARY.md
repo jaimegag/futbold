@@ -53,15 +53,15 @@ A new `PlayerTable.test.tsx` test file verifies:
 
 | Task | Commit | Description |
 |------|--------|-------------|
-| Task 1 RED | `0a5ed27` | test(58-03): add failing tests for PlayerTable SortableHeader |
-| Task 1 GREEN | `ce96e87` | feat(58-03): wire SortableHeader into PlayerTable |
+| Task 1 RED | `589a560` | test(58-03): add failing tests for PlayerTable SortableHeader |
+| Task 1 GREEN | `9d035e6` | feat(58-03): wire SortableHeader into PlayerTable |
 
 ## TDD Gate Compliance
 
 | Gate | Commit | Status |
 |------|--------|--------|
-| RED (`test(...)` commit with failing tests) | `0a5ed27` | 3 tests failed as expected (button null, aria-sort null) |
-| GREEN (`feat(...)` commit with implementation) | `ce96e87` | All 89 tests pass |
+| RED (`test(...)` commit with failing tests) | `589a560` | 3 tests failed as expected (button null, aria-sort null) |
+| GREEN (`feat(...)` commit with implementation) | `9d035e6` | All 89 tests pass |
 | REFACTOR | — | Not needed (minimal change, no cleanup required) |
 
 ## Frontend Gate (Task 2)
@@ -116,7 +116,7 @@ Files exist:
 - `frontend/src/features/roster/PlayerTable.test.tsx` — created (verified by write success)
 
 Commits exist:
-- `0a5ed27` (test RED)
-- `ce96e87` (feat GREEN)
+- `589a560` (test RED)
+- `9d035e6` (feat GREEN)
 
 ## Self-Check: PASSED

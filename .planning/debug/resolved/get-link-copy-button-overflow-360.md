@@ -4,7 +4,7 @@ trigger: "Phase 111 UAT test 4 (G-111-4): at 360px the Get Link dialog's Copy/Co
 created: 2026-09-29T19:44:15Z
 updated: 2026-09-30T16:10:00Z
 resolved: 2026-09-30
-resolved_by: "Phase 111 plan 111-02 (commit 2637b4eb): min-w-0 on DialogContent's grid item + pr-8 on the title; real-browser measured 0 overflow at 360px and 1280px in both label states. Header-grid-item variant (unbroken long name) closed by 9264ed54 (review IN-05). Verified in 111-VERIFICATION.md (passed 27/27)."
+resolved_by: "Phase 111 plan 111-02 (commit 45b9c9d0): min-w-0 on DialogContent's grid item + pr-8 on the title; real-browser measured 0 overflow at 360px and 1280px in both label states. Header-grid-item variant (unbroken long name) closed by f0ab294f (review IN-05). Verified in 111-VERIFICATION.md (passed 27/27)."
 goal: find_root_cause_only
 ---
 
@@ -21,7 +21,7 @@ reasoning_checkpoint:
   confirming_evidence:
     - "Real-browser (chrome-headless-shell 151, real compiled CSS, real rendered markup): gridTemplateColumns resolves to 304px at every width <= 386; row 304; input stays 200 wide; button right edge minus dialog inner-border edge = +2 at 360, +1 at 361, 0 at 362, -1 at 363 - reproduces the developer's 362px threshold exactly."
     - "Counterfactuals at 360: min-width:0 on the space-y-4 grid item -> track 278, input shrinks to 174, row fits (0 overflow); input width:100% -> row min-content 130, fits; grid-template-columns:minmax(0,1fr) on DialogContent -> fits. Pre-Phase-111 markup (icon-only 38px button) -> row min-content 246 < 278, fits at 360."
-    - "Phase 92-04 (commit 1f252061) fixed the identical mechanism in PlayerMatchBreakdownDialog with `space-y-4 min-w-0` on DialogContent's grid item - the developer's 'same problem we fixed some time ago'."
+    - "Phase 92-04 (commit 77a43a88) fixed the identical mechanism in PlayerMatchBreakdownDialog with `space-y-4 min-w-0` on DialogContent's grid item - the developer's 'same problem we fixed some time ago'."
   falsification_test: "If min-width:0 on the grid item did NOT change the 304px track, or the measured threshold differed materially from 362px, the hypothesis would be wrong. Both checks came out as predicted."
   fix_rationale: "Removing the grid item's content-based automatic minimum (or the input's 200px min-content contribution) lets the row be constrained to the content box, at which point the input's existing min-w-0 finally does its job and the input shrinks while the 96px button stays whole."
   blind_spots: "Measured in chrome-headless-shell 151 (Google Chrome 154 headless is blocked by the Bash sandbox) without DevTools mobile emulation; fonts are the same macOS system fonts. The 362 match suggests no material difference. Other dialog branches (Generate, confirm-regenerate two-button row, long player-name title vs the close button) were not measured."
@@ -64,7 +64,7 @@ started: Discovered during Phase 111 UAT (2026-09-29)
   implication: reproduces the developer's 362px threshold exactly. The overflow is the grid track being forced to the row's 304px min-content; R cannot see it because the row is not overflowing ITSELF - the row box is 304 wide and its content is 304 wide.
 
 - timestamp: 2026-09-29T20:03:00Z
-  checked: pre-Phase-111 GetLinkDialog (git show 1d2d9582~1), rendered and measured the same way
+  checked: pre-Phase-111 GetLinkDialog (git show ac551a48~1), rendered and measured the same way
   found: input `flex-1` (no min-w-0), button icon-only with sr-only label = 38px. Row min-content 246. At 360: track 278, row 278, input 232, fits (0 overflow). At 320: row 246 vs content 238 -> 8px into the right padding, button still 16px inside the border (invisible).
   implication: the grid-item min-width:auto + 200px input floor is a PRE-EXISTING latent defect; Phase 111's 96px button (+58px) is what pushed the row's min-content past the 278px content box at 360.
 
@@ -78,7 +78,7 @@ started: Discovered during Phase 111 UAT (2026-09-29)
 
 - timestamp: 2026-09-29T20:07:00Z
   checked: git log / Phase 92 artifacts for the "same problem we fixed some time ago"
-  found: commit 1f252061 fix(92-04) "constrain the card stack's grid item" - DialogContent is display:grid, the grid item's min-width:auto resolves to its content's min-content; fixed with min-w-0 on the grid item. Recorded as a Lesson in .planning/milestones/v5.0-phases/92-stats-page-defaults-mobile-readability/92-LEARNINGS.md ("grid is the third mechanism"). Phase 111's UI-SPEC UC-4 / PLAN put min-w-0 on the input (flex item) instead of on the grid item, and specified the proof as row scrollWidth <= clientWidth at 320px.
+  found: commit 77a43a88 fix(92-04) "constrain the card stack's grid item" - DialogContent is display:grid, the grid item's min-width:auto resolves to its content's min-content; fixed with min-w-0 on the grid item. Recorded as a Lesson in .planning/milestones/v5.0-phases/92-stats-page-defaults-mobile-readability/92-LEARNINGS.md ("grid is the third mechanism"). Phase 111's UI-SPEC UC-4 / PLAN put min-w-0 on the input (flex item) instead of on the grid item, and specified the proof as row scrollWidth <= clientWidth at 320px.
   implication: the lesson existed but did not reach Phase 111's planning; the UC-4 contract targeted the wrong element and the wrong measurement.
 
 ## Resolution
@@ -90,8 +90,8 @@ files_changed: []
 
 ## Resolution
 
-Fixed by Phase 111 gap-closure plan 111-02 (commit `2637b4eb`), using counterfactual 1 above
+Fixed by Phase 111 gap-closure plan 111-02 (commit `45b9c9d0`), using counterfactual 1 above
 (`min-w-0` on the `space-y-4` grid item), plus `pr-8` on the title. The blind spot named here, a long
-player name in the title, was later found in code review as IN-05 and closed by `9264ed54`
+player name in the title, was later found in code review as IN-05 and closed by `f0ab294f`
 (`min-w-0` on `DialogHeader`, `wrap-anywhere` on the title). Re-measured in a real browser at 360px
 with a 36-character unbroken name: rowOver 85 to 0. Session closed at the v5.6 milestone close.

@@ -17,7 +17,7 @@ awaiting: none
 ### 1. Long tournament name does not distort mobile match-card height (UX-09)
 expected: On a narrow viewport at /matches, find a match whose tournament name is 75+ characters and confirm its metadata line renders clipped on ONE line with an ellipsis, and that the card is the same height as its neighbours. Card height matches neighbouring cards; no wrapped second line.
 result: pass
-note: "User confirmed the /matches card stack behaves correctly. While testing, two ADJACENT long-name defects were found — G-82-A (match detail badge, out of UX-09 scope, still open) and G-82-B (/tournaments card stack, IN UX-09 scope, FIXED in-phase, commit e7347a9). Neither is a Phase 82 regression: `git diff e52aed3..HEAD` shows this phase never touched either surface. G-82-B was a LATENT pre-existing defect that D-09 and D-01 both mis-cleared."
+note: "User confirmed the /matches card stack behaves correctly. While testing, two ADJACENT long-name defects were found — G-82-A (match detail badge, out of UX-09 scope, still open) and G-82-B (/tournaments card stack, IN UX-09 scope, FIXED in-phase, commit ad91b98). Neither is a Phase 82 regression: `git diff 67f0361..HEAD` shows this phase never touched either surface. G-82-B was a LATENT pre-existing defect that D-09 and D-01 both mis-cleared."
 
 ### 2. Post-import back navigation returns to /import (UX-10, flagged assumption)
 expected: Run a CSV import to completion, click "View Match", then click the back link on the resulting match-detail page. Back link returns to the import page (/import) — the plan's stated and accepted consequence of applying the generic D-03 rule with no special case for this entry path.

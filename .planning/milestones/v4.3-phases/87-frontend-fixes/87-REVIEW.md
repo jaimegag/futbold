@@ -19,7 +19,7 @@ findings:
   info: 0
   total: 1
 status: resolved
-resolved_by: c63af0c
+resolved_by: db6edbc
 ---
 
 # Phase 87: Code Review Report
@@ -27,7 +27,7 @@ resolved_by: c63af0c
 **Reviewed:** 2026-08-31T04:38:21Z
 **Depth:** standard
 **Files Reviewed:** 9
-**Status:** resolved — CR-01 fixed in `c63af0c`
+**Status:** resolved — CR-01 fixed in `db6edbc`
 
 ## Summary
 
@@ -123,7 +123,7 @@ _Depth: standard_
 
 ## Resolution (orchestrator, /gsd-execute-phase 87)
 
-**CR-01 — FIXED in `c63af0c`.** The finding was confirmed independently before acting, and the
+**CR-01 — FIXED in `db6edbc`.** The finding was confirmed independently before acting, and the
 browser measurement refines it in one respect worth recording:
 
 | | Badge width | scrollWidth | Visible result |

@@ -38,8 +38,8 @@ metrics:
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | Bracket types + penalty-aware winner highlight + score notation | 0cfa5e6 | tournament.ts, CupBracketSection.tsx |
-| 2 | Penalty inputs in bracket inline edit + Add External Match form | 6bf0cdb | CupBracketSection.tsx |
+| 1 | Bracket types + penalty-aware winner highlight + score notation | 0fb3012 | tournament.ts, CupBracketSection.tsx |
+| 2 | Penalty inputs in bracket inline edit + Add External Match form | fbcf47c | CupBracketSection.tsx |
 
 ## What Was Built
 
@@ -116,5 +116,5 @@ None — no new network endpoints or auth paths introduced. Penalty inputs rende
 
 - frontend/src/types/tournament.ts: FOUND, contains `homePenalty`
 - frontend/src/features/tournament/CupBracketSection.tsx: FOUND, contains `regTied`, `editHomePenalty`, `penTied`, `homePenalty:`
-- Commits: 0cfa5e6, 6bf0cdb — both present in git log
+- Commits: 0fb3012, fbcf47c — both present in git log
 - Frontend gate: lint PASS, test 35/35 PASS, build PASS

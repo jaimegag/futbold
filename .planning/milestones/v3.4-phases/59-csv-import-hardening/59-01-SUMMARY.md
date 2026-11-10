@@ -65,8 +65,8 @@ completed: 2026-07-02
 
 Each task was committed atomically:
 
-1. **Task 1: Add failing failure-case unit tests to CsvParserTest** - `e550b03` (test)
-2. **Task 2: Harden every parseInt and structural split in CsvParser** - `020eb40` (feat)
+1. **Task 1: Add failing failure-case unit tests to CsvParserTest** - `9f76b12` (test)
+2. **Task 2: Harden every parseInt and structural split in CsvParser** - `6264626` (feat)
 
 **Plan metadata:** (this commit) `docs(59-01): complete csv-import-hardening plan`
 
@@ -87,8 +87,8 @@ None — plan executed exactly as written. All six required failure-case test sc
 
 ## TDD Gate Compliance
 
-- RED gate: `test(59-01): add failing score/sub/numeric failure-case tests to CsvParserTest` (`e550b03`) — verified RED via `mvn -B -Dtest=CsvParserTest test` (6 failures, exactly the 6 new tests, all failing for the predicted reason: 3 via unexpected exception type (`ArrayIndexOutOfBoundsException`), 3 via message assertion leaking `"For input string"`).
-- GREEN gate: `feat(59-01): harden every parseInt and structural split in CsvParser` (`020eb40`) — verified GREEN via `mvn -B test` (47/47 passing, including all 6 new tests and all pre-existing `CsvParserTest` cases).
+- RED gate: `test(59-01): add failing score/sub/numeric failure-case tests to CsvParserTest` (`9f76b12`) — verified RED via `mvn -B -Dtest=CsvParserTest test` (6 failures, exactly the 6 new tests, all failing for the predicted reason: 3 via unexpected exception type (`ArrayIndexOutOfBoundsException`), 3 via message assertion leaking `"For input string"`).
+- GREEN gate: `feat(59-01): harden every parseInt and structural split in CsvParser` (`6264626`) — verified GREEN via `mvn -B test` (47/47 passing, including all 6 new tests and all pre-existing `CsvParserTest` cases).
 - No REFACTOR commit needed — the guard-then-parse restructuring was done directly in the GREEN commit per the exemplar pattern; no separate cleanup pass required.
 
 ## Issues Encountered
@@ -112,5 +112,5 @@ None - no external service configuration required.
 - FOUND: backend/src/main/java/com/futbold/csvimport/CsvParser.java
 - FOUND: backend/src/test/java/com/futbold/csvimport/CsvParserTest.java
 - FOUND: .planning/phases/59-csv-import-hardening/59-01-SUMMARY.md
-- FOUND: commit e550b03 (test(59-01): add failing score/sub/numeric failure-case tests)
-- FOUND: commit 020eb40 (feat(59-01): harden every parseInt and structural split in CsvParser)
+- FOUND: commit 9f76b12 (test(59-01): add failing score/sub/numeric failure-case tests)
+- FOUND: commit 6264626 (feat(59-01): harden every parseInt and structural split in CsvParser)

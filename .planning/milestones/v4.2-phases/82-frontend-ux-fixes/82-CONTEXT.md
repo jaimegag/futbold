@@ -100,7 +100,7 @@ privilege-escalation hole.
 
 - **D-08 — the todo is STALE: `LeagueStandingsTable.test.tsx` EXISTS.** The todo's step 3 says "Add
   the missing test file … does not exist". It does: **195 lines**, added by Phase 75's Nyquist pass
-  (commit `778ad61`), already covering the inline-edit state machine, Save/Cancel, the delete
+  (commit `730e97d`), already covering the inline-edit state machine, Save/Cancel, the delete
   `confirm()` guard, the horizontal-scroll shell, and header treatment. It has **zero** `canWrite`
   coverage. Two consequences: (a) the work is **adding authz cases to an existing file**, not creating
   one; (b) D-10's original "unguarded stateful code" rationale for staying conservative in Phase 75 is

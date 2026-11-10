@@ -76,8 +76,8 @@ completed: 2026-05-17
 
 Each task was committed atomically:
 
-1. **Task 1: Scaffold PlayerTradingCard.test.tsx with failing behavior tests (TDD RED)** - `2bbae77` (test)
-2. **Task 2: Apply BUG-03, BUG-04, BUG-05 fixes to PlayerTradingCard.tsx (TDD GREEN)** - `4f27502` (fix)
+1. **Task 1: Scaffold PlayerTradingCard.test.tsx with failing behavior tests (TDD RED)** - `787cacc` (test)
+2. **Task 2: Apply BUG-03, BUG-04, BUG-05 fixes to PlayerTradingCard.tsx (TDD GREEN)** - `71fa0aa` (fix)
 
 **Plan metadata:** (docs commit follows)
 
@@ -104,7 +104,7 @@ _Note: TDD tasks produced test → fix commit sequence_
 - **Fix:** Updated both BUG-05 test setups to use the corrected key `['player-detail', 'card-stats', 1, 'manager', 'all-time', null, null]`. The tests were still RED in Task 1 (pre-seeded key with new format doesn't match old implementation key → cache miss → `isLoading=true` → no opacity-50 → correct RED). After fix: cache hit → `isLoading=false`, `isFetching=true` → `opacity-50` applied → GREEN.
 - **Files modified:** `frontend/src/features/player-detail/PlayerTradingCard.test.tsx`
 - **Verification:** `npx vitest run` — all 6 new tests GREEN, all 31 suite tests pass
-- **Committed in:** `4f27502` (Task 2 fix commit)
+- **Committed in:** `71fa0aa` (Task 2 fix commit)
 
 ---
 

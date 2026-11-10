@@ -95,8 +95,8 @@ status: complete
 
 ## Task Commits
 
-1. **Task 1: End-to-end live region + unified render path, red-first via the real toggle** - `ba80368b` (feat)
-2. **Task 2: Pin plural/refetch/singular/absent-region cases, mutation-red-checked** - `d801c0d2` (test)
+1. **Task 1: End-to-end live region + unified render path, red-first via the real toggle** - `67879139` (feat)
+2. **Task 2: Pin plural/refetch/singular/absent-region cases, mutation-red-checked** - `c85748a4` (test)
 
 **Plan metadata:** commit pending (this SUMMARY + STATE.md/ROADMAP.md/REQUIREMENTS.md)
 
@@ -133,8 +133,8 @@ After the last revert: `git diff HEAD -- frontend/src/features/match/MatchEventT
 - `npm --prefix frontend run lint` — exit 0, no findings.
 - `npm --prefix frontend run test` (full suite) — green on the **first, default-parallelism run**: `Test Files 44 passed (44)`, `Tests 528 passed (528)`. The `--no-file-parallelism` rerun rule (project memory: flaky under default parallelism) was not needed this run.
 - `npm --prefix frontend run build` — `tsc -b && vite build` succeeded, `✓ built in 1.95s`.
-- D-04 diff gate: `git diff 90eeddb8...HEAD -- MatchEventTimeline.test.tsx` has no removed/edited line (only additions); `MatchEventsSection.test.tsx`/`MatchEventsSection.tsx` are byte-identical to the phase base commit.
-- Scope check: `git diff --name-only 90eeddb8...HEAD -- frontend backend` lists only `MatchEventTimeline.tsx` and `MatchEventTimeline.test.tsx`.
+- D-04 diff gate: `git diff 991f9128...HEAD -- MatchEventTimeline.test.tsx` has no removed/edited line (only additions); `MatchEventsSection.test.tsx`/`MatchEventsSection.tsx` are byte-identical to the phase base commit.
+- Scope check: `git diff --name-only 991f9128...HEAD -- frontend backend` lists only `MatchEventTimeline.tsx` and `MatchEventTimeline.test.tsx`.
 - All acceptance-criteria `grep` checks from both tasks passed (span literal count 1, `text-sm text-muted-foreground` count 2, `TimelineMessage(` count 1 non-exported, D-05 ternary literal count 1, `useEffect` count 2, zero timer/ref usage, `allEvents` const count 1, all four new test titles present, both plural/singular literal strings present).
 
 ## Decisions Made
@@ -178,5 +178,5 @@ All claimed files and commits verified present on disk / in git history:
 - `frontend/src/features/match/MatchEventTimeline.tsx` — FOUND
 - `frontend/src/features/match/MatchEventTimeline.test.tsx` — FOUND
 - `.planning/phases/106-match-timeline-substitution-accessibility-refactor/106-01-SUMMARY.md` — FOUND
-- Commit `ba80368b` — FOUND
-- Commit `d801c0d2` — FOUND
+- Commit `67879139` — FOUND
+- Commit `c85748a4` — FOUND

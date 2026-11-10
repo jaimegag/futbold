@@ -4,7 +4,7 @@
 **Files analyzed:** 15 (11 modified, 2 new, 2 reference-only untouched)
 **Analogs found:** 15 / 15
 
-**Primary analog for this whole phase:** commit `0a9cf42` (`feat(90-05): D-14 retire wing-back
+**Primary analog for this whole phase:** commit `8f6a3a7` (`feat(90-05): D-14 retire wing-back
 codes, add LW/RW winger positions`) — the exact prior vocabulary-addition, touching the same six
 files this phase's vocabulary half touches, in the same order, for the same reason (POS-07 is
 explicitly scoped as "the same shape"). Reproduced in full below rather than summarized, since the
@@ -14,12 +14,12 @@ plan should copy its diff shape almost verbatim.
 
 | New/Modified File | Role | Data Flow | Closest Analog | Match Quality |
 |-------------------|------|-----------|-----------------|---------------|
-| `backend/src/main/java/com/futbold/player/Position.java` | model (enum) | transform (vocabulary) | same file, pre-image at commit `0a9cf42^` | exact (prior edit to this exact file) |
-| `backend/src/test/java/com/futbold/player/PositionTest.java` | test | transform | same file, pre-image at `0a9cf42^` | exact |
-| `frontend/src/types/player.ts` | model (type) | transform | same file, pre-image at `0a9cf42^` | exact |
-| `frontend/src/types/position.test.ts` | test | transform | same file, pre-image at `0a9cf42^` | exact |
-| `frontend/src/features/roster/PositionBadge.tsx` | component (derived map) | transform | same file, pre-image at `0a9cf42^` | exact |
-| `frontend/src/features/stats/PositionBreakdownTable.tsx` | component (derived maps: `PITCH`, `COLUMN_RANK`) | transform | same file, pre-image at `0a9cf42^` (for `PITCH`); `COLUMN_RANK` has no direct V14 precedent (added later, D-13) — use the file's own existing shape | exact (`PITCH`), role-match (`COLUMN_RANK`) |
+| `backend/src/main/java/com/futbold/player/Position.java` | model (enum) | transform (vocabulary) | same file, pre-image at commit `8f6a3a7^` | exact (prior edit to this exact file) |
+| `backend/src/test/java/com/futbold/player/PositionTest.java` | test | transform | same file, pre-image at `8f6a3a7^` | exact |
+| `frontend/src/types/player.ts` | model (type) | transform | same file, pre-image at `8f6a3a7^` | exact |
+| `frontend/src/types/position.test.ts` | test | transform | same file, pre-image at `8f6a3a7^` | exact |
+| `frontend/src/features/roster/PositionBadge.tsx` | component (derived map) | transform | same file, pre-image at `8f6a3a7^` | exact |
+| `frontend/src/features/stats/PositionBreakdownTable.tsx` | component (derived maps: `PITCH`, `COLUMN_RANK`) | transform | same file, pre-image at `8f6a3a7^` (for `PITCH`); `COLUMN_RANK` has no direct V14 precedent (added later, D-13) — use the file's own existing shape | exact (`PITCH`), role-match (`COLUMN_RANK`) |
 | `frontend/src/features/stats/PositionBreakdownTable.test.tsx` | test | transform | same file, stale-comment site only | exact |
 | `frontend/src/features/roster/PlayerForm.tsx` | component (order-sensitive consumer) | request-response (form render) | no change needed — reads `POSITIONS` directly | n/a — verify-only |
 | `frontend/src/features/player-detail/PlayerTradingCard.tsx` | component (order-sensitive consumer) | transform (sort) | no change needed — reads `POSITIONS` directly | n/a — verify-only |
@@ -34,7 +34,7 @@ plan should copy its diff shape almost verbatim.
 
 ### `backend/src/main/java/com/futbold/player/Position.java` (model, transform)
 
-**Analog:** same file, commit `0a9cf42` diff (the LWB/RWB → LW/RW precedent)
+**Analog:** same file, commit `8f6a3a7` diff (the LWB/RWB → LW/RW precedent)
 
 **Current content (16-code target replaces this 14-code enum):**
 ```java
@@ -45,7 +45,7 @@ public enum Position {
 }
 ```
 
-**Precedent diff shape** (`0a9cf42`, one-line enum body swap, order preserved except for the
+**Precedent diff shape** (`8f6a3a7`, one-line enum body swap, order preserved except for the
 inserted codes):
 ```diff
 -    GK, CB, LCB, RCB, LB, RB, LWB, RWB, CDM, CM, CAM, LM, RM, ST
@@ -64,7 +64,7 @@ public enum Position {
 
 ### `backend/src/test/java/com/futbold/player/PositionTest.java` (test, transform)
 
-**Analog:** same file, commit `0a9cf42` diff
+**Analog:** same file, commit `8f6a3a7` diff
 
 **Current content (full file, 32 lines):**
 ```java
@@ -101,7 +101,7 @@ class PositionTest {
 }
 ```
 
-**Precedent's edit pattern** (`0a9cf42`): swapped the `EXPECTED` list codes in place, renamed the
+**Precedent's edit pattern** (`8f6a3a7`): swapped the `EXPECTED` list codes in place, renamed the
 codes-presence test method (`positionValues_includeWingBackCodes` →
 `positionValues_includeWingerCodes`) and its assertion targets — **did not** rename
 `positionValues_matchCanonicalFourteenCodeVocabulary` (V14 stayed at 14 codes, only swapping two
@@ -115,7 +115,7 @@ docstring, replace/add a codes-presence test analogous to `positionValues_includ
 
 ### `frontend/src/types/player.ts` (model, transform)
 
-**Analog:** same file, commit `0a9cf42` diff
+**Analog:** same file, commit `8f6a3a7` diff
 
 **Current content (line 1):**
 ```typescript
@@ -140,7 +140,7 @@ export const POSITIONS = ['GK', 'CB', 'LCB', 'RCB', 'LB', 'RB', 'LW', 'RW', 'CDM
 
 ### `frontend/src/types/position.test.ts` (test, transform)
 
-**Analog:** same file, commit `0a9cf42` diff
+**Analog:** same file, commit `8f6a3a7` diff
 
 **Current content (full file, 24 lines):**
 ```typescript
@@ -169,7 +169,7 @@ describe('position vocabulary drift guard', () => {
 });
 ```
 
-**Precedent's edit pattern** (`0a9cf42`): swapped `EXPECTED`'s two codes, renamed the
+**Precedent's edit pattern** (`8f6a3a7`): swapped `EXPECTED`'s two codes, renamed the
 codes-presence `it()` block and its two `toContain` assertions. Same "count changed this time"
 caveat as `PositionTest.java` applies: the `'canonical 14-code vocabulary'` string in the second
 `it()`'s title must become 16-code (this is one of the four stale-wording sites CONTEXT.md names
@@ -179,7 +179,7 @@ at `position.test.ts:15`). Add/replace the codes-presence test for `LCM`/`RCM`.
 
 ### `frontend/src/features/roster/PositionBadge.tsx` (component, derived map, transform)
 
-**Analog:** same file, commit `0a9cf42` diff
+**Analog:** same file, commit `8f6a3a7` diff
 
 **Current content (`POSITION_GROUP`, lines 4-9):**
 ```typescript
@@ -208,7 +208,7 @@ untouched):
 
 ### `frontend/src/features/stats/PositionBreakdownTable.tsx` (component, derived maps, transform)
 
-**Analog for `PITCH`:** same file, commit `0a9cf42` diff
+**Analog for `PITCH`:** same file, commit `8f6a3a7` diff
 
 **Current `PITCH` (lines 11-26):**
 ```typescript
@@ -230,7 +230,7 @@ const PITCH: Record<Position, readonly [number, number]> = {
 };
 ```
 
-**Precedent diff shape** (`0a9cf42`) — removed the old `LWB`/`RWB` entries, inserted `LW`/`RW` at
+**Precedent diff shape** (`8f6a3a7`) — removed the old `LWB`/`RWB` entries, inserted `LW`/`RW` at
 a new spot in the map (order inside the object is presentation-only; the `Record<Position, …>`
 type annotation is what fails `tsc` on a missing key, per CONTEXT.md's "compile-time drift guard"
 note):
@@ -551,7 +551,7 @@ the classpath transitively.
 ## Shared Patterns
 
 ### Position vocabulary duplication (the phase's core pattern)
-**Source:** commit `0a9cf42`, full diff reproduced above — this is a single logical change
+**Source:** commit `8f6a3a7`, full diff reproduced above — this is a single logical change
 touching `Position.java`, `PositionTest.java`, `types/player.ts`, `position.test.ts`,
 `PositionBadge.tsx`, and `PositionBreakdownTable.tsx`'s `PITCH` map, in lockstep.
 **Apply to:** every vocabulary-side file in this phase's File Classification table.
@@ -594,7 +594,7 @@ V14) but both have a clear closest-existing-shape to follow, documented in their
 `backend/src/main/java/com/futbold/csvimport/`, `backend/src/test/java/com/futbold/`,
 `backend/src/test/resources/csvimport/`, `frontend/src/types/`, `frontend/src/features/roster/`,
 `frontend/src/features/stats/`, `frontend/src/features/player-detail/`,
-`frontend/src/features/match/`, git history for commit `0a9cf42` and the V7/V14 migration
+`frontend/src/features/match/`, git history for commit `8f6a3a7` and the V7/V14 migration
 precedents.
 **Files scanned:** ~20 (11 in-scope files read in full or by targeted range, plus the precedent
 commit's 7-file diff, plus 2 candidate test-shape analogs)

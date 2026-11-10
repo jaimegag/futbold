@@ -49,7 +49,7 @@ Role field from `/api/auth/me` wired into AuthUser; `useCanWrite()` gating hook 
 
 ## What Was Built
 
-### Task 1: Role on AuthUser, useCanWrite hook, AppNav badge + Import hiding, /import ManagerRoute (GREEN: `e9918d9`)
+### Task 1: Role on AuthUser, useCanWrite hook, AppNav badge + Import hiding, /import ManagerRoute (GREEN: `875de30`)
 
 - `frontend/src/api/auth.ts`: added `UserRole = 'MANAGER' | 'VIEWER'` type export and `role: UserRole` field to `AuthUser`. No call-site changes — extra field deserializes transparently.
 - `frontend/src/hooks/useCanWrite.ts` (NEW): single write-gating primitive. Returns `user?.role === 'MANAGER'`; fails safe to `false` for VIEWER or missing role (least-privilege, T-50-07).
@@ -57,9 +57,9 @@ Role field from `/api/auth/me` wired into AuthUser; `useCanWrite()` gating hook 
 - `frontend/src/App.tsx`: `ManagerRoute({ children })` component — reads `useAuth()`, returns `<Navigate to="/roster" replace />` when `user?.role !== 'MANAGER'`; wraps the `/import` route element.
 - `frontend/src/components/layout/AppNav.test.tsx`: extended with viewer test (Import absent + 'Read-only' badge present) and explicit manager test (Import present + no badge). Module-level `vi.mock('@/hooks/useCanWrite', () => ({ useCanWrite: () => true }))` keeps the existing 'Cards nav ordering' test passing; viewer variant uses `vi.doMock` + dynamic import.
 
-TDD gates: RED confirmed (viewer test failed before AppNav changes), GREEN on `e9918d9`.
+TDD gates: RED confirmed (viewer test failed before AppNav changes), GREEN on `875de30`.
 
-### Task 2: Hide all write controls across feature pages and tables (GREEN: `6aad8f9`)
+### Task 2: Hide all write controls across feature pages and tables (GREEN: `d5e44d7`)
 
 **canWrite prop-threading approach:** Page-level components (`RosterPage`, `TournamentPage`, `MatchesPage`, `MatchDetailPage`, `TournamentDetailPage`) call `useCanWrite()` and pass the boolean down as a `canWrite` prop to tables and child components. This keeps a single hook call per page and avoids calling hooks inside table cell callbacks (which would violate React hooks rules).
 
@@ -92,8 +92,8 @@ Direct `useCanWrite()` calls would also work in component-level files (SquadPick
 | Gate | Task | Commit | Status |
 |------|------|--------|--------|
 | RED (test) | Task 1 | (AppNav viewer test failed before implementation) | CONFIRMED |
-| GREEN (feat) | Task 1 | `e9918d9` | PASSED |
-| GREEN (feat) | Task 2 | `6aad8f9` | PASSED (full gate: lint + 35 tests + build) |
+| GREEN (feat) | Task 1 | `875de30` | PASSED |
+| GREEN (feat) | Task 2 | `d5e44d7` | PASSED (full gate: lint + 35 tests + build) |
 
 ## Deviations from Plan
 
@@ -126,6 +126,6 @@ Files verified:
 - `frontend/src/components/layout/AppNav.tsx` — FOUND (contains Read-only)
 - `frontend/src/App.tsx` — FOUND (contains ManagerRoute)
 
-Commits verified: `e9918d9`, `6aad8f9` — both in `git log`
+Commits verified: `875de30`, `d5e44d7` — both in `git log`
 
 Frontend gate: lint PASS, 35/35 tests PASS, build PASS

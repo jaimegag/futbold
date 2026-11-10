@@ -98,8 +98,8 @@ completed: 2026-04-05
 
 ## Task Commits
 
-1. **Task 1: Remove disabledWithoutDocker from all 4 Testcontainers IT files** - `14b4bd1` (refactor)
-2. **Task 2: Run integration tests + confirm CONF-03 frontend wiring** - `3869e72` (fix)
+1. **Task 1: Remove disabledWithoutDocker from all 4 Testcontainers IT files** - `5746179` (refactor)
+2. **Task 2: Run integration tests + confirm CONF-03 frontend wiring** - `c022f0f` (fix)
 
 ## Files Created/Modified
 
@@ -131,7 +131,7 @@ completed: 2026-04-05
 - **Fix:** Added `backend/src/test/resources/docker-java.properties` with `api.version=1.40`; upgraded Testcontainers BOM to 1.21.0.
 - **Files modified:** `backend/pom.xml`, `backend/src/test/resources/docker-java.properties`
 - **Verification:** `mvn verify -Dtest='*IT'` runs all containers successfully and exits 0.
-- **Committed in:** `3869e72` (Task 2 commit)
+- **Committed in:** `c022f0f` (Task 2 commit)
 
 **2. [Rule 1 - Bug] Spring Security blocks all IT test HTTP calls with 403 FORBIDDEN**
 - **Found during:** Task 2 (Run integration tests)
@@ -139,7 +139,7 @@ completed: 2026-04-05
 - **Fix:** Added `@Profile("!it")` to production `SecurityConfig` to exclude it when the `it` profile is active. Created `TestSecurityConfig` with `@Profile("it")` providing a permit-all `SecurityFilterChain` plus `AuthenticationManager`, `UserDetailsService`, and `PasswordEncoder` beans required by `AuthController`. Activated `it` profile in test context via `src/test/resources/application.properties`.
 - **Files modified:** `backend/src/main/java/com/futbold/config/SecurityConfig.java`, `backend/src/test/java/com/futbold/TestSecurityConfig.java`, `backend/src/test/resources/application.properties`, `backend/src/test/resources/application-it.properties`
 - **Verification:** All 37 IT tests pass; `PlayerViewControllerIT` token-based interceptor tests still pass (interceptor is not Spring Security).
-- **Committed in:** `3869e72` (Task 2 commit)
+- **Committed in:** `c022f0f` (Task 2 commit)
 
 ---
 
@@ -172,5 +172,5 @@ None — no external service configuration required.
 - `TestSecurityConfig.java` — FOUND
 - `docker-java.properties` — FOUND
 - `22-02-SUMMARY.md` — FOUND
-- Commit `14b4bd1` — FOUND (remove disabledWithoutDocker)
-- Commit `3869e72` — FOUND (fix Docker API version + security bypass)
+- Commit `5746179` — FOUND (remove disabledWithoutDocker)
+- Commit `c022f0f` — FOUND (fix Docker API version + security bypass)

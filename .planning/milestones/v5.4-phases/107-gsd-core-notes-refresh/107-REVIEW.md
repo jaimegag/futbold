@@ -22,7 +22,7 @@ status: issues_found
 
 ## Summary
 
-**Scope.** The review covers `git diff 1f1d50d2 HEAD -- CLAUDE.md`, which is the 107-02 gap-closure edits to the `## Claude Code / GSD Setup` section. I checked every changed sentence by read-only greps against the installed tree at `~/.claude/gsd-core/`. `runtime-identity --raw` reports `{"packageName":"@opengsd/gsd-core","version":"1.14.0"}`. Nothing under `~/.claude/` was modified, and no scratch files were created in the repo.
+**Scope.** The review covers `git diff c962c8a5 HEAD -- CLAUDE.md`, which is the 107-02 gap-closure edits to the `## Claude Code / GSD Setup` section. I checked every changed sentence by read-only greps against the installed tree at `~/.claude/gsd-core/`. `runtime-identity --raw` reports `{"packageName":"@opengsd/gsd-core","version":"1.14.0"}`. Nothing under `~/.claude/` was modified, and no scratch files were created in the repo.
 
 **Result.** 107-02 closed all four verification gaps (WR-01, WR-02, WR-04, WR-05) and both optional fixes (IN-02, IN-05 flag count). Each corrected sentence matches the installed source. One sentence in the rewritten `status:`/`stopped_at:` paragraph is still not literally accurate, and that paragraph now carries a fresh "Mechanism re-checked … by source read" stamp. That sentence is WR-01 below. There are no blockers.
 

@@ -62,9 +62,9 @@ Every mutation hook in the app now invalidates exclusively through the `queryKey
 
 | Task | Name | Commit |
 | ---- | ---- | ------ |
-| 1 | Migrate CRUD mutation hooks + delete legacy constants | f804b76 |
-| 2 | Migrate useImportMutations + fix the D-04 stats desync | 03799d6 |
-| 3 | Full-repo raw-literal sweep + frontend gate | f3393c0 |
+| 1 | Migrate CRUD mutation hooks + delete legacy constants | 5d23c34 |
+| 2 | Migrate useImportMutations + fix the D-04 stats desync | 1fc0147 |
+| 3 | Full-repo raw-literal sweep + frontend gate | 34f0d54 |
 
 ## Verification
 
@@ -83,7 +83,7 @@ Note: the worktree arrived without `node_modules`; `npm install` was run once at
 - **Issue:** `queryKeys.ts` (created in Plan 01, not modified by this plan's declared file list) carries a doc comment referencing the old `MATCH_STATS_KEY(matchId)` constant name for historical context above `queryKeys.stats.match`; `queryKeys.test.ts` had a matching test-description string. Both are inert (comments/strings, not code references) but matched the plan's exact-string sweep grep, which would otherwise fail the Task 3 verification gate.
 - **Fix:** Reworded both strings to describe the removed constant generically ("a now-removed parameterized stats-key constant of the same shape" / "old per-match stats key constant") without using the literal identifier text. No behavior change — comment and test-description text only.
 - **Files modified:** frontend/src/lib/queryKeys.ts, frontend/src/lib/queryKeys.test.ts
-- **Commit:** f3393c0
+- **Commit:** 34f0d54
 
 ## Known Stubs
 
@@ -102,6 +102,6 @@ None — this plan is a purely mechanical internal refactor of client-side cache
 - FOUND: frontend/src/features/import/useImportMutations.ts (modified, factory keys, D-04 fix, cross-feature import removed)
 - FOUND: frontend/src/lib/queryKeys.ts (modified, doc-comment cleanup)
 - FOUND: frontend/src/lib/queryKeys.test.ts (modified, test-description cleanup)
-- FOUND commit: f804b76
-- FOUND commit: 03799d6
-- FOUND commit: f3393c0
+- FOUND commit: 5d23c34
+- FOUND commit: 1fc0147
+- FOUND commit: 34f0d54

@@ -148,9 +148,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: End-to-end "a token holder opens their own tournaments list" (tracer)** — `75860cd` (feat)
-2. **Task 2: Complete the list surface — chrome, entry link, empty state, token-carrying links** — `d0311b9` (feat)
-3. **Task 3: Pin the list surface with tests and close the folded seasons todo** — `99f0460` (test)
+1. **Task 1: End-to-end "a token holder opens their own tournaments list" (tracer)** — `4f7b096` (feat)
+2. **Task 2: Complete the list surface — chrome, entry link, empty state, token-carrying links** — `1ed44c4` (feat)
+3. **Task 3: Pin the list surface with tests and close the folded seasons todo** — `ac14a12` (test)
 
 _Note: Task 1 is `type="tracer"` — production-quality, TDD-flavored (RED test cases written into `PlayerViewControllerIT` before the handler was reversed), committed as one unit per the tracer pattern rather than split RED/GREEN/REFACTOR commits._
 
@@ -183,7 +183,7 @@ _Note: Task 1 is `type="tracer"` — production-quality, TDD-flavored (RED test 
 - **Fix:** `AppNav` is now rendered on the loading branch, the error branch, and the populated body alike, gated only on `isManager`.
 - **Files modified:** `frontend/src/features/tournament/TournamentPage.tsx`
 - **Verification:** Covered by `TournamentPage.test.tsx`'s manager-branch case (AppNav stub present); `npm run build`/`lint`/`test` all green.
-- **Committed in:** `d0311b9` (Task 2 commit)
+- **Committed in:** `1ed44c4` (Task 2 commit)
 
 ---
 

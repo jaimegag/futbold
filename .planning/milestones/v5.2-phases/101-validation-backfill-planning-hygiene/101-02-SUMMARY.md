@@ -21,7 +21,7 @@ actuals:
   tokens: 800
   tasks: 2
   commits: 3
-plan_head_before: a79d8ece2e1460331bff5cdee7f340e00cbbffad
+plan_head_before: 8c41e7c6943bff148904046a7b4e70b5bbacd0e6
 
 # Tech tracking
 tech-stack:
@@ -63,7 +63,7 @@ coverage:
           'stays live' and 'archive' == 1 each; grep -c for a destination-directory row == 0"
         status: pass
       - kind: other
-        ref: "scripts/__tests__/archive-policy.test.sh (clean-checkout worktree at 6114aefe)"
+        ref: "scripts/__tests__/archive-policy.test.sh (clean-checkout worktree at db61c3fd)"
         status: pass
     human_judgment: false
   - id: D2
@@ -78,7 +78,7 @@ coverage:
         status: pass
       - kind: other
         ref: "scripts/__tests__/doc-links.test.sh and scripts/__tests__/archive-policy.test.sh,
-          both run inside `git worktree add --detach <tmp>/check HEAD` at commit 6114aefe"
+          both run inside `git worktree add --detach <tmp>/check HEAD` at commit db61c3fd"
         status: pass
     human_judgment: false
 
@@ -122,7 +122,7 @@ clean-checkout worktree.**
 Both tasks were combined into one commit, per the plan's explicit instruction (see Decisions
 Made below):
 
-1. **Task 1 + Task 2: split classification row + archive SEED-002** — `6114aefe` (docs)
+1. **Task 1 + Task 2: split classification row + archive SEED-002** — `db61c3fd` (docs)
 
 **Plan metadata:** (this SUMMARY's own commit, immediately following)
 
@@ -143,7 +143,7 @@ _Note: this plan deliberately deviates from one-commit-per-task; see Decisions M
   when the repoint set is empty," and Task 2's acceptance criteria require "The table edit and
   the move appear in one commit." Task 1 had already been committed standalone (`cf0fd7d7`)
   before Task 2's requirement was read in full during execution. Since that commit was local and
-  unpushed (origin/main was three commits behind, at `221773ee`), it was safely combined into one
+  unpushed (origin/main was three commits behind, at `6f8ba86f`), it was safely combined into one
   commit via `git commit --amend` rather than left as two commits — satisfying the plan's literal
   acceptance criterion without rewriting any pushed history. Recorded here as an execution note,
   not a plan deviation: the plan's own instruction is what required the combination.
@@ -174,7 +174,7 @@ repoint-specific assertion itself had nothing to catch.
 
 ## Guard Suite Evidence (verbatim, run in `git worktree add --detach <tmp>/check HEAD`)
 
-**Commit HEAD pointed at when both worktrees were created:** `6114aefe800c5a8c6d2f2103b80f784ac91ad83c`
+**Commit HEAD pointed at when both worktrees were created:** `db61c3fddf2b01d9e1540f9b2ee5d8bf4a44e556`
 (the single commit carrying the table edit and the SEED-002 move).
 
 **Worktree path used:** `/var/folders/ft/xgpw5lcx72v6fgwdlwtrrht80000gn/T/tmp.a0WETm2DKK/check`
@@ -265,7 +265,7 @@ None - no external service configuration required.
 - `.planning/milestones/seeds/SEED-002-global-matches-view-rework.md` — FOUND
 - `.planning/seeds/SEED-002-global-matches-view-rework.md` — CONFIRMED ABSENT from old location
 - `.planning/seeds/SEED-001-gcp-identity-history-scrub.md` — FOUND, intact
-- Commit `6114aefe` (table edit + move) — FOUND in `git log --oneline --all`
-- Commit `f131ecc8` (SUMMARY.md) — FOUND in `git log --oneline --all`
+- Commit `db61c3fd` (table edit + move) — FOUND in `git log --oneline --all`
+- Commit `d63d7b76` (SUMMARY.md) — FOUND in `git log --oneline --all`
 - CLAUDE.md re-verified post-commit: exactly 2 `.planning/seeds/` rows, 1 `stays live`, 1
   `archive`, 0 destination-directory rows

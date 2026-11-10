@@ -55,7 +55,7 @@ completed: 2026-07-13
 
 ## Performance
 
-- **Duration:** ~2 min of task execution (0f2eb4e → fc6eb04, 22:24:08 → 22:25:26 local time)
+- **Duration:** ~2 min of task execution (52fdb80 → 7fd266f, 22:24:08 → 22:25:26 local time)
 - **Started:** 2026-07-12T22:24:08-04:00
 - **Completed:** 2026-07-12T22:25:26-04:00
 - **Tasks:** 3/3 completed
@@ -73,9 +73,9 @@ completed: 2026-07-13
 
 Each task was committed atomically:
 
-1. **Task 1: Rename Railway exporter + add Cloud SQL exporter (D-01, D-02)** - `0f2eb4e` (feat)
-2. **Task 2: Add Railway importer + retrofit type-to-confirm guard into Cloud SQL importer (D-03)** - `32e797c` (feat)
-3. **Task 3: Bidirectionally restructure DB-MIGRATION.md (D-04, D-01 doc refs)** - `fc6eb04` (docs)
+1. **Task 1: Rename Railway exporter + add Cloud SQL exporter (D-01, D-02)** - `52fdb80` (feat)
+2. **Task 2: Add Railway importer + retrofit type-to-confirm guard into Cloud SQL importer (D-03)** - `05dd870` (feat)
+3. **Task 3: Bidirectionally restructure DB-MIGRATION.md (D-04, D-01 doc refs)** - `7fd266f` (docs)
 
 **Plan metadata:** (this commit, following SUMMARY.md creation)
 
@@ -91,7 +91,7 @@ Followed the plan's locked D-01..D-04 decisions exactly. No deviations from the 
 
 ## Deviations from Plan
 
-None - plan executed exactly as written. One process note (not a deviation from plan content): the Task 1 `<automated>` verify command includes a `git log --follow` assertion that structurally requires the rename to already be committed (git only detects a rename via `--follow` once it exists in commit history, not while only staged). All other Task 1 assertions (bash -n, file-existence, greps) were verified pre-commit as specified; the `git log --follow` check was verified immediately post-commit and passed (confirmed the renamed file's history traces back through `0f2eb4e → 8afed79 → adf3cfc → a719e2e`, its original Phase 42 creation commit).
+None - plan executed exactly as written. One process note (not a deviation from plan content): the Task 1 `<automated>` verify command includes a `git log --follow` assertion that structurally requires the rename to already be committed (git only detects a rename via `--follow` once it exists in commit history, not while only staged). All other Task 1 assertions (bash -n, file-existence, greps) were verified pre-commit as specified; the `git log --follow` check was verified immediately post-commit and passed (confirmed the renamed file's history traces back through `52fdb80 → 29615bc → cc4cbf6 → 7a2218c`, its original Phase 42 creation commit).
 
 ## Issues Encountered
 None.
@@ -112,4 +112,4 @@ None - no external service configuration required. This phase only adds/modifies
 
 ## Self-Check: PASSED
 
-All 7 created/modified/renamed files confirmed present on disk (`scripts/db-export-railway.sh`, `scripts/db-export-cloudsql.sh`, `scripts/db-import-railway.sh`, `scripts/db-import-cloudsql.sh`, `scripts/db-import-local.sh`, `docs/DB-MIGRATION.md`, this SUMMARY.md). All 3 task commits (`0f2eb4e`, `32e797c`, `fc6eb04`) confirmed present in `git log`.
+All 7 created/modified/renamed files confirmed present on disk (`scripts/db-export-railway.sh`, `scripts/db-export-cloudsql.sh`, `scripts/db-import-railway.sh`, `scripts/db-import-cloudsql.sh`, `scripts/db-import-local.sh`, `docs/DB-MIGRATION.md`, this SUMMARY.md). All 3 task commits (`52fdb80`, `05dd870`, `7fd266f`) confirmed present in `git log`.

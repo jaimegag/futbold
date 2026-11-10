@@ -43,7 +43,7 @@ created: "2026-10-15"
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
-Observed 2026-10-15 (after the WR-01 fix, `937bf6c3`): `CsvImportServiceTest` 62/62, `PositionLabelTranslatorTest` 73/73, 0 failures. The executor and verifier each red-checked the guard by removing its call from `confirm`; the four IMPT-19 cases went red (see `120-01-SUMMARY.md`, `120-VERIFICATION.md`).
+Observed 2026-10-15 (after the WR-01 fix, `e858e41f`): `CsvImportServiceTest` 62/62, `PositionLabelTranslatorTest` 73/73, 0 failures. The executor and verifier each red-checked the guard by removing its call from `confirm`; the four IMPT-19 cases went red (see `120-01-SUMMARY.md`, `120-VERIFICATION.md`).
 
 ---
 

@@ -11,7 +11,7 @@ status: >-
   RETIRED and must not be reapplied. **Defect 3 (init.phase-op on an archived phase) remains
   FIXED** — re-probed on 1.16.0, `query init.phase-op 87` returns the real archive path with
   has_plans/plan_count/has_verification correct. **Defect 2 (milestone_name read path) is STILL
-  PRESENT** — re-reproduced 2026-10-07 in a throwaway worktree at tag v5.8 (fc6338a5, no
+  PRESENT** — re-reproduced 2026-10-07 in a throwaway worktree at tag v5.8 (bf4feb81, no
   REQUIREMENTS.md, so the between-milestones state): `query progress` returned
   `milestone_name: null` while that checkout's STATE.md line 4 carried
   `milestone_name: Backups & Test Types`. getMilestoneInfo still reads only `milestone:` from

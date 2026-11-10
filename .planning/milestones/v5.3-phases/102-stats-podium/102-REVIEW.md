@@ -23,7 +23,7 @@ status: issues_found
 
 ## Summary
 
-I reviewed the rewritten `TopPerformersTable.tsx`, which adds the `rankPlayers` distinct-value ranking helper and the per-rank "+N more" / "Show less" expansion, along with its test file. The diff base was `797065c7`. I checked the call site, `StatsPage.tsx:72,177`, to see how the `data` prop reference behaves for the D-12 reset.
+I reviewed the rewritten `TopPerformersTable.tsx`, which adds the `rankPlayers` distinct-value ranking helper and the per-rank "+N more" / "Show less" expansion, along with its test file. The diff base was `da3dba98`. I checked the call site, `StatsPage.tsx:72,177`, to see how the `data` prop reference behaves for the D-12 reset.
 
 The component logic holds up:
 - `rankPlayers` filters into a copy, so the shared `aggregateStats` array is never mutated.

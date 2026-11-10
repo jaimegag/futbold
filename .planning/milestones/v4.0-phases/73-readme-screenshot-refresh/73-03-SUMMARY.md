@@ -17,12 +17,12 @@ outside the planned scope**, which was redacted with the user's approval (see be
 
 | File | Dimensions | Commit |
 |------|-----------|--------|
-| `docs/images/roster.png` | 2748×1664 | `4753e71` |
-| `docs/images/global-stats.png` | 2056×1906 | `4753e71` |
-| `docs/images/player-card.png` | 754×986 | `4753e71` |
-| `docs/images/match-view.png` | 2722×1890 | `4753e71` |
+| `docs/images/roster.png` | 2748×1664 | `d432dd8` |
+| `docs/images/global-stats.png` | 2056×1906 | `d432dd8` |
+| `docs/images/player-card.png` | 754×986 | `d432dd8` |
+| `docs/images/match-view.png` | 2722×1890 | `d432dd8` |
 
-`git show --stat 4753e71` lists exactly those four files — no `arch-*.png`, no `README.md`.
+`git show --stat d432dd8` lists exactly those four files — no `arch-*.png`, no `README.md`.
 
 ## D-07 approval gate
 
@@ -49,8 +49,8 @@ alone did not satisfy it. This was surfaced to the user, who chose to redact in 
 
 | Commit | Change |
 |--------|--------|
-| `d4420a1` | Redacted the 12 real player names + real team name from `PITFALLS.md:129`; preserved the finding's meaning |
-| `ab9d7c7` | Redacted the real team name from 6 planning artifacts (v2.0/v2.5/v2.6 milestone docs, `73-PATTERNS.md`) and real opponent/tournament names from the research notes |
+| `ca37c96` | Redacted the 12 real player names + real team name from `PITFALLS.md:129`; preserved the finding's meaning |
+| `07c2fe6` | Redacted the real team name from 6 planning artifacts (v2.0/v2.5/v2.6 milestone docs, `73-PATTERNS.md`) and real opponent/tournament names from the research notes |
 
 Final sweep: **0** real player-name matches and **0** occurrences of the real team, opponent, or
 tournament strings anywhere in the working tree. Only `.planning/` files were touched — no source,

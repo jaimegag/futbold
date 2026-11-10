@@ -9,7 +9,7 @@ identity labels. Plan 06 fills `## After` from the same tool and the same lists,
 
 ## Setup
 
-- Measured at: commit `191ef799` on `main`, 2026-11-07, untouched tree (no scrub edit exists yet).
+- Measured at: commit `a8b5110d` on `main`, 2026-11-07, untouched tree (no scrub edit exists yet).
 - Refs measured (`--scope all`): heads 22, remotes 2, tags 43, stash 0, notes 0, other 0.
 - Lists: 186 expression lines and 13 values in the precise list (22 labels: 18 players, 4 team); the broad
   list has the same 186 lines; 30 exclusion rows (D-02 NARROW classification). `--validate` printed
@@ -392,7 +392,7 @@ The identity category is measured, not scrubbed (SEC-05, Phase 135). Its per-pat
 | Check | Measured | Reference | Verdict |
 |---|---|---|---|
 | 13 GCP rows (head files, blobs text+binary, commits, messages, tag messages) vs RESEARCH Pattern 1 | equal row for row | RESEARCH Pattern 1 table | EQUAL (so the commits unit is the `git log --all -S` unit, D-07) |
-| NAME HEAD files with a FULL-form hit | 19 | CONTEXT probe at 0697bc05: 19 | EQUAL |
+| NAME HEAD files with a FULL-form hit | 19 | CONTEXT probe at 89931271: 19 | EQUAL |
 | NAME HEAD files with a FIRST-form hit | 42 | CONTEXT probe: 42 (comparison, not a gate) | EQUAL |
 | NAME commits (`-S` unit, all forms, 18 players) | 53 | source todo: 19 (full names of 9 of 12 players) | ABOVE FLOOR (53 >= 19; the todo counted fewer players and only full names) |
 | NAME commit messages | 4 | source todo: 2 (full name) | ABOVE FLOOR (4 >= 2) |
@@ -443,7 +443,7 @@ record does not quote it.
 
 ## Pre-edit test counts
 
-Recorded on the untouched tree (HEAD `191ef799` plus this record) before any scrub edit; Plans 04 and 06
+Recorded on the untouched tree (HEAD `a8b5110d` plus this record) before any scrub edit; Plans 04 and 06
 compare against these lines. Gate facts (from `local/134/gate-baseline.txt`):
 
 | Gate | Result |
@@ -494,7 +494,7 @@ Classification.
 
 ## After
 
-Measured at: HEAD `0c0bfca9` on `main`, 2026-11-07, after the scrub commits of Plans 04 and 05 and the
+Measured at: HEAD `880561d1` on `main`, 2026-11-07, after the scrub commits of Plans 04 and 05 and the
 D-19 todo of Plan 06. Same tool, same lists (186 expressions, 13 values, 22 labels), `--scope all`.
 `bash local/134-measure.sh --validate` prints `VALIDATE: ok (186 expressions, 22 labels, 28 exclusion
 rows)`: the exclusions table was regenerated in Plan 05 (30 rows to 28, see 134-05-SUMMARY.md), so the
@@ -673,8 +673,8 @@ except TEAM_ABBR; the history columns are history and keep their baseline meanin
   and stash/notes equal the baseline (diff output empty).
 - **Commits unit.** NAME commits 53 to 55 (+2), TEAM commits 76 to 79 (+3): the commits-unit counts a commit whose
   diff adds or removes a needle, and the scrub commits remove matches, so they join the count. The commits
-  that changed HEAD content since the baseline commit are `a14e7d7b`, `9ec66e5c`, `e95ffdaf`, `be982ed2` and
-  `60d7aec8`; the NAME and TEAM rises are drawn from these. GCP commits are unchanged at 146.
+  that changed HEAD content since the baseline commit are `7a157d1b`, `ba598722`, `2d458334`, `1d25c27f` and
+  `065ce4ab`; the NAME and TEAM rises are drawn from these. GCP commits are unchanged at 146.
 - **Blobs.** NAME and TEAM blobs unchanged (76 and 418). GCP blobs rose 583 to 617 (+34): swapped files also
   held an identity value, so the swap writes new blob versions that still carry it. Expected; SEC-05 and the
   history rewrite are Phase 135. The broad NAME blobs rose 141 to 149 for the same reason (excluded part-name
@@ -688,9 +688,9 @@ except TEAM_ABBR; the history columns are history and keep their baseline meanin
 Fingerprinted archived reports: 42; stale before the scrub: 42; eligible for the D-16 carve-out: **0**. Nothing was
 re-fingerprinted. The phase 97, 100, 112 and 124 reports keep the `covered_digest:` lines of the baseline commit
 byte for byte, and the follow-up is the pending todo
-`.planning/todos/pending/2026-11-05-fix-stale-archived-verification-reports.md` (commit `0c0bfca9`).
+`.planning/todos/pending/2026-11-05-fix-stale-archived-verification-reports.md` (commit `880561d1`).
 
-### Final gates (SC3), HEAD `0c0bfca9` plus this record
+### Final gates (SC3), HEAD `880561d1` plus this record
 
 Every line equals `local/134/gate-baseline.txt` verbatim.
 

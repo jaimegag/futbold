@@ -77,8 +77,8 @@ completed: 2026-03-09
 
 Each task was committed atomically:
 
-1. **Task 1: Tabs component + playerViewApi + usePlayerView hooks** - `47d3fde` (feat)
-2. **Task 2: GetLinkDialog + roster column + RosterPage wiring** - `fe303dc` (feat)
+1. **Task 1: Tabs component + playerViewApi + usePlayerView hooks** - `9dfa20b` (feat)
+2. **Task 2: GetLinkDialog + roster column + RosterPage wiring** - `b04e428` (feat)
 
 **Plan metadata:** (pending — this commit)
 
@@ -109,7 +109,7 @@ Each task was committed atomically:
 - **Fix:** Added onGetLink to PlayerTableProps and forwarded it to buildColumns
 - **Files modified:** frontend/src/features/roster/PlayerTable.tsx
 - **Verification:** TypeScript compilation clean
-- **Committed in:** fe303dc (Task 2 commit)
+- **Committed in:** b04e428 (Task 2 commit)
 
 ---
 

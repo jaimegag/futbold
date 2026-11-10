@@ -7,7 +7,7 @@ overall_score: 21/24
 blockers: 0
 warnings: 3
 warnings_resolved: 3
-resolved_in: ea27c6e
+resolved_in: 8205920
 scores:
   copywriting: 4
   visuals: 3
@@ -17,7 +17,7 @@ scores:
   experience_design: 3
 ---
 
-> **Update 2026-06-23 (commit `ea27c6e`):** All 3 priority warnings fixed — penalty error `<p>`s moved inside their `space-y-1` input wrappers (Pillar 5/6), bracket inline-edit Save now shows `{isPending ? 'Saving...' : 'Save'}` (Pillar 6), and the Pencil edit button gained `aria-label="Edit match"` (Pillar 2). Frontend gate green (lint + 41 tests + build). Effective scores now 4/4 across all pillars.
+> **Update 2026-06-23 (commit `8205920`):** All 3 priority warnings fixed — penalty error `<p>`s moved inside their `space-y-1` input wrappers (Pillar 5/6), bracket inline-edit Save now shows `{isPending ? 'Saving...' : 'Save'}` (Pillar 6), and the Pencil edit button gained `aria-label="Edit match"` (Pillar 2). Frontend gate green (lint + 41 tests + build). Effective scores now 4/4 across all pillars.
 
 # Phase 51 — UI Review (6-Pillar Audit)
 

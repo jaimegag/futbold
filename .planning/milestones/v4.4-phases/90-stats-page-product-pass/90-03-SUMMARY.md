@@ -132,9 +132,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Restyle the matrix onto app-light chrome and add both segmented controls, with the % / % + min cell value** - `9cb240b` (feat)
-2. **Task 2: Add the pitch diagram view — the phone answer** - `092a5ee` (feat)
-3. **Task 3: Create PositionBreakdownTable.test.tsx** - `dbcbafa` (test)
+1. **Task 1: Restyle the matrix onto app-light chrome and add both segmented controls, with the % / % + min cell value** - `dc5efdc` (feat)
+2. **Task 2: Add the pitch diagram view — the phone answer** - `7aa9842` (feat)
+3. **Task 3: Create PositionBreakdownTable.test.tsx** - `0397769` (test)
 
 ## Files Created/Modified
 
@@ -174,7 +174,7 @@ None - no external service configuration required.
 
 - FOUND: frontend/src/features/stats/PositionBreakdownTable.tsx
 - FOUND: frontend/src/features/stats/PositionBreakdownTable.test.tsx
-- FOUND commit 9cb240b (git log --oneline --all)
-- FOUND commit 092a5ee (git log --oneline --all)
-- FOUND commit dbcbafa (git log --oneline --all)
+- FOUND commit dc5efdc (git log --oneline --all)
+- FOUND commit 7aa9842 (git log --oneline --all)
+- FOUND commit 0397769 (git log --oneline --all)
 - Re-ran plan-level `<verification>`: `grep -c 'maxPct'` returns 2; `grep -rn '8b1c1c\|fdecec' frontend/src/features/stats/` prints nothing; gradient-utility grep returns 0; lint clean; test 37 files/336 tests passed; build green (2,375 modules, no `error TS`); the section-heading literal is byte-identical between `PositionBreakdownTable.tsx` and `TopPerformersTable.tsx`.

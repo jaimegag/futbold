@@ -100,7 +100,7 @@ guards (CLAUDE.md calibration rules 1 and 5), no application code.
 
 ### Defect 2 (TOOL-04)
 - **D-19: Probe in a throwaway worktree at the v5.8 close state.** Defect 2 reproduces only between
-  milestones. Use the `v5.8` tag (`fc6338a5`, after `chore: remove REQUIREMENTS.md for v5.8
+  milestones. Use the `v5.8` tag (`bf4feb81`, after `chore: remove REQUIREMENTS.md for v5.8
   milestone`) or the commit the planner confirms is the between-milestones state. Run
   `node ~/.claude/gsd-core/bin/gsd-tools.cjs query progress` there and compare `milestone_name`
   against that checkout's STATE.md frontmatter. Fixed → close the monitor todo (D-08) and delete

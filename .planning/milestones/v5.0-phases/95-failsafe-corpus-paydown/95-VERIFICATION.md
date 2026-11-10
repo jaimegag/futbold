@@ -40,7 +40,7 @@ assertion.
 ## Half 1 — the machinery is smaller
 
 - File total **2136 → 2051 lines** (−85), re-derived with `wc -l` at HEAD against the pre-phase
-  blob `83974f3~1`. Matches the figures CLAUDE.md records, which were themselves re-derived
+  blob `7ad20f8~1`. Matches the figures CLAUDE.md records, which were themselves re-derived
   rather than trusted.
 - All **42 corpus ids** now run through one delimited-record table consumed by four generic ops
   (`after-line` / `before-line` / `replace-in-line` / `delete-line`) plus a single dispatcher
@@ -53,7 +53,7 @@ assertion.
 ## Half 2 — no verdict was weakened (the load-bearing half)
 
 The three verdict functions are **byte-identical to the pre-phase baseline**, proven by extracting
-each function body from `83974f3~1` and from HEAD and diffing them:
+each function body from `7ad20f8~1` and from HEAD and diffing them:
 
 | Function | Lines | SHA-1 of body | Result |
 |---|---|---|---|
@@ -74,13 +74,13 @@ This is D-07, and it is the single property that makes the refactor safe. Suppor
 
 Discharged by a real run, not a local simulation:
 
-- Run **34917989419**, `Cloud Run CI/CD`, conclusion **success**, headSha **`294102c`**.
+- Run **34917989419**, `Cloud Run CI/CD`, conclusion **success**, headSha **`5b29df6`**.
 - All four jobs green: `test-scripts`, `test-backend`, `test-frontend`, `deploy`.
 - The "Run Failsafe-binding tests" step logged `Results: 31 passed, 0 failed` /
   `=== FAILSAFE-BINDING PASSED ===`.
 
 **The evidence still applies at HEAD.** `scripts/`, `.github/` and `backend/pom.xml` are
-byte-identical between `294102c` and HEAD; every commit since touches only `.planning/` docs.
+byte-identical between `5b29df6` and HEAD; every commit since touches only `.planning/` docs.
 This was confirmed rather than assumed, because CI evidence pinned to a stale SHA is exactly
 the kind of claim that quietly stops being true.
 
@@ -97,7 +97,7 @@ this rule named, now at 2051 lines against the 596 lines it guards.
 - **Commit-claim reconciliation (#3968) could not run**: all three SUMMARYs are pre-#3968 legacy
   with no `commits:` / `plan_head_before:` frontmatter. Per the workflow this is a WARNING
   reported with measured git state, not a mismatch. Measured: 10 commits carry phase-95 work
-  (`0c733e2`…`75d55b7`), all present, working tree clean.
+  (`1241ac6`…`63e27d0`), all present, working tree clean.
 
 ## Residuals (named, carried — not Phase 95)
 

@@ -16,8 +16,8 @@ actuals:
   tokens: 5200
   tasks: 3
   commits: 5
-plan_head_before: 7a699a4c6c5a2c575c2009af28b98499d35a0e25
-plan_head_after: 53af9029
+plan_head_before: 0f7bc924f34a873ddd84a05ccc5fff681c98ab6c
+plan_head_after: d5951b5b
 commits: 5
 
 tech-stack:
@@ -52,7 +52,7 @@ Review dispositions set to fixed with their commits, and the four stale v6.0 ver
 
 | Task | Name | Commit |
 |------|------|--------|
-| 1 | Dispositions fixed with commits, both gates green, stale list taken | f97bf314 (REFRESH_BASE) |
+| 1 | Dispositions fixed with commits, both gates green, stale list taken | 3a98b51d (REFRESH_BASE) |
 | 2 | Operator refresh of stale reports (checkpoint:human-action) | resolved, see below |
 | 3 | Confirm passed, covered_files hygiene, planning state | no commit needed (restore was a no-op) |
 
@@ -60,25 +60,25 @@ Review dispositions set to fixed with their commits, and the four stale v6.0 ver
 
 Eight findings now read fixed with a commit in the Source cell. Both files read `open: 0`.
 
-- 124: IN-01 `75e781db`, IN-02 `c777ca49`, IN-03 `5f490250`, IN-04 `fe10460e`, IN-05 `fe10460e`. WR-05 stayed fixed from the incremental review.
-- 126: WR-01 `2943968c`, `d9e31bf8`, `3f4a9a1b`. IN-02 `6390b29f`. IN-03 `e3a258b0`. IN-01 `d9294d47` and IN-04 `e0577a35` were already fixed.
+- 124: IN-01 `5c06c0ff`, IN-02 `14382de5`, IN-03 `b11b2c90`, IN-04 `248d231e`, IN-05 `248d231e`. WR-05 stayed fixed from the incremental review.
+- 126: WR-01 `cc984e23`, `eb72321f`, `d8914da0`. IN-02 `22a8b2f3`. IN-03 `16758a76`. IN-01 `00252bb1` and IN-04 `f2d32deb` were already fixed.
 - Frontend gate (lint, build, vitest with --no-file-parallelism) and `mvn -B verify` were green with all Phase 128 code in place before the commit.
 
 ### Task 2 (refresh), commits per phase
 
 | Phase | verification.status before | Regenerated report commit | After |
 |-------|----------------------------|---------------------------|-------|
-| 123 | stale | 64b1b120 | passed |
-| 124 | stale | d5e065c4 | passed |
+| 123 | stale | 21dc8568 | passed |
+| 124 | stale | 414b204d | passed |
 | 125 | passed | none needed | passed |
-| 126 | stale | 2f7c222d | passed |
-| 127 | stale | 53af9029 | passed |
+| 126 | stale | 7b133265 | passed |
+| 127 | stale | d5951b5b | passed |
 
 123's report swapped the deleted `ActualRoleBadge.tsx` for `PositionBadge.tsx` in `covered_files` (see its `covered_files_note`).
 
 ### Task 3 (confirmation)
 
-- Path accounting since REFRESH_BASE (`f97bf314`): `git diff --name-status` lists exactly four paths, all `M`: the 123, 124, 126 and 127 `*-VERIFICATION.md`. Each is an expected, kept refresh output.
+- Path accounting since REFRESH_BASE (`3a98b51d`): `git diff --name-status` lists exactly four paths, all `M`: the 123, 124, 126 and 127 `*-VERIFICATION.md`. Each is an expected, kept refresh output.
 - ROADMAP.md, STATE.md and REQUIREMENTS.md are byte-identical to REFRESH_BASE (`git diff --quiet` exits 0), so the restore commit was a no-op and no empty commit was made.
 - No REVIEW.md, REVIEW-DISPOSITION.md, learnings or todo path changed. Disposition `| fixed |` counts are 6 (124) and 5 (126).
 - ROADMAP checkboxes: Phases 123-127 are `[x]` (5), Phase 128 is `[ ]` (1).
@@ -98,7 +98,7 @@ No regression found. No refreshed report returned `gaps_found` or `human_needed`
 - **Issue:** Run literally, the stale route would have executed `state.begin-phase` (rewinding STATE.md from Phase 128 to Phase NNN), re-dispatched the verify:post and execute:post hooks (overwriting each closed phase's REVIEW, review-disposition, SECURITY and VALIDATION files and running fresh code reviews over closed phases, contrary to calibration rules 2 and 5), and run `phase.complete NNN`.
 - **Fix:** The operator ran "verifier core only" per phase: regression gate (backend `mvn -B test`, frontend lint, test and build), the security gate's `threats_open` read (0), `gsd-verifier` regenerating `NNN-VERIFICATION.md` with a v3 digest via `verification.fingerprint`, then a commit. `state.begin-phase`, the hook skills and `phase.complete` were skipped.
 - **Consequence:** Task 3's restore of planning state was a no-op, as the path accounting above shows. The reports and digests were produced by the verifier, not by hand, so T-128-07 and T-128-08 hold.
-- **Commits:** 64b1b120, d5e065c4, 2f7c222d, 53af9029
+- **Commits:** 21dc8568, 414b204d, 7b133265, d5951b5b
 
 Otherwise the plan executed as written.
 
@@ -112,5 +112,5 @@ None. No new surface; planning records and local tooling only.
 
 ## Self-Check: PASSED
 
-- Commits `f97bf314`, `64b1b120`, `d5e065c4`, `2f7c222d`, `53af9029` are ancestors of HEAD.
-- Both disposition files and the four VERIFICATION.md files exist; `git diff --stat f97bf314 HEAD` lists only the four reports.
+- Commits `3a98b51d`, `21dc8568`, `414b204d`, `7b133265`, `d5951b5b` are ancestors of HEAD.
+- Both disposition files and the four VERIFICATION.md files exist; `git diff --stat 3a98b51d HEAD` lists only the four reports.

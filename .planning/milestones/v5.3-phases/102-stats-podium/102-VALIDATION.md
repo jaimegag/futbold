@@ -48,7 +48,7 @@ created: "2026-09-22"
 
 **Requirement → test cross-reference** (`frontend/src/features/stats/TopPerformersTable.test.tsx`, 25/25 green, re-run 2026-09-22):
 
-- **STAT-18** — `:35` distinct-value merge (8,5,5,3), `:52` zero exclusion / empty input, `:62` two-rank no placeholder, `:70` top-3 cap, `:77` alphabetical + playerId tiebreak, `:91` input not mutated, `:105` plural titles, `:120` tied rows stacked, `:143`/`:156`/`:168`/`:179` all-zero and empty handling, `:185` mixed scenario, `:232` avatar colour per rank, `:258` 1st/2nd/3rd rendered with no 4th, `:282` spacer cells, `:304` identical rank styling (D-01), `:331` no unit word (D-05; strengthened by WR-01 fix `401ee71e`).
+- **STAT-18** — `:35` distinct-value merge (8,5,5,3), `:52` zero exclusion / empty input, `:62` two-rank no placeholder, `:70` top-3 cap, `:77` alphabetical + playerId tiebreak, `:91` input not mutated, `:105` plural titles, `:120` tied rows stacked, `:143`/`:156`/`:168`/`:179` all-zero and empty handling, `:185` mixed scenario, `:232` avatar colour per rank, `:258` 1st/2nd/3rd rendered with no 4th, `:282` spacer cells, `:304` identical rank styling (D-01), `:331` no unit word (D-05; strengthened by WR-01 fix `bc9c98b0`).
 - **STAT-19** — `:354` 3 ties → no control / 4 ties → `+1 more`, `:373` exact hidden count with out-of-order input, `:391` expand/collapse order, `:418` expansion isolated per rank and per card, `:443` reset on data change, `:469` control is a focusable BUTTON without truncate, `:202` truncating element is an inner SPAN.
 
 ---

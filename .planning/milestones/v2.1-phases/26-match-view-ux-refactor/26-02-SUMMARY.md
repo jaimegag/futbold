@@ -60,8 +60,8 @@ completed: 2026-04-14
 
 Each task was committed atomically:
 
-1. **Task 1: Remove Edit button and onEdit prop from MatchTable** - `8cc625a` (feat)
-2. **Task 2: Remove edit state and handler from MatchesPage** - `1758d06` (feat)
+1. **Task 1: Remove Edit button and onEdit prop from MatchTable** - `83182aa` (feat)
+2. **Task 2: Remove edit state and handler from MatchesPage** - `a540760` (feat)
 
 ## Files Created/Modified
 - `frontend/src/features/match/MatchTable.tsx` - Removed `onEdit` from interface and destructuring; removed Edit button from actions column cell
@@ -80,7 +80,7 @@ Each task was committed atomically:
 - **Fix:** Kept the import; TypeScript compiles cleanly
 - **Files modified:** frontend/src/features/match/MatchesPage.tsx
 - **Verification:** `npx tsc --noEmit` — no errors
-- **Committed in:** 1758d06 (Task 2 commit)
+- **Committed in:** a540760 (Task 2 commit)
 
 ---
 
@@ -98,8 +98,8 @@ None - no external service configuration required.
 - FOUND: frontend/src/features/match/MatchTable.tsx
 - FOUND: frontend/src/features/match/MatchesPage.tsx
 - FOUND: .planning/phases/26-match-view-ux-refactor/26-02-SUMMARY.md
-- FOUND commit: 8cc625a (feat: remove Edit button and onEdit prop from MatchTable)
-- FOUND commit: 1758d06 (feat: remove edit state and handler from MatchesPage)
+- FOUND commit: 83182aa (feat: remove Edit button and onEdit prop from MatchTable)
+- FOUND commit: a540760 (feat: remove edit state and handler from MatchesPage)
 
 ## Next Phase Readiness
 - Plan 02 complete — MatchTable and MatchesPage cleaned up

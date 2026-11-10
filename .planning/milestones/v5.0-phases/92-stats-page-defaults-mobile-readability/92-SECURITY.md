@@ -66,7 +66,7 @@ commit**, i.e. *after* the method's own `try/catch (DataIntegrityViolationExcept
 surfaced as an **unhandled HTTP 500**, not a 409. Compounding it, the frontend handlers carried no
 `onError` (WR-02), so the failure was invisible to the manager.
 
-Fixed in commit `86bfdd3`: `saveAndFlush` on the target brings the violation back inside the catch,
+Fixed in commit `60df901`: `saveAndFlush` on the target brings the violation back inside the catch,
 and both mutation handlers now surface the error. **The acceptance is valid now; it was not valid
 when written.** The database invariant itself (T-92-02) was never at risk — the partial index is a
 closed property independent of application code.

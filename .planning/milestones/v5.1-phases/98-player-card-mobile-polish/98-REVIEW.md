@@ -26,7 +26,7 @@ status: issues_found
 
 ## Summary
 
-Incremental review of the 98-03 gap-closure diff (base `9318f015`), covering two independent
+Incremental review of the 98-03 gap-closure diff (base `bf01f18e`), covering two independent
 changes: (1) `useUpdateSquad`'s `onSuccess` now also invalidates each saved-squad player's
 manager-mode `viewTournamentsManager` cache key (WR-01/WR-02 from the prior round), and (2) the
 phone pitch-dot sizing arithmetic in `PositionBreakdownTable.tsx` was re-derived into an exported

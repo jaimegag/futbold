@@ -51,9 +51,9 @@ updated: 2026-03-26
 
 ## Wave 0 Requirements
 
-- [x] `frontend/vitest.config.ts` — created in plan 15-00 Task 1 (commit 9419001)
+- [x] `frontend/vitest.config.ts` — created in plan 15-00 Task 1 (commit 4482d32)
 - [x] `frontend/package.json` `"test": "vitest run"` script — added in plan 15-00 Task 1
-- [x] `frontend/src/lib/utils.test.ts` — created in plan 15-00 Task 2 (commit c2262cb); turned GREEN in plan 15-01 Task 1
+- [x] `frontend/src/lib/utils.test.ts` — created in plan 15-00 Task 2 (commit 9325f14); turned GREEN in plan 15-01 Task 1
 - [x] `frontend/src/features/tournament/CupBracketSection.test.ts` — created in plan 15-00 Task 2; 5 scenarios all GREEN
 
 ---

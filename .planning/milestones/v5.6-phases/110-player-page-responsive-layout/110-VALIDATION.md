@@ -42,7 +42,7 @@ created: "2026-09-28"
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
 | 110-01-01 | 01 | 1 | VIEW-16 | T-110-01 | N/A (filter row stacks below md for Tournament, Season and All Time: F1) | unit (page) | `npm --prefix frontend run test -- src/features/player-detail/PlayerDetailPage.test.tsx` | ✅ | ✅ green |
-| 110-01-02 | 01 | 1 | VIEW-16 | T-110-02 | Shared `MultiSelectDropdown` untouched (Branch A; `git diff --quiet 6e676b90 -- frontend/src/components/ui/multi-select-dropdown.tsx`) | other (diff) + full gate | `cd frontend && npm run lint && npm run test && npm run build` | ✅ | ✅ green |
+| 110-01-02 | 01 | 1 | VIEW-16 | T-110-02 | Shared `MultiSelectDropdown` untouched (Branch A; `git diff --quiet d948b87e -- frontend/src/components/ui/multi-select-dropdown.tsx`) | other (diff) + full gate | `cd frontend && npm run lint && npm run test && npm run build` | ✅ | ✅ green |
 | 110-02-01 | 02 | 2 | VIEW-17 | — | N/A (player-page pitch takes the cqw sizing at a desktop viewport: C10) | unit (component) | `npm --prefix frontend run test -- src/features/player-detail/PlayerPitchView.test.tsx` | ✅ | ✅ green |
 | 110-02-02 | 02 | 2 | VIEW-17 | T-110-03 | N/A (identical output on both sides of the 640px query: C11; red-checked) | unit (component) | `npm --prefix frontend run test -- src/features/player-detail/PlayerPitchView.test.tsx` | ✅ | ✅ green |
 | 110-03-01 | 03 | 1 | VIEW-18 | — | N/A (/stats takes cqw sizing at desktop: B-VIEW18; rewritten STAT-17 cqw test; 98-03 floor tests unchanged) | unit (component) | `npm --prefix frontend run test -- src/features/stats/PositionBreakdownTable.test.tsx` | ✅ | ✅ green |
@@ -67,8 +67,8 @@ Existing infrastructure covers all phase requirements.
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
 | Tournament/Season menus open fully inside the viewport at 360/390px in manager, session-viewer and token layouts | VIEW-16 | jsdom has no layout engine | 110-01 Task 1 blocking checkpoint — passed 2026-09-27 |
-| `/cards`, `/stats`, `/matches` filter rows unchanged at 360px and desktop | VIEW-16 | Visual judgement | First UAT session test 1 (commit `29eb2c96`) — passed |
-| Player-page pitch dot/pitch ratios identical at 390 and 640/1024/1440px | VIEW-17 | jsdom cannot resolve cqw | First UAT session test 2 (`29eb2c96`); re-checked after 110-03 in 110-UAT.md test 2 — passed 2026-09-28 |
+| `/cards`, `/stats`, `/matches` filter rows unchanged at 360px and desktop | VIEW-16 | Visual judgement | First UAT session test 1 (commit `22401a68`) — passed |
+| Player-page pitch dot/pitch ratios identical at 390 and 640/1024/1440px | VIEW-17 | jsdom cannot resolve cqw | First UAT session test 2 (`22401a68`); re-checked after 110-03 in 110-UAT.md test 2 — passed 2026-09-28 |
 | `/stats` pitch per-dot capture identical at 639/640/1024/1440px, labels legible, no overlaps | VIEW-18 | jsdom cannot resolve cqw | 110-UAT.md test 1 — passed 2026-09-28 |
 | All Time tab lone Select alignment from md up (IN-03) | VIEW-16 | Visual judgement | 110-UAT.md test 3 — left-aligned accepted 2026-09-28 |
 

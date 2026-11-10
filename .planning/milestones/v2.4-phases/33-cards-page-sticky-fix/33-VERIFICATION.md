@@ -45,7 +45,7 @@ Note: Truths 5, 6, 7 are subsumed under the human_verification items. Truth 2 is
 
 | Artifact | Expected | Status | Details |
 |----------|----------|--------|---------|
-| `frontend/src/components/layout/AppNav.tsx` | Globally sticky AppNav component with `sticky top-0 z-20` | VERIFIED | Line 37 contains exact target className. Confirmed by grep (count=1) and `git show f4dcf1c` diff showing only 1 line changed in only this file. |
+| `frontend/src/components/layout/AppNav.tsx` | Globally sticky AppNav component with `sticky top-0 z-20` | VERIFIED | Line 37 contains exact target className. Confirmed by grep (count=1) and `git show 5ca74ce` diff showing only 1 line changed in only this file. |
 
 ### Key Link Verification
 
@@ -106,7 +106,7 @@ The SUMMARY.md documents that the user typed "approved" after running all 10 ver
 
 No gaps found. All code-verifiable must-haves pass. The three human verification items reflect the inherent visual/browser nature of sticky positioning verification, not missing or broken implementation.
 
-The commit `f4dcf1c` makes exactly one change: line 37 of `AppNav.tsx`, prepending `sticky top-0 z-20` to the root `<nav>` className. CardsPage.tsx and App.tsx are untouched. Lint and TypeScript checks pass clean.
+The commit `5ca74ce` makes exactly one change: line 37 of `AppNav.tsx`, prepending `sticky top-0 z-20` to the root `<nav>` className. CardsPage.tsx and App.tsx are untouched. Lint and TypeScript checks pass clean.
 
 ---
 

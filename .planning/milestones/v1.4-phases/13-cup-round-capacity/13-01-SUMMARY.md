@@ -80,5 +80,5 @@ Files confirmed present:
 - frontend/src/features/tournament/CupBracketSection.tsx — modified
 
 Commits confirmed:
-- 24a86c2: feat(13-01): add THIRD_PLACE to CupRound enum and frontend types
-- ddccb19: feat(13-01): add 3rd Place to MatchForm dropdown and bracket ordering
+- 48ae5f3: feat(13-01): add THIRD_PLACE to CupRound enum and frontend types
+- 82fbe3f: feat(13-01): add 3rd Place to MatchForm dropdown and bracket ordering

@@ -15,7 +15,7 @@ actuals:
   tokens: 3359
   tasks: 2
   commits: 2
-plan_head_before: f3578e04043d7678b052108b4fd87a225f87813b
+plan_head_before: 43c5901608252a71a2687fbab1761be47a27bd28
 
 tech-stack:
   added: []
@@ -100,8 +100,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: End-to-end accessible names for the podium toggle (STAT-20, tracer)** - `e6f3f0b0` (feat)
-2. **Task 2: Drop the unused place field (STAT-21), rename the name-sort test (TEST-23), full frontend gate** - `20eaa8d3` (refactor)
+1. **Task 1: End-to-end accessible names for the podium toggle (STAT-20, tracer)** - `38561451` (feat)
+2. **Task 2: Drop the unused place field (STAT-21), rename the name-sort test (TEST-23), full frontend gate** - `90c10036` (refactor)
 
 **Plan metadata:** committed together with this SUMMARY (see final commit below).
 
@@ -146,7 +146,7 @@ AssertionError: expected { ordinal: '1st', value: 8, … } to match object { pla
 - `npm --prefix frontend run lint`: clean, no output beyond the script invocation.
 - `npm --prefix frontend run test` (full suite): **44 files passed (44), 524 tests passed (524)** — green on the first run; the project-memory `--no-file-parallelism` fallback was not needed.
 - `npm --prefix frontend run build`: `tsc -b && vite build` succeeded, 2378 modules transformed, no `error TS`.
-- `git diff --name-only e729091ae9894019d6a346ed0d98c57110ffa470 -- frontend backend`: lists exactly `frontend/src/features/stats/TopPerformersTable.tsx` and `frontend/src/features/stats/TopPerformersTable.test.tsx`.
+- `git diff --name-only 9303c8489809069324e1b2d244de6c5d7355a180 -- frontend backend`: lists exactly `frontend/src/features/stats/TopPerformersTable.tsx` and `frontend/src/features/stats/TopPerformersTable.test.tsx`.
 
 ## Issues Encountered
 
@@ -168,8 +168,8 @@ Phase 105 is a single-plan phase; this plan closes all three requirements (STAT-
 
 - FOUND: `frontend/src/features/stats/TopPerformersTable.tsx`
 - FOUND: `frontend/src/features/stats/TopPerformersTable.test.tsx`
-- FOUND commit `e6f3f0b0` (Task 1)
-- FOUND commit `20eaa8d3` (Task 2)
+- FOUND commit `38561451` (Task 1)
+- FOUND commit `90c10036` (Task 2)
 - Re-ran plan-level `<verification>`: lint clean, `TopPerformersTable.test.tsx` 26/26 passed, full suite 524/524 passed, build clean, scope-check diff lists exactly the two target files.
 
 ---

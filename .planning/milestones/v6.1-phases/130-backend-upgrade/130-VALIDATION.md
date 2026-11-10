@@ -64,7 +64,7 @@ published. The scan is the instrument and `130-RESCAN.md` is its record.
 
 Re-run for this audit (2026-10-27, current tree): `mvn -B test` gives 201 unit tests and 0 failures.
 `failsafe-binding.test.sh` gives FAILSAFE-BINDING PASSED (31). `backend/`, `.github/` and `scripts/`
-are unchanged since `a209f9fc`, whose `mvn -B clean verify` (`local/130/130-wr01-verify.log`) ran
+are unchanged since `5ba11a9b`, whose `mvn -B clean verify` (`local/130/130-wr01-verify.log`) ran
 all ten ITs, 119 IT tests, BUILD SUCCESS. CI's `test-backend` re-runs the full gate on every deploy
 dispatch.
 
@@ -80,7 +80,7 @@ Existing infrastructure covers all phase requirements.
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Live R2 photo upload on the post-WR-01 tree | DEP-01 | Needs the production R2 bucket and a deployed revision; the `apache5-client` exclusion (`a209f9fc`) shipped after the 130-04 deploy | After the next Cloud Run deploy, re-upload one existing player's photo on the roster edit dialog; confirm it saves and renders after reload |
+| Live R2 photo upload on the post-WR-01 tree | DEP-01 | Needs the production R2 bucket and a deployed revision; the `apache5-client` exclusion (`5ba11a9b`) shipped after the 130-04 deploy | After the next Cloud Run deploy, re-upload one existing player's photo on the roster edit dialog; confirm it saves and renders after reload |
 | D-02 disposition of a finding fixable only in an excluded major | DEP-02 | Reachability judgement and scope decision belong to the user | Re-run on any future rescan per `130-RESCAN.md` triage rules |
 | Rescan freshness | DEP-02 | trivy DB changes daily; a durable assertion would go red on healthy builds | Re-scan under one DB snapshot at the next dependency phase and diff against `130-RESCAN.md` |
 

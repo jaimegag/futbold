@@ -68,7 +68,7 @@ overrides_applied: 0
 | From | To | Via | Status | Details |
 |------|----|-----|--------|---------|
 | `scripts/bootstrap-gcp.sh` Section 3 | WIF principalSet binding | `gcloud iam service-accounts add-iam-policy-binding ... --member="principalSet://..."` | VERIFIED | Uses numeric PROJECT_NUMBER resolved via `gcloud projects describe` (PITFALL 14 addressed); attribute condition pins exact repo `jaimegag/futbold` |
-| `scripts/bootstrap-gcp.sh` Section 5 | Cloud SQL instance | `gcloud sql instances create ... --edition=ENTERPRISE` | VERIFIED | `--edition=ENTERPRISE` added in commit `2346e47` (Plan 02 fix); confirmed RUNNABLE in 36-02-SUMMARY.md |
+| `scripts/bootstrap-gcp.sh` Section 5 | Cloud SQL instance | `gcloud sql instances create ... --edition=ENTERPRISE` | VERIFIED | `--edition=ENTERPRISE` added in commit `b7f69b8` (Plan 02 fix); confirmed RUNNABLE in 36-02-SUMMARY.md |
 | `backend/pom.xml` | Cloud SQL connector classpath | `com.google.cloud.sql:postgres-socket-factory:1.25.1` (no scope = compile) | VERIFIED | Dependency available at compile and runtime; no scope restriction |
 
 ---
@@ -123,7 +123,7 @@ No gaps. All 5 success criteria verified.
 
 ## Notes
 
-- The `scripts/bootstrap-gcp.sh` file was updated in commit `2346e47` (Plan 02) to add `--edition=ENTERPRISE` to the Cloud SQL creation command — a GCP enforcement requirement for `db-f1-micro` + Postgres 16 instances introduced in late 2024. The script as committed is the correct, final version.
+- The `scripts/bootstrap-gcp.sh` file was updated in commit `b7f69b8` (Plan 02) to add `--edition=ENTERPRISE` to the Cloud SQL creation command — a GCP enforcement requirement for `db-f1-micro` + Postgres 16 instances introduced in late 2024. The script as committed is the correct, final version.
 - Cloud SQL database and user creation was intentionally deferred from the bootstrap script to Plan 02 manual execution (design decision D-14: no credentials in committed scripts). Both were created via `gcloud sql` commands; credentials stored out-of-band in operator password manager for Phase 37 Secret Manager population.
 - `postgres-socket-factory` version upgraded from research-time `1.21.0` to `1.25.1` (current latest stable at Maven Central as of 2026-05-18).
 

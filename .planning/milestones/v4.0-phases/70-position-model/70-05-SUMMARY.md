@@ -64,8 +64,8 @@ completed: 2026-07-18
 
 ## Task Commits
 
-1. **Task 1: Add positions to PlayerInfo and source it from the player entity** - `03de42f` (feat)
-2. **Task 2: Render the Preferred Positions element on the Stats tab** - `51b27a1` (feat)
+1. **Task 1: Add positions to PlayerInfo and source it from the player entity** - `67fbf10` (feat)
+2. **Task 2: Render the Preferred Positions element on the Stats tab** - `35d2552` (feat)
 
 ## Files Created/Modified
 - `backend/src/main/java/com/futbold/playerview/PlayerViewDto.java` - `PlayerInfo` record gains trailing `List<String> positions`
@@ -88,7 +88,7 @@ completed: 2026-07-18
 - **Fix:** Added `positions: ['ST']` to the `PLAYER` fixture in `PlayerDetailPage.test.tsx`.
 - **Files modified:** `frontend/src/features/player-detail/PlayerDetailPage.test.tsx`
 - **Verification:** `npm run test` — 156/156 tests pass (previously 1 failed).
-- **Committed in:** `51b27a1` (part of Task 2 commit)
+- **Committed in:** `35d2552` (part of Task 2 commit)
 
 Note: three other test files (`MatchHistoryTab.test.tsx`, `GetLinkDialog.test.tsx`, `PlayerTradingCard.test.tsx`) have similarly-shaped `PLAYER`/mock fixtures missing `positions`, but none of their code paths render `StatsTab` or otherwise read `.player.positions`, so they were left as-is (out of scope — no crash, no type error since `*.test.tsx` files are excluded from `tsconfig.app.json`'s `include` and vitest does not type-check).
 
@@ -117,4 +117,4 @@ None - no external service configuration required.
 
 ## Self-Check: PASSED
 
-All 6 claimed files verified present on disk (`PlayerViewDto.java`, `PlayerViewService.java`, `playerView.ts`, `StatsTab.tsx`, `PlayerDetailPage.test.tsx`, this SUMMARY.md); both task commit hashes (`03de42f`, `51b27a1`) verified present in git log.
+All 6 claimed files verified present on disk (`PlayerViewDto.java`, `PlayerViewService.java`, `playerView.ts`, `StatsTab.tsx`, `PlayerDetailPage.test.tsx`, this SUMMARY.md); both task commit hashes (`67fbf10`, `35d2552`) verified present in git log.

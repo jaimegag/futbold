@@ -24,8 +24,8 @@ recorded: 2026-10-05T02:26:16.459Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | fixed | quick-261004-5ta `88c33638`: CupBracketSection.test.ts renamed to cupBracketPenaltyGuard.test.ts, `files` entry dropped; red-check on CupBracketSection.test.tsx reds `tsc -b` |
-| IN-01 | info | fixed | quick-261004-5ta `88c33638`: PLAYER/PLAYER_B typed `Player`, renderDialog/setProps take `Player \| null` |
+| WR-01 | warning | fixed | quick-261004-5ta `8d08b31c`: CupBracketSection.test.ts renamed to cupBracketPenaltyGuard.test.ts, `files` entry dropped; red-check on CupBracketSection.test.tsx reds `tsc -b` |
+| IN-01 | info | fixed | quick-261004-5ta `8d08b31c`: PLAYER/PLAYER_B typed `Player`, renderDialog/setProps take `Player \| null` |
 | IN-02 | info | skipped | Harmless forward-compat glob (D-02 allowed it); no change, operator agreed 2026-10-04 |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.

@@ -59,8 +59,8 @@ completed: 2026-07-20
 
 Each task was committed atomically:
 
-1. **Task 1: Restyle RosterPage header + states with maroon accent** - `c8a99c1` (feat)
-2. **Task 2: Roomier table container, maroon header inversion, preserved behaviors + mobile treatment** - `6254a1b` (feat)
+1. **Task 1: Restyle RosterPage header + states with maroon accent** - `e09e01e` (feat)
+2. **Task 2: Roomier table container, maroon header inversion, preserved behaviors + mobile treatment** - `9c36670` (feat)
 
 **Plan metadata:** (this commit) `docs(71-02): complete roster page shell + table container plan`
 
@@ -83,7 +83,7 @@ Each task was committed atomically:
 - **Fix:** Implemented header-only maroon (`#8b1c1c` `<thead>` background, `#fdecec` bold text) and left data rows neutral (white for active, existing `opacity-60 bg-muted/30` for inactive) — no background tint added to active rows.
 - **Files modified:** `frontend/src/features/roster/PlayerTable.tsx`
 - **Verification:** `PlayerTable.test.tsx` (4/4 pass), full frontend gate green.
-- **Committed in:** `6254a1b` (Task 2 commit)
+- **Committed in:** `9c36670` (Task 2 commit)
 
 ---
 
@@ -121,5 +121,5 @@ cd frontend && npm run lint && npm run test && npm run build
 - FOUND: frontend/src/features/roster/RosterPage.tsx
 - FOUND: frontend/src/features/roster/PlayerTable.tsx
 - FOUND: .planning/phases/71-roster-redesign/71-02-SUMMARY.md
-- FOUND commit: c8a99c1
-- FOUND commit: 6254a1b
+- FOUND commit: e09e01e
+- FOUND commit: 9c36670

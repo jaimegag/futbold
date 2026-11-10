@@ -30,9 +30,9 @@ the phase's calibration rules and this run's constraints.
 ### CR-01: `.planning/REQUIREMENTS.md` misclassified as "stays live"
 
 **Files modified:** `CLAUDE.md`
-**Commit:** `88ceb8a`
+**Commit:** `cff03e1`
 **Applied fix:** Split `.planning/REQUIREMENTS.md` out of the "Loose top-level files" row into its
-own row with verdict `delete (per-milestone)`, citing commit `d5b5446` (the v4.3 close deletion)
+own row with verdict `delete (per-milestone)`, citing commit `455f2d2` (the v4.3 close deletion)
 and cross-referencing `doc-links.test.sh`'s `ALLOW_ABSENT` entry for the same fact from the other
 direction. Removed `REQUIREMENTS.md` from the remaining "Loose top-level files" row's file list and
 its "current milestone's active state" grouping text (now reads `ROADMAP.md`, `STATE.md` only).
@@ -40,7 +40,7 @@ its "current milestone's active state" grouping text (now reads `ROADMAP.md`, `S
 ### WR-01: `.planning/quick/` continuous-archival framing vs. close-procedure step 2 wording
 
 **Files modified:** `CLAUDE.md`
-**Commit:** `b999f0a`
+**Commit:** `29f0283`
 **Applied fix:** Added a parenthetical to close-procedure step 2 clarifying that
 `.planning/quick/` will typically already be empty by the time step 2 runs (it archives
 continuously, task-by-task, not at close) — so finding nothing to move there is the expected
@@ -49,7 +49,7 @@ outcome, not a gap.
 ### WR-02: Closed enumeration omits `.planning/todos/` itself
 
 **Files modified:** `CLAUDE.md`
-**Commit:** `cbaa230`
+**Commit:** `64a4f33`
 **Applied fix:** Added an explicit `.planning/todos/` row (verdict `stays live (container)`) above
 its two existing child rows (`.planning/todos/completed/`, `.planning/todos/pending/`), noting it
 holds no files of its own and is decomposed into those two rows — so the "closed enumeration"
@@ -58,7 +58,7 @@ claim is now literally true for every directory git can represent, not just its 
 ## Verification
 
 Ran `bash scripts/__tests__/doc-links.test.sh` inside a disposable `git worktree add --detach`
-checkout of `HEAD` (commit `cbaa230`, after all three fixes), never against the live working tree —
+checkout of `HEAD` (commit `64a4f33`, after all three fixes), never against the live working tree —
 per this phase's own lesson that a working tree is not a checkout. The worktree was removed
 immediately after the run.
 

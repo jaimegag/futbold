@@ -33,7 +33,7 @@ status: issues_found
 
 ## Summary
 
-Reviewed the phase 82 diff against `e52aed3..HEAD` for the three named UX defects: VIEW-06
+Reviewed the phase 82 diff against `67f0361..HEAD` for the three named UX defects: VIEW-06
 (viewer-role write affordances in `LeagueStandingsTable`), UX-09 (mobile card-stack overflow),
 and UX-10 (origin-aware match-detail back navigation). The diff is small, surgical, and matches
 the locked decisions in `82-CONTEXT.md` closely — `canWrite` is threaded into `LeagueStandingsTable`

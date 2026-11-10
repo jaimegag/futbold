@@ -19,7 +19,7 @@ actuals:
   tokens: 1271
   tasks: 2
   commits: 2
-  plan_head_before: 6c240e5
+  plan_head_before: 14f8f92
 
 # Tech tracking
 tech-stack:
@@ -85,7 +85,7 @@ coverage:
     requirement: "STAT-15"
     verification:
       - kind: other
-        ref: "git diff 6c240e5..HEAD -- frontend/src/features/stats/StatsPage.tsx shows no hunk inside the seededSeasons effect; grep -c 'seededTournaments' == 3; grep -c 'source of truth' == 1"
+        ref: "git diff 14f8f92..HEAD -- frontend/src/features/stats/StatsPage.tsx shows no hunk inside the seededSeasons effect; grep -c 'seededTournaments' == 3; grep -c 'source of truth' == 1"
         status: pass
     human_judgment: false
   - id: D6
@@ -142,8 +142,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Seed By Tournament from the active flag, with today's fallback** — `1e0d8bd` (feat)
-2. **Task 2: Pin the seeding rule's edges, then run the frontend gate** — `79bbeaa` (test)
+1. **Task 1: Seed By Tournament from the active flag, with today's fallback** — `3a52701` (feat)
+2. **Task 2: Pin the seeding rule's edges, then run the frontend gate** — `27abe63` (test)
 
 **Plan metadata:** committed alongside this SUMMARY.
 
@@ -185,7 +185,7 @@ Each task was committed atomically:
   placement produced an "unused eslint-disable directive" warning because
   `eslint-disable-next-line` only covers the literal next line — fixed by moving the directive to
   sit immediately above the export).
-- **Committed in:** `79bbeaa` (Task 2 commit, alongside the test file — the gate that surfaced the
+- **Committed in:** `27abe63` (Task 2 commit, alongside the test file — the gate that surfaced the
   issue is the same gate Task 2 exists to run)
 
 ---
@@ -220,6 +220,6 @@ None — no external service configuration required.
 ## Self-Check: PASSED
 
 Both key-files (`StatsPage.tsx`, `StatsPage.test.tsx`) confirmed present on disk with `[ -f ]`.
-Both task commits (`1e0d8bd`, `79bbeaa`) confirmed present in `git log --oneline --all`. Full
+Both task commits (`3a52701`, `27abe63`) confirmed present in `git log --oneline --all`. Full
 frontend gate re-confirmed green immediately before writing this SUMMARY: lint clean, 355/355
 tests, build clean.

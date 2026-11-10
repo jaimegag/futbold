@@ -136,9 +136,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: End-to-end "the guard cannot be subshell-wrapped" — one path, library to TRUNCATE** - `c4a90ab` (feat)
-2. **Task 2: Pin the non-scoped-sentinel property in CI so RESEARCH Pitfall 1 cannot silently return** - `1d309f6` (test)
-3. **Task 3: Flip the anti-re-inlining check from negative-only to negative-plus-positive, with a teeth proof** - `80fc8bc` (test)
+1. **Task 1: End-to-end "the guard cannot be subshell-wrapped" — one path, library to TRUNCATE** - `6595b5c` (feat)
+2. **Task 2: Pin the non-scoped-sentinel property in CI so RESEARCH Pitfall 1 cannot silently return** - `0701975` (test)
+3. **Task 3: Flip the anti-re-inlining check from negative-only to negative-plus-positive, with a teeth proof** - `1953b96` (test)
 
 **Plan metadata:** commit pending (docs: complete plan) — see final commit hash in `PLAN COMPLETE` return.
 
@@ -180,4 +180,4 @@ None - no external service configuration required.
 
 ## Self-Check: PASSED
 
-All created/modified files verified present on disk; all four commit hashes (c4a90ab, 1d309f6, 80fc8bc, 8c05710) verified present in git log.
+All created/modified files verified present on disk; all four commit hashes (6595b5c, 0701975, 1953b96, a702303) verified present in git log.

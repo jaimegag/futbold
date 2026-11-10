@@ -353,12 +353,12 @@ Resume file: None
 
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
-| 260906-eey | F-2 (90-SECURITY.md) investigated and **dissolved** — mutation proof showed the matrix NaN risk is unreachable (`pct > 0` implies `maxPct > 0`) and the cited `not.toContain('NaN')` assertion cannot fail for style values in jsdom; the regression is already pinned by Test A. No code change; SECURITY.md F-2 amended (after Phase 90 secure-phase) | 2026-09-06 | `c45c070` | [260906-eey-pin-matrix-nan-safety](./milestones/quick/260906-eey-SUMMARY.md) |
-| 260823-d7k | Archived-phase link rot — repoint 11 dead refs after the v4.2 archive, add CI-gating `doc-links.test.sh` + milestone-close rule; de-race `assert_contains` (SIGPIPE/pipefail false FAILs) and guard it (after Phase 83, post-v4.2-close) | 2026-08-23 | `30854ae`..`eb15dd4` | [260823-d7k-archived-phase-link-rot](./milestones/quick/260823-d7k-SUMMARY.md) |
-| 260809-0rz | Cloud Run runbook region literals — replace 8 hardcoded `us-central1` command-block literals with `${REGION}`/`${SQL_INSTANCE_CONN}`, fix C-1 single-quoting defect (after Phase 79) | 2026-08-08 | `ab86716` | [260809-0rz-runbook-region-literals](./milestones/quick/260809-0rz-SUMMARY.md) |
-| 261002-0rt | v5.7 audit tech debt: CI frontend type-check now `npx tsc -b` in both workflows (old `tsc --noEmit` checked 0 files); README Testing/Prereq/Deploy prose WR-01..05 + IN-01..03; CLAUDE.md V13 backfill note | 2026-10-02 | 046f22b0 | [261002-0rt-fix-v5-7-audit-tech-debt-readme-prose-wr](./milestones/quick/261002-0rt-SUMMARY.md) |
-| 261004-5ta | Phase 115 review WR-01 + IN-01: rename CupBracketSection.test.ts -> cupBracketPenaltyGuard.test.ts (no same-basename .ts/.tsx pair; tsconfig.test.json files entry dropped) and type GetLinkDialog fixtures as Player (after Phase 115) | 2026-10-05 | 88c33638 | — |
-| 261023-tb3 | v6.0 re-audit items 2 and 3: new PlayerLastSeasonTieBreakIT pins the 127 last-season minutes tie-break by position code (red-checked twice), CLAUDE.md now lists ten ITs, 124-VERIFICATION `verified:` corrected to true UTC; 125 re-verified after the CLAUDE.md edit (after the v6.0 re-audit) | 2026-10-23 | `524d1595`..`d684d47c` | [261023-tb3-v6-0-audit-items-2-3](./milestones/quick/261023-tb3-SUMMARY.md) |
+| 260906-eey | F-2 (90-SECURITY.md) investigated and **dissolved** — mutation proof showed the matrix NaN risk is unreachable (`pct > 0` implies `maxPct > 0`) and the cited `not.toContain('NaN')` assertion cannot fail for style values in jsdom; the regression is already pinned by Test A. No code change; SECURITY.md F-2 amended (after Phase 90 secure-phase) | 2026-09-06 | `87c36f5` | [260906-eey-pin-matrix-nan-safety](./milestones/quick/260906-eey-SUMMARY.md) |
+| 260823-d7k | Archived-phase link rot — repoint 11 dead refs after the v4.2 archive, add CI-gating `doc-links.test.sh` + milestone-close rule; de-race `assert_contains` (SIGPIPE/pipefail false FAILs) and guard it (after Phase 83, post-v4.2-close) | 2026-08-23 | `c82f91d`..`939efc3` | [260823-d7k-archived-phase-link-rot](./milestones/quick/260823-d7k-SUMMARY.md) |
+| 260809-0rz | Cloud Run runbook region literals — replace 8 hardcoded `us-central1` command-block literals with `${REGION}`/`${SQL_INSTANCE_CONN}`, fix C-1 single-quoting defect (after Phase 79) | 2026-08-08 | `1d365bb` | [260809-0rz-runbook-region-literals](./milestones/quick/260809-0rz-SUMMARY.md) |
+| 261002-0rt | v5.7 audit tech debt: CI frontend type-check now `npx tsc -b` in both workflows (old `tsc --noEmit` checked 0 files); README Testing/Prereq/Deploy prose WR-01..05 + IN-01..03; CLAUDE.md V13 backfill note | 2026-10-02 | 276bb6c0 | [261002-0rt-fix-v5-7-audit-tech-debt-readme-prose-wr](./milestones/quick/261002-0rt-SUMMARY.md) |
+| 261004-5ta | Phase 115 review WR-01 + IN-01: rename CupBracketSection.test.ts -> cupBracketPenaltyGuard.test.ts (no same-basename .ts/.tsx pair; tsconfig.test.json files entry dropped) and type GetLinkDialog fixtures as Player (after Phase 115) | 2026-10-05 | 8d08b31c | — |
+| 261023-tb3 | v6.0 re-audit items 2 and 3: new PlayerLastSeasonTieBreakIT pins the 127 last-season minutes tie-break by position code (red-checked twice), CLAUDE.md now lists ten ITs, 124-VERIFICATION `verified:` corrected to true UTC; 125 re-verified after the CLAUDE.md edit (after the v6.0 re-audit) | 2026-10-23 | `ad22cc7e`..`2441aaef` | [261023-tb3-v6-0-audit-items-2-3](./milestones/quick/261023-tb3-SUMMARY.md) |
 
 ## Performance Metrics
 
@@ -618,13 +618,13 @@ Resume file: None
 - [Phase 94]: [Phase 94]: 94-03: isFilteredEmpty fires only when filtersAvailable AND an active selection on either axis AND zero filteredMatches (D-17); Tournament axis cannot independently trigger it by 94-02's own D-16/E3-empty construction, so both reachable-zero tests exploit resolveSeasonSelection treating NO_SEASON_VALUE as unconditionally known — live-browser proof of UX-15 deferred (no Chrome tool access in this executor), staged futbold_demo/backend/frontend left running for a follow-up session per 90-04/90-07 precedent
 - [Phase 95]: Phase 95 plan 01: proved the table-driven corpus collapse mechanism end-to-end on a 3-id thin slice (D-01/D-02/D-03/D-04); recovered task ordering after a prior pass applied task 3's edits before task 2's D-12/D-11 instruments
 - [Phase 95]: Phase 95 plan 02: converted the remaining 39 corpus ids onto the table-driven record (16 after-line, 6 before-line, 7 replace-in-line, 3 delete-line, 10 bespoke — matching the final op vocabulary exactly), merged apply_bypass_mutation()/apply_healthy_mutation() into a single apply_corpus_mutation() dispatcher, and removed the `legacy` scaffold entirely; all three D-11 regions measurably smaller than baseline (454/181/126 vs 513/203/130), file total 2,136->2,051; D-12 byte-identical capture diff held across every task boundary; CLAUDE.md + README.md landed in the same commit as the final code change (D-14). 95-03-PLAN.md remains, requiring developer-authorized CI push to discharge D-13.
-- [Phase 95]: Phase 95 plan 03: D-13 discharged by real CI run (workflow_dispatch 34917989419) against pushed commit 294102c — developer chose Route A (fix doc-links ALLOW_ABSENT, then push+dispatch), test-scripts and Failsafe-binding step both green (31 passed, 0 failed), deploy also ran as accepted consequence.
+- [Phase 95]: Phase 95 plan 03: D-13 discharged by real CI run (workflow_dispatch 34917989419) against pushed commit 5b29df6 — developer chose Route A (fix doc-links ALLOW_ABSENT, then push+dispatch), test-scripts and Failsafe-binding step both green (31 passed, 0 failed), deploy also ran as accepted consequence.
 - [Phase 96]: Phase 96 Plan 01: D-96-01 through D-96-08 implemented exactly as locked - 16-code vocabulary (LCM/RCM flank CAM), POSITION_CODE_TRANSLATION two-entry map at the matchNames DTO-build loop, CsvParser.java and the write site untouched
 - [Phase 96]: Phase 96 Plan 01: gsd-tools check tdd-red-evidence is Node-TAP-specific and cannot classify Maven Surefire output; Task 2's RED phase was verified manually against the full mvn test log instead (3/5 tests failed on real assertion mismatches, documented in the SUMMARY's TDD Gate Compliance section)
 - [Phase 96]: Phase 96 Plan 02 Task 2 checkpoint: developer selected Option A ("Refresh, and add a requirement line") for the test-game.csv fixture refresh 96-CONTEXT.md's D-96-09 SCOPE NOTE left open - TEST-21 added to REQUIREMENTS.md mapped to Phase 96 and marked Complete alongside IMPT-13.
 - [Phase 97]: [Phase 97]: 97-01 Task 2: pinned both sides of the D-97-07 grammar boundary in CsvParserTest.java (repointed missingInSeparatorThrowsIllegalArgument, added outOnlySubstitutionParsesWithNullPlayerIn and inOnlySubstitutionStillThrowsIllegalArgument); full backend/frontend gates green including all seven Testcontainers ITs; developer-resolved tracer checkpoint deferred UC-3/UC-4/D-97-04 real-browser proof to end-of-phase UAT (logged in WINDOWS.md)
 - [Phase 97]: Phase 97 Plan 02: D-97-05/D-97-06 implemented exactly as locked — deleted the hasPlayerOn branch in MatchEventTable.validate() so a SUBSTITUTION row requires only a player-off (matching MatchService.java:216-221), and added placeholder="None" to the On: select mirroring the Assist select's existing pattern
-- [Phase 98]: Phase 98 Plan 01: Task 1 (tracer) pulled forward Task 2's test-file inversion into its own commit (78830081), since Task 1's own full-frontend-suite verify gate could not pass with the 3 tests the manager-arm change broke; Task 2's acceptance criteria were independently re-verified against the resulting state with no separate commit needed.
+- [Phase 98]: Phase 98 Plan 01: Task 1 (tracer) pulled forward Task 2's test-file inversion into its own commit (00719b55), since Task 1's own full-frontend-suite verify gate could not pass with the 3 tests the manager-arm change broke; Task 2's acceptance criteria were independently re-verified against the resulting state with no separate commit needed.
 - [Phase 98]: Phase 98 Plan 01: D-98-01/D-98-02 implemented exactly as locked — new GET /api/players/{playerId}/view/tournaments delegates to tournamentService.findByPlayerId with zero new service/repository code, proven identical to the token route via a direct id-list-equality IT.
 - [Phase 98]: Phase 98 Plan 02: D-98-06/D-98-08 implemented exactly as locked — viewport matchMedia gate (never container width) for phone-only cqw pitch dot sizing, separate numeric variables per branch to avoid string/number coercion; D-98-10/D-98-11/D-98-12 implemented exactly as locked — only columns.tsx's header property changed to a right-aligning render function, PlayerRowActions/SortableHeader/MatchTable/TournamentTable all provably untouched
 - [Phase 98]: Phase 98 real-browser verification + code review (orchestrator session, 2026-09-19): ROST-10 CLOSED — verified at 900px (header and rightmost action button both end at 861px, delta 0px; aligning element is a `div.text-right` inside the `th`, not the bare cell), and ROADMAP criterion 3 amended from "On a phone" to ">=768px" because the roster table is `hidden md:block` and renders nothing at 360/390px, so the criterion as written was unsatisfiable. STAT-17 NOT closed — container-relative sizing works (dots hold 11.8–26.8% of pitch-card width at both 360px and 390px vs the ~14% collapse it fixed, and 1280px is provably unchanged so D-98-08 holds), but at 390px the two-column grid yields a 144px card whose smallest label floors at 5.11px, down from 7px pre-phase: an absolute-legibility regression at a width the requirement names. Root cause is WR-03 — `Math.max(3.4, dotSizeCqw * 0.3)` is dead code since `dotSizeCqw` is bounded to [12,27]. WR-01 independently confirmed (not taken on the reviewer's word): `viewTournamentsManager` appears in exactly 2 places repo-wide and in 0 of 45 `invalidateQueries` call sites, `useUpdateSquad` invalidates only `matches.squad(matchId)`, global `staleTime` is 60s, and the key it replaced (`tournaments.all`) had 5 invalidations — so squad changes leave the By Tournament list stale. Operator decisions: open a gap plan for STAT-17; fold WR-01/WR-02/WR-03 into that same plan; keep CARD-20 Complete because its requirement text (correct list contents, both auth modes, pinned by a test) is met and WR-01 is staleness, not a wrong list. The `LCM`/`RCM` clause of criterion 2 remains unverified — neither the dev DB (7 codes, 0 rows) nor `seed-demo.sh` carries those codes, so rows were seeded into a throwaway `futbold_demo` with a separate stack on :8081/:5174, pending an operator login. The real `futbold` database was never written to (re-confirmed: 0 LCM/RCM rows).
@@ -698,7 +698,7 @@ Resume file: None
 - [Phase 126]: 126-02: attach-mode 7v7 refusal passes existing != null as a boolean into reject9v9ColumnsInA7v7Tournament; create text and predicate unchanged
 - [Phase 126]: 126-03: card tiers rank by rounded pct, then raw minutes, then pitch order (CARD-27); TEST-28 R7 is test-only, GetLinkDialog.tsx unchanged
 - [Phase 126]: 126-04: Squad Size lock is strict editingTournament?.hasMatches === true; note via FormDescription; stale-form 409 shown through the existing root error (no new error UI)
-- [Phase 126]: 126-05: DOC-30 key is requirements-completed (operator option-a, commit a0a6cdcc), not requirements; 119-05 stays a named residual
+- [Phase 126]: 126-05: DOC-30 key is requirements-completed (operator option-a, commit ee467626), not requirements; 119-05 stays a named residual
 - [Phase 127]: Reused StatsDto.PositionMinuteResponse for lastSeasonPositionMinutes; HAVING SUM(minutes)>0 so a zero-minute newest season is never a last season
 - [Phase 127]: [127-02] Player.lastSeasonPositionMinutes required; RosterPage memo uses ?? [] so an API without the field renders empty cells; all-time breakdown query removed from /roster
 - [Phase 128]: useCreateMatch invalidates tournaments.all unconditionally (first match flips hasMatches); players.all added to 7 mutations incl. useUpdateTournament; score/status/events hooks excluded (128-01)
@@ -755,10 +755,10 @@ three phases (120–122) read `passed`. 2 previously acknowledged items are stil
 carried forward. Closeout: `verified_closeout`.
 
 **v5.9 close (2026-10-09):** **0 items newly acknowledged** — `audit-open` was clear, and all four
-phases read `passed` (116/117/118 re-verified after the audit cleanup, `f87d19c0`). The scan first
+phases read `passed` (116/117/118 re-verified after the audit cleanup, `69299759`). The scan first
 crashed: gsd-core 1.16.0 rejects a VERIFICATION `status:` outside `passed | gaps_found |
 human_needed`, and archived Phases 61 and 75 read `verified`; both were normalized to `passed`
-with operator approval (`37331620`). 2 previously acknowledged items are still suppressed and
+with operator approval (`57886748`). 2 previously acknowledged items are still suppressed and
 carried forward. Closeout: `verified_closeout`.
 
 **v5.8 close (2026-10-04):** **0 items newly acknowledged** — `audit-open` was clear, and both
@@ -771,7 +771,7 @@ audit with `resolves_phase: null`. It is a next-milestone candidate, not a v5.7 
 previously acknowledged items are still suppressed and carried forward. The `override_closeout`
 verdict comes **only** from this one acknowledgement. Verification freshness: 113 had gone `stale`
 because quick task 261002-0rt edited README.md/CLAUDE.md after verification. It was re-verified
-(5/5, `d28fef70`), not just re-fingerprinted, so 112 and 113 both read `passed`. The todo was edited
+(5/5, `766adf0f`), not just re-fingerprinted, so 112 and 113 both read `passed`. The todo was edited
 once during the close (a dead path citation reddened doc-links) and re-acknowledged.
 
 | Category | Item | Status | Deferred At | Milestone |
@@ -783,7 +783,7 @@ UAT with `resolves_phase: null`. It predates v5.5 and is not a deliverable of it
 acknowledged items are still suppressed and carried forward. The `override_closeout` verdict comes
 **only** from this one acknowledgement. Verification freshness was clean: 108 and 109 both read
 `passed` in `init.manager`, and both tech-debt items on 108 were resolved before close (re-verified
-14/14, and WR-01 fixed in `29a337c4`).
+14/14, and WR-01 fixed in `fa05a1de`).
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
@@ -792,16 +792,16 @@ acknowledged items are still suppressed and carried forward. The `override_close
 **v5.4 close (2026-09-26):** **0 items newly acknowledged. This was a `verified_closeout`.** The
 pre-close audit found two pending todos: `2026-09-25-match-event-timeline-comment-fixes.md` and
 `2026-09-26-claude-md-gsd-notes-107-residuals.md`. The operator chose to resolve them rather than
-acknowledge them. Both were fixed (`f4c1098c`, `ccc58b62`) and closed (`b745bcb7`), and the
+acknowledge them. Both were fixed (`e1c4a147`, `512746cb`) and closed (`739ed396`), and the
 106/107 verifications were re-run and re-fingerprinted (all three phases read `passed`).
 2 previously acknowledged items are still suppressed and carried forward. No table rows were added
 this close.
 
 **v5.3 close (2026-09-24):** **6 items newly acknowledged**, all pending todos, all captured from
-the v5.3 milestone audit's info-level tech debt (commit `9ae198f9`). 3 previously acknowledged items
+the v5.3 milestone audit's info-level tech debt (commit `8d03f66c`). 3 previously acknowledged items
 are still suppressed and carried forward. The `override_closeout` verdict comes **only** from these
 six acknowledgements. Verification freshness was clean: 102–104 all read `passed` after
-`e31c6672` dropped the milestone-wide `REQUIREMENTS.md` from their `covered_files`. That makes this
+`14f84866` dropped the milestone-wide `REQUIREMENTS.md` from their `covered_files`. That makes this
 the first close since v4.4 that was not forced to override by staleness. **All six of these residuals
 were taken into v5.4 scope** (Phases 105–106; see `.planning/milestones/v5.4-REQUIREMENTS.md`) and
 all shipped there.

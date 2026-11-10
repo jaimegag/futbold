@@ -64,8 +64,8 @@ completed: 2026-07-19
 
 Each task was committed atomically:
 
-1. **Task 1: Add squadSize to tournament TS types** - `c733e4f` (feat)
-2. **Task 2: Add the Squad Size Select field to TournamentForm** - `bc0fa6c` (feat)
+1. **Task 1: Add squadSize to tournament TS types** - `6f0ea35` (feat)
+2. **Task 2: Add the Squad Size Select field to TournamentForm** - `67e8e69` (feat)
 
 **Plan metadata:** pending (docs: complete plan)
 
@@ -88,7 +88,7 @@ Each task was committed atomically:
 - **Fix:** Added `as 7 | 9 | 11` to the edit-mode reset expression: `squadSize: (editingTournament.squadSize ?? 7) as 7 | 9 | 11`. The runtime value is always one of those three (guaranteed by backend `validateSquadSize` from plan 70-01, or the V13 backfill), so the cast is safe, not a type-safety hole.
 - **Files modified:** `frontend/src/features/tournament/TournamentForm.tsx`
 - **Verification:** `npm run build` (tsc -b) passes with zero errors; full `npm run lint && npm run test && npm run build` gate green afterward.
-- **Committed in:** `bc0fa6c` (Task 2 commit)
+- **Committed in:** `67e8e69` (Task 2 commit)
 
 **2. [Sequencing note, not a defect] Task 1's own build-verification step could not pass in isolation**
 - **Found during:** Task 1 (types-only commit), running the plan's per-task `npm run build` verification
@@ -96,7 +96,7 @@ Each task was committed atomically:
 - **Fix:** Implemented both tasks' code changes first, ran the full verification (`lint && test && build`) once everything compiled, then split the already-verified changes into two separate atomic commits (types file only, then form file only) matching the plan's task boundaries. No functional change to either task's scope.
 - **Files modified:** N/A (process-only; same two files as the plan specifies)
 - **Verification:** Full gate green after both tasks landed; each commit's file set matches exactly what its task specifies.
-- **Committed in:** `c733e4f` (Task 1), `bc0fa6c` (Task 2)
+- **Committed in:** `6f0ea35` (Task 1), `67e8e69` (Task 2)
 
 ---
 
@@ -120,4 +120,4 @@ None - no external service configuration required.
 
 ## Self-Check: PASSED
 
-Both claimed files verified present on disk; both claimed commit hashes (c733e4f, bc0fa6c) verified present in git log.
+Both claimed files verified present on disk; both claimed commit hashes (6f0ea35, 67e8e69) verified present in git log.

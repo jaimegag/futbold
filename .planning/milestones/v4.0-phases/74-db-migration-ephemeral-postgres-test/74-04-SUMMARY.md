@@ -68,8 +68,8 @@ completed: 2026-07-26
 
 Each task was committed atomically:
 
-1. **Task 1: Export from source, import into the differently-named target, assert data fidelity** - `a95c44d` (feat)
-2. **Task 2: Idempotency, guard-abort evidence, and the local importer round trip** - `2463e8d` (feat)
+1. **Task 1: Export from source, import into the differently-named target, assert data fidelity** - `59a2e87` (feat)
+2. **Task 2: Idempotency, guard-abort evidence, and the local importer round trip** - `d228285` (feat)
 
 **Plan metadata:** (this commit, following SUMMARY.md write)
 
@@ -117,6 +117,6 @@ None - no external service configuration required.
 
 - FOUND: scripts/__tests__/db-migration.integration.test.sh
 - FOUND: .planning/phases/74-db-migration-ephemeral-postgres-test/74-04-SUMMARY.md
-- FOUND commit: a95c44d
-- FOUND commit: 2463e8d
-- FOUND commit: ad9c109
+- FOUND commit: 59a2e87
+- FOUND commit: d228285
+- FOUND commit: 750dbc7

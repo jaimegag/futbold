@@ -23,7 +23,7 @@ current backlog in the same change that repoints every link it breaks.
 
 **Verified:** 2026-09-06 (re-verification)
 **Status:** passed
-**Re-verification:** Yes — after gap closure (commit `e5f4e5f`)
+**Re-verification:** Yes — after gap closure (commit `3824352`)
 
 ## Goal Achievement
 
@@ -33,7 +33,7 @@ current backlog in the same change that repoints every link it breaks.
 |---|---|---|---|
 | 1 | A written policy states which planning directories archive at milestone close, which stay live, which are deleted (SC1 / DOC-14) | ✓ VERIFIED | Unchanged since prior run. `CLAUDE.md:172` carries `## Planning Directory Archive Policy` with a 10-row `Entry \| Verdict \| Why` table covering all directory-shaped top-level `.planning/` entries plus one combined row for the 11 loose top-level files, and a numbered close procedure. All required verdicts present: `quick/`→archive, `research/`→delete, `ui-reviews/`→delete, `seeds/`→stays live (with reason). Re-read in full this run (see full section quote below) — content unchanged from prior verification pass except the loose-files row's `.planning/milestone.lock` citation now resolves (see Truth 3). |
 | 2 | `.planning/quick/`'s completed tasks and stale `.planning/research/` are archived/removed, `.planning/ui-reviews/` deleted, `.planning/seeds/` untouched (SC2 / DOC-15) | ✓ VERIFIED | Unchanged since prior run. `git ls-files .planning/quick` → 0. `git ls-files .planning/milestones/quick` → 6 (5 archived files + README.md), re-confirmed this run. `.planning/research/` absent. `.planning/ui-reviews/` absent. `.planning/seeds/` untouched (`git ls-files .planning/seeds` → 2). |
-| 3 | `doc-links.test.sh` passes in the same commit that moves the files; STATE.md's links resolve, never left dangling (SC3 / DOC-16) | ✓ VERIFIED | **Gap closed.** Reproduced independently in a fresh disposable `git worktree add --detach` checkout at HEAD (`e5f4e5f`), never touching the live working tree: `bash scripts/__tests__/doc-links.test.sh` → **"Results: 6 passed, 0 failed"**, with `(skipped 5 gitignored, 4 allow-listed)`. `git check-ignore -v .planning/milestone.lock` inside that same clean checkout → `.gitignore:57:.planning/milestone.lock`, confirming the skip is the new gitignore rule added by `e5f4e5f`, not an ALLOW_ABSENT growth (`ALLOW_ABSENT` array confirmed still exactly 4 entries by direct read of the script source). Contrast run: the same worktree procedure at the prior commit `86b8c69` reproduced the original failure — "Results: 5 passed, 1 failed", "FAIL: dead path: .planning/milestone.lock" — confirming the delta is real and attributable to `e5f4e5f`. STATE.md's three `./milestones/quick/*-SUMMARY.md` Directory links independently resolved by hand (`test -e` on all three targets, plus `git ls-files` confirming each is tracked) — doc-links.test.sh's `PATH_PREFIX_RE` cannot see this relative `./` form (finding F-5), so this is not covered by the gate's own green and had to be checked separately, as in the prior run. |
+| 3 | `doc-links.test.sh` passes in the same commit that moves the files; STATE.md's links resolve, never left dangling (SC3 / DOC-16) | ✓ VERIFIED | **Gap closed.** Reproduced independently in a fresh disposable `git worktree add --detach` checkout at HEAD (`3824352`), never touching the live working tree: `bash scripts/__tests__/doc-links.test.sh` → **"Results: 6 passed, 0 failed"**, with `(skipped 5 gitignored, 4 allow-listed)`. `git check-ignore -v .planning/milestone.lock` inside that same clean checkout → `.gitignore:57:.planning/milestone.lock`, confirming the skip is the new gitignore rule added by `3824352`, not an ALLOW_ABSENT growth (`ALLOW_ABSENT` array confirmed still exactly 4 entries by direct read of the script source). Contrast run: the same worktree procedure at the prior commit `47e790d` reproduced the original failure — "Results: 5 passed, 1 failed", "FAIL: dead path: .planning/milestone.lock" — confirming the delta is real and attributable to `3824352`. STATE.md's three `./milestones/quick/*-SUMMARY.md` Directory links independently resolved by hand (`test -e` on all three targets, plus `git ls-files` confirming each is tracked) — doc-links.test.sh's `PATH_PREFIX_RE` cannot see this relative `./` form (finding F-5), so this is not covered by the gate's own green and had to be checked separately, as in the prior run. |
 
 **Score:** 3/3 truths verified. All ROADMAP-level success criteria met.
 
@@ -42,7 +42,7 @@ current backlog in the same change that repoints every link it breaks.
 | Artifact | Expected | Status | Details |
 |---|---|---|---|
 | `CLAUDE.md` § Planning Directory Archive Policy | Closed classification table + numbered close procedure | ✓ VERIFIED | Section present, substantive, correctly positioned. Its "loose top-level files" row still backtick-cites `.planning/milestone.lock`, but that citation now resolves via `.gitignore` in a clean checkout. |
-| `.gitignore` | `.planning/milestone.lock` entry | ✓ VERIFIED | Line 57, added by `e5f4e5f`, directly modeled on the existing `.planning/state.json` precedent (line 50) one block above it, with a comment explaining the rationale and citing the Phase 91 gap it closes. |
+| `.gitignore` | `.planning/milestone.lock` entry | ✓ VERIFIED | Line 57, added by `3824352`, directly modeled on the existing `.planning/state.json` precedent (line 50) one block above it, with a comment explaining the rationale and citing the Phase 91 gap it closes. |
 | `scripts/__tests__/doc-links.test.sh` `ALLOW_ABSENT` | 4 entries: `.planning/phases/`, `.planning/REQUIREMENTS.md`, `.planning/quick/`, `.planning/research/` | ✓ VERIFIED (unchanged) | Exactly 4 elements, confirmed by direct read of `scripts/__tests__/doc-links.test.sh` this run — the fix correctly used the gitignore-skip path instead of growing this array, as the prior report's recommended fix suggested. |
 | `.planning/milestones/quick/README.md` + 5 archived quick-task files | Tracked, present in clean checkout | ✓ VERIFIED (unchanged) | `git ls-files .planning/milestones/quick/` → `260809-0rz-PLAN.md`, `260809-0rz-SUMMARY.md`, `260823-d7k-SUMMARY.md`, `260906-eey-PLAN.md`, `260906-eey-SUMMARY.md`, `README.md`. |
 | `.planning/STATE.md` | 3 repointed Directory links, header/data otherwise unchanged | ✓ VERIFIED (unchanged) | Header `| # | Description | Date | Commit | Directory |` byte-identical. All 3 links resolve to real, tracked files on disk (re-checked this run). |
@@ -59,9 +59,9 @@ current backlog in the same change that repoints every link it breaks.
 
 | Probe | Command | Result | Status |
 |---|---|---|---|
-| doc-links gate at HEAD (`e5f4e5f`), fresh disposable clean checkout | `git worktree add --detach <scratch> HEAD && bash scripts/__tests__/doc-links.test.sh` | "Results: 6 passed, 0 failed" — `(skipped 5 gitignored, 4 allow-listed)` | PASS |
+| doc-links gate at HEAD (`3824352`), fresh disposable clean checkout | `git worktree add --detach <scratch> HEAD && bash scripts/__tests__/doc-links.test.sh` | "Results: 6 passed, 0 failed" — `(skipped 5 gitignored, 4 allow-listed)` | PASS |
 | `git check-ignore -v .planning/milestone.lock` in the same clean checkout | `git check-ignore -v .planning/milestone.lock` | `.gitignore:57:.planning/milestone.lock` | PASS — confirms gitignore-skip mechanism, not ALLOW_ABSENT |
-| Contrast: doc-links gate at prior commit `86b8c69` (before the fix), fresh disposable clean checkout | `git worktree add --detach <scratch> 86b8c69 && bash scripts/__tests__/doc-links.test.sh` | "Results: 5 passed, 1 failed" — `FAIL: dead path: .planning/milestone.lock` | FAIL (expected — reproduces the pre-fix defect for contrast) |
+| Contrast: doc-links gate at prior commit `47e790d` (before the fix), fresh disposable clean checkout | `git worktree add --detach <scratch> 47e790d && bash scripts/__tests__/doc-links.test.sh` | "Results: 5 passed, 1 failed" — `FAIL: dead path: .planning/milestone.lock` | FAIL (expected — reproduces the pre-fix defect for contrast) |
 | `ALLOW_ABSENT` array size, direct source read | `grep -A6 'readonly ALLOW_ABSENT' scripts/__tests__/doc-links.test.sh` | 4 entries, unchanged | PASS |
 | STATE.md's 3 Quick Tasks `Directory` targets exist and are tracked | `test -e` + `git ls-files` on each of the 3 target paths | All 3 present, all 3 tracked | PASS |
 | Sweep for the same defect class elsewhere in the new policy section's citations | `sed -n '/## Planning Directory Archive Policy/,/^## /p' CLAUDE.md` read in full; cross-checked every backtick-cited loose-top-level path (`WINDOWS.md`, `config.json`, `estimation-calibration.json`, `PROJECT.md`, `MILESTONES.md`, `RETROSPECTIVE.md`, `ROADMAP.md`, `STATE.md`, `REQUIREMENTS.md`, `state.json`, `milestone.lock`) for tracked/gitignored status | All 9 non-lock/non-state.json files are tracked and present; `state.json` and `milestone.lock` are both gitignored (lines 50, 57) | PASS — no sibling instance of this defect class found |
@@ -80,7 +80,7 @@ No orphaned requirements: REQUIREMENTS.md maps only DOC-14/15/16 to Phase 91, ma
 
 ### Anti-Patterns Found
 
-None found in the fix commit (`e5f4e5f`, `.gitignore` only) or re-scanned in `CLAUDE.md`'s archive-policy section. No `TBD`/`FIXME`/`XXX` markers.
+None found in the fix commit (`3824352`, `.gitignore` only) or re-scanned in `CLAUDE.md`'s archive-policy section. No `TBD`/`FIXME`/`XXX` markers.
 
 ### Human Verification Required
 
@@ -88,20 +88,20 @@ None.
 
 ### Gap History (for the record — resolved, not open)
 
-**Original gap (found in the initial verification pass, commit `86b8c69`):** CLAUDE.md's new
+**Original gap (found in the initial verification pass, commit `47e790d`):** CLAUDE.md's new
 "Planning Directory Archive Policy" classification table backtick-cited `.planning/milestone.lock`
 in its combined "loose top-level files" row. That file is an untracked, machine-written runtime
 lock created by gsd-core's phase-lock mechanism — unlike its sibling `.planning/state.json` (cited
 in the same row), it was not covered by `.gitignore` and not in `doc-links.test.sh`'s
 `ALLOW_ABSENT` array. In a genuine clean checkout the file does not exist, so
 `bash scripts/__tests__/doc-links.test.sh` failed: "Results: 5 passed, 1 failed" —
-"FAIL: dead path: .planning/milestone.lock". This was independently reproduced at both `af6ca24`
-(plan 91-02's own claimed-green commit) and `86b8c69`/`e873fd1` via disposable `git worktree`
+"FAIL: dead path: .planning/milestone.lock". This was independently reproduced at both `9c183b8`
+(plan 91-02's own claimed-green commit) and `47e790d`/`83c3c9a` via disposable `git worktree`
 checkouts, in contrast to the SUMMARY's and code review's "6 passed, 0 failed" claims, which were
 genuinely measured but only against the executor's own working directory, where the lock file
 happened to physically exist (untracked) at the moment of the check.
 
-**Fix (commit `e5f4e5f`):** Added `.planning/milestone.lock` to `.gitignore`, directly modeled on
+**Fix (commit `3824352`):** Added `.planning/milestone.lock` to `.gitignore`, directly modeled on
 the existing `.planning/state.json` precedent one line above it, with a comment explaining the
 rationale and naming the Phase 91 gap it closes. This reuses `doc-links.test.sh`'s existing
 gitignore-skip mechanism (`git check-ignore -q`) with zero code change to the test script and no

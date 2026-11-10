@@ -61,7 +61,7 @@ completed: 2026-07-02
 
 Each task was committed atomically:
 
-1. **Task 1: Add the no-restricted-syntax guardrail + factory exemption** - `37cc2c0` (feat)
+1. **Task 1: Add the no-restricted-syntax guardrail + factory exemption** - `050267f` (feat)
 2. **Task 2: Prove the rule works (direct + ternary) + run the full frontend gate** - no commit (verification-only task; throwaway literals were added to `RosterPage.tsx` and fully reverted, leaving no diff to commit)
 
 **Plan metadata:** committed with this SUMMARY.md

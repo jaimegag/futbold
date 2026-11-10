@@ -18,7 +18,7 @@ actuals:
   tokens: 2932
   tasks: 2
   commits: 2
-  plan_head_before: 8d49f8870dbb238a09316d2d950d3ec2a266238f
+  plan_head_before: 541717ba4af46160ba223f1473969006501af7bd
 
 tech-stack:
   added: []
@@ -144,8 +144,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: End-to-end OUT-only substitution — one line, one path** - `0f5aaad1` (feat) — committed by the prior executor, verified independently on disk by the orchestrator before this continuation began.
-2. **Task 2: Pin the strict-parse boundary and run the full gates** - `0ac2ecf5` (test)
+1. **Task 1: End-to-end OUT-only substitution — one line, one path** - `bdf99020` (feat) — committed by the prior executor, verified independently on disk by the orchestrator before this continuation began.
+2. **Task 2: Pin the strict-parse boundary and run the full gates** - `e5a980ab` (test)
 
 **Plan metadata:** committed together with this SUMMARY, STATE.md and ROADMAP.md (this SUMMARY's own commit).
 
@@ -193,6 +193,6 @@ None - no external service configuration required.
 - FOUND: backend/src/test/java/com/futbold/csvimport/CsvParserTest.java
 - FOUND: frontend/src/features/match/MatchEventTimeline.tsx
 - FOUND: frontend/src/features/match/MatchEventTimeline.test.tsx
-- FOUND commit 0f5aaad1 (Task 1) in `git log --oneline --all`
-- FOUND commit 0ac2ecf5 (Task 2) in `git log --oneline --all`
+- FOUND commit bdf99020 (Task 1) in `git log --oneline --all`
+- FOUND commit e5a980ab (Task 2) in `git log --oneline --all`
 - Re-ran acceptance criteria: `CsvParserTest` 23/23 pass, `mvn -B test` 72/72 pass, `mvn -B verify` all 7 Testcontainers ITs pass, frontend lint/test(441)/build all green, `test-game.csv` shows zero diff.

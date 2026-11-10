@@ -71,7 +71,7 @@ Traceability-table Status cells were not touched and remain within the `Pending`
 ### Seed Change Enabling This Session
 
 `futbold_demo` could not exercise the questions as it stood: it rendered 14 position columns in
-every tab, while the real dev database renders 7 in every tab. Commit `f52d76b` made tournament 2
+every tab, while the real dev database renders 7 in every tab. Commit `34c1080` made tournament 2
 (the newer, default tab) a genuine 9v9 nine-position vocabulary and left tournament 1 wide, so the
 default tab is the realistic width and All-Time is the 14-column stress case. Verified: 0 minutes
 mismatches, 0 single-position players, top share 37 / 49 / 60 against real 35 / 47 / 60, all three

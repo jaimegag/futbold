@@ -14,7 +14,7 @@ from an untracked file under `local/` and print labels, counts and paths, never 
 authenticates through Workload Identity Federation with no stored service-account key. The value of
 an identifier to an attacker is reconnaissance only (SEED-001).
 
-Measured at commit: 26bf1b0b85b24124f2724f7d7bb17b8bbb4130dc
+Measured at commit: ae93974fd74c7af28d9872b6c46fe4739157b553
 Measured on: 2026-10-24
 History scope: git log --all — 22 local branches, 2 remote-tracking refs, 42 tags (D-09)
 
@@ -586,7 +586,7 @@ Facts behind the rows, all read locally (the three outside pages were read, not 
   brought Cloud SQL up with automated backups and was then deleted (v5.9, OPS-20). It does not record
   a fresh-project rebuild carried through data import, domain mappings and a deploy.
 - The repository has 3,498 commits reachable from `--all`; the first commit that introduces
-  PROJECT_ID is `e8853cbe` (2026-05-18) and 2,789 commits are not ancestors of its parent, so a
+  PROJECT_ID is `bf044645` (2026-05-18) and 2,789 commits are not ancestors of its parent, so a
   rewrite re-hashes about four in five commits. There are 42 tags (`local/129-pre-phase/tags.txt`).
   Backtick-quoted commit SHAs (7 to 40 hex characters, approximate) number 8 in `CLAUDE.md`, 0 in
   `README.md`, 2 under `docs/`, 10 in `.planning/PROJECT.md`, 93 across the live `.planning/` tree
@@ -670,7 +670,7 @@ delete or IAM change. The proof compares the repository with the snapshot taken 
 | `revs.txt` | `git rev-list --all`, C-locale sorted | 3488 | `670b171b5bf659274e590f4ed6abcdf0a9336cf58aba5511dba92c4ad62079c2` |
 | `tags.txt` | `git show-ref --tags` | 42 | `f51c18821a8ac4d4b98ed987abbfeb1ce2beb29c0e0614491c5300b405b242d2` |
 
-Pre-phase HEAD: `29b83c80eb99c521f0b0047630bdb72ff83ba3b0`.
+Pre-phase HEAD: `c7757edc355a5c2f4a393af0334799c75018b42d`.
 
 ```bash
 P=local/129-pre-phase

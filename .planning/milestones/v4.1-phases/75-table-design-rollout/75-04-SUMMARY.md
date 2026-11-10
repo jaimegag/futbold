@@ -69,9 +69,9 @@ completed: 2026-07-29
 
 Each task was committed atomically:
 
-1. **Task 1: TournamentRowActions icon buttons + TournamentTable desktop on BrandTable** - `ce4c1f6` (feat)
-2. **Task 2: TournamentTable mobile card-stack + extend TournamentTable.test.tsx** - `3f84a49` (feat)
-3. **Task 3: Apply PageShell to TournamentPage across all three render branches** - `63902c9` (feat)
+1. **Task 1: TournamentRowActions icon buttons + TournamentTable desktop on BrandTable** - `3677c5b` (feat)
+2. **Task 2: TournamentTable mobile card-stack + extend TournamentTable.test.tsx** - `5fcc39c` (feat)
+3. **Task 3: Apply PageShell to TournamentPage across all three render branches** - `6915cdb` (feat)
 
 **Plan metadata:** (this commit, docs: complete plan)
 
@@ -96,7 +96,7 @@ Each task was committed atomically:
 - **Fix:** Rewrote the three assertions to `toBeTruthy()` (presence) and `toBeNull()` (absence), matching the exact convention already used throughout `PlayerTable.test.tsx` and the rest of the test suite.
 - **Files modified:** `frontend/src/features/tournament/TournamentTable.test.tsx`
 - **Verification:** `npm run test -- src/features/tournament/TournamentTable.test.tsx` — all 7 tests pass.
-- **Committed in:** `3f84a49` (Task 2 commit)
+- **Committed in:** `5fcc39c` (Task 2 commit)
 
 ---
 
@@ -122,4 +122,4 @@ None - no external service configuration required.
 ## Self-Check: PASSED
 
 All 5 claimed files verified present on disk; all 4 commit hashes
-(`ce4c1f6`, `3f84a49`, `63902c9`, `7545e51`) verified present in git log.
+(`3677c5b`, `5fcc39c`, `6915cdb`, `1803021`) verified present in git log.

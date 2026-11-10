@@ -18,9 +18,9 @@ actuals:
   tokens: 3600
   tasks: 2
   commits: 2
-plan_head_before: 8032c927a031104fbf8d938aa4328343f6518dcc
+plan_head_before: 98d1f5dd0678457e1ba6d43edc8034d669a01e93
 commits: 2
-plan_head_after: 7a1934ce6bf6e2b35bac42d6eda8ef64084425a3
+plan_head_after: 7e7bd5834a144bd67394e9f1b1d4ae811b6c7b2e
 
 tech-stack:
   added: []
@@ -82,12 +82,12 @@ coverage:
 - **Task 2 RED** (3 failed, 9 passed): `create: pick 1-3-2-3 on Nine League, then switch to Second Nine (9v9): the pick is discarded`; `attach: Stored Flat FC (9v9, stores 1-3-2-3) opens on 1-3-2-3 and confirming untouched sends it`; `attach: No Formation FC (9v9, stores null) opens on the default`. GREEN: `Tests 12 passed (12)`.
 - **Red-check a** (`formation,` unconditional): `mutated=0 red_rc=1`, six failing tests: the three `create mode, Seven League / Eleven Cup / Legacy League` tests, `create: pick 1-3-2-3 ... then switch to Seven League`, `attach: Seven Side FC`, `attach, tournaments list never resolves`. `FE_REDCHECK_OK`, file restored with `git checkout`, log deleted.
 - **Red-check b** (attach ignores stored value): one failure, `attach: Stored Flat FC (9v9, stores 1-3-2-3) opens on 1-3-2-3 and confirming untouched sends it`; `Tests 1 failed | 11 passed (12)`; restored, never committed.
-- **Gate**: `npm run lint` clean; `npm run test` `Test Files 47 passed (47)`, `Tests 604 passed (604)` on the first parallel run; `npm run build` exit 0 (`GATE_OK` equivalent, run as three steps). `git diff` vs `1441e7bd` over match feature, preview/history/page, `components/ui`, `api` is empty (`NOCHANGE_OK`). `acceptance`: `setFormationChoice(null)` count 4, `selectedMatch?.formation` count 1.
+- **Gate**: `npm run lint` clean; `npm run test` `Test Files 47 passed (47)`, `Tests 604 passed (604)` on the first parallel run; `npm run build` exit 0 (`GATE_OK` equivalent, run as three steps). `git diff` vs `af4f3008` over match feature, preview/history/page, `components/ui`, `api` is empty (`NOCHANGE_OK`). `acceptance`: `setFormationChoice(null)` count 4, `selectedMatch?.formation` count 1.
 
 ## Task Commits
 
-1. Task 1 (tracer): `800b1a3b` feat(117-03): Formation picker on the import upload step for 9v9 (tracer)
-2. Task 2: `7a1934ce` feat(117-03): attach-mode stored formation and re-derivation for the import Formation picker
+1. Task 1 (tracer): `0b3f81d3` feat(117-03): Formation picker on the import upload step for 9v9 (tracer)
+2. Task 2: `7e7bd583` feat(117-03): attach-mode stored formation and re-derivation for the import Formation picker
 
 ## Deviations from Plan
 
@@ -114,4 +114,4 @@ Ready for 117-04 (real-browser layout check) once plan 02 lands.
 
 ## Self-Check: PASSED
 
-- `ImportDialog.test.tsx` present; commits `800b1a3b`, `7a1934ce` in `git log`; `git status --porcelain -- frontend` empty; `commits: 2` measured from the persisted ledger.
+- `ImportDialog.test.tsx` present; commits `0b3f81d3`, `7e7bd583` in `git log`; `git status --porcelain -- frontend` empty; `commits: 2` measured from the persisted ledger.

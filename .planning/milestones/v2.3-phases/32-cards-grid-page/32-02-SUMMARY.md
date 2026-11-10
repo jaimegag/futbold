@@ -64,8 +64,8 @@ completed: 2026-04-26
 
 ## Task Commits
 
-1. **Task 1: Create CardsPage** - `a92e3b2` (feat)
-2. **Task 2: Add Cards nav entry and /cards route** - `be25833` (feat)
+1. **Task 1: Create CardsPage** - `f402435` (feat)
+2. **Task 2: Add Cards nav entry and /cards route** - `c0fc05c` (feat)
 3. **Task 3: Human UAT** - approved (no code changes)
 
 ## Files Created/Modified

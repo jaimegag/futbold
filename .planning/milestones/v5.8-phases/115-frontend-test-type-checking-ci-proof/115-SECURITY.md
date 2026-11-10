@@ -31,11 +31,11 @@ lists only realistic accident modes, as authored at plan time in 115-01-PLAN.md 
 
 | Threat ID | Category | Component | Severity | Disposition | Mitigation | Status |
 |-----------|----------|-----------|----------|-------------|------------|--------|
-| T-115-01 | Tampering | red-check edit to src/lib/queryClient.test.ts | medium | mitigate | Self-restoring red-check (115-01 Task 3); 0 `RED_CHECK_SENTINEL_115` hits in added frontend lines since base `d19713f9`; `tsc -b` green at HEAD | closed |
+| T-115-01 | Tampering | red-check edit to src/lib/queryClient.test.ts | medium | mitigate | Self-restoring red-check (115-01 Task 3); 0 `RED_CHECK_SENTINEL_115` hits in added frontend lines since base `33d191b2`; `tsc -b` green at HEAD | closed |
 | T-115-02 | Tampering | test fixtures under frontend/src | medium | mitigate | 0 `as any` / `@ts-(expect-error\|ignore\|nocheck)` in added frontend lines; 0 files changed under `frontend/src/types` or `frontend/src/api` | closed |
 | T-115-03 | Tampering | frontend/tsconfig.test.json file selection | medium | mitigate | `"exclude": []` present; `tsc -p tsconfig.test.json --listFilesOnly` lists 46 test files = 46 git-tracked. The one same-basename pair was removed by rename in quick-261004-5ta (115 WR-01), so no `files` entry remains; a future new pair is a named residual, no guard (calibration rule 5) | closed |
 | T-115-04 | Denial of service | both deploy workflows (`test-frontend`) | medium | mitigate | Full local gate (GATE_OK) before push; run 37254892608 concluded `success` | closed |
-| T-115-05 | Spoofing | TEST-26 evidence | medium | mitigate | Run 37254892608 headSha `9c6834bb` = pushed main; 115-02 Task 2 CI_PROOF_OK checked tree equality and tsconfig.test.json at that sha | closed |
+| T-115-05 | Spoofing | TEST-26 evidence | medium | mitigate | Run 37254892608 headSha `a5c3d33a` = pushed main; 115-02 Task 2 CI_PROOF_OK checked tree equality and tsconfig.test.json at that sha | closed |
 | T-115-06 | Elevation of privilege | `deploy` job, production | low | accept | See Accepted Risks AR-115-01 | closed |
 | T-115-07 | Tampering | workflow selection | low | mitigate | Run workflowName `Cloud Run CI/CD`, event `workflow_dispatch`; 0 `.github/` files changed since base | closed |
 | T-115-SC | Tampering | npm installs | low | accept | See Accepted Risks AR-115-02 | closed |

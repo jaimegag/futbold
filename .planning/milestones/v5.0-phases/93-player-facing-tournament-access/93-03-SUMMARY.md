@@ -121,9 +121,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Make the match row inert — desktop row, mobile card, result tint** — `4e286a6` (feat)
-2. **Task 2: Remove the bracket card's per-match link when inert, and thread the prop from the page** — `8f401e9` (feat)
-3. **Task 3: Prove all three sites together on one render, then run both gates** — `acd95f5` (test)
+1. **Task 1: Make the match row inert — desktop row, mobile card, result tint** — `7b94f4e` (feat)
+2. **Task 2: Remove the bracket card's per-match link when inert, and thread the prop from the page** — `7855a13` (feat)
+3. **Task 3: Prove all three sites together on one render, then run both gates** — `b9928b6` (test)
 
 ## Files Created/Modified
 

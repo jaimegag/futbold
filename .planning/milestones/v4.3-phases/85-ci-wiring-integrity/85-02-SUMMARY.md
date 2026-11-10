@@ -103,8 +103,8 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Delete the [D-14] block and wire ci-wiring.test.sh to the shared self-check** - `40bec26` (refactor)
-2. **Task 2: Set the README figure from a real run and prove the file shrank** - `4b0bc78` (docs)
+1. **Task 1: Delete the [D-14] block and wire ci-wiring.test.sh to the shared self-check** - `6d85acd` (refactor)
+2. **Task 2: Set the README figure from a real run and prove the file shrank** - `eae5e4e` (docs)
 
 **Plan metadata:** committed alongside this SUMMARY.
 
@@ -139,5 +139,5 @@ None - no external service configuration required.
 
 - FOUND: scripts/__tests__/ci-wiring.test.sh
 - FOUND: scripts/__tests__/README.md
-- FOUND: 40bec26 (Task 1 commit)
-- FOUND: 4b0bc78 (Task 2 commit)
+- FOUND: 6d85acd (Task 1 commit)
+- FOUND: eae5e4e (Task 2 commit)

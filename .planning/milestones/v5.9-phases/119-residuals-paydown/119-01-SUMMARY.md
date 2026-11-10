@@ -47,7 +47,7 @@ coverage:
     requirement: ROST-18
     verification:
       - kind: unit
-        ref: "frontend/src/features/roster/GetLinkDialog.test.tsx#ROST-18: Get Link reopen mid-request (R1-R3), red-checked against 9264ed54 and M1"
+        ref: "frontend/src/features/roster/GetLinkDialog.test.tsx#ROST-18: Get Link reopen mid-request (R1-R3), red-checked against f0ab294f and M1"
         status: pass
     human_judgment: false
   - id: D2
@@ -71,7 +71,7 @@ status: complete
 
 **A Get Link dialog closed and reopened mid-request now holds "Generating..." per player via the MutationCache (one POST), and the roster avatar link gains an invisible, layout-neutral 44px tap target proven in a real browser.**
 
-Phase base: `832ce3a76c0af0e4e18becf1c872518cd2300254`
+Phase base: `b047c3af47dee18c7854a6d7fbcb95844768bf22`
 
 ## Performance
 
@@ -87,15 +87,15 @@ Phase base: `832ce3a76c0af0e4e18becf1c872518cd2300254`
 
 ## Task Commits
 
-1. **Task 1: ROST-18 tracer** - `d567eb3f` (fix)
-2. **Task 2: ROST-17 hit area** - `dbd663c2` (fix)
+1. **Task 1: ROST-18 tracer** - `9f105ca9` (fix)
+2. **Task 2: ROST-17 hit area** - `52b5e1c7` (fix)
 3. **Task 3: Browser measurement M** - recorded in this SUMMARY (no code)
 
 ## ROST-18 test runs (Task 1)
 
 - TDD red, unfixed component: `Tests  2 failed | 1 passed | 25 skipped (28)`. R1 and R3 fail with `Unable to find role="button" and name /^generating\.\.\.$/i`, R2 passes.
 - File-level green after the fix: `Tests  28 passed (28)`
-- D-12 red-check (GetLinkDialog.tsx overwritten by 9264ed54): `Tests  2 failed | 1 passed | 25 skipped (28)`, R1 and R3 failing at the "Generating..." lookup.
+- D-12 red-check (GetLinkDialog.tsx overwritten by f0ab294f): `Tests  2 failed | 1 passed | 25 skipped (28)`, R1 and R3 failing at the "Generating..." lookup.
 - Restored: `Tests  3 passed | 25 skipped (28)`
 - M1 (`inFlightTokenPlayerIds.length > 0`): `Tests  1 failed | 2 passed | 25 skipped (28)`, R2 failing (`Unable to find role="button" and name /^generate link$/i`), R1 and R3 passing.
 - `git status --porcelain -- frontend` empty after the M1 restore.
@@ -106,7 +106,7 @@ Phase base: `832ce3a76c0af0e4e18becf1c872518cd2300254`
 - `npm run test -- --no-file-parallelism`: `Test Files  47 passed (47)`, `Tests  607 passed (607)`
 - `npm run build`: `✓ built in 2.00s`
 - Built CSS: `.before\:size-11:before{content:var(--tw-content);width:calc(var(--spacing) * 11);height:calc(var(--spacing) * 11)}`
-- Class-keep check against 1b606d32: no MISSING line.
+- Class-keep check against fa052276: no MISSING line.
 - Scope diff from the phase base (frontend, backend, .github, scripts): only GetLinkDialog.tsx, GetLinkDialog.test.tsx, PlayerAvatarLink.tsx.
 
 ## Browser measurement M
@@ -148,7 +148,7 @@ No player name was recorded and no screenshot was saved.
 - **Issue:** Appended at the end, all three ROST-18 tests timed out at 5s in the full-file run but passed alone. Cause: C16 calls `vi.spyOn(global, 'setTimeout')` while fake timers are installed. The describe's afterEach `useRealTimers()` runs first, and the top-level `restoreAllMocks()` then restores the spy's original, which is the *fake* setTimeout. Every later test runs on a fake clock, so waitFor and findBy hang. Confirmed: `-t "C16|ROST-18"` gave 3 failed, and `-t "C15|ROST-18"` gave 4 passed.
 - **Fix:** moved the describe between SHARE-02 and SHARE-03, with a comment explaining why. The file still only adds lines (verify 4 green), and no existing test was edited.
 - **Files modified:** frontend/src/features/roster/GetLinkDialog.test.tsx
-- **Commit:** d567eb3f
+- **Commit:** 9f105ca9
 
 **Total deviations:** 1 auto-fixed (blocking). **Impact:** none on behaviour. The C16 leak itself is left in place and recorded as a residual below.
 

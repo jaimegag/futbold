@@ -17,7 +17,7 @@ overrides_applied: 0
 re_verification:
   previous_status: passed
   previous_score: 10/10
-  reason: "Report went stale: 5babd1c0 reflowed the reject9v9ColumnsInA7v7Tournament Javadoc in CsvImportService.java (comment-only) after the c52001bf run"
+  reason: "Report went stale: feb9798b reflowed the reject9v9ColumnsInA7v7Tournament Javadoc in CsvImportService.java (comment-only) after the 745b24ea run"
   gaps_closed: []
   gaps_remaining: []
   regressions: []
@@ -26,18 +26,18 @@ re_verification:
 # Phase 120: Import Guard for Non-9v9 Tournaments Verification Report
 
 **Phase Goal:** A manager can no longer silently store a 9v9 SubTime export's roles under a 7v7 tournament. The import is refused loudly before anything is written, and a genuine 7v7 import behaves exactly as it does today.
-**Verified:** 2026-10-15T13:45:52Z (HEAD `5babd1c0`; truths below last fully re-checked at `472d6694`)
+**Verified:** 2026-10-15T13:45:52Z (HEAD `feb9798b`; truths below last fully re-checked at `32f52478`)
 **Status:** passed
-**Re-verification:** Yes, twice. **Latest (2026-10-15T13:45:52Z):** the `c52001bf` report went stale only because `5babd1c0` ("style(120): reflow guard Javadoc to the file's width") changed `CsvImportService.java`. `git diff c52001bf HEAD -- backend frontend` lists that one file, 6 lines out and 6 in, all inside the Javadoc of `reject9v9ColumnsInA7v7Tournament` (L294-301). `git diff -w --word-diff` shows only the leading `*` of each comment line moving: no code token changed and the line count is the same, so every L-number cited below still holds. `cd backend && mvn -B test` on `5babd1c0`: 201 run, 0 failures, 0 errors, 0 skipped, BUILD SUCCESS (CsvImportServiceTest 62/62, PositionLabelTranslatorTest 73/73, CsvParserTest 26/26). The ITs were not re-run, because a comment change cannot affect them. All truths and dispositions carry forward unchanged. **Previous (`c52001bf`):** The prior report (human_needed, 10/10) went stale because the WR-01 review fix changed `CsvImportService.java` afterwards. Every truth was re-checked against the current code, and the behavioral red-checks were re-run on the post-fix code.
+**Re-verification:** Yes, twice. **Latest (2026-10-15T13:45:52Z):** the `745b24ea` report went stale only because `feb9798b` ("style(120): reflow guard Javadoc to the file's width") changed `CsvImportService.java`. `git diff 745b24ea HEAD -- backend frontend` lists that one file, 6 lines out and 6 in, all inside the Javadoc of `reject9v9ColumnsInA7v7Tournament` (L294-301). `git diff -w --word-diff` shows only the leading `*` of each comment line moving: no code token changed and the line count is the same, so every L-number cited below still holds. `cd backend && mvn -B test` on `feb9798b`: 201 run, 0 failures, 0 errors, 0 skipped, BUILD SUCCESS (CsvImportServiceTest 62/62, PositionLabelTranslatorTest 73/73, CsvParserTest 26/26). The ITs were not re-run, because a comment change cannot affect them. All truths and dispositions carry forward unchanged. **Previous (`745b24ea`):** The prior report (human_needed, 10/10) went stale because the WR-01 review fix changed `CsvImportService.java` afterwards. Every truth was re-checked against the current code, and the behavioral red-checks were re-run on the post-fix code.
 
 ## What changed since the prior run
 
-`git diff 041a1da5 --stat -- backend frontend` lists one file, `CsvImportService.java` (+11/-9):
+`git diff f58be3b6 --stat -- backend frontend` lists one file, `CsvImportService.java` (+11/-9):
 
-- **937bf6c3:** the predicate changed from `pm.minutes() > 0` to `pm.minutes() != 0` in both `reject9v9ColumnsInA7v7Tournament` (this phase) and `rejectColumnsOfTheOtherFormation` (Phase 117). Two Javadoc paragraphs were rewritten to match.
-- **aae46476:** a Javadoc rewrap only.
+- **e858e41f:** the predicate changed from `pm.minutes() > 0` to `pm.minutes() != 0` in both `reject9v9ColumnsInA7v7Tournament` (this phase) and `rejectColumnsOfTheOtherFormation` (Phase 117). Two Javadoc paragraphs were rewritten to match.
+- **87ee118c:** a Javadoc rewrap only.
 
-`translatePositionMinutes` skips on `if (pm.minutes() == 0) continue;` (L193). Both guards now skip exactly that set, so no LF/RF entry the translator would store can get past the 7v7 guard. `CsvImportServiceTest.java` is unchanged since `ee79cada`.
+`translatePositionMinutes` skips on `if (pm.minutes() == 0) continue;` (L193). Both guards now skip exactly that set, so no LF/RF entry the translator would store can get past the 7v7 guard. `CsvImportServiceTest.java` is unchanged since `77139a7a`.
 
 ## Goal Achievement
 
@@ -53,8 +53,8 @@ re_verification:
 | 6 | D-120-02: the signature is exactly LF and RF. It is not CB, not CB+CF and not a column count. | ✓ VERIFIED | `COLUMNS_ONLY_A_9V9_EXPORT_HAS = Set.of("LF", "RF")` (L260). There is no count logic. |
 | 7 | D-120-03: 9v9 and 11v11 confirms are untouched by the new check. | ✓ VERIFIED | `if (squadSize != 7) return;` (L305). Red-check c (`if (squadSize == 9) return;`, re-run) turns exactly the two 11v11 rows red: `savesTheFormatTranslatedRole` and `savesTheFormationTranslatedRole`. All 9v9 Phase 117 tests pass. |
 | 8 | D-120-04: the size is read through confirm's existing `effectiveSquadSize`, so NULL counts as 7. | ✓ VERIFIED | `int squadSize = PositionLabelTranslator.effectiveSquadSize(tournament.getSquadSize());` (L343) is passed straight into the check. There is no second read. |
-| 9 | The overturned tests are amended, not deleted wholesale. | ✓ VERIFIED | The test file is unchanged since the prior verification (`git log` last touch `ee79cada`). The prior evidence still holds: formatMatrix 7/NULL and formationMatrix (7,null)/(null,null) were removed with comments, the 9 and 11 rows were kept, and `nonNineVNine` was changed from LF 7 to LB 7, which saves LCB 7. |
-| 10 | SC4: `cd backend && mvn -B verify` is green with all nine ITs. | ✓ VERIFIED | Run on HEAD `472d6694`. `mvn -B test`: 201/0/0/0, BUILD SUCCESS. `mvn -B verify -Dtest=CsvImportServiceTest`, which reruns only the phase unit class and runs every IT: Failsafe 101/0/0/0, BUILD SUCCESS, with all nine ITs listed (PlayerViewControllerIT, PlayerViewDeactivatedResolutionIT, MatchControllerIT, V17MatchFormationMigrationIT, V13BackfillMigrationIT, TournamentControllerIT, V16PositionRewriteMigrationIT, AggregateStatsControllerIT, PlayerControllerIT). Together those two runs cover what a plain `mvn -B verify` runs. |
+| 9 | The overturned tests are amended, not deleted wholesale. | ✓ VERIFIED | The test file is unchanged since the prior verification (`git log` last touch `77139a7a`). The prior evidence still holds: formatMatrix 7/NULL and formationMatrix (7,null)/(null,null) were removed with comments, the 9 and 11 rows were kept, and `nonNineVNine` was changed from LF 7 to LB 7, which saves LCB 7. |
+| 10 | SC4: `cd backend && mvn -B verify` is green with all nine ITs. | ✓ VERIFIED | Run on HEAD `32f52478`. `mvn -B test`: 201/0/0/0, BUILD SUCCESS. `mvn -B verify -Dtest=CsvImportServiceTest`, which reruns only the phase unit class and runs every IT: Failsafe 101/0/0/0, BUILD SUCCESS, with all nine ITs listed (PlayerViewControllerIT, PlayerViewDeactivatedResolutionIT, MatchControllerIT, V17MatchFormationMigrationIT, V13BackfillMigrationIT, TournamentControllerIT, V16PositionRewriteMigrationIT, AggregateStatsControllerIT, PlayerControllerIT). Together those two runs cover what a plain `mvn -B verify` runs. |
 
 **Score:** 10/10 truths verified (0 present, behavior-unverified)
 
@@ -63,8 +63,8 @@ re_verification:
 | # | Prohibition | Tier | Disposition | Evidence |
 |---|-------------|------|-------------|----------|
 | 1 | MUST NOT refuse a 9v9 or 11v11 import on LF/RF minutes | test | ✓ verified (wired enforcement) | Red-check c, re-run on the post-fix code, turns the 11v11 rows red. The 9v9 rows pass with LF/RF present. |
-| 2 | MUST NOT change files other than CsvImportService.java and CsvImportServiceTest.java under backend/ or frontend/ | test | ✓ verified (deterministic observation) | `git diff c25fc080 --stat -- backend frontend` lists those 2 files. The WR-01 fix stayed inside `CsvImportService.java`. |
-| 3 | MUST NOT infer, switch or store a format from the CSV's columns | judgment | ✓ human-resolved | **120-UAT.md test 1: pass** (updated 2026-10-15T13:32Z, after 937bf6c3 and aae46476, so it covers the current code). Re-read of the current code agrees: the method is an early return plus a throw, the size comes from the tournament and the formation from `resolveFormation`. |
+| 2 | MUST NOT change files other than CsvImportService.java and CsvImportServiceTest.java under backend/ or frontend/ | test | ✓ verified (deterministic observation) | `git diff 2f98fa34 --stat -- backend frontend` lists those 2 files. The WR-01 fix stayed inside `CsvImportService.java`. |
+| 3 | MUST NOT infer, switch or store a format from the CSV's columns | judgment | ✓ human-resolved | **120-UAT.md test 1: pass** (updated 2026-10-15T13:32Z, after e858e41f and 87ee118c, so it covers the current code). Re-read of the current code agrees: the method is an early return plus a throw, the size comes from the tournament and the formation from `resolveFormation`. |
 | 4 | MUST NOT add an 11v11 guard, a NULL-size test, a new IT or a check over the check | judgment | ✓ human-resolved | **120-UAT.md test 2: pass.** Re-observed: the diff lists 2 files, `git ls-files '*IT.java' \| wc -l` = 9, and the guard is 7-only. |
 
 ### Required Artifacts
@@ -115,9 +115,9 @@ There are no orphaned requirements. REQUIREMENTS.md maps only IMPT-19 and IMPT-2
 
 | File | Line | Pattern | Severity | Impact |
 |------|------|---------|----------|--------|
-| CsvImportService.java and Test (lines added since `c25fc080`) | n/a | TBD/FIXME/XXX/TODO/HACK/PLACEHOLDER | none | No debt markers |
+| CsvImportService.java and Test (lines added since `2f98fa34`) | n/a | TBD/FIXME/XXX/TODO/HACK/PLACEHOLDER | none | No debt markers |
 | CsvImportService.java | 281 | WR-01 also changed Phase 117's `rejectColumnsOfTheOtherFormation` to `!= 0` | ℹ️ Info | A negative foreign-column cell in a 9v9 import is now refused instead of stored. 120-REVIEW-FIX.md flagged this for human confirmation. It matches the translator's skip rule and does not touch the real 7v7 path, which has no LF/RF columns. No test was added, per reviewer and calibration. Not a goal concern. |
-| CsvImportService.java | 297 | ~~The Javadoc line was 119 characters~~ | ✓ Resolved | Fixed in `5babd1c0`. The guard's Javadoc lines (L292-302) are now 84-105 characters. The change is comment-only. |
+| CsvImportService.java | 297 | ~~The Javadoc line was 119 characters~~ | ✓ Resolved | Fixed in `feb9798b`. The guard's Javadoc lines (L292-302) are now 84-105 characters. The change is comment-only. |
 | CsvImportService.java | 300-302 | "The translator's 7v7 LF/RF cells ... no confirm input can reach them" | ℹ️ Info | Now accurate. With `!= 0` matching the translator's `== 0` skip, any non-zero LF/RF under effective size 7 is refused first. |
 | (review) | n/a | IN-01 (attach-mode wording) and IN-02 (confirm-level NULL coverage) | ℹ️ Info | Deferred in 120-REVIEW-DISPOSITION.md with reasons (D-120-06, D-120-04). Neither affects the goal. |
 
@@ -128,7 +128,7 @@ None outstanding. The two judgment-tier prohibitions the prior report routed to 
 1. Test 1: the 7v7 check only refuses and never infers, switches or stores a format. **Pass.**
 2. Test 2: nothing beyond scope was built (no 11v11 guard, no NULL-size test, no new IT, no check over the check). **Pass.**
 
-Supporting artifacts: 120-VALIDATION.md (`nyquist_compliant: true`, observed after 937bf6c3) and 120-SECURITY.md (`threats_open: 0`).
+Supporting artifacts: 120-VALIDATION.md (`nyquist_compliant: true`, observed after e858e41f) and 120-SECURITY.md (`threats_open: 0`).
 
 ### Gaps Summary
 
@@ -136,5 +136,5 @@ There are no gaps and no regressions. The WR-01 fix changed the guard's predicat
 
 ---
 
-_Verified: 2026-10-15T13:45:52Z (re-verified after the comment-only `5babd1c0`; prior full run 2026-10-15T13:36:16Z)_
+_Verified: 2026-10-15T13:45:52Z (re-verified after the comment-only `feb9798b`; prior full run 2026-10-15T13:36:16Z)_
 _Verifier: Claude (gsd-verifier)_

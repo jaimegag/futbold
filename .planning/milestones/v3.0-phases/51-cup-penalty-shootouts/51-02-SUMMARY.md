@@ -38,8 +38,8 @@ metrics:
 
 | Task | Name | Commit | Files |
 |------|------|--------|-------|
-| 1 | Penalty fields on tournament DTOs + bracket mapping + external persistence | dd41cdd | TournamentDto.java, TournamentService.java |
-| 2 | Viewer-403 authz test for external match write | 37ad2c3 | ViewerAuthorizationTest.java |
+| 1 | Penalty fields on tournament DTOs + bracket mapping + external persistence | f313fae | TournamentDto.java, TournamentService.java |
+| 2 | Viewer-403 authz test for external match write | b563ca8 | ViewerAuthorizationTest.java |
 
 ## What Was Built
 
@@ -93,7 +93,7 @@ Task 2 was marked `tdd="true"`. The test was written and committed as `test(51-0
 
 **Note:** The tests passed immediately without an implementation step. This is expected because the behavior being tested (403 for VIEWER on `POST`/`PUT /api/**`) was already implemented by Phase 50's SecurityConfig. The test is an authz regression/verification assertion for T-51-04 (Elevation of Privilege threat), not a new feature test. No RED phase was achievable — the guard has been in place since Phase 50. Documented here per TDD gate compliance rules.
 
-- GREEN commit: `test(51-02)` at 37ad2c3 (tests pass from the start; no separate implementation commit needed)
+- GREEN commit: `test(51-02)` at b563ca8 (tests pass from the start; no separate implementation commit needed)
 
 ## Verification Results
 
@@ -117,5 +117,5 @@ None — no new network endpoints or auth paths introduced. The external-match p
 - TournamentDto.java: FOUND at backend/src/main/java/com/futbold/tournament/TournamentDto.java
 - TournamentService.java: FOUND at backend/src/main/java/com/futbold/tournament/TournamentService.java
 - ViewerAuthorizationTest.java: FOUND at backend/src/test/java/com/futbold/auth/ViewerAuthorizationTest.java
-- Commits: dd41cdd, 37ad2c3 — both present in git log
+- Commits: f313fae, b563ca8 — both present in git log
 - 37/37 backend tests green; 12/12 ViewerAuthorizationTest green

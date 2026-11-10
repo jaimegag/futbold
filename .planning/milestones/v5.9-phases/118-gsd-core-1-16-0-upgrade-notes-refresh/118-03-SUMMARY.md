@@ -23,8 +23,8 @@ actuals:
   tokens: 40000
   tasks: 3
   commits: 2
-plan_head_before: 7a37e75ec8e2401ca67e69dd73a6d3a3a9b78645
-plan_head_after: bbca5b78c58c7859e1540da248943457ff7703b0
+plan_head_before: a839307eb5c32f253f8cce7be3d76f74fc103437
+plan_head_after: 18237df3bbc2c5376afc93aaa87b08903a1fa198
 ---
 
 # Phase 118 Plan 03: Memory notes and close-out Summary
@@ -64,7 +64,7 @@ execute-plan.md:477:gsd_run query state.record-session \   (--stopped-at "Comple
 execute-phase.md:318:gsd_run query state.begin-phase --phase "${PHASE_NUMBER}" --name "${PHASE_NAME}" --plans "${PLAN_COUNT}"
 ```
 
-Each run: `node ~/.claude/gsd-core/bin/gsd-tools.cjs query <verb> ... --project-dir "$W"` inside a worktree `W` added with `git worktree add --detach "$W" HEAD` (HEAD `7a37e75e`), under the session scratchpad. Every call printed the same stderr line, `gsd: warning — milestone 'v5.9' is asserted in STATE.md but matches no ROADMAP heading ... the progress counters (total_phases, completed_phases, total_plans, completed_plans) are left at their stored values. (#3354/#3642/#4094)`.
+Each run: `node ~/.claude/gsd-core/bin/gsd-tools.cjs query <verb> ... --project-dir "$W"` inside a worktree `W` added with `git worktree add --detach "$W" HEAD` (HEAD `a839307e`), under the session scratchpad. Every call printed the same stderr line, `gsd: warning — milestone 'v5.9' is asserted in STATE.md but matches no ROADMAP heading ... the progress counters (total_phases, completed_phases, total_plans, completed_plans) are left at their stored values. (#3354/#3642/#4094)`.
 
 Expected phase-based values, from the worktree ROADMAP's active-milestone rows (`- [x]` Phases 116 and 117, `- [ ]` Phases 118 and 119): `completed_phases: 2`, `total_phases: 4`, `percent: 50`. The stored block already agreed with them. `current_phase_name` at start: `gsd-core 1.16.0 Upgrade & Notes Refresh`.
 
@@ -132,7 +132,7 @@ Verdict: still wrong. `total_plans` went 9 to 3 (the phase's own plan count repl
 
 Roadmap probe for the premature-checkbox note, same second worktree: `query roadmap.update-plan-progress 118` with a stub `118-03-SUMMARY.md` returned `"updated": true, "plan_count": 3, "summary_count": 3, "status": "In Progress", "complete": false`; the ROADMAP diff changed only `**Plans**: 2/3 plans executed` to `3/3 plans executed`, the `118-03-PLAN.md` bullet to `[x]`, and the progress row's `2/3` to `3/3` with `In Progress` kept. The Phase 118 checkbox did not flip. Source read of `roadmap.cjs`: "Verification gate (#2022): do NOT check the phase checkbox or stamp a completion date until the phase's verification status is 'passed'".
 
-Per-verb verdicts: record-session correct; begin-phase correct on counters, drops `percent`; planned-phase still wrong; phase.complete correct on phase counters, stale on plan counters. Not re-probed (kept in the note and listed there): the multi-line `Stopped at:` orphaning, begin-phase's body half-sentence mangling, stale Operator Next Steps, the body-scrape of `current_phase_name`, the last-phase close that once deleted `current_phase_name`, and the sequential executor's own `state.advance-plan` / `state.update-progress` write. Both probe worktrees were removed (`git worktree remove --force`, `git worktree prune`); `git worktree list` showed only `/Users/jaime/workspace/futbold 7a37e75e [main]`.
+Per-verb verdicts: record-session correct; begin-phase correct on counters, drops `percent`; planned-phase still wrong; phase.complete correct on phase counters, stale on plan counters. Not re-probed (kept in the note and listed there): the multi-line `Stopped at:` orphaning, begin-phase's body half-sentence mangling, stale Operator Next Steps, the body-scrape of `current_phase_name`, the last-phase close that once deleted `current_phase_name`, and the sequential executor's own `state.advance-plan` / `state.update-progress` write. Both probe worktrees were removed (`git worktree remove --force`, `git worktree prune`); `git worktree list` showed only `/Users/jaime/workspace/futbold a839307e [main]`.
 
 ## Verification of the tracer slice and Task 2
 
@@ -148,7 +148,7 @@ D-10: installed 1.16.0, no amendment
 Todo close (D-08), one commit carrying both sides of the move. `git show --stat --name-status HEAD` after `query commit "docs(118-03): close gsd-core upgrade todo" --files <completed path> --files-removed <pending path>`:
 
 ```
-commit bbca5b78c58c7859e1540da248943457ff7703b0
+commit 18237df3bbc2c5376afc93aaa87b08903a1fa198
     docs(118-03): close gsd-core upgrade todo
 
 R077	.planning/todos/pending/2026-10-05-upgrade-gsd-core-to-1-16-0-and-re-check-claude-md-claims.md	.planning/todos/completed/2026-10-05-upgrade-gsd-core-to-1-16-0-and-re-check-claude-md-claims.md
@@ -158,7 +158,7 @@ The moved file keeps `resolves_phase: 118` and every other key; the new `status:
 
 ## Final doc-links gate (D-07, ROADMAP SC5)
 
-Run after the todo commit: the `git status --porcelain` guard over `CLAUDE.md .planning/todos .planning/ROADMAP.md .planning/REQUIREMENTS.md .planning/config.json` printed nothing (no `UNCOMMITTED:` line), then a worktree from HEAD `bbca5b78`:
+Run after the todo commit: the `git status --porcelain` guard over `CLAUDE.md .planning/todos .planning/ROADMAP.md .planning/REQUIREMENTS.md .planning/config.json` printed nothing (no `UNCOMMITTED:` line), then a worktree from HEAD `18237df3`:
 
 ```
 [scan set]
@@ -173,7 +173,7 @@ Results: 6 passed, 0 failed
 === DOC-LINKS PASSED ===
 ```
 
-The worktree was removed (`git worktree remove --force`, `git worktree prune`); `git worktree list` shows only `/Users/jaime/workspace/futbold bbca5b78 [main]`. The metadata commit that follows (this SUMMARY, STATE.md, ROADMAP.md) touches no cited path; its own clean-HEAD run is reported in the executor's return message.
+The worktree was removed (`git worktree remove --force`, `git worktree prune`); `git worktree list` shows only `/Users/jaime/workspace/futbold 18237df3 [main]`. The metadata commit that follows (this SUMMARY, STATE.md, ROADMAP.md) touches no cited path; its own clean-HEAD run is reported in the executor's return message.
 
 ## State updates
 
@@ -182,8 +182,8 @@ The worktree was removed (`git worktree remove --force`, `git worktree prune`); 
 ## Task commits
 
 ```
-2ac8c614 docs(118-03): record memory note changes and state-verb re-verification   (A 118-03-SUMMARY.md, first version)
-bbca5b78 docs(118-03): close gsd-core upgrade todo                                (R todos/pending -> todos/completed)
+14c9a920 docs(118-03): record memory note changes and state-verb re-verification   (A 118-03-SUMMARY.md, first version)
+18237df3 docs(118-03): close gsd-core upgrade todo                                (R todos/pending -> todos/completed)
 ```
 
 No deletion other than the todo rename (`git show --first-parent --diff-filter=D` on both commits printed nothing for any other path). Task 1 and Task 2 produced no repo change other than the SUMMARY: memory is outside git, and CLAUDE.md is untouched. No frontend or backend suite applies, because nothing under `frontend/` or `backend/` changed.
@@ -222,6 +222,6 @@ None. No new endpoint, auth path or schema change; nothing was installed. The on
 ## Self-Check: PASSED
 
 - FOUND: this SUMMARY, `/Users/jaime/workspace/futbold/.planning/todos/completed/2026-10-05-upgrade-gsd-core-to-1-16-0-and-re-check-claude-md-claims.md`; the pending path is absent from `git ls-files`.
-- FOUND commits: 2ac8c614, bbca5b78 (`git merge-base --is-ancestor` against HEAD).
+- FOUND commits: 14c9a920, 18237df3 (`git merge-base --is-ancestor` against HEAD).
 - Memory: every `](file.md)` link in MEMORY.md resolves; all ten D-17 rows carry verdict `updated` or `shrunk`; the contradicting inline archival block is gone.
 - Live ROADMAP Phase 118 row and the TOOL-03, TOOL-04 and DOC-25 rows still unchecked; only the main worktree is registered.

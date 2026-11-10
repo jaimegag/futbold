@@ -20,20 +20,20 @@ covered_files:
   - frontend/src/features/stats/PositionBreakdownTable.tsx
 
 covered_digest: "v1:sha256:30a0908d305c4be8bec4aa5561f306b8ca565e409098405a1d721be80ce12338"
-covered_files_note: "Per CLAUDE.md, REQUIREMENTS.md, ROADMAP.md, STATE.md and WINDOWS.md (all milestone-wide) are deliberately excluded. Requirement evidence is in the report body. Same covered_files list as the 2026-09-27T04:05:00Z report; digest recomputed via `query verification.fingerprint` after commit 779034e5 changed usePlayerStatsFilter.ts and PlayerDetailPage.test.tsx."
+covered_files_note: "Per CLAUDE.md, REQUIREMENTS.md, ROADMAP.md, STATE.md and WINDOWS.md (all milestone-wide) are deliberately excluded. Requirement evidence is in the report body. Same covered_files list as the 2026-09-27T04:05:00Z report; digest recomputed via `query verification.fingerprint` after commit 1f672d6e changed usePlayerStatsFilter.ts and PlayerDetailPage.test.tsx."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
   previous_status: passed
   previous_verified: 2026-09-27T04:05:00Z
-  reason: "Report went stale: commit 779034e5 (code-review WR-01..03 fixes) changed two covered files after it was written."
+  reason: "Report went stale: commit 1f672d6e (code-review WR-01..03 fixes) changed two covered files after it was written."
   gaps_closed:
     - "WR-01: refreshing follows isPlaceholderData, not isFetching (test W1)"
     - "WR-02: existing data preferred over isError on a background refetch (test W2)"
     - "WR-03: options-query error gives kind error; empty option list gives new kind no-options (test W3; P6/S2 updated)"
   gaps_remaining: []
   regressions: []
-human_verification_resolved: "All six items below passed in 109-UAT.md (status complete, 6/6, updated 2026-09-27T04:24:02Z). Not re-opened: 779034e5 changes only the hook's state derivation and message text inside the existing message container, not layout."
+human_verification_resolved: "All six items below passed in 109-UAT.md (status complete, 6/6, updated 2026-09-27T04:24:02Z). Not re-opened: 1f672d6e changes only the hook's state derivation and message text inside the existing message container, not layout."
 human_verification:
 
   - test: "D-15 real-browser pass, Pitch view, token layout at 360px, 390px and desktop"
@@ -67,13 +67,13 @@ human_verification:
 **Phase Goal:** Every player page (manager, session viewer and token) offers a filterable Pitch view that shows that one player's position minutes on the same pitch graphic `/stats` uses.
 **Verified:** 2026-09-27T04:36:48Z
 **Status:** passed
-**Re-verification:** Yes. The previous report (2026-09-27T04:05:00Z, `passed` after UAT) went stale because commit `779034e5` (code-review WR-01..03 fixes) changed `usePlayerStatsFilter.ts` and `PlayerDetailPage.test.tsx`.
+**Re-verification:** Yes. The previous report (2026-09-27T04:05:00Z, `passed` after UAT) went stale because commit `1f672d6e` (code-review WR-01..03 fixes) changed `usePlayerStatsFilter.ts` and `PlayerDetailPage.test.tsx`.
 
-## Re-verification (2026-09-27T04:36:48Z, after commit 779034e5)
+## Re-verification (2026-09-27T04:36:48Z, after commit 1f672d6e)
 
 **Verdict: still passed.** All five roadmap success criteria and the plan must-haves still hold after the WR-01..03 fixes. No regression was found. The three review warnings recorded below as open are now closed.
 
-What changed (`git diff cd008c63 HEAD -- frontend backend` shows exactly those two files, +107/-14, and nothing under `backend/`):
+What changed (`git diff 684a1827 HEAD -- frontend backend` shows exactly those two files, +107/-14, and nothing under `backend/`):
 
 - `usePlayerStatsFilter.ts:132-153`. The state derivation now runs in this order when nothing is selected: options query failed → `error`, options not fetched → `loading`, options loaded empty → the new `no-options` kind, otherwise → `empty-selection`. When a selection exists, existing `data` wins over `isError` (WR-02), and `refreshing` is `isPlaceholderData` (WR-01, `:149`). The `enabled: enabled && !isEmptySelection` gate (`:115`) and the cross-player placeholder guard (`:122`) are unchanged.
 - `filteredStateMessage` gained a `no-options` case ("No seasons yet." / "No tournaments yet."). Both consumers, `PlayerPitchView.tsx:19` and `PlayerDetailPage.tsx:182` (`statsView`), render through it, so the new kind cannot reach a blank branch. The switch is exhaustive, and `npm run build` (tsc) is clean.
@@ -85,20 +85,20 @@ What changed (`git diff cd008c63 HEAD -- frontend backend` shows exactly those t
 
 - *Distinct message:* `PlayerPitchView.test.tsx` C5 renders `{kind:'empty-selection'}` for both tabs, asserts "Select a tournament/season to see positions.", and asserts the message differs from the no-minutes one. It passes.
 - *Fires no request:* P6 and S2 still drive an empty selection (the season list is empty, so `isEmptySelection` is true) and still assert that no season-filtered `getStats` call is made. The `enabled` gate they exercise is the same one a user-cleared selection hits.
-- *Coverage lost:* the hook's final `else → empty-selection` branch (`:142`) covers a NON-empty option list with everything deselected. Before 779034e5, P6/S2 reached it. Now no committed test drives the hook into it. The branch is trivially correct on read, and I confirmed it at runtime with a throwaway `renderHook` test run from the session scratchpad, outside the repo, with nothing committed. Seasons `['2025','2024']`, By Season, deselect all → `{kind:'empty-selection', tab:'by-season'}` and no additional `getStats` call. Tournaments `[5]`, deselect all → `{kind:'empty-selection', tab:'by-tournament'}` and no additional call. A mutated copy that expected `no-options` went red, so the check is not vacuous. **Classification: Info.** D-11 holds. Under CLAUDE.md calibration rule 2, this is recorded as a named residual, not a new round. The cheapest fix is one page test that deselects all of a non-empty season list and asserts "Select a season to see positions.".
+- *Coverage lost:* the hook's final `else → empty-selection` branch (`:142`) covers a NON-empty option list with everything deselected. Before 1f672d6e, P6/S2 reached it. Now no committed test drives the hook into it. The branch is trivially correct on read, and I confirmed it at runtime with a throwaway `renderHook` test run from the session scratchpad, outside the repo, with nothing committed. Seasons `['2025','2024']`, By Season, deselect all → `{kind:'empty-selection', tab:'by-season'}` and no additional `getStats` call. Tournaments `[5]`, deselect all → `{kind:'empty-selection', tab:'by-tournament'}` and no additional call. A mutated copy that expected `no-options` went red, so the check is not vacuous. **Classification: Info.** D-11 holds. Under CLAUDE.md calibration rule 2, this is recorded as a named residual, not a new round. The cheapest fix is one page test that deselects all of a non-empty season list and asserts "Select a season to see positions.".
 
 **D-12 (dimming on a filter change) still holds.** P5 (Pitch) and S4 (Stats) pass. Both assert `.opacity-50` on the previous content while the new selection is pending. A filter change makes the new query key serve `placeholderData`, so `isPlaceholderData` is true, which is exactly the WR-01 signal. W1 pins the other direction: a background refetch of the current selection does NOT dim. My scratch hook check also confirmed `{kind:'ready', refreshing:true}` after a tab change while the new request is pending.
 
 **WR-02 does not swallow errors on a new selection.** Scratch check: after a filter change whose request rejects, the placeholder is dropped and the state is `{kind:'error'}`. "Data wins over error" applies only to a background refetch of data already loaded for the current key.
 
-### Re-run evidence (this verifier's own process, at HEAD c4bb07ca)
+### Re-run evidence (this verifier's own process, at HEAD baa3597a)
 
 | Check | Command | Result |
 |-------|---------|--------|
 | Phase and unchanged-surface suites | `cd frontend && npx vitest run src/features/player-detail src/features/player-view src/features/stats src/features/cards src/lib/statsFilterOptions.test.ts` | 15 files, 167 tests passed (PlayerDetailPage.test.tsx 20, PlayerTradingCard.test.tsx 26) |
 | Lint | `npm run lint` | clean |
 | Type-check and build | `npm run build` | `✓ built in 2.07s`, no errors (only the pre-existing chunk-size notice) |
-| Full unit suite | Not re-run, as instructed. The orchestrator ran it at 779034e5: 46 files, 561 tests. | — |
+| Full unit suite | Not re-run, as instructed. The orchestrator ran it at 1f672d6e: 46 files, 561 tests. | — |
 | D-11 hook branch and D-12 hook signal (scratch, not committed) | `renderHook(usePlayerStatsFilter)` with a scratch vitest config in the session scratchpad | 4/4 pass, and the mutated negative copy went red |
 | Debt markers in the two changed files | `grep -nE "TBD\|FIXME\|XXX\|TODO\|HACK"` | none |
 
@@ -112,8 +112,8 @@ UAT is not re-opened. 109-UAT.md is 6/6 pass. The fixes change message text insi
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| SC-1 | Every player page's toggle is Stats/Card/Pitch, and Pitch renders that player's position minutes on the per-player `/stats` pitch card | ✓ VERIFIED (logic in tests; visual match passed in UAT test 4) | `PlayerDetailPage.tsx:152-170`: one `viewControls` block with Stats/Card/Pitch triggers, used by both the manager layout (`:288`) and the token layout (`:336`). A session viewer takes the manager branch (`isManager = !!user`), and `canWrite` only hides Edit and Get Link. The Pitch branch is `:299-300` and `:347-348` → `PlayerPitchView` → `PositionPitchCard` with `showName={false}`. That component is the extracted `/stats` per-player card. P1 (token) and P2 (manager) pass and assert the tab order, the summary `CM · 60%`, and the dot titles. Unaffected by 779034e5. |
-| SC-2 | The filter (By Tournament / By Season / All Time) opens on the Card's default: the flagged active tournament, else All Time when the list is empty | ✓ VERIFIED | `usePlayerStatsFilter.ts:88` calls the shared `useStatsFilterDefaults` with `tournamentsSuccess: tournamentsQuery.isSuccess` and resetKey `${token ?? 'manager'}:${playerId}`, the same as the card. P1 and P2 assert that the flagged tournament (id 5) is preselected and requested. The empty-list fallback to All Time is the shared hook's `D-100-05` effect, which `statsFilterOptions.test.ts` exercises (passes in my run). With zero tournaments the fallback fires first, so WR-03's `no-options` "No tournaments yet." is reachable only when the user deliberately picks By Tournament. Unaffected by 779034e5. |
+| SC-1 | Every player page's toggle is Stats/Card/Pitch, and Pitch renders that player's position minutes on the per-player `/stats` pitch card | ✓ VERIFIED (logic in tests; visual match passed in UAT test 4) | `PlayerDetailPage.tsx:152-170`: one `viewControls` block with Stats/Card/Pitch triggers, used by both the manager layout (`:288`) and the token layout (`:336`). A session viewer takes the manager branch (`isManager = !!user`), and `canWrite` only hides Edit and Get Link. The Pitch branch is `:299-300` and `:347-348` → `PlayerPitchView` → `PositionPitchCard` with `showName={false}`. That component is the extracted `/stats` per-player card. P1 (token) and P2 (manager) pass and assert the tab order, the summary `CM · 60%`, and the dot titles. Unaffected by 1f672d6e. |
+| SC-2 | The filter (By Tournament / By Season / All Time) opens on the Card's default: the flagged active tournament, else All Time when the list is empty | ✓ VERIFIED | `usePlayerStatsFilter.ts:88` calls the shared `useStatsFilterDefaults` with `tournamentsSuccess: tournamentsQuery.isSuccess` and resetKey `${token ?? 'manager'}:${playerId}`, the same as the card. P1 and P2 assert that the flagged tournament (id 5) is preselected and requested. The empty-list fallback to All Time is the shared hook's `D-100-05` effect, which `statsFilterOptions.test.ts` exercises (passes in my run). With zero tournaments the fallback fires first, so WR-03's `no-options` "No tournaments yet." is reachable only when the user deliberately picks By Tournament. Unaffected by 1f672d6e. |
 | SC-3 | A token viewer can change the Pitch filter with no login bounce and no backend change | ✓ VERIFIED | `effectiveToken = isManager ? undefined : token` (`PlayerDetailPage.tsx:89`). Every query in the hook branches on it. `shouldRedirectOn401` (`lib/queryClient.ts:27-28`) exempts `/api/player/{token}/…`. P3 asserts that no session or squad-wide endpoint is ever called, and it passes. No files under `backend/` changed. |
 | SC-4 | Zero position minutes gives an explicit empty-state message, not a blank or dot-less pitch | ✓ VERIFIED | `PlayerPitchView.tsx:25-36`: `totalMinutes === 0` renders "No position minutes for this selection.". C3 and C4 pass. The nothing-selected prompt (C5), the new no-options message and the error message are separate texts. Every non-ready kind renders a message through `filteredStateMessage`. |
 | SC-5 | One shared filter drives Stats, Card and Pitch. Switching views keeps the pick, and Stats shows the filtered totals | ✓ VERIFIED | `statsView` (`PlayerDetailPage.tsx:177-183`) renders `StatsTab` from `filter.filteredState.stats`. S1, S3 and S4 pass. WR-02 strengthens this: W2 asserts that a failed background refetch keeps the Pitch and Stats totals, so they keep agreeing with the Card's cached data. |
@@ -126,15 +126,15 @@ UAT is not re-opened. 109-UAT.md is 6/6 pass. The fixes change message text insi
 |-------|--------|----------|
 | Card is active on load, and the view is plain `useState` (D-13) | ✓ | `PlayerDetailPage.tsx:43`. Pre-existing tests and P1 pass. |
 | The filter row renders once, under the toggle, in both layouts (D-02/D-03) | ✓ | `filterRow` (`:189-226`), rendered at `:289` and `:337`. P1 asserts exactly 1 combobox. |
-| The card and the filter share one cache entry (idempotency edge) | ✓ | `queryKeys.players.cardStats(playerId, token, tab, ids, seasons)` is unchanged by 779034e5. |
+| The card and the filter share one cache entry (idempotency edge) | ✓ | `queryKeys.players.cardStats(playerId, token, tab, ids, seasons)` is unchanged by 1f672d6e. |
 | Keep-previous dimming on a filter change, with no spinner (D-12) | ✓ | `refreshing: statsQuery.isPlaceholderData` (`:149`). P5 and S4 pass. W1 pins no dimming on a background refetch. The scratch hook check confirms `refreshing:true` during a pending filter change. |
 | The keep-previous placeholder never shows another player's data (prohibition) | ✓ | Guard unchanged at `usePlayerStatsFilter.ts:122`. P7 passes. |
-| Nothing selected is distinct from no data, and fires no request (D-11) | ✓ (see Info residual) | `enabled: enabled && !isEmptySelection` (`:115`). C5 pins the distinct prompt. P6/S2 pin "no request" on an empty selection. The non-empty-list `empty-selection` branch (`:142`) is pinned by page test D11 (`bbbc1fc9`, R-109-1 closed). |
+| Nothing selected is distinct from no data, and fires no request (D-11) | ✓ (see Info residual) | `enabled: enabled && !isEmptySelection` (`:115`). C5 pins the distinct prompt. P6/S2 pin "no request" on an empty selection. The non-empty-list `empty-selection` branch (`:142`) is pinned by page test D11 (`48e7dfe8`, R-109-1 closed). |
 | Empty or failed options list gives no dead-end prompt (WR-03) | ✓ | `:135-140`. W3 (tournament list rejects → error message, no prompt). P6/S2 (empty season list → "No seasons yet."). |
 | %/% + min switch (D-08) | ✓ | C2 passes. |
 | `/stats` is unchanged (D-09) | ✓ | `PositionBreakdownTable.test.tsx` and `StatsPage.test.tsx` pass. UAT test 5 passed. |
-| `/cards` is unchanged | ✓ | `CardsPage.test.tsx` and `PlayerTradingCard.test.tsx` (26) pass. 779034e5 touches neither. |
-| Frontend only, no backend or V16 change | ✓ | The phase diff and 779034e5 touch nothing under `backend/`. |
+| `/cards` is unchanged | ✓ | `CardsPage.test.tsx` and `PlayerTradingCard.test.tsx` (26) pass. 1f672d6e touches neither. |
+| Frontend only, no backend or V16 change | ✓ | The phase diff and 1f672d6e touch nothing under `backend/`. |
 | D-15 real-browser pass (`verification: backstop`) | ✓ | Performed. 109-UAT.md tests 1–5 passed. |
 
 ### Prohibitions
@@ -143,7 +143,7 @@ UAT is not re-opened. 109-UAT.md is 6/6 pass. The fixes change message text insi
 |-------------|------|-------------|
 | MUST NOT route a token viewer's options or stats to a session endpoint | test | ✓ Enforced. P1 and P3 pass. |
 | MUST NOT show another player's data (squad-wide breakdown, or a cross-player placeholder) | test | ✓ Enforced. P3 and P7 pass. The WR-02 "data wins" branch reads only `statsQuery.data`, whose placeholder is still player-guarded. |
-| MUST NOT commit a real player's screenshot or DOM dump from the D-15 pass | judgment | ✓ Human-resolved. 109-UAT.md test 6 passed. 779034e5 and c4bb07ca add no image or capture files. |
+| MUST NOT commit a real player's screenshot or DOM dump from the D-15 pass | judgment | ✓ Human-resolved. 109-UAT.md test 6 passed. 1f672d6e and baa3597a add no image or capture files. |
 
 ### Required Artifacts
 
@@ -192,7 +192,7 @@ No orphaned requirements. REQUIREMENTS.md maps exactly VIEW-12..15 to Phase 109.
 
 ### Code Review Warnings
 
-All three are now **fixed** in `779034e5` (see `109-REVIEW.md` "Fix Status"), and the fixes are confirmed above:
+All three are now **fixed** in `1f672d6e` (see `109-REVIEW.md` "Fix Status"), and the fixes are confirmed above:
 
 - **WR-01** (over-dimming on background refetch): fixed, `isPlaceholderData`. W1 passes, and P5/S4 still pass.
 - **WR-02** (error replacing valid data on a failed refetch): fixed, and W2 passes. It does not mask errors on a new selection (scratch check).
@@ -204,17 +204,17 @@ IN-06 (per-card phone-viewport hook on `/stats`) was covered by UAT test 5 (pass
 
 | File | Line | Pattern | Severity | Impact |
 |------|------|---------|----------|--------|
-| (all phase files, and both files changed by 779034e5) | — | TBD/FIXME/XXX/TODO/HACK scan | — | None found |
-| `PlayerDetailPage.test.tsx` | 436-533 | P6/S2 moved to the empty-list case, which leaves the hook's non-empty-list `empty-selection` branch (`usePlayerStatsFilter.ts:142`) without a committed test | ℹ️ Info | R-109-1 — CLOSED by page test D11 (`bbbc1fc9`). |
+| (all phase files, and both files changed by 1f672d6e) | — | TBD/FIXME/XXX/TODO/HACK scan | — | None found |
+| `PlayerDetailPage.test.tsx` | 436-533 | P6/S2 moved to the empty-list case, which leaves the hook's non-empty-list `empty-selection` branch (`usePlayerStatsFilter.ts:142`) without a committed test | ℹ️ Info | R-109-1 — CLOSED by page test D11 (`48e7dfe8`). |
 
 ### Named Residuals
 
-- **R-109-1:** no committed page or hook test drives "non-empty option list, everything deselected → 'Select a season/tournament to see positions.'". C5 covers the component rendering and P6/S2 cover "no request". Behavior was confirmed here by an uncommitted scratch test. **CLOSED 2026-09-27 by `bbbc1fc9`:** page test D11 clears every season from a non-empty list and asserts the prompt and no extra stats request. It was red-checked against two hook mutations (gate dropped: an extra request fires; `no-options` reported: the prompt is missing). The frontend gate is green: lint, 562/562 tests, build. That commit adds one test and nothing else, so the digest was recomputed via `verification.fingerprint` without a full re-verification.
-- A pre-existing issue, not from Phase 109: below 360px the Tournament dropdown menu is cropped. It was noted in UAT test 1 and filed as a todo in c4bb07ca.
+- **R-109-1:** no committed page or hook test drives "non-empty option list, everything deselected → 'Select a season/tournament to see positions.'". C5 covers the component rendering and P6/S2 cover "no request". Behavior was confirmed here by an uncommitted scratch test. **CLOSED 2026-09-27 by `48e7dfe8`:** page test D11 clears every season from a non-empty list and asserts the prompt and no extra stats request. It was red-checked against two hook mutations (gate dropped: an extra request fires; `no-options` reported: the prompt is missing). The frontend gate is green: lint, 562/562 tests, build. That commit adds one test and nothing else, so the digest was recomputed via `verification.fingerprint` without a full re-verification.
+- A pre-existing issue, not from Phase 109: below 360px the Tournament dropdown menu is cropped. It was noted in UAT test 1 and filed as a todo in baa3597a.
 
 ### Gaps Summary
 
-There are no gaps. The logical contract is in the code and exercised by passing tests. The layout contract was confirmed by the D-15 browser pass (109-UAT.md 6/6). The WR-01..03 fixes in 779034e5 close the three review warnings without regressing any success criterion or must-have. The Info-level coverage residual R-109-1 is closed by `bbbc1fc9`.
+There are no gaps. The logical contract is in the code and exercised by passing tests. The layout contract was confirmed by the D-15 browser pass (109-UAT.md 6/6). The WR-01..03 fixes in 1f672d6e close the three review warnings without regressing any success criterion or must-have. The Info-level coverage residual R-109-1 is closed by `48e7dfe8`.
 
 ---
 

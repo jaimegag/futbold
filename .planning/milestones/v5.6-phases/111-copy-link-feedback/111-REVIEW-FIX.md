@@ -24,7 +24,7 @@ status: all_fixed
 - Skipped: 0
 
 This report now covers both fix iterations against `111-REVIEW.md`: iteration 1
-(WR-01, `72406cc2`) and iteration 2 (WR-02, `704da30d`). Iteration 1's record is
+(WR-01, `0444dbdd`) and iteration 2 (WR-02, `5c90881d`). Iteration 1's record is
 preserved below unchanged in substance; only this frontmatter and the summary
 line above reflect iteration 2's scope.
 
@@ -34,7 +34,7 @@ line above reflect iteration 2's scope.
 
 **Files modified:** `frontend/src/features/roster/GetLinkDialog.tsx`,
 `frontend/src/features/roster/GetLinkDialog.test.tsx`
-**Commit:** `704da30d`
+**Commit:** `5c90881d`
 **Applied fix:** Followed REVIEW.md's suggested pattern with one adaptation.
 Added a `dialogGenRef` counter (mirroring WR-01's `copyAttemptRef`), bumped in
 the existing `!open` reset effect alongside `resetCopyFeedback()`. The
@@ -136,7 +136,7 @@ instructions.)
 
 **Files modified:** `frontend/src/features/roster/GetLinkDialog.tsx`,
 `frontend/src/features/roster/GetLinkDialog.test.tsx`
-**Commit:** `72406cc2`
+**Commit:** `0444dbdd`
 **Applied fix:** Added a `copyAttemptRef` counter that tags every `handleCopy`
 invocation. A new `bumpCopyAttempt()` helper increments the counter and clears
 the pending revert timer (used on unmount, where a `setState` call would be

@@ -19,8 +19,8 @@ actuals:
   tokens: 20000
   tasks: 2
   commits: 3
-plan_head_before: 74a68badcaffffa6fea8e23260404b20e44ecac1
-plan_head_after: 60d7aec8392ddf34a421515d289ed5efe51be9df
+plan_head_before: 90ec82f93eb4149a536088aff859304c62f8877f
+plan_head_after: 065ce4ab7ef8c0ba6b65cafa282a52f60dc88f8a
 
 key-files:
   modified:
@@ -42,9 +42,9 @@ requirements-completed: []  # PRIV-01/PRIV-02 stay Pending until the phase close
 
 | Task | Commit | Subject |
 |---|---|---|
-| 1 | `e95ffdaf` | docs(134-05): swap real names and team forms for the Riverbend FC set in planning docs |
-| 2a | `be982ed2` | docs(134-05): swap real team forms in CLAUDE.md for the Riverbend FC set |
-| 2b | `60d7aec8` | docs(134-05): branding reword, fingerprint carve-out and v4 note in CLAUDE.md (D-15, D-16, D-19) |
+| 1 | `2d458334` | docs(134-05): swap real names and team forms for the Riverbend FC set in planning docs |
+| 2a | `1d25c27f` | docs(134-05): swap real team forms in CLAUDE.md for the Riverbend FC set |
+| 2b | `065ce4ab` | docs(134-05): branding reword, fingerprint carve-out and v4 note in CLAUDE.md (D-15, D-16, D-19) |
 
 Each passed `bash local/134-value-gate.sh` before and `--last-commit` after (clean, 186 needles, 13 values). `git ls-files local` was empty each time. No deletions in any commit.
 
@@ -84,5 +84,5 @@ None.
 
 ## Self-Check: PASSED
 
-- Commits `e95ffdaf`, `be982ed2`, `60d7aec8` are ancestors of HEAD; `git rev-list --count 74a68bad..HEAD` is 3 (measured).
+- Commits `2d458334`, `1d25c27f`, `065ce4ab` are ancestors of HEAD; `git rev-list --count 90ec82f9..HEAD` is 3 (measured).
 - CLAUDE.md contains `verify-replacement-only` (1), `commit-map` (2), `covered_files_note:` (2), `FINGERPRINT_VERSION = 4` (1), `v4:sha256` (1); `git ls-files local` prints nothing; the tree is clean.

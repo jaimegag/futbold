@@ -18,9 +18,9 @@ actuals:
   tokens: 2500
   tasks: 2
   commits: 3
-plan_head_before: aeebd840db2b3bf97f7817f0156913ffe6e19569
+plan_head_before: 88a7981696fc5f860b26ac1fcef07751d73bbcea
 commits: 3
-plan_head_after: b3e30c64ae924ff023c25f499a698a138d7941f3
+plan_head_after: c1a072d9b1e6ff8d51e492afabff545d6a1c674c
 
 tech-stack:
   added: []
@@ -85,12 +85,12 @@ coverage:
 - **Red-check**: `mutated=0 red_rc=1`; assertion line `org.opentest4j.AssertionFailedError: expected: {1L="(null)", 2L="1-2-1-2-2-1", 3L="1-2-1-2-2-1", 4L="(null)", 5L="(null)"}`; `REDCHECK_OK`. V17 restored with `git checkout`, mutation never committed, scratch log written under the session scratchpad and deleted.
 - **Full gate**: `mvn -B verify` exit 0, `Tests run: 96, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`, `Total time: 58.138 s` (wall 59 s, warm local Docker). Nine ITs ran under Failsafe, including `V17MatchFormationMigrationIT`, `V16PositionRewriteMigrationIT` and `MatchControllerIT` (`VERIFY_OK`). Against CLAUDE.md's D-01/D-02 note, one more small raw-Flyway container is far below the +180s shared-container refactor bar.
 - **Docs**: `DOCS_OK`, doc-links suite `DOC-LINKS PASSED`. No path moved or deleted, so a working-tree run is adequate.
-- **No guard/pom/workflow/seed edit**: `git diff 1441e7bd -- scripts/__tests__/failsafe-binding.test.sh backend/pom.xml .github scripts/seed-demo.sql` is empty.
+- **No guard/pom/workflow/seed edit**: `git diff af4f3008 -- scripts/__tests__/failsafe-binding.test.sh backend/pom.xml .github scripts/seed-demo.sql` is empty.
 
 ## Task Commits
 
-1. Task 1 (tracer): `95a4ce24` feat(117-01): store the match formation (V17) and expose it on the match API
-2. Task 2: `785c7b19` test(117-01): V17MatchFormationMigrationIT pins the 9v9-only backfill; `b3e30c64` docs(117-01): nine ITs incl. V17MatchFormationMigrationIT; V18 is next
+1. Task 1 (tracer): `48122123` feat(117-01): store the match formation (V17) and expose it on the match API
+2. Task 2: `135bd390` test(117-01): V17MatchFormationMigrationIT pins the 9v9-only backfill; `c1a072d9` docs(117-01): nine ITs incl. V17MatchFormationMigrationIT; V18 is next
 
 ## Deviations from Plan
 
@@ -118,5 +118,5 @@ Ready for 117-02 (CSV import writes and reads the formation).
 
 ## Self-Check: PASSED
 
-- V17 file, `V17MatchFormationMigrationIT.java` present on disk; commits `95a4ce24`, `785c7b19`, `b3e30c64` found in `git log`.
+- V17 file, `V17MatchFormationMigrationIT.java` present on disk; commits `48122123`, `135bd390`, `c1a072d9` found in `git log`.
 - All task acceptance criteria re-run green (V17_SHAPE_OK, MATCH_IT_OK, V17_IT_OK, REDCHECK_OK, VERIFY_OK, DOCS_OK, no guard edit, `git status --porcelain -- backend CLAUDE.md` empty).

@@ -53,7 +53,7 @@ builds. The scan is the instrument and `131-RESCAN.md` is its record.
 | 131-01-01 | 01 | 1 | DEP-03 | T-131-03 | Pre-upgrade gate green; :5173 serves `vite preview` against the local backend | unit + smoke | lint + vitest + build, then the :5173 `vite preview` / `id="root"` / `/api` probe (plan verify block) | ✅ | ✅ green |
 | 131-01-02 | 01 | 1 | DEP-03 | T-131-01 / T-131-02 | Baseline browser matrix recorded, no UUID-shaped token in the record | record-check | `131-BROWSER-CHECK.md` Baseline row-set + UUID rejection (plan verify block) | ✅ | ✅ green |
 | 131-02-01 | 02 | 2 | DEP-03 | T-131-05 | zod and react-router-dom bumped past their CVEs; gate green with no lost tests | unit + record-check | lint + vitest + build, lockfile version `jq` checks (plan verify block) | ✅ | ✅ green |
-| 131-02-02 | 02 | 2 | DEP-03 | T-131-04 / T-131-05 / T-131-06 | Every other direct dep at Wanted, no new name, signatures verified, Linux optional packages kept | unit + supply-chain | gate + `npm outdated` / name-set diff against 54fdb9a1 + `npm audit signatures` + trivy scratch scan (plan verify block) | ✅ | ✅ green |
+| 131-02-02 | 02 | 2 | DEP-03 | T-131-04 / T-131-05 / T-131-06 | Every other direct dep at Wanted, no new name, signatures verified, Linux optional packages kept | unit + supply-chain | gate + `npm outdated` / name-set diff against 064c70c2 + `npm audit signatures` + trivy scratch scan (plan verify block) | ✅ | ✅ green |
 | 131-02-03 | 02 | 2 | DEP-03 | — | D-04 decision for an uncleared runtime HIGH/CRITICAL | manual | — (blocking-human checkpoint) | n/a | ✅ green |
 | 131-03-01 | 03 | 3 | DEP-03 | T-131-07 / T-131-09 | Lockfile rescan under one DB snapshot; fixability read from JSON, not cells | record-check | `131-RESCAN.md` frontend-lockfile target vs `131-trivy-frontend-lockfile.json` (plan verify block) | ✅ | ✅ green |
 | 131-03-02 | 03 | 3 | DEP-03 | — | brotli-libs decision (apk upgrade line, Phase 130 precedent) | manual | — (blocking-human checkpoint) | n/a | ✅ green |
@@ -67,7 +67,7 @@ builds. The scan is the instrument and `131-RESCAN.md` is its record.
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
-Re-run for this audit (2026-10-29, HEAD `6554befb`): `npm run lint` is clean.
+Re-run for this audit (2026-10-29, HEAD `5bfdd128`): `npm run lint` is clean.
 `npx vitest run --no-file-parallelism` gives 53 files and 675 tests passed. `npm run build` succeeds.
 CI's `test-frontend` re-runs the type-check, lint and unit suite on every deploy dispatch.
 

@@ -18,8 +18,8 @@ actuals:
   tokens: 4453
   tasks: 3
   commits: 3
-plan_head_before: eb2a2382bf38cbc8135f62dcf8d830f78444375b
-plan_head_after: 8a152d8744c4db4c6f94cfffe0224cd81d16ab1f
+plan_head_before: 740ef23a2d796fad4409a54d4d49c987373686e3
+plan_head_after: 893413e022dc81d1892695d39de696b41717f258
 
 tech-stack:
   added: []
@@ -108,9 +108,9 @@ coverage:
 
 ## Task Commits
 
-1. **Task 1 (tracer): player form saves name and jersey only** - `e783727b` (feat)
-2. **Task 2: roster drops Preferred column and mobile Pref row; Player loses the field** - `9e6929c8` (feat)
-3. **Task 3: Stats tab drops Preferred block; PlayerInfo loses the field; full gate** - `8a152d87` (feat)
+1. **Task 1 (tracer): player form saves name and jersey only** - `9919fa35` (feat)
+2. **Task 2: roster drops Preferred column and mobile Pref row; Player loses the field** - `c21d0a91` (feat)
+3. **Task 3: Stats tab drops Preferred block; PlayerInfo loses the field; full gate** - `893413e0` (feat)
 
 **Plan metadata:** the SUMMARY commit that follows this file (docs).
 
@@ -138,7 +138,7 @@ Run from `frontend/` after the Task 3 edits:
 
 - `! grep -rn -E '\.positions[^A-Za-z_]|positions:' frontend/src` prints nothing; `! grep -rn -E 'Preferred|Main positions'` over non-test sources prints nothing.
 - POSITIONS line in `types/player.ts` unchanged (`grep -c -F` returns 1).
-- `git diff --quiet 07437a49` over `PlayerTradingCard.tsx`, `cardBadges.ts`, `usePlayerStatsFilter.ts`, `PositionBars.tsx`, `features/stats/`, `PositionBadge.tsx`, `ActualRoleBadge.tsx`, `actualRole.ts`, `types/position.test.ts`: exit 0 (byte-identical).
+- `git diff --quiet df5ce0e9` over `PlayerTradingCard.tsx`, `cardBadges.ts`, `usePlayerStatsFilter.ts`, `PositionBars.tsx`, `features/stats/`, `PositionBadge.tsx`, `ActualRoleBadge.tsx`, `actualRole.ts`, `types/position.test.ts`: exit 0 (byte-identical).
 - Plan 01's uncommitted backend files (`PlayerControllerIT.java`, `PlayerViewControllerIT.java`) and `.planning/STATE.md` were never staged, edited, stashed or reverted; each commit staged only this plan's files by explicit path.
 
 ## Decisions Made
@@ -190,7 +190,7 @@ Frontend half of "stop reading and writing" is done; the new bundle never reads 
 ## Self-Check: PASSED
 
 - Created file exists: `frontend/src/features/roster/PlayerForm.test.tsx` FOUND.
-- Task commits `e783727b`, `9e6929c8`, `8a152d87` are ancestors of HEAD.
+- Task commits `9919fa35`, `c21d0a91`, `893413e0` are ancestors of HEAD.
 
 ---
 *Phase: 123-preferred-positions-removal*

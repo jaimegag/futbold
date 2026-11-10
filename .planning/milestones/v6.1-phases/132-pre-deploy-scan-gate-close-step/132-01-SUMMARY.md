@@ -19,8 +19,8 @@ actuals:
   tokens: 5200
   tasks: 3
   commits: 2
-plan_head_before: bec0d096c4bc93cd9c0f84ec4aa996e13c6e8fa8
-plan_head_after: 160f1b1f2b1972d3e7ec4bae1f25adb6f1b0fd24
+plan_head_before: ccde5dec8ed908fda3e6a198eb537fcb4333cab5
+plan_head_after: 675ba1eb8d8bc1feb72c262e5a15fa25b2d3ed42
 
 tech-stack:
   added: [trivy 0.76.1 (pinned release tarball, sha256 checked)]
@@ -57,8 +57,8 @@ status: complete
 
 | Task | Commit | What |
 |---|---|---|
-| 1 (tracer) | `8f66ffd1` | pom target end to end: script, ignore file (2 entries), job in both workflows, deploy.needs, corpus records |
-| 2 | `160f1b1f` | lockfile and both images, zod entry, `--posture` |
+| 1 (tracer) | `22ce7479` | pom target end to end: script, ignore file (2 entries), job in both workflows, deploy.needs, corpus records |
+| 2 | `675ba1eb` | lockfile and both images, zod entry, `--posture` |
 | 3 | none (evidence only) | red-checks; logs under gitignored `local/132/` |
 
 ## Red-check evidence (SC2, D-08)
@@ -153,5 +153,5 @@ None. The new surface (a pinned tarball download, registry pulls for DBs and bas
 
 ## Self-Check: PASSED
 
-- `scripts/security-scan.sh` and `.trivyignore.yaml` exist; commits `8f66ffd1` and `160f1b1f` are ancestors of HEAD.
+- `scripts/security-scan.sh` and `.trivyignore.yaml` exist; commits `22ce7479` and `675ba1eb` are ancestors of HEAD.
 - `git worktree list` shows no leftover redcheck worktree; the only untracked paths are under gitignored `local/`.

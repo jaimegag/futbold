@@ -82,7 +82,7 @@ header **exactly: same names, same order, same length**. A header that matches n
 | SECURITY threat register | `Threat ID | Category | Component | Severity | Disposition | Mitigation | Status` |
 
 Adding, renaming or reordering a column breaks the tooling over that table. This already happened
-once: quick task `260823-d7k` (commit `eb15dd4`, 2026-08-23) inserted an `After` column into the
+once: quick task `260823-d7k` (commit `939efc3`, 2026-08-23) inserted an `After` column into the
 Quick Tasks table, which made `gsd-tools quick-tasks-append` — the write path behind `/gsd-quick` —
 exit 1 with `unrecognized Quick Tasks schema`, and made `/gsd-complete-milestone`'s table reset
 degrade to a `quick_tasks_table` warning that left the table uncleared. Restored 2026-08-29 by
@@ -236,9 +236,9 @@ not verified 36-38 raw hits is closer to a floor-risk than the CONTEXT.md-cited 
 
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
-| 260906-eey | F-2 (90-SECURITY.md) investigated and **dissolved** — mutation proof showed the matrix NaN risk is unreachable (`pct > 0` implies `maxPct > 0`) and the cited `not.toContain('NaN')` assertion cannot fail for style values in jsdom; the regression is already pinned by Test A. No code change; SECURITY.md F-2 amended (after Phase 90 secure-phase) | 2026-09-06 | `c45c070` | [260906-eey-pin-matrix-nan-safety](./quick/260906-eey-SUMMARY.md) |
-| 260823-d7k | Archived-phase link rot — repoint 11 dead refs after the v4.2 archive, add CI-gating `doc-links.test.sh` + milestone-close rule; de-race `assert_contains` (SIGPIPE/pipefail false FAILs) and guard it (after Phase 83, post-v4.2-close) | 2026-08-23 | `30854ae`..`eb15dd4` | [260823-d7k-archived-phase-link-rot](./quick/260823-d7k-SUMMARY.md) |
-| 260809-0rz | Cloud Run runbook region literals — replace 8 hardcoded `us-central1` command-block literals with `${REGION}`/`${SQL_INSTANCE_CONN}`, fix C-1 single-quoting defect (after Phase 79) | 2026-08-08 | `ab86716` | [260809-0rz-runbook-region-literals](./quick/260809-0rz-SUMMARY.md) |
+| 260906-eey | F-2 (90-SECURITY.md) investigated and **dissolved** — mutation proof showed the matrix NaN risk is unreachable (`pct > 0` implies `maxPct > 0`) and the cited `not.toContain('NaN')` assertion cannot fail for style values in jsdom; the regression is already pinned by Test A. No code change; SECURITY.md F-2 amended (after Phase 90 secure-phase) | 2026-09-06 | `87c36f5` | [260906-eey-pin-matrix-nan-safety](./quick/260906-eey-SUMMARY.md) |
+| 260823-d7k | Archived-phase link rot — repoint 11 dead refs after the v4.2 archive, add CI-gating `doc-links.test.sh` + milestone-close rule; de-race `assert_contains` (SIGPIPE/pipefail false FAILs) and guard it (after Phase 83, post-v4.2-close) | 2026-08-23 | `c82f91d`..`939efc3` | [260823-d7k-archived-phase-link-rot](./quick/260823-d7k-SUMMARY.md) |
+| 260809-0rz | Cloud Run runbook region literals — replace 8 hardcoded `us-central1` command-block literals with `${REGION}`/`${SQL_INSTANCE_CONN}`, fix C-1 single-quoting defect (after Phase 79) | 2026-08-08 | `1d365bb` | [260809-0rz-runbook-region-literals](./quick/260809-0rz-SUMMARY.md) |
 ```
 
 **Pattern:** header row (`| # | Description | Date | Commit | Directory |` + separator) is

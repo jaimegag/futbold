@@ -75,7 +75,7 @@ coverage:
     requirement: "OPS-13"
     verification:
       - kind: manual_procedural
-        ref: "Commit f60d7bb (test-side flip, suite red at 88/17) landed before commit d9b8fbd (_parse_db_url implementation, suite green at 105/0) — verified via git log and the intermediate test run captured during execution."
+        ref: "Commit 1a00993 (test-side flip, suite red at 88/17) landed before commit fe65fd5 (_parse_db_url implementation, suite green at 105/0) — verified via git log and the intermediate test run captured during execution."
         status: pass
     human_judgment: false
   - id: D5
@@ -118,9 +118,9 @@ status: complete
 
 Each task was committed atomically:
 
-1. **Task 1: Land the sanctioned expected values and the new coverage first — suite goes red at exactly the intended assertions** - `f60d7bb` (test)
-2. **Task 2: One shared fail-closed decomposition, consumed by both derivations** - `d9b8fbd` (feat)
-3. **Task 3: Update the library's CALLER CONTRACT to the derivations' new fail-closed, stderr-writing contract** - `f5a4160` (docs)
+1. **Task 1: Land the sanctioned expected values and the new coverage first — suite goes red at exactly the intended assertions** - `1a00993` (test)
+2. **Task 2: One shared fail-closed decomposition, consumed by both derivations** - `fe65fd5` (feat)
+3. **Task 3: Update the library's CALLER CONTRACT to the derivations' new fail-closed, stderr-writing contract** - `08e85a7` (docs)
 
 **Plan metadata:** commit pending (docs: complete plan) — see final commit hash in `PLAN COMPLETE` return.
 
@@ -146,7 +146,7 @@ Each task was committed atomically:
 - **Fix:** Reworded every affected comment (in the new `_parse_db_url`/wrapper docstrings and the file's original top-of-file header) to convey the identical meaning without the flagged substrings — e.g. "guessing" instead of "guessed", "aborts rather than guessing" instead of "fail-closed", "`-e`, `-u`, `-o pipefail`" (space-separated) instead of the combined-flag literal, "the pieces `_parse_db_url` already found" instead of "parsed parts" or "decomposed pieces" (both of which also matched).
 - **Files modified:** `scripts/lib/confirm-target.sh`
 - **Verification:** `grep -c 'sed' scripts/lib/confirm-target.sh` and `grep -c 'set -euo pipefail' scripts/lib/confirm-target.sh` both output `0`; the confirm-target suite remained green at 105/0 throughout (comment-only changes).
-- **Committed in:** `d9b8fbd` (Task 2 commit)
+- **Committed in:** `fe65fd5` (Task 2 commit)
 
 ---
 
@@ -175,4 +175,4 @@ None - no external service configuration required.
 
 ## Self-Check: PASSED
 
-All modified files verified present on disk; all three commit hashes (f60d7bb, d9b8fbd, f5a4160) verified present in git log.
+All modified files verified present on disk; all three commit hashes (1a00993, fe65fd5, 08e85a7) verified present in git log.

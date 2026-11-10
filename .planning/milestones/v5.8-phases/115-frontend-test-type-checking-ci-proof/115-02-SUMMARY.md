@@ -16,8 +16,8 @@ actuals:
   tasks: 2
   commits: 0
 
-plan_head_before: 9c6834bba9fa695782f359ac7460e7295c4aa9b3
-plan_head_after: 9c6834bba9fa695782f359ac7460e7295c4aa9b3
+plan_head_before: a5c3d33a4caa93918081f4814465c7464fb50405
+plan_head_after: a5c3d33a4caa93918081f4814465c7464fb50405
 
 key-files:
   created: []
@@ -35,18 +35,18 @@ status: complete
 
 # Phase 115 Plan 02: Cloud Run CI proof Summary
 
-**One Cloud Run CI/CD `workflow_dispatch` on pushed main (`9c6834bb`) ran `test-frontend` and its `Type-check` (`npx tsc -b`) step green on a real GitHub runner, over the tree that carries Plan 01's `tsconfig.test.json` (TEST-26).**
+**One Cloud Run CI/CD `workflow_dispatch` on pushed main (`a5c3d33a`) ran `test-frontend` and its `Type-check` (`npx tsc -b`) step green on a real GitHub runner, over the tree that carries Plan 01's `tsconfig.test.json` (TEST-26).**
 
 ## Run evidence
 
 - **Run URL:** https://github.com/jaimegag/futbold/actions/runs/37254892608
 - **Run id:** 37254892608
-- **headSha:** `9c6834bba9fa695782f359ac7460e7295c4aa9b3` (equals `origin/main` and local `HEAD`)
+- **headSha:** `a5c3d33a4caa93918081f4814465c7464fb50405` (equals `origin/main` and local `HEAD`)
 - **Workflow / event:** `Cloud Run CI/CD` / `workflow_dispatch`
 - **Task 2 verify, run verbatim from the repo root** (output quoted):
 
 ```
-sha=9c6834bba9fa695782f359ac7460e7295c4aa9b3 run=https://github.com/jaimegag/futbold/actions/runs/37254892608
+sha=a5c3d33a4caa93918081f4814465c7464fb50405 run=https://github.com/jaimegag/futbold/actions/runs/37254892608
 Cloud Run CI/CD|workflow_dispatch|success|success
 CI_PROOF_OK
 ```
@@ -66,16 +66,16 @@ Read with `gh run view 37254892608 --json status,conclusion,jobs` at record time
 | test-scripts | success |
 | deploy | in progress (run `status: in_progress`, conclusion not yet set) |
 
-The deploy conclusion was not final when this was written. It is the accepted D-12 consequence of a green run and ships the same product code as the running revision (no non-test file under `frontend/src` or `backend/` changed since 19698d15). Re-read with `gh run view 37254892608 --json jobs` if the final value is wanted.
+The deploy conclusion was not final when this was written. It is the accepted D-12 consequence of a green run and ships the same product code as the running revision (no non-test file under `frontend/src` or `backend/` changed since 4b43d0b7). Re-read with `gh run view 37254892608 --json jobs` if the final value is wanted.
 
 ## Provenance of Task 1
 
-Task 1 (`checkpoint:human-action`: push and dispatch) was run by the orchestrator in the interactive session at the user's direction, not by hand and not by this executor. `git push origin main` moved `19698d15..9c6834bb`, and `gh workflow run ci-cloudrun.yml --ref main` was dispatched after the push. This executor ran no push and no dispatch.
+Task 1 (`checkpoint:human-action`: push and dispatch) was run by the orchestrator in the interactive session at the user's direction, not by hand and not by this executor. `git push origin main` moved `4b43d0b7..a5c3d33a`, and `gh workflow run ci-cloudrun.yml --ref main` was dispatched after the push. This executor ran no push and no dispatch.
 
 ## Prohibition checks
 
-- **No Railway dispatch:** the newest `ci-railway.yml` run is from 2026-10-03 at `19698d15`, which predates this push. None was dispatched for this phase.
-- **No workflow edit:** `git diff --quiet d19713f96f16d026ec99de8799cefa40ad382daa HEAD -- .github` exits 0 (printed `GH_UNCHANGED`).
+- **No Railway dispatch:** the newest `ci-railway.yml` run is from 2026-10-03 at `4b43d0b7`, which predates this push. None was dispatched for this phase.
+- **No workflow edit:** `git diff --quiet 33d191b2fc9d68bb30c9803e2074d015e4be959c HEAD -- .github` exits 0 (printed `GH_UNCHANGED`).
 
 ## Task Commits
 

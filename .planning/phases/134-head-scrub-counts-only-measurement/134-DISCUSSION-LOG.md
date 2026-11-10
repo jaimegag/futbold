@@ -14,7 +14,7 @@ are not reproduced here.
 
 ## Which name forms to match
 
-Probe at HEAD `0697bc05` before asking: full names in 19 files, real first names in 42. Seventeen
+Probe at HEAD `89931271` before asking: full names in 19 files, real first names in 42. Seventeen
 of the 42 carry two or more distinct real first names, and 10 of those 17 carry no full name (all
 CSV-import planning docs). Surnames alone also hit more files than full names.
 

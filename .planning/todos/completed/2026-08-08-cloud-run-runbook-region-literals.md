@@ -17,7 +17,7 @@ states the contract explicitly:
 > *"Derived from the two lines above — one place to edit, **not restated elsewhere in this document**."*
 
 Phase 79 applied that to the preamble and to § A-8 (the latter only after the operator found three
-defects there while following it — see commits `e5b0696`, `a9bf9d1`, `851b98f`). It was **not**
+defects there while following it — see commits `2cc4e16`, `317949e`, `ff927dd`). It was **not**
 applied to the rest of the document. Eight command blocks still hardcode the region:
 
 | Section | Line(s) | Current | Should be |
@@ -82,4 +82,4 @@ criteria concern the Cloud Run runbook. This will not be fixed as a side effect.
   completes), D-02 (why region is defaulted, not required identity)
 - `.planning/phases/79-cloud-identity-de-hardcoding/79-VERIFICATION.md` — records this as a
   non-blocking note, correctly outside OPS-15/16 scope
-- Commit `e5b0696` — the § A-8 fix this generalizes to the rest of the document
+- Commit `2cc4e16` — the § A-8 fix this generalizes to the rest of the document

@@ -18,8 +18,8 @@ actuals:
   tasks: 3
   commits: 4
 
-plan_head_before: d60ee5ce29f806d75eabf5adf7d00c0583e0b15f
-plan_head_after: 4f690674f9d4c815e0218ea72bb74d3a37114232
+plan_head_before: e21ffd2290a3387d5fc3d38ea5303d4b9040fa2f
+plan_head_after: 443259e841e020a9b80d4910f3aa3d9d02c3fe6d
 
 tech-stack:
   added: []
@@ -144,13 +144,13 @@ Test Files  46 passed (46)
 
 ## Task Commits
 
-1. **Task 1 (tracer): tsconfig.test.json wired into tsc -b, TS1484 + one cast fixed** - `432b32a3` (build). Red-first by design: `tsc -b` exits non-zero on the 15 pre-existing errors at this commit.
-2. **Task 2: stale fixtures and remaining casts completed** - `4b073307` (test). `tsc -b` green.
-3. **Task 3: vitest.config.ts under the node project** - `4f690674` (build). Red-check, gate and scope check run on top of it.
+1. **Task 1 (tracer): tsconfig.test.json wired into tsc -b, TS1484 + one cast fixed** - `8279b0d2` (build). Red-first by design: `tsc -b` exits non-zero on the 15 pre-existing errors at this commit.
+2. **Task 2: stale fixtures and remaining casts completed** - `380f99a5` (test). `tsc -b` green.
+3. **Task 3: vitest.config.ts under the node project** - `443259e8` (build). Red-check, gate and scope check run on top of it.
 
 **Plan metadata:** the `docs(115-01)` commit that carries this SUMMARY, STATE.md and ROADMAP.md.
 
-Note: `commits: 4` in the frontmatter is the measured `rev-list` count from the ledger base. It includes `0cbcb923 chore(config)`, the coordinator's commit that set `git.allow_default_branch_commits`; the plan itself made three task commits.
+Note: `commits: 4` in the frontmatter is the measured `rev-list` count from the ledger base. It includes `c820930d chore(config)`, the coordinator's commit that set `git.allow_default_branch_commits`; the plan itself made three task commits.
 
 ## Files Created/Modified
 
@@ -173,7 +173,7 @@ None beyond the plan's D-01..D-11, implemented as specified. The `types` set (`v
 
 None - plan executed exactly as written.
 
-The only interruption was procedural, not a deviation: the first dispatch halted before any commit because the pre-commit protected-branch guard treats `main` as protected and `git.allow_default_branch_commits` was unset. The user then set it (commit `0cbcb923`), and execution resumed from Task 1's verified working-tree edits.
+The only interruption was procedural, not a deviation: the first dispatch halted before any commit because the pre-commit protected-branch guard treats `main` as protected and `git.allow_default_branch_commits` was unset. The user then set it (commit `c820930d`), and execution resumed from Task 1's verified working-tree edits.
 
 ## Flagged assumptions carried forward for UAT
 

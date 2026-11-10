@@ -70,9 +70,9 @@ completed: 2026-07-04
 
 Each task was committed atomically:
 
-1. **Task 1: slugify helper (D-04) with tests** - `7cc6933` (feat)
-2. **Task 2: Export control + handleExport in PlayerTradingCard** - `76e48c0` (feat)
-3. **Task 3: Edge-state tests (D-05, D-07) + mandatory frontend gate** - `8e0817a` (test)
+1. **Task 1: slugify helper (D-04) with tests** - `5b9e6a8` (feat)
+2. **Task 2: Export control + handleExport in PlayerTradingCard** - `dd5dbe5` (feat)
+3. **Task 3: Edge-state tests (D-05, D-07) + mandatory frontend gate** - `c630a53` (test)
 
 **Plan metadata:** (this commit) `docs: complete plan`
 
@@ -98,7 +98,7 @@ Each task was committed atomically:
 - **Fix:** Rewrote the four affected assertions to use native DOM properties: `(button as HTMLButtonElement).disabled` for boolean checks, and `errorMsg.className.toContain('text-destructive')` for the class check. No new dependency installed.
 - **Files modified:** frontend/src/features/player-detail/PlayerTradingCard.test.tsx
 - **Verification:** `npx vitest run src/features/player-detail/PlayerTradingCard.test.tsx` — all 15 tests green after the fix
-- **Committed in:** `8e0817a` (Task 3 commit)
+- **Committed in:** `c630a53` (Task 3 commit)
 
 ---
 
@@ -130,4 +130,4 @@ SHARE-01 is fully implemented and unit-tested at the code level:
 
 ## Self-Check: PASSED
 
-All created/modified files verified present on disk; all 3 task commit hashes (`7cc6933`, `76e48c0`, `8e0817a`) verified present in `git log`.
+All created/modified files verified present on disk; all 3 task commit hashes (`5b9e6a8`, `dd5dbe5`, `c630a53`) verified present in `git log`.

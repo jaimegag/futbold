@@ -260,3 +260,52 @@ Operator response, verbatim: `approve — all synthetic or diagram`
 Images checked: 15; synthetic: 9; diagram: 6.
 
 Checkpoint date: 2026-11-09.
+
+## SHA repoint
+
+Tool `local/135-repoint.py` (untracked), frozen map `local/135/repoint-map.tsv` (1,451 distinct tokens: 1,449
+commit-map prefixes and 2 tag-object prefixes), built from the commit-map (3,708 rows) and the ref-map. Counts
+below are occurrences, not distinct tokens (the distinct counts follow the dry-run line).
+
+`REPOINT-DRY: files_scanned=2311 tokens=12294 occurrences_to_change=4650 files_to_change=788 resolved_changed=4648 resolved_unchanged=85 tag_objects=2 already_new=28 lengthened=0 ambiguous_old=0 collisions=0 deleted_branch=7 dead=1250 non_commit_objects=0 not_git_ids=6274 nokeyword=868`
+
+`DISTINCT: tokens=4804 changed_tokens=1451 unresolved_tokens=583`
+
+Occurrences changed by area (4,650 occurrences in 788 files):
+
+| Area | Occurrences | Files |
+|---|---|---|
+| `.planning/milestones/` | 4,402 | 741 |
+| other `.planning/` | 237 | 43 |
+| `CLAUDE.md` | 7 | 1 |
+| `docs/` | 2 | 1 |
+| `frontend/` | 2 | 2 |
+
+- Lengthened prefixes: 0. Ambiguous old prefixes: 0. Collisions with a rewritten object: 0.
+- Never resolved, by reason (tokens listed only in the 135-04 SUMMARY): `deleted-branch-commit` 2 tokens / 7
+  occurrences (commits that exist only on the two deleted unmerged branches, kept in the backup);
+  `dead-citation` 581 tokens / 1,250 occurrences (hex near a commit, sha or hash word or a backtick that is
+  no object of this repo or of the backup, mostly commit ids of other repositories).
+- Spot-check (Pitfall 6): 10 of the 868 resolved occurrences with no keyword nearby (272 files), drawn evenly across
+  paths and read at the cited line: 10 real citations, 0 removed from the map.
+- Commit messages (filter-repo translated them itself): `MESSAGES: tokens=150 resolving=105 stale_old=0 unresolved=45`.
+- Repoint commits (rewritten ids): `1fc79182` (CLAUDE.md, 7 replacements, 1 file) and `f4851412` (4,643
+  replacements, 787 files); both pass `--verify-commit` (token-only). Plus `--verify` over all tracked files:
+  `REPOINT-VERIFY: ok files=2297 new_tokens_resolved=1451 stale_old=0`; `--residual`:
+  `REPOINT-RESIDUAL: occurrences=0 files=0`.
+- Gates after the repoint, each equal to the Phase 134 baseline: `archive-policy.test.sh` 11 passed, 0 failed;
+  `doc-links.test.sh` 6 passed, 0 failed; frontend lint and build green, vitest (serial) `Test Files  53 passed (53)`
+  and `Tests  675 passed (675)`; `mvn -B verify` Tests run 201 and 119, Failures 0, Errors 0, Skipped 0; all 13
+  `scripts/__tests__` SUITE lines and the per-file test counts identical to the baselines.
+
+## Verification fingerprints (D-16)
+
+Fingerprinted reports: 43; stale before the rewrite: 42; stale after the repoint: 43; eligible and re-fingerprinted: 1.
+
+Eligible: phase 134 only (not stale before the rewrite, stale after the repoint). Of its 20 covered files, 16
+moved since the rewritten HEAD (14 Phase 134 planning files, `CLAUDE.md`, one frontend test file); each passed
+the replacement-only proof against that HEAD, and none is in the rewrite's expected-changed list. Its
+`covered_digest:` came from `verification.fingerprint` and it now reads `passed`. The other 42 reports were
+already stale before the rewrite (ineligible by definition; Phase 134 D-19 and the pending todo
+`2026-11-05-fix-stale-archived-verification-reports.md` carry them), and their `covered_digest:` lines are
+byte-identical to the rewritten HEAD.

@@ -24,7 +24,8 @@ covered_files:
   - frontend/src/features/roster/PlayerTable.test.tsx
   - frontend/src/features/tournament/LeagueStandingsTable.test.tsx
   - scripts/seed-demo.sql
-covered_digest: "v4:sha256:cdc7189792f258a88170d128ffd9cd64e3923aadeb89476305d10003f19565f1"
+covered_digest: "v4:sha256:4df8523f892575229435b33a100465129ad42161335b80e4082d0756e27e361a"
+covered_files_note: "Re-fingerprinted, not re-verified, under the CLAUDE.md v6.2 carve-out (Phase 134 D-16): every change to a covered file since verification is a Phase 135 commit-map SHA repoint (DOC-33), proven replacement-only."
 behavior_unverified: 0
 overrides_applied: 1
 overrides:

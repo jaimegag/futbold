@@ -73,7 +73,7 @@ written into any tracked file, commit message or planning artifact. Counts, path
 The replacement expressions and the measurement live in `local/`, which is never tracked.
 
 - [x] **Phase 134: HEAD Scrub & Counts-Only Measurement** - The operator can re-run a counts-only measurement from `local/`, and HEAD holds no real player name or team name after green, ordinary commits (completed 2026-11-07)
-- [ ] **Phase 135: History Rewrite & Reference Repoint** - Rewritten local history holds no real name, team name or project-specific GCP identity value in any blob or commit message, tracked SHA citations resolve against it, and a restorable backup exists first
+- [x] **Phase 135: History Rewrite & Reference Repoint** - Rewritten local history holds no real name, team name or project-specific GCP identity value in any blob or commit message, tracked SHA citations resolve against it, and a restorable backup exists first (completed 2026-11-09)
 - [ ] **Phase 136: Publish, Cleanup & Done Docs** - The rewritten history is force-pushed with approval and deploys green, GitHub-side exposure is known and recorded, every old copy is gone, and the docs say the scrub is done
 
 <details>
@@ -419,7 +419,7 @@ labels only.
      `bash scripts/__tests__/doc-links.test.sh` passes in a clean checkout and the measurement still
      reads 0 (DOC-33).
 
-**Plans**: 5/5 plans executed
+**Plans**: 5/5 plans complete
 **UI hint**: no
 
 Plans:
@@ -526,7 +526,7 @@ built._
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 134 — HEAD Scrub & Counts-Only Measurement | 6/6 | Complete    | 2026-11-07 |
-| 135 — History Rewrite & Reference Repoint | 5/5 | In Progress | - |
+| 135 — History Rewrite & Reference Repoint | 5/5 | Complete    | 2026-11-09 |
 | 136 — Publish, Cleanup & Done Docs | 0/TBD | Not started | - |
 
 Phases 1–133 (v0.1–v6.1): all complete — see `.planning/milestones/` for per-milestone detail.

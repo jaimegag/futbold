@@ -309,3 +309,67 @@ the replacement-only proof against that HEAD, and none is in the rewrite's expec
 already stale before the rewrite (ineligible by definition; Phase 134 D-19 and the pending todo
 `2026-11-05-fix-stale-archived-verification-reports.md` carry them), and their `covered_digest:` lines are
 byte-identical to the rewritten HEAD.
+
+## SEED-001 archive
+
+- Old path: `.planning/seeds/SEED-001-gcp-identity-history-scrub.md`. New path:
+  `.planning/milestones/seeds/SEED-001-gcp-identity-history-scrub.md`. Archive commit: `77d7266d`
+  (`docs(135-05): resolve and archive SEED-001 (SEC-05)`), committed through `gsd-tools query commit` with
+  `--files-removed` for the old path; `git show --no-renames --name-status` of it lists exactly one A (new
+  path), one D (old path) and one M (the pending todo).
+- The seed reads `status: resolved` with a `resolved:` block (milestone v6.2, 2026-11-09, by Phase 135 SEC-05).
+  It was approved by the operator at D-11 checkpoint 3 before the commit. It holds 0 values of the ten labels
+  (`--where` prints nothing).
+- Todo citation: line 14 of `.planning/todos/pending/2026-11-03-scrub-minors-names-from-head-and-history.md`
+  now cites the archived path, in the same commit. The todo stays pending (Phase 136).
+- Close-procedure results: step 1 (ALLOW_ABSENT / repoint first) and step 4 (clean-checkout doc-links) were
+  rehearsed in a throwaway worktree before the commit (`SEED-DRYRUN: doc-links=ok archive-policy=ok
+  seeds-rows=2 where=empty`); step 3 (repoint the other live citation) is the todo edit above; step 5 (one
+  commit for move plus repoint) holds; step 7: CLAUDE.md keeps two `.planning/seeds/` rows (`stays live` and
+  `archive`) and `git ls-files -- .planning/milestones/seeds/` lists SEED-001 and SEED-002. The emptied local
+  `.planning/seeds/` directory was left alone (untracked by git).
+
+## Final
+
+Ten-label all-scope run at the archive commit (`META scope all`, 184 expressions, 10 values, 1 head, 43 tags, 0 remotes,
+0 stash, 0 notes): 30 of 30 SCOPE cells read 0.
+
+| Category | head_files | head_binary_files | blobs | blobs_binary | commits | messages | tag_messages | ref_names | paths | stash_notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| NAME | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| TEAM | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| GCP (10 labels) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Kept labels (D-01, `--values local/135-values-kept.txt`, total row; NAME and TEAM read 0):
+
+| Label | head_files | head_hits | blobs | commits | messages | tag_messages |
+|---|---|---|---|---|---|---|
+| SQL_INSTANCE | 81 | 271 | 410 | 101 | 3 | 1 |
+| WIF_POOL | 16 | 36 | 96 | 26 | 1 | 0 |
+| WIF_PROVIDER | 16 | 27 | 95 | 24 | 1 | 0 |
+
+Head files, hits, commits and messages equal the post-rewrite run; the blob counts rose by 31, 2 and 2 because
+the SHA repoint commits (135-04) wrote new versions of files that carry these kept values.
+
+SUITE lines (all 13 equal to `local/134/gate-baseline.txt`, archive-policy included):
+
+```
+SUITE archive-policy.test.sh exit=0 passed=11 failed=0
+SUITE ci-classify-backend-failure.test.sh exit=0 passed=23 failed=0
+SUITE ci-verify-backend-origin.test.sh exit=0 passed=29 failed=0
+SUITE ci-wiring.test.sh exit=0 passed=41 failed=0
+SUITE confirm-target.test.sh exit=0 passed=143 failed=0
+SUITE csv-cleanup.test.sh exit=0 passed=13 failed=0
+SUITE db-import-local.test.sh exit=0 passed=4 failed=0
+SUITE db-migration.integration.test.sh exit=0 passed=56 failed=0
+SUITE deploy-cloudrun-resolution.test.sh exit=0 passed=41 failed=0
+SUITE doc-links.test.sh exit=0 passed=6 failed=0
+SUITE failsafe-binding.test.sh exit=0 passed=31 failed=0
+SUITE identity-scrub.test.sh exit=0 passed=45 failed=0
+SUITE seed-demo.test.sh exit=0 passed=61 failed=0
+```
+
+- Repoint: `REPOINT-VERIFY: ok files=2298 new_tokens_resolved=1451 stale_old=0`; `REPOINT-RESIDUAL: occurrences=0 files=0`.
+- Refs: exactly `refs/heads/main` plus 43 tags; `git remote` prints nothing; `git ls-files -- local` is empty.
+- The closing all-scope ten-run at the final HEAD and the clean-checkout `doc-links.test.sh` run follow this
+  commit; their results are in 135-05-SUMMARY.md.

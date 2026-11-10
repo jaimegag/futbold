@@ -89,31 +89,21 @@ readonly MIN_EXPECTED_PATHS=40
 # Paths that legitimately cite something git cannot supply in a clean checkout, and that
 # `git check-ignore` does not catch. Keep this list tiny and justify every entry.
 #
-#   The first five entries: the citation is correct; the path is absent only between one event
-#     and the next event that recreates it. .planning/phases/ is emptied by archival (git cannot
-#     track an empty dir); .planning/REQUIREMENTS.md is `git rm`'d at close by design;
-#     .planning/quick/ is emptied by archival and recreated by the next /gsd-quick;
-#     .planning/research/ is deleted as a stale duplicate and recreated by the next
-#     /gsd-new-milestone research pass; .planning/sketches/ is emptied by archival at close
-#     (once /gsd-sketch --wrap-up has extracted its findings) and recreated by the next
-#     /gsd-sketch. Deleting any of these citations reds both deploys.
-#   .planning/seeds/ (added Phase 135, SEC-05): archiving SEED-001, the last tracked seed, leaves the
-#     directory empty, and git cannot track an empty dir. The citation (CLAUDE.md's seeds rows) is
-#     correct: the directory is recreated by the next seed, and a dormant seed stays there.
-#   .planning/research/SUMMARY.md (added Phase 95): matched by exact string, so the
-#     .planning/research/ entry above does NOT cover this file path underneath it. The operator
-#     deliberately skipped the v5.0 research step for this milestone — no research pass ran, so
-#     there is no SUMMARY.md to cite yet — and .planning/STATE.md's "Known reds" section already
-#     names this exact citation as a recorded, intentional red rather than an oversight. The
-#     correct repair is this allow-list entry with its reason recorded here, not deleting the
-#     STATE.md citation (CLAUDE.md's archive policy forbids that). Remove this entry once a future
-#     /gsd-new-milestone research pass recreates the file.
+#   Each entry below: the citation is correct; the path is absent only between one event and the
+#     next event that recreates it, and git cannot track an empty dir. .planning/phases/ is emptied
+#     by archival; .planning/REQUIREMENTS.md is `git rm`'d at close by design; .planning/quick/ is
+#     emptied by archival and recreated by the next /gsd-quick; .planning/research/ is deleted as a
+#     stale duplicate and recreated by the next /gsd-new-milestone research pass;
+#     .planning/seeds/ (added Phase 135, SEC-05) is emptied when its last seed is resolved and
+#     archived, and recreated by the next seed (a dormant seed stays there, per CLAUDE.md's seeds
+#     rows); .planning/sketches/ is emptied by archival at close (once /gsd-sketch --wrap-up has
+#     extracted its findings) and recreated by the next /gsd-sketch. Deleting any of these
+#     citations reds both deploys.
 readonly ALLOW_ABSENT=(
   ".planning/phases/"
   ".planning/REQUIREMENTS.md"
   ".planning/quick/"
   ".planning/research/"
-  ".planning/research/SUMMARY.md"
   ".planning/seeds/"
   ".planning/sketches/"
 )

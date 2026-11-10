@@ -423,7 +423,7 @@ It named `futbold` — the **production** database — while the real target was
 is the same defect class as D-02 (which fixed the *pre*-confirmation `Target DB:` line and left
 this *post*-completion one); `db-import-railway.sh:52` never had it.
 
-Fixed in commit `31cb32a`: line 73 now reads `${TARGET_DB}`, and the vestigial `SQL_DATABASE`
+Fixed in commit `31cb32a`: the `Import complete` echo now reads `${TARGET_DB}`, and the vestigial `SQL_DATABASE`
 variable was removed (it had no other reader). Re-verified afterward:
 `confirm-target.test.sh` 77/0 and `db-migration.integration.test.sh` 67/0, both unmodified,
 against a real Docker run.

@@ -97,6 +97,9 @@ readonly MIN_EXPECTED_PATHS=40
 #     /gsd-new-milestone research pass; .planning/sketches/ is emptied by archival at close
 #     (once /gsd-sketch --wrap-up has extracted its findings) and recreated by the next
 #     /gsd-sketch. Deleting any of these citations reds both deploys.
+#   .planning/seeds/ (added Phase 135, SEC-05): archiving SEED-001, the last tracked seed, leaves the
+#     directory empty, and git cannot track an empty dir. The citation (CLAUDE.md's seeds rows) is
+#     correct: the directory is recreated by the next seed, and a dormant seed stays there.
 #   .planning/research/SUMMARY.md (added Phase 95): matched by exact string, so the
 #     .planning/research/ entry above does NOT cover this file path underneath it. The operator
 #     deliberately skipped the v5.0 research step for this milestone — no research pass ran, so
@@ -111,6 +114,7 @@ readonly ALLOW_ABSENT=(
   ".planning/quick/"
   ".planning/research/"
   ".planning/research/SUMMARY.md"
+  ".planning/seeds/"
   ".planning/sketches/"
 )
 

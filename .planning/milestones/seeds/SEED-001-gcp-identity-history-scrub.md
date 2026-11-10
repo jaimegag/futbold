@@ -2,13 +2,24 @@
 seed_id: SEED-001
 slug: gcp-identity-history-scrub
 title: Scrub real GCP identity values from git history if futbold ever leaves private
-status: dormant
+status: resolved
 created: 2026-08-22
 origin: v4.2 milestone audit — OPS-16 warning
 audit_acknowledged:
   milestone: v4.2
   at: 2026-08-22
   status: dormant
+resolved:
+  milestone: v6.2
+  at: 2026-11-09
+  by: Phase 135 (History Rewrite & Reference Repoint), requirement SEC-05
+  note: >-
+    Closed by delivery, not by the trigger firing. Phase 135 rewrote the 10 project-specific GCP
+    identity values out of every blob and every commit and tag message of local history; the
+    rewritten body now holds the Phase 135 D-02 stand-ins, not the originals. The 3 generic resource
+    names labelled SQL_INSTANCE, WIF_POOL and WIF_PROVIDER stay by operator decision (Phase 135
+    D-01): the live deploy workflow and the bootstrap script use them, and they identify nothing once
+    the project id and number are gone. The force-push that ends the exposure on GitHub is Phase 136.
 ---
 
 # SEED-001 — GCP identity scrub, history-level

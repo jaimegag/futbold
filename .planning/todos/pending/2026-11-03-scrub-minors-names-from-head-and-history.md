@@ -11,7 +11,7 @@ Operator decision 2026-11-03: **full scrub**, as next-milestone work. Real playe
 personal data about children, and the repo must not carry them in HEAD or in any reachable git
 object before it can ever go public. This is the blocker SEED-001's precondition record names
 ("Not covered by this decision: minors' personal data",
-`.planning/seeds/SEED-001-gcp-identity-history-scrub.md`).
+`.planning/milestones/seeds/SEED-001-gcp-identity-history-scrub.md`).
 
 ## What is exposed (measured 2026-11-03 at `cda22c36`, tag `v6.1`)
 

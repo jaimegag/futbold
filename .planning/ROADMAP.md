@@ -419,7 +419,7 @@ labels only.
      `bash scripts/__tests__/doc-links.test.sh` passes in a clean checkout and the measurement still
      reads 0 (DOC-33).
 
-**Plans**: 3/5 plans executed
+**Plans**: 4/5 plans executed
 **UI hint**: no
 
 Plans:
@@ -433,7 +433,7 @@ Plans:
 - [x] 135-03-PLAN.md — Post-rewrite measurement in every scope at 0 for names, team forms and the 10 GCP values, kept labels nonzero by design, TEAM_ABBR residual, one version per substituted path, then checkpoint 2 with the D-12 eye check of every image (SC2, SC3, SC4)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 135-04-PLAN.md — SHA repoint through the commit-map (DOC-33). Tracer: CLAUDE.md end to end; then every tracked file, byte-level proof per repoint commit, the full regression gate, the Phase 134 D-16 carve-out and the record
+- [x] 135-04-PLAN.md — SHA repoint through the commit-map (DOC-33). Tracer: CLAUDE.md end to end; then every tracked file, byte-level proof per repoint commit, the full regression gate, the Phase 134 D-16 carve-out and the record
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 135-05-PLAN.md — Checkpoint 3 and the SEED-001 resolve-and-archive commit under the archive policy (SEC-05), all suites, then the closing measurement and the clean-checkout doc-links run as the last steps (SC5)
@@ -526,7 +526,7 @@ built._
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 134 — HEAD Scrub & Counts-Only Measurement | 6/6 | Complete    | 2026-11-07 |
-| 135 — History Rewrite & Reference Repoint | 3/5 | In Progress | - |
+| 135 — History Rewrite & Reference Repoint | 4/5 | In Progress | - |
 | 136 — Publish, Cleanup & Done Docs | 0/TBD | Not started | - |
 
 Phases 1–133 (v0.1–v6.1): all complete — see `.planning/milestones/` for per-milestone detail.

@@ -4,17 +4,17 @@ milestone: v6.2
 milestone_name: Minors' Data & Identity History Scrub
 current_phase: 135
 current_phase_name: History Rewrite & Reference Repoint
-status: executing
-stopped_at: Completed 135-04-PLAN.md
-last_updated: "2026-11-10T03:51:42.719Z"
+status: verifying
+stopped_at: Completed 135-05-PLAN.md
+last_updated: "2026-11-10T04:11:02.592Z"
 last_activity: 2026-11-08
 last_activity_desc: Phase 135 execution started
-state_head: c34f43e750a55953aff65ec4cb59709b8ef06ccb
+state_head: ee9f111f9c02f5ef70f6ba6451f697329236b4dd
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 11
-  completed_plans: 10
+  completed_plans: 11
   percent: 33
 ---
 
@@ -33,7 +33,7 @@ See: .planning/PROJECT.md (updated 2026-11-07 after Phase 134)
 
 Phase: 135 (History Rewrite & Reference Repoint) — EXECUTING
 Plan: 5 of 5
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-08 — Phase 135 execution started
 
 Progress: [███░░░░░░░] 33% (1/3 phases)
@@ -340,8 +340,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-11-10T03:51:42.671Z
-Stopped at: Completed 135-04-PLAN.md
+Last session: 2026-11-10T04:11:02.544Z
+Stopped at: Completed 135-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -527,6 +527,7 @@ Resume file: None
 | Phase 135 P02 | 40min | 3 tasks | 1 files |
 | Phase 135 P03 | n/a | 3 tasks | 2 files |
 | Phase 135 P04 | 17min | 3 tasks | 788 files |
+| Phase 135 P05 | ~1h | 3 tasks | 5 files |
 
 ## Decisions
 
@@ -730,6 +731,7 @@ Resume file: None
 - [Phase 134]: TEAM_ABBR HEAD residue (lockfile integrity coincidence + 12 binaries) carried to Phase 135; NAME reads 0 at HEAD
 - [Phase 135]: D-02 fakes: project id example-project-000000, project number 000000000000, host hash example000; D-08 verdict: older test-game-9v9.csv already fabricated, stays out of the substitution map
 - [Phase 135]: 135-02: single filter-repo run (410s) rewrote 3708 commits and 43 tags from a proven mirror backup; HEAD tree equals prediction; operator go recorded
+- [Phase 135]: 135-05: .planning/seeds/ allow-listed in doc-links ALLOW_ABSENT; the emptied directory read dead in a clean checkout
 
 ## Deferred Items — Acknowledged at Milestone Close
 

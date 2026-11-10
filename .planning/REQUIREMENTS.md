@@ -17,11 +17,11 @@ Counts, paths and labels only. The replacement expressions and measurement live 
 
 - [x] **PRIV-01**: No real player name and no real team name — including abbreviations and derived forms such as the custom-domain slug, where SEC-05 does not already cover them — appears in any tracked file at HEAD; each is replaced with the synthetic Riverbend FC set (`scripts/seed-demo.sql`), and the frontend gate, `mvn -B verify` and every `scripts/__tests__` suite stay green
 - [x] **PRIV-02**: Operator can re-run a counts-only measurement from `local/` that reports hits by category (player names, team name and derived forms, GCP identity values) across HEAD, every blob of every ref, and every commit message, without printing any value; neither it nor its expressions list is ever tracked
-- [ ] **PRIV-03**: After the history rewrite, no blob in any ref and no commit message contains a real player name, the real team name or a derived form of it (including the pre-Phase-73 screenshots and pre-Phase-96 CSV blobs)
+- [x] **PRIV-03**: After the history rewrite, no blob in any ref and no commit message contains a real player name, the real team name or a derived form of it (including the pre-Phase-73 screenshots and pre-Phase-96 CSV blobs)
 
 ### Identity
 
-- [ ] **SEC-05**: After the history rewrite, no blob in any ref and no commit message contains any of the 10 project-specific GCP identity values inventoried in Phase 129 (the other 3, labels `SQL_INSTANCE`, `WIF_POOL` and `WIF_PROVIDER`, are generic resource names derived from the repo name that the live deploy workflow and `scripts/bootstrap-gcp.sh` use; they identify nothing once the project id and number are gone, so they stay, recorded by label; operator call 2026-11-08, Phase 135 D-01); SEED-001 is marked resolved and archived to `.planning/milestones/seeds/`
+- [x] **SEC-05**: After the history rewrite, no blob in any ref and no commit message contains any of the 10 project-specific GCP identity values inventoried in Phase 129 (the other 3, labels `SQL_INSTANCE`, `WIF_POOL` and `WIF_PROVIDER`, are generic resource names derived from the repo name that the live deploy workflow and `scripts/bootstrap-gcp.sh` use; they identify nothing once the project id and number are gone, so they stay, recorded by label; operator call 2026-11-08, Phase 135 D-01); SEED-001 is marked resolved and archived to `.planning/milestones/seeds/`
 
 ### Docs & references
 
@@ -57,8 +57,8 @@ Deferred to a later milestone. Tracked but not in this roadmap.
 |-------------|-------|--------|
 | PRIV-01 | Phase 134 | Complete |
 | PRIV-02 | Phase 134 | Complete |
-| PRIV-03 | Phase 135 | Pending |
-| SEC-05 | Phase 135 | Pending |
+| PRIV-03 | Phase 135 | Complete |
+| SEC-05 | Phase 135 | Complete |
 | DOC-33 | Phase 135 | Complete |
 | DOC-34 | Phase 136 | Pending |
 | OPS-24 | Phase 136 | Pending |

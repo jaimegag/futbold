@@ -4,16 +4,16 @@ milestone: v6.2
 milestone_name: Minors' Data & Identity History Scrub
 current_phase: 136
 current_phase_name: Publish, Cleanup & Done Docs
-status: planning
-stopped_at: Phase 136 context gathered; next /gsd-plan-phase 136
-last_updated: "2026-11-10T22:00:56.951Z"
+status: executing
+stopped_at: Phase 136 planned (5 plans, 5 waves, checker passed); next /gsd-execute-phase 136
+last_updated: "2026-11-11T04:51:44.709Z"
 last_activity: 2026-11-09
 last_activity_desc: Phase 135 complete, transitioned to Phase 136
-state_head: 25b3d722241600d8a8c4de48cc875b5781d5d90e
+state_head: 2c42e1955f9099c6bcb5c09bf35842806a0ddee2
 progress:
   total_phases: 3
   completed_phases: 2
-  total_plans: 11
+  total_plans: 16
   completed_plans: 11
   percent: 67
 ---
@@ -25,15 +25,15 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-07 after Phase 134)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 135 — History Rewrite & Reference Repoint
+**Current focus:** Phase 136 — Publish, Cleanup & Done Docs
 
 ---
 
 ## Current Position
 
-Phase: 136 — Publish, Cleanup & Done Docs
+Phase: 136 (Publish, Cleanup & Done Docs) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-11-09 — Phase 135 complete, transitioned to Phase 136
 
 Progress: [███████░░░] 67% (1/3 phases)

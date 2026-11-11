@@ -498,8 +498,24 @@ counts, paths and labels only.
      exception to the push policy, and the GitHub-side exposure from criterion 3. The doc-links gate
      passes in a clean checkout of the final `main` (DOC-34).
 
-**Plans**: TBD
+**Plans**: 5 plans
 **UI hint**: no
+
+Plans:
+**Wave 1**
+- [ ] 136-01-PLAN.md — Publish (OPS-25). Tracer: the commit to push measured at 0, origin re-added, GitHub protection re-checked, a dry run whose counts equal an independent expectation; then the approval at the push step (D-04), one atomic force-push of main and the 43 tags, and every remote ref proven at a rewritten object
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 136-02-PLAN.md — Deploy (OPS-27). Tracer: one Cloud Run CI/CD dispatch on the pushed commit, five jobs green; then the operator's live `/roster` check (D-05) and the record
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 136-03-PLAN.md — GitHub-side exposure (OPS-28). Tracer: commit-map kept in `local/` (D-07), about 100 pre-rewrite SHAs probed with controls, counts only (D-02); then the operator files the Support purge request, not awaited (D-01), and the make-public todo gains two preconditions (D-03)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 136-04-PLAN.md — Cleanup (OPS-24, OPS-26). Tracer: `--scope objects` in the local measurement and a clone search; then the deletion go (D-06), backup and `.git/filter-repo/` removed, reflog expired, unreachable objects pruned, every object measured at 0 (D-08)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 136-05-PLAN.md — Done-docs (DOC-34). Tracer: the CLAUDE.md section through the value gate and a clean-checkout doc-links run (D-10); then the SEED-001 Outcome (D-11), the source todo closed (D-12), the final measurement and an ordinary push (D-13)
 
 _Scope notes: Order inside the phase is approval and push, the ref check, the dispatch, the GitHub-side
 probe, backup deletion, local cleanup, then docs. The backup is the way back until criteria 1 and 2
@@ -527,7 +543,7 @@ built._
 |-------|----------------|--------|-----------|
 | 134 — HEAD Scrub & Counts-Only Measurement | 6/6 | Complete    | 2026-11-07 |
 | 135 — History Rewrite & Reference Repoint | 5/5 | Complete    | 2026-11-09 |
-| 136 — Publish, Cleanup & Done Docs | 0/TBD | Not started | - |
+| 136 — Publish, Cleanup & Done Docs | 0/5 | Not started | - |
 
 Phases 1–133 (v0.1–v6.1): all complete — see `.planning/milestones/` for per-milestone detail.
 

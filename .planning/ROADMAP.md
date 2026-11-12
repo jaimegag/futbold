@@ -498,7 +498,7 @@ counts, paths and labels only.
      exception to the push policy, and the GitHub-side exposure from criterion 3. The doc-links gate
      passes in a clean checkout of the final `main` (DOC-34).
 
-**Plans**: 1/5 plans executed
+**Plans**: 1/6 plans executed
 **UI hint**: no
 
 Plans:
@@ -506,15 +506,18 @@ Plans:
 - [x] 136-01-PLAN.md — Publish (OPS-25). Tracer: the commit to push measured at 0, origin re-added, GitHub protection re-checked, a dry run whose counts equal an independent expectation; then the approval at the push step (D-04), one atomic force-push of main and the 43 tags, and every remote ref proven at a rewritten object
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 136-02-PLAN.md — Deploy (OPS-27). Tracer: one Cloud Run CI/CD dispatch on the pushed commit, five jobs green; then the operator's live `/roster` check (D-05) and the record
+- [ ] 136-06-PLAN.md — Fix plan for the red first dispatch (OPS-27, calibration rule 2(b)). Tracer: the failing import statement reproduced with a pg_dump 18 client and the PostgreSQL 16 client recipe proven on ubuntu 26.04; then that client step in test-scripts of both workflows, the libxslt upgrade in the frontend image, every local gate green, and an ordinary push of main at the operator's go
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 136-03-PLAN.md — GitHub-side exposure (OPS-28). Tracer: commit-map kept in `local/` (D-07), about 100 pre-rewrite SHAs probed with controls, counts only (D-02); then the operator files the Support purge request, not awaited (D-01), and the make-public todo gains two preconditions (D-03)
+- [ ] 136-02-PLAN.md — Deploy (OPS-27). Tracer: one Cloud Run CI/CD dispatch on the pushed commit, five jobs green; then the operator's live `/roster` check (D-05) and the record
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 136-04-PLAN.md — Cleanup (OPS-24, OPS-26). Tracer: `--scope objects` in the local measurement and a clone search; then the deletion go (D-06), backup and `.git/filter-repo/` removed, reflog expired, unreachable objects pruned, every object measured at 0 (D-08)
+- [ ] 136-03-PLAN.md — GitHub-side exposure (OPS-28). Tracer: commit-map kept in `local/` (D-07), about 100 pre-rewrite SHAs probed with controls, counts only (D-02); then the operator files the Support purge request, not awaited (D-01), and the make-public todo gains two preconditions (D-03)
 
 **Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 136-04-PLAN.md — Cleanup (OPS-24, OPS-26). Tracer: `--scope objects` in the local measurement and a clone search; then the deletion go (D-06), backup and `.git/filter-repo/` removed, reflog expired, unreachable objects pruned, every object measured at 0 (D-08)
+
+**Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 136-05-PLAN.md — Done-docs (DOC-34). Tracer: the CLAUDE.md section through the value gate and a clean-checkout doc-links run (D-10); then the SEED-001 Outcome (D-11), the source todo closed (D-12), the final measurement and an ordinary push (D-13)
 
 _Scope notes: Order inside the phase is approval and push, the ref check, the dispatch, the GitHub-side
@@ -543,7 +546,7 @@ built._
 |-------|----------------|--------|-----------|
 | 134 — HEAD Scrub & Counts-Only Measurement | 6/6 | Complete    | 2026-11-07 |
 | 135 — History Rewrite & Reference Repoint | 5/5 | Complete    | 2026-11-09 |
-| 136 — Publish, Cleanup & Done Docs | 1/5 | In Progress | - |
+| 136 — Publish, Cleanup & Done Docs | 1/6 | In Progress | - |
 
 Phases 1–133 (v0.1–v6.1): all complete — see `.planning/milestones/` for per-milestone detail.
 

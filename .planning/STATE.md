@@ -5,16 +5,16 @@ milestone_name: Minors' Data & Identity History Scrub
 current_phase: 136
 current_phase_name: Publish, Cleanup & Done Docs
 status: executing
-stopped_at: Completed 136-06-PLAN.md; main pushed at 196d3957; plan 136-02 dispatch next
-last_updated: "2026-11-12T22:01:42.560Z"
+stopped_at: Completed 136-02-PLAN.md; deploy green and roster ok; plans 03-05 remain (backup deletion needs operator approval)
+last_updated: "2026-11-12T22:45:56.541Z"
 last_activity: 2026-11-11
 last_activity_desc: Phase 136 execution started
-state_head: ce2544eda7d53a274c1536dac62611a2e658504b
+state_head: 58bb2cd6fb53ba610dee7f5c4f0c3168355416cf
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 17
-  completed_plans: 13
+  completed_plans: 14
   percent: 67
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-11-07 after Phase 134)
 ## Current Position
 
 Phase: 136 (Publish, Cleanup & Done Docs) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready to execute
 Last activity: 2026-11-11 — Phase 136 execution started
 
@@ -340,8 +340,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-11-12T22:01:42.424Z
-Stopped at: Completed 136-06-PLAN.md; main pushed at 196d3957; plan 136-02 dispatch next
+Last session: 2026-11-12T22:45:56.403Z
+Stopped at: Completed 136-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -530,6 +530,7 @@ Resume file: None
 | Phase 135 P05 | ~1h | 3 tasks | 5 files |
 | Phase 136 P01 | multi-session | 3 tasks | 2 files |
 | Phase 136 P06 | multi-session | 6 tasks | 6 files |
+| Phase 136 P02 | multi-session | 3 tasks | 1 files |
 
 ## Decisions
 

@@ -498,7 +498,7 @@ counts, paths and labels only.
      exception to the push policy, and the GitHub-side exposure from criterion 3. The doc-links gate
      passes in a clean checkout of the final `main` (DOC-34).
 
-**Plans**: 2/6 plans executed
+**Plans**: 3/6 plans executed
 **UI hint**: no
 
 Plans:
@@ -509,7 +509,7 @@ Plans:
 - [x] 136-06-PLAN.md — Fix plan for the red first dispatch (OPS-27, calibration rule 2(b)). Tracer: the failing import statement reproduced with a pg_dump 18 client and the PostgreSQL 16 client recipe proven on ubuntu 26.04; then that client step in test-scripts of both workflows, the libxslt upgrade in the frontend image, every local gate green, and an ordinary push of main at the operator's go
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 136-02-PLAN.md — Deploy (OPS-27). Tracer: one Cloud Run CI/CD dispatch on the pushed commit, five jobs green; then the operator's live `/roster` check (D-05) and the record
+- [x] 136-02-PLAN.md — Deploy (OPS-27). Tracer: one Cloud Run CI/CD dispatch on the pushed commit, five jobs green; then the operator's live `/roster` check (D-05) and the record
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 136-03-PLAN.md — GitHub-side exposure (OPS-28). Tracer: commit-map kept in `local/` (D-07), about 100 pre-rewrite SHAs probed with controls, counts only (D-02); then the operator files the Support purge request, not awaited (D-01), and the make-public todo gains two preconditions (D-03)
@@ -546,7 +546,7 @@ built._
 |-------|----------------|--------|-----------|
 | 134 — HEAD Scrub & Counts-Only Measurement | 6/6 | Complete    | 2026-11-07 |
 | 135 — History Rewrite & Reference Repoint | 5/5 | Complete    | 2026-11-09 |
-| 136 — Publish, Cleanup & Done Docs | 2/6 | In Progress | - |
+| 136 — Publish, Cleanup & Done Docs | 3/6 | In Progress | - |
 
 Phases 1–133 (v0.1–v6.1): all complete — see `.planning/milestones/` for per-milestone detail.
 

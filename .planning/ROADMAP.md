@@ -498,7 +498,7 @@ counts, paths and labels only.
      exception to the push policy, and the GitHub-side exposure from criterion 3. The doc-links gate
      passes in a clean checkout of the final `main` (DOC-34).
 
-**Plans**: 1/6 plans executed
+**Plans**: 2/6 plans executed
 **UI hint**: no
 
 Plans:
@@ -506,7 +506,7 @@ Plans:
 - [x] 136-01-PLAN.md — Publish (OPS-25). Tracer: the commit to push measured at 0, origin re-added, GitHub protection re-checked, a dry run whose counts equal an independent expectation; then the approval at the push step (D-04), one atomic force-push of main and the 43 tags, and every remote ref proven at a rewritten object
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 136-06-PLAN.md — Fix plan for the red first dispatch (OPS-27, calibration rule 2(b)). Tracer: the failing import statement reproduced with a pg_dump 18 client and the PostgreSQL 16 client recipe proven on ubuntu 26.04; then that client step in test-scripts of both workflows, the libxslt upgrade in the frontend image, every local gate green, and an ordinary push of main at the operator's go
+- [x] 136-06-PLAN.md — Fix plan for the red first dispatch (OPS-27, calibration rule 2(b)). Tracer: the failing import statement reproduced with a pg_dump 18 client and the PostgreSQL 16 client recipe proven on ubuntu 26.04; then that client step in test-scripts of both workflows, the libxslt upgrade in the frontend image, every local gate green, and an ordinary push of main at the operator's go
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 136-02-PLAN.md — Deploy (OPS-27). Tracer: one Cloud Run CI/CD dispatch on the pushed commit, five jobs green; then the operator's live `/roster` check (D-05) and the record
@@ -546,7 +546,7 @@ built._
 |-------|----------------|--------|-----------|
 | 134 — HEAD Scrub & Counts-Only Measurement | 6/6 | Complete    | 2026-11-07 |
 | 135 — History Rewrite & Reference Repoint | 5/5 | Complete    | 2026-11-09 |
-| 136 — Publish, Cleanup & Done Docs | 1/6 | In Progress | - |
+| 136 — Publish, Cleanup & Done Docs | 2/6 | In Progress | - |
 
 Phases 1–133 (v0.1–v6.1): all complete — see `.planning/milestones/` for per-milestone detail.
 

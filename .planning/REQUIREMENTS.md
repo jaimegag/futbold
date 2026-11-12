@@ -31,7 +31,7 @@ Counts, paths and labels only. The replacement expressions and measurement live 
 ### Publish & cleanup
 
 - [ ] **OPS-24**: A pre-rewrite mirror backup exists outside the repo until the publish is verified, then is deleted
-- [ ] **OPS-25**: Rewritten `main` and all 43 tags are force-pushed with explicit operator approval at that step, and no remote ref points to pre-rewrite history
+- [x] **OPS-25**: Rewritten `main` and all 43 tags are force-pushed with explicit operator approval at that step, and no remote ref points to pre-rewrite history
 - [ ] **OPS-26**: The 22 local branches, the local reflog and unreachable objects, and any other clone are deleted or rewritten, so no operator-controlled copy holds the old objects
 - [ ] **OPS-27**: One Cloud Run `workflow_dispatch` from the rewritten `main` deploys green
 - [ ] **OPS-28**: Operator knows whether old commits remain reachable on GitHub by SHA after the push; either a GitHub Support purge is requested and confirmed, or the remaining exposure is written down as a precondition to going public
@@ -62,7 +62,7 @@ Deferred to a later milestone. Tracked but not in this roadmap.
 | DOC-33 | Phase 135 | Complete |
 | DOC-34 | Phase 136 | Pending |
 | OPS-24 | Phase 136 | Pending |
-| OPS-25 | Phase 136 | Pending |
+| OPS-25 | Phase 136 | Complete |
 | OPS-26 | Phase 136 | Pending |
 | OPS-27 | Phase 136 | Pending |
 | OPS-28 | Phase 136 | Pending |

@@ -5,16 +5,16 @@ milestone_name: Minors' Data & Identity History Scrub
 current_phase: 136
 current_phase_name: Publish, Cleanup & Done Docs
 status: executing
-stopped_at: Phase 136 planned (5 plans, 5 waves, checker passed); next /gsd-execute-phase 136
-last_updated: "2026-11-11T12:48:14.854Z"
+stopped_at: Completed 136-01-PLAN.md
+last_updated: "2026-11-12T18:20:03.532Z"
 last_activity: 2026-11-11
 last_activity_desc: Phase 136 execution started
-state_head: 2d8cb0a7982eeab2096a1bd8532dbc31c099002f
+state_head: 0616e4f83878c1b3274a2a55490daf9c51dc2fdf
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 16
-  completed_plans: 11
+  completed_plans: 12
   percent: 67
 ---
 
@@ -32,8 +32,8 @@ See: .planning/PROJECT.md (updated 2026-11-07 after Phase 134)
 ## Current Position
 
 Phase: 136 (Publish, Cleanup & Done Docs) — EXECUTING
-Plan: 1 of 5
-Status: Executing Phase 136
+Plan: 2 of 5
+Status: Ready to execute
 Last activity: 2026-11-11 — Phase 136 execution started
 
 Progress: [███████░░░] 67% (1/3 phases)
@@ -340,9 +340,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-11-10T22:00:56.888Z
-Stopped at: Phase 136 context gathered; next /gsd-plan-phase 136
-Resume file: .planning/phases/136-publish-cleanup-done-docs/136-CONTEXT.md
+Last session: 2026-11-12T18:20:03.477Z
+Stopped at: Completed 136-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -528,6 +528,7 @@ Resume file: .planning/phases/136-publish-cleanup-done-docs/136-CONTEXT.md
 | Phase 135 P03 | n/a | 3 tasks | 2 files |
 | Phase 135 P04 | 17min | 3 tasks | 788 files |
 | Phase 135 P05 | ~1h | 3 tasks | 5 files |
+| Phase 136 P01 | multi-session | 3 tasks | 2 files |
 
 ## Decisions
 
@@ -732,6 +733,7 @@ Resume file: .planning/phases/136-publish-cleanup-done-docs/136-CONTEXT.md
 - [Phase 135]: D-02 fakes: project id example-project-000000, project number 000000000000, host hash example000; D-08 verdict: older test-game-9v9.csv already fabricated, stays out of the substitution map
 - [Phase 135]: 135-02: single filter-repo run (410s) rewrote 3708 commits and 43 tags from a proven mirror backup; HEAD tree equals prediction; operator go recorded
 - [Phase 135]: 135-05: .planning/seeds/ allow-listed in doc-links ALLOW_ABSENT; the emptied directory read dead in a clean checkout
+- [Phase 136]: D-04 force-push of main + 43 tags run after operator go; pushed 7b7cbbfe; remote equals 44 local refs (forced=36 same=0 new=8)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

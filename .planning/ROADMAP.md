@@ -498,12 +498,12 @@ counts, paths and labels only.
      exception to the push policy, and the GitHub-side exposure from criterion 3. The doc-links gate
      passes in a clean checkout of the final `main` (DOC-34).
 
-**Plans**: 5 plans
+**Plans**: 1/5 plans executed
 **UI hint**: no
 
 Plans:
 **Wave 1**
-- [ ] 136-01-PLAN.md — Publish (OPS-25). Tracer: the commit to push measured at 0, origin re-added, GitHub protection re-checked, a dry run whose counts equal an independent expectation; then the approval at the push step (D-04), one atomic force-push of main and the 43 tags, and every remote ref proven at a rewritten object
+- [x] 136-01-PLAN.md — Publish (OPS-25). Tracer: the commit to push measured at 0, origin re-added, GitHub protection re-checked, a dry run whose counts equal an independent expectation; then the approval at the push step (D-04), one atomic force-push of main and the 43 tags, and every remote ref proven at a rewritten object
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 136-02-PLAN.md — Deploy (OPS-27). Tracer: one Cloud Run CI/CD dispatch on the pushed commit, five jobs green; then the operator's live `/roster` check (D-05) and the record
@@ -543,7 +543,7 @@ built._
 |-------|----------------|--------|-----------|
 | 134 — HEAD Scrub & Counts-Only Measurement | 6/6 | Complete    | 2026-11-07 |
 | 135 — History Rewrite & Reference Repoint | 5/5 | Complete    | 2026-11-09 |
-| 136 — Publish, Cleanup & Done Docs | 0/5 | Not started | - |
+| 136 — Publish, Cleanup & Done Docs | 1/5 | In Progress | - |
 
 Phases 1–133 (v0.1–v6.1): all complete — see `.planning/milestones/` for per-milestone detail.
 

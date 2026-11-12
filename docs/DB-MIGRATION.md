@@ -58,6 +58,10 @@ echo 'export PATH="/opt/homebrew/opt/postgresql@16/bin:$PATH"' >> ~/.zshrc
 source ~/.zshrc
 ```
 
+Use the major-16 client (`pg_dump --version` prints 16). The servers are Postgres 16 (Cloud SQL,
+local Postgres, and the integration test's `postgres:16` container), and a `pg_dump` from 17 or
+later writes a dump that a 16 server rejects.
+
 ### Cloud SQL path only (export from or import into Cloud SQL)
 
 The following prereqs apply **only** when exporting from or importing into Cloud SQL. They
@@ -612,6 +616,12 @@ The local Postgres instance is not running, or `LOCAL_DATABASE_URL` points at th
 The local DB is empty — Flyway migrations haven't run yet. Start the backend once (or run `mvn flyway:migrate`) to create the schema, then retry the import.
 
 ### Shared
+
+**`ERROR:  unrecognized configuration parameter "transaction_timeout"` during an import**
+The dump was written by a `pg_dump` newer than 16, which opens it with `SET transaction_timeout = 0;`,
+a statement a Postgres 16 server does not know. The reload stops at the dump's opening lines, after
+the TRUNCATE has already run, so the target is left empty. Re-export with the 16 client
+(`pg_dump --version` prints 16) and import again.
 
 **An export taken before V18 (Phase 123) fails partway through the reload**
 Those dumps contain a `COPY public.player_positions` block, and V18 dropped that table. The

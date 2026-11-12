@@ -54,11 +54,13 @@ unset RAILWAY_DATABASE_URL LOCAL_DATABASE_URL DATABASE_URL PGHOST PGPORT PGDATAB
 # ── Preflight 1 — client tools (D-10) ────────────────────────────────────────────
 # The scripts under test invoke the HOST psql/pg_dump directly — running them via
 # `docker exec` would not test the scripts as written.
+# The client major must be 16, the same as the postgres:16 container: a newer pg_dump
+# writes SQL a 16 server rejects.
 if ! command -v psql >/dev/null 2>&1 || ! command -v pg_dump >/dev/null 2>&1; then
   echo "Error: psql and pg_dump must be installed and on PATH." >&2
   echo "The scripts under test call the host psql/pg_dump binaries directly." >&2
   echo "  brew install postgresql@16            # macOS" >&2
-  echo "  apt-get install -y postgresql-client   # Debian/Ubuntu (preinstalled on ubuntu-latest)" >&2
+  echo "  apt-get install -y postgresql-client-16   # Debian/Ubuntu, from the PostgreSQL apt repository (major 16, like the server)" >&2
   exit 1
 fi
 

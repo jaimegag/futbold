@@ -62,3 +62,50 @@ any commit message, any tag message, any path or any ref name.
   a rewrite of published history needed an explicit operator approval at the push step). Rollback until
   the backup is deleted is the bare mirror outside the repo; GitHub caches keep old SHAs until a Support
   purge.
+
+## CI fix before the deploy (OPS-27)
+
+- The red run: Cloud Run CI/CD run 43300928451 (workflow_dispatch, head `7b7cbbfe`, 2026-11-12), dispatched
+  by Plan 136-02 Task 1. Job conclusions: test-backend success, test-frontend success, test-scripts
+  failure, security-scan failure, deploy skipped. The failed test-scripts step was `Run DB-migration
+  integration test`, `Results: 33 passed, 23 failed` (the local run at the base reads 56 passed, and 33 + 23
+  is the same 56). The security-scan job printed `SECURITY SCAN: FOUND`. The last green run was 41363892186
+  (2026-11-01). Neither cause is a Phase 136 change.
+- Defect 1 (security-scan): the frontend image only (the backend image and both dependency scans were
+  clean). libxslt 1.1.43-r3 in the Alpine 3.24.4 base, with CVE-2026-125350, CVE-2026-87636 and
+  CVE-2026-9947 (all HIGH), fixed in 1.1.43-r4. Fix: the runtime stage of `frontend/Dockerfile` now reads
+  `RUN apk upgrade --no-cache libxslt`, replacing the brotli-libs/curl/libcurl line, whose drop condition is
+  met (the base ships brotli-libs 1.2.1-r0 and curl and libcurl 8.23.0-r0). The image built from it
+  carries libxslt 1.1.43-r4. `.trivyignore.yaml` is unchanged: these are real HIGHs with a fix available
+  (rule 2(b)). Local banner after the fix: `SECURITY SCAN: PASSED` (trivy 0.76.1, vulnerability DB
+  UpdatedAt 2026-11-12).
+- Defect 2 (test-scripts): `ubuntu-latest` moved from ubuntu-24.04 (psql and pg_dump 16.15) to ubuntu-26.04
+  (18.6). The importers' load is `psql -v ON_ERROR_STOP=1 -f` against a postgres:16 server. Reproduced on
+  a migrated, fixture-loaded postgres:16 database with the exporters' own flags:
+  - `LINE: 13`
+  - `STATEMENT: SET transaction_timeout = 0;`
+  - `SERVER-ERROR: unrecognized configuration parameter "transaction_timeout"`
+  - `REPRO: dump_major=18 load_rc=3 players=0`
+  - `CONTROL: dump_major=16 load_rc=0 players=3`
+  - `RECIPE: os=26.04 dump_major=16 load_rc=0 players=3` (ubuntu:26.04 linux/amd64, client 16.16 from the
+    PostgreSQL apt repository, exactly the commands of the new workflow step)
+  The importers TRUNCATE before the load, so the target is already empty when the load stops.
+- Fix chosen for defect 2: option (b), one `Install PostgreSQL 16 client` step directly after checkout in
+  the test-scripts job of both workflows (identical node; with that step removed each file equals the base
+  document; every job keeps `runs-on: ubuntu-latest`). (a) pinning `runs-on: ubuntu-24.04` was not taken: it
+  hides the dependency on one default client and returns when 24.04 is retired. (c) making the scripts
+  tolerate a newer client was not taken: PostgreSQL does not load a newer dump into an older major, and
+  stripping lines patches a moving format. Also corrected: the IT's preflight hint (it told readers the
+  distribution default client is preinstalled) and `docs/DB-MIGRATION.md` (client-major prerequisite plus a
+  Troubleshooting entry that quotes the server error).
+- Local gates at the commit to push: db-migration IT `Results: 56 passed, 0 failed` (container started
+  on 127.0.0.1:55432, so not a skipped run; it passes at the base too, so it shows no regression and is not
+  the proof of the fix), failsafe-binding `Results: 31 passed, 0 failed`, ci-wiring `Results: 41 passed, 0
+  failed`, frontend lint, 675 unit tests (53 files) and build green, the security scan above. doc-links:
+  run on the commit to push, clean worktree.
+- Named residuals:
+  - R1. No client-version check in `scripts/db-export-*.sh` or `scripts/db-import-*.sh`: it would be a new
+    guard (rule 2(a)); the docs entry covers the operator hazard.
+  - R2. No major assertion in the CI version step: the IT reds loudly on a mismatch (run 43300928451 shows
+    it) and the step prints both versions.
+- The real-runner proof of the client fix is Plan 136-02's dispatch.

@@ -109,3 +109,22 @@ any commit message, any tag message, any path or any ref name.
   - R2. No major assertion in the CI version step: the IT reds loudly on a mismatch (run 43300928451 shows
     it) and the step prints both versions.
 - The real-runner proof of the client fix is Plan 136-02's dispatch.
+
+## Deploy (OPS-27)
+
+- This was the second dispatch. The first (run 43300928451 on `7b7cbbfe`) went red on test-scripts (the
+  PostgreSQL 18 client of ubuntu-26.04 against a postgres:16 server) and security-scan (libxslt), and Plan
+  136-06 fixed both (see the section above). Each dispatch had its own explicit, fresh operator approval.
+- Workflow `Cloud Run CI/CD`, event `workflow_dispatch`, run id 43317352331, head `196d3957` (equal to
+  `local/136/pushed-head.txt`, the commit Plan 136-06 pushed to `main`), conclusion success.
+- Job conclusions:
+  - test-backend: success
+  - test-frontend: success
+  - test-scripts: success
+  - security-scan: success
+  - deploy: success
+- Wall time: 8.7 minutes (createdAt 22:10:06Z, updatedAt 22:18:48Z, 2026-11-12), about 9 minutes.
+- Live check (D-05): the manager logged in on the live site and opened `/roster`. Operator's answer,
+  verbatim: `roster ok` (2026-11-12).
+- OPS-27 holds: the rewritten tree was built, tested, scanned and deployed by the only live deploy path, and
+  the roster loads for the manager.

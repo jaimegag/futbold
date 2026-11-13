@@ -35,3 +35,21 @@ identity values scrubbed from HEAD and history). This todo is the flip itself.
 ## Depends on
 
 v6.2 (Minors' Data & Identity History Scrub) shipped, including its GitHub-side residue finding.
+
+## Preconditions (OPS-28, v6.2 Phase 136)
+
+Both are required before the visibility flip in step 4. Phase 136's probe found pre-rewrite commits
+still served by SHA on GitHub after the force-push (105 of 105 sampled commits that were ever on
+GitHub, 19 of them name commits).
+
+1. **GitHub Support has confirmed the purge** of cached views and dangling objects requested in
+   Phase 136 (filed 2026-11-13 through the Support portal; status purge pending since 2026-11-13;
+   ticket reference saved at `local/136/support-ticket.txt`, untracked).
+2. **A full sweep reads 0 fetchable.** Probe every old id whose old and new ids differ in the
+   untracked commit-map `local/136-commit-map` (kept from `.git/filter-repo/commit-map`; its sha256
+   is in `local/136/commit-map.sha256`), reusing `local/136-probe.py --all` (same controls, same
+   request and the same 200 / 404-422 / error classification), and record the result by counts only.
+   Any 200 blocks the flip. Without the commit-map this sweep cannot be run.
+
+Phase 136 record: `136-MEASUREMENT.md` in the Phase 136 directory (`136-publish-cleanup-done-docs`,
+archived with the v6.2 phases once v6.2 closes), section "GitHub-side exposure (OPS-28)".

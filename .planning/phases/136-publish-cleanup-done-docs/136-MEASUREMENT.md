@@ -128,3 +128,51 @@ any commit message, any tag message, any path or any ref name.
   verbatim: `roster ok` (2026-11-12).
 - OPS-27 holds: the rewritten tree was built, tested, scanned and deployed by the only live deploy path, and
   the roster loads for the manager.
+
+## GitHub-side exposure (OPS-28)
+
+- GitHub state after the push: `GH: private=true forks=0 prs=0 main_protected=false rulesets=unavailable`.
+  The repository is still private, with no forks and no pull requests.
+- Probe output (`python3 -I local/136-probe.py`, untracked; summary in `local/136/probe-summary.txt`),
+  copied verbatim. Counts only; the per-commit rows stay in untracked `local/136/probe-raw.tsv`.
+
+```text
+PROBE: sampled=107 on_remote=105 ok200=105 gone=2 errors=0 controls=ok seed=136
+PROBE-CAT tags sampled=35 ok200=35 gone=0 errors=0
+PROBE-CAT main sampled=1 ok200=1 gone=0 errors=0
+PROBE-CAT names sampled=21 ok200=19 gone=2 errors=0
+PROBE-CAT random sampled=50 ok200=50 gone=0 errors=0
+PROBE-REMOTE yes ok200=105 gone=0 errors=0
+PROBE-REMOTE no ok200=0 gone=2 errors=0
+PROBE-NAMES commits_in_backup=21 in_sample=21
+```
+
+- Sample design (D-02). Only pre-rewrite commit ids that the rewrite changed (old id not equal to new id
+  in `local/136-commit-map`) are eligible; the commits it left unchanged are still part of the published
+  history and are excluded. Four categories, a commit in two categories counted in both:
+  - `tags`: the old targets of the remote's 35 tags (peeled where annotated);
+  - `main`: the old remote `main` tip;
+  - `names`: every commit in the backup whose diff adds or removes a real full name (pickaxe over the
+    backup, names passed to git's argv only). The source todo expected 19; 21 were measured and are
+    recorded as found (the backup also holds Phase 134's scrub commits);
+  - `random`: 50 further commits that were on GitHub before the push, drawn with seed 136.
+- Controls, run before any count: the pushed head read 200 and an all-`f` id read 404/422, so the
+  probe is not vacuous (an auth, rate-limit or network failure would have stopped it as a setup error).
+  Every sampled id landed in exactly one of 200, 404/422 or error, and the three counts sum to 107.
+- Reading. Every one of the 105 sampled commits that was ever on GitHub is still served by SHA after the
+  force-push, including 19 of the 21 name commits. The 2 that read 404/422 were never pushed. This is the
+  expected state after a force-push: cached views keep old commits reachable by SHA until GitHub Support
+  purges them.
+- The probe only measures; any GitHub purge acts on the whole repository at once, so probing a sample does
+  not leave anything partly purged. The sample size only sets how strong this record is.
+- Purge request (D-01): filed 2026-11-13 by the operator through the GitHub Support portal (category
+  Repositories > Repository features > Branches; GitHub's triage assistant judged it in scope). Ticket
+  reference saved at `local/136/support-ticket.txt` (untracked). Fields sent, by label: repository
+  owner/name, affected pull requests 0, the first changed commit from filter-repo, no LFS objects, 0 forks
+  and a private repository, every branch and tag force-pushed with no other ref on the remote, the reason
+  (personal data of minors, which credential rotation cannot mitigate), the ask (remove cached views and
+  garbage-collect the dangling objects) and the probe count as evidence. Status: **purge pending**. Not
+  awaited (D-01).
+- OPS-28 is met on its written-down branch: the remaining exposure is recorded as two preconditions to
+  going public in `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md` (section
+  "Preconditions (OPS-28, v6.2 Phase 136)").

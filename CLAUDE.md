@@ -206,7 +206,7 @@ down rather than executing it as scoped.
   `MILESTONES.md`, `RETROSPECTIVE.md`, `.planning/milestones/**`) are excluded by design — they
   narrate renames, so an absent path is correct there. Fix by repointing the citation to the
   archive path; never by deleting the reference.
-- **DB-migration scripts test:** `bash scripts/__tests__/db-migration.integration.test.sh` — runs the real, unmodified `scripts/db-*.sh` export/import scripts end-to-end against an ephemeral `postgres:16` container on host port 55432 (never a real dev/prod database). Requires Docker running plus `psql`/`pg_dump` on PATH; prints a `SKIPPED` banner and exits 0 locally when Docker is unavailable, but hard-fails when `CI=true` — a green local run does not imply the CI leg ran. Covered by the `test-scripts` job in both `.github/workflows/ci-railway.yml` and `.github/workflows/ci-cloudrun.yml`; run locally whenever any `scripts/db-*.sh` file changes.
+- **DB-migration scripts test:** `bash scripts/__tests__/db-migration.integration.test.sh` — runs the real, unmodified `scripts/db-*.sh` export/import scripts end-to-end against an ephemeral `postgres:16` container on host port 55432 (never a real dev/prod database). Requires Docker running plus `psql`/`pg_dump` on PATH, client major 16 (a newer `pg_dump` writes SQL the 16 server rejects; see `docs/DB-MIGRATION.md`); prints a `SKIPPED` banner and exits 0 locally when Docker is unavailable, but hard-fails when `CI=true` — a green local run does not imply the CI leg ran. Covered by the `test-scripts` job in both `.github/workflows/ci-railway.yml` and `.github/workflows/ci-cloudrun.yml`; run locally whenever any `scripts/db-*.sh` file changes.
 - **Security scan gate — the `security-scan` job in both workflows.** It runs `bash scripts/security-scan.sh`: the pinned trivy release (version and sha256 live only in that script; no third-party Action), fresh vulnerability and Java databases on every run, a Maven cache warm-up, then `backend/pom.xml`, `frontend/package-lock.json` (dev dependencies included) and both images built from the repo Dockerfiles, red on any HIGH or CRITICAL finding with a fix available that `.trivyignore.yaml` does not let through. It ends with one `SECURITY SCAN:` banner line (on the two red paths followed by one line of advice) saying which of three things happened: `SECURITY SCAN: PASSED` (exit 0), `FOUND` (exit 1: fix the finding, or triage it not-affected into `.trivyignore.yaml` with a reason, rule 2(b)) or `COULD NOT RUN` (exit 2: a scanner, database, Maven or image-build error, not a finding; there is deliberately no retry). The same command runs locally with Docker, and with `--posture` it is step 0 of the milestone Close procedure below. No test suite covers the script (rule 5): the job runs on every deploy and fails loudly.
 
 ## Planning Directory Archive Policy
@@ -816,8 +816,9 @@ nginx listens on **static port 80** (`frontend/nginx.conf`, `listen 80;`). No `$
   `WIF_PROVIDER` (Phase 135 D-01) and `TEAM_ABBR` in lockfile integrity strings and binary blobs (AR-134-01).
 - **Pre-rewrite SHAs no longer resolve** anywhere the operator controls, so an old SHA in notes, chat or an old CI log
   is dead. Tracked citations were repointed through the commit-map (DOC-33), kept untracked at `local/136-commit-map`.
-- **The one-time force-push:** `main` and the 43 tags, once, on 2026-11-12, approved at the push step. It is the single
-  exception to "only push main + tags, never force"; every push since is ordinary.
+- **The one-time force-push:** `main` and the 43 tags, once, on 2026-11-12, approved at the push step. It is the only
+  force-push of `main` (the push policy otherwise allows forcing only a moved version tag at a
+  milestone close); every push since is ordinary.
 - **GitHub-side exposure:** after the push, 105 of 107 sampled pre-rewrite commits were still served by SHA (the other 2
   were never pushed). A Support purge was requested on 2026-11-13 and is pending. Going public is blocked by the two
   preconditions in `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md`.

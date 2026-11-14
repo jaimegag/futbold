@@ -147,11 +147,11 @@ assert_eq "golden run: exits 0" "0" "${RUN_RC}"
 EXPECTED_GOLDEN_FILE="${TMPDIR_ROOT}/expected-golden.log"
 cat > "${EXPECTED_GOLDEN_FILE}" <<GOLDEN_EOF
 gcloud config set project ${SYN_PROJECT_ID}
-docker build --platform linux/amd64 -t us-central1-docker.pkg.dev/${SYN_PROJECT_ID}/futbold/backend:latest backend/
+docker build --pull --platform linux/amd64 -t us-central1-docker.pkg.dev/${SYN_PROJECT_ID}/futbold/backend:latest backend/
 docker push us-central1-docker.pkg.dev/${SYN_PROJECT_ID}/futbold/backend:latest
 gcloud beta run domain-mappings list --region=us-central1 --project=${SYN_PROJECT_ID} --format=value\(metadata.name\,spec.routeName\)
 gcloud run services describe futbold-backend --region=us-central1 --project=${SYN_PROJECT_ID} --platform=managed --format=value\(status.url\)
-docker build --platform linux/amd64 --build-arg VITE_API_URL=${SYN_BACKEND_URL} --build-arg VITE_TEAM_NAME=Synthetic\ FC --build-arg VITE_TEAM_LOGO_URL=${SYN_TEAM_LOGO_URL} --build-arg VITE_CARD_TEMPLATE_URL= -t us-central1-docker.pkg.dev/${SYN_PROJECT_ID}/futbold/frontend:latest frontend/
+docker build --pull --platform linux/amd64 --build-arg VITE_API_URL=${SYN_BACKEND_URL} --build-arg VITE_TEAM_NAME=Synthetic\ FC --build-arg VITE_TEAM_LOGO_URL=${SYN_TEAM_LOGO_URL} --build-arg VITE_CARD_TEMPLATE_URL= -t us-central1-docker.pkg.dev/${SYN_PROJECT_ID}/futbold/frontend:latest frontend/
 docker push us-central1-docker.pkg.dev/${SYN_PROJECT_ID}/futbold/frontend:latest
 gcloud run deploy futbold-backend --image=us-central1-docker.pkg.dev/${SYN_PROJECT_ID}/futbold/backend:latest --region=us-central1 --platform=managed --service-account=${SYN_RUNTIME_SA} --set-cloudsql-instances=${SYN_SQL_INSTANCE_CONN} --set-secrets=DATABASE_JDBC_URL=DATABASE_JDBC_URL:1\,ALLOWED_ORIGIN=ALLOWED_ORIGIN:latest\,MANAGER_USERNAME=MANAGER_USERNAME:latest\,MANAGER_PASSWORD=MANAGER_PASSWORD:latest\,VIEWER_USERNAME=VIEWER_USERNAME:latest\,VIEWER_PASSWORD=VIEWER_PASSWORD:latest\,R2_ACCOUNT_ID=R2_ACCOUNT_ID:latest\,R2_ACCESS_KEY_ID=R2_ACCESS_KEY_ID:latest\,R2_SECRET_ACCESS_KEY=R2_SECRET_ACCESS_KEY:latest\,R2_BUCKET_NAME=R2_BUCKET_NAME:latest\,R2_PUBLIC_URL=R2_PUBLIC_URL:latest --set-env-vars=SPRING_PROFILES_ACTIVE=prod --min-instances=1 --max-instances=1 --memory=512Mi --cpu-boost --allow-unauthenticated --project=${SYN_PROJECT_ID}
 gcloud run deploy futbold-frontend --image=us-central1-docker.pkg.dev/${SYN_PROJECT_ID}/futbold/frontend:latest --region=us-central1 --platform=managed --service-account=${SYN_RUNTIME_SA} --port=80 --min-instances=0 --max-instances=1 --memory=128Mi --allow-unauthenticated --project=${SYN_PROJECT_ID}

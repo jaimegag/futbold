@@ -91,7 +91,9 @@ gcloud config set project "${PROJECT_ID}"
 
 # ── 5. Build + Push Backend Image ────────────────────────────────────────────
 # Context is backend/ — Dockerfile uses relative COPY paths (PITFALL 26)
-docker build --platform linux/amd64 -t "${REPO}/backend:latest" backend/
+# --pull on both builds: a CVE upgrade line is dropped from a Dockerfile once the fresh base ships
+# the fix, so building on a stale cached base would bring that CVE back.
+docker build --pull --platform linux/amd64 -t "${REPO}/backend:latest" backend/
 
 docker push "${REPO}/backend:latest"
 
@@ -123,7 +125,7 @@ bash "${SCRIPT_DIR}/ci-verify-backend-origin.sh"
 # ── 6. Build + Push Frontend Image ───────────────────────────────────────────
 # VITE_* vars baked at build time — cannot come from Secret Manager (PITFALL 10)
 # build-args passed from caller's shell env (D-06); context is frontend/ (PITFALL 26)
-docker build --platform linux/amd64 --build-arg VITE_API_URL="${VITE_API_URL}" --build-arg VITE_TEAM_NAME="${VITE_TEAM_NAME}" --build-arg VITE_TEAM_LOGO_URL="${VITE_TEAM_LOGO_URL}" --build-arg VITE_CARD_TEMPLATE_URL="${VITE_CARD_TEMPLATE_URL:-}" -t "${REPO}/frontend:latest" frontend/
+docker build --pull --platform linux/amd64 --build-arg VITE_API_URL="${VITE_API_URL}" --build-arg VITE_TEAM_NAME="${VITE_TEAM_NAME}" --build-arg VITE_TEAM_LOGO_URL="${VITE_TEAM_LOGO_URL}" --build-arg VITE_CARD_TEMPLATE_URL="${VITE_CARD_TEMPLATE_URL:-}" -t "${REPO}/frontend:latest" frontend/
 
 docker push "${REPO}/frontend:latest"
 

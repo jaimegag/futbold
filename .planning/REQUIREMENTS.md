@@ -26,7 +26,7 @@ Counts, paths and labels only. The replacement expressions and measurement live 
 ### Docs & references
 
 - [x] **DOC-33**: SHA citations in tracked docs (STATE.md Quick Tasks links, SUMMARY provenance, CLAUDE.md citations) resolve against the rewritten history, repointed via filter-repo's commit-map, and `doc-links.test.sh` passes in a clean checkout
-- [ ] **DOC-34**: CLAUDE.md, the SEED-001 assessment and the source todo describe the scrub as done: what was rewritten, that pre-rewrite SHAs no longer exist, and the remaining GitHub-side exposure
+- [x] **DOC-34**: CLAUDE.md, the SEED-001 assessment and the source todo describe the scrub as done: what was rewritten, that pre-rewrite SHAs no longer exist, and the remaining GitHub-side exposure
 
 ### Publish & cleanup
 
@@ -60,7 +60,7 @@ Deferred to a later milestone. Tracked but not in this roadmap.
 | PRIV-03 | Phase 135 | Complete |
 | SEC-05 | Phase 135 | Complete |
 | DOC-33 | Phase 135 | Complete |
-| DOC-34 | Phase 136 | Pending |
+| DOC-34 | Phase 136 | Complete |
 | OPS-24 | Phase 136 | Complete |
 | OPS-25 | Phase 136 | Complete |
 | OPS-26 | Phase 136 | Complete |

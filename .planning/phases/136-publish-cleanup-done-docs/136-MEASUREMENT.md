@@ -176,3 +176,90 @@ PROBE-NAMES commits_in_backup=21 in_sample=21
 - OPS-28 is met on its written-down branch: the remaining exposure is recorded as two preconditions to
   going public in `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md` (section
   "Preconditions (OPS-28, v6.2 Phase 136)").
+
+## Cleanup (OPS-24, OPS-26)
+
+- Operator approval at the D-06 checkpoint (Plan 136-04 Task 2, blocking-human), verbatim: `go`. Date:
+  2026-11-13. The checkpoint listed exactly the commands run below and no clone deletion (`CLONES:
+  candidates=13 holding_old=0`).
+- Preconditions that held at the checkpoint, by sentinel: `T3-REFS-OK` (Plan 136-01, the remote holds
+  `main` plus 43 tags, all rewritten), `T1-DEPLOY-OK` and the operator's `roster ok` (Plan 136-02), the
+  probe counts and the filed Support request `filed` (Plan 136-03), and this plan's `T1-ENGINE-OK` and
+  `T1-CLONES-OK`.
+- Backup deleted (OPS-24): `/Users/jaime/futbold-pre-135.git`, guarded first by
+  `local/135/backup-path.txt` holding exactly that path and the directory being a bare repository. At
+  deletion it held 3,710 commits (`rev-list --all --count`), 22 heads and 43 tags, about 20 MB, and was
+  the only copy of the 2 unmerged `worktree-agent-*` branches, which are gone for good. Command: `rm -rf
+  /Users/jaime/futbold-pre-135.git`. The path no longer exists. The Phase 135 D-13 restore procedure is
+  no longer possible from here on.
+- `.git/filter-repo/` removed (D-07) after `shasum -a 256 local/136-commit-map` matched
+  `local/136/commit-map.sha256`; the same match re-checked after the removal. The commit-map is kept
+  untracked at `local/136-commit-map` for the make-public sweep. Entries removed: `already_ran`,
+  `changed-refs`, `commit-map`, `first-changed-commits`, `ref-map`, `suboptimal-issues`.
+- Branches: `refs/heads` holds only `main`. The other 21 of the 22 were deleted in Phase 135 (D-04), and
+  `main` is rewritten.
+- Reflog (D-08): 34 entries on `HEAD` and 34 on `main` before; `git reflog expire --expire=now --all`,
+  then `git gc --prune=now`, then `git worktree prune`, all exit 0. After: `reflog_head=0 reflog_main=0`.
+- gc result (`git count-objects -v`): before 1,221 loose and 25,545 packed in 1 pack; after 0 loose,
+  26,771 packed in 1 pack, prune-packable 0, garbage 0.
+- `git fsck --unreachable --no-reflogs --no-progress`: 0 lines (one unreachable blob before, a planning
+  file draft that was not an old id). `git fsck --no-progress`: exit 0. Worktrees 1, stash 0.
+- Other clones: none, operator statement 2026-11-10 (D-06). Local search for git directories, each
+  tested against every pre-rewrite commit id the rewrite changed:
+
+  | Root | Depth | Candidates | Holding old | Deleted |
+  |---|---|---|---|---|
+  | workspace (`/Users/jaime/workspace`) | 4 | 12 | 0 | 0 |
+  | home (`/Users/jaime`) | 2 | 1 | 0 | 0 |
+  | `/private/tmp` | 8 | 0 | 0 | 0 |
+  | `$TMPDIR` | 6 | 0 | 0 | 0 |
+  | Total | | 13 | 0 | 0 |
+
+  This repository's own `.git` and the backup are excluded from the candidates. Under `/private/tmp`,
+  10 leftover directories from an earlier session's synthetic scratch were not accepted by git (no
+  `HEAD` or `config`); their one pack of 40 objects holds 0 old commit ids and shares 0 objects with
+  this repository, so they are not candidates. Desktop, Documents and Downloads were not searched; the
+  operator statement covers them.
+- Text pointers left by design: `FETCH_HEAD` and 3 `.git/gsd-plan-head-before-*` ledgers name
+  pre-rewrite ids as 40-character text, and no object exists for any of them (`FETCH_HEAD`'s id is a
+  commit-map old id; the 3 ledger ids are not in the commit-map). `ORIG_HEAD` names a rewritten commit
+  reachable from `main`, not an old id.
+- D-09: OPS-26 covers git objects only. The operator's working data in `local/` (stats exports, database
+  exports and pre-phase snapshots) is not git objects, is out of scope and was not touched.
+
+## All-objects measurement (OPS-26)
+
+- Engine change (D-08 step 4): `local/134-measure.py` (untracked) gained `--scope objects`. It does
+  everything `--scope all` does, then lists `git cat-file --batch-all-objects` (blobs, commits, tags
+  and trees, unreachable ones included) and reads every listed object's raw bytes through the same
+  needles: commit and tag bytes include their messages, tree bytes include entry names. It adds
+  `META objects` (objects read), `META objects_listed`, and 12 SCOPE rows `obj_blobs`, `obj_commits`,
+  `obj_tags` and `obj_trees` per category. Regression proof: the ten-label and kept-label `--scope all`
+  runs were byte-identical (`cmp`) before and after the edit, and the original engine is kept at
+  `local/136/run/134-measure.py.orig`.
+- Measured after the cleanup at `5198f5ea` on `main` (refs: heads 1, remotes 1, tags 43, stash 0, notes
+  0, other 0). Objects read = objects listed = store count = 26,771: 7,963 blobs, 3,743 commits, 40 tags
+  and 15,025 trees, all in 1 pack, 0 unreachable. Before the cleanup the store held 26,766 objects, one of
+  them unreachable: the todo commit `5198f5ea` added 6 objects and `git gc --prune=now` removed the 1
+  unreachable one.
+- Ten-label run (`META scope objects`, 184 expressions, 10 values): all 42 SCOPE cells read 0, so no
+  object in the local store, reachable or not, holds a name, a team form or a rewritten GCP value.
+
+| Category | head_files | head_binary_files | blobs | blobs_binary | commits | messages | tag_messages | ref_names | paths | stash_notes | obj_blobs | obj_commits | obj_tags | obj_trees |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| NAME | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| TEAM | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| GCP (10 labels) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+- Kept-label run (the 3 GCP values kept by design, D-01; `--summary --scope objects`): GCP `obj_blobs`
+  435, `obj_commits` 3, `obj_tags` 1, `obj_trees` 0; NAME and TEAM 0 in every `obj_` row. The nonzero GCP
+  cells show the needles fire over the object pass, so the ten-label zeros are not vacuous. The
+  pre-cleanup kept-label run read GCP `obj_blobs` 436; the one fewer is the unreachable planning-file
+  draft that `git gc --prune=now` removed.
+- `TEAM_ABBR` is not in the measurement list (AR-134-01): that needle matches inside lockfile integrity
+  strings and binary blobs, and Phase 135 classifies it separately (`135-MEASUREMENT.md`, "After:
+  TEAM_ABBR residual").
+- SELF-LEAK: 0 lines in either output.
+- Re-run, from the repo root: `python3 -I local/134-measure.py --summary --format tsv --scope objects
+  --list-dir local/135-measure-cfg --values local/135-values-ten.txt` (ten-label), and the same with
+  `--values local/135-values-kept.txt` (kept labels). Each run takes about 2.5 minutes.

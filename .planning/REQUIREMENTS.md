@@ -4,7 +4,7 @@
 **Core Value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
 **Milestone:** v6.2 Minors' Data & Identity History Scrub. Source todo:
-`.planning/todos/pending/2026-11-03-scrub-minors-names-from-head-and-history.md` (exposure
+`.planning/todos/completed/2026-11-03-scrub-minors-names-from-head-and-history.md` (exposure
 measurement and shape of the work). Phases start at **134**; no schema change, so **V19** stays free.
 
 **Standing rule for every phase:** no real player name, real team name or GCP identity value is

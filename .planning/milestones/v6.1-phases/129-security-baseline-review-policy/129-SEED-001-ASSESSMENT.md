@@ -683,3 +683,16 @@ echo "pre-phase commits missing: $m; tags: $t; pre-phase HEAD is ancestor: $a"
 Result at the time of writing: `pre-phase commits missing: 0; tags: same; pre-phase HEAD is
 ancestor: yes`. Every pre-phase commit was still reachable, the tags were byte-identical, and the
 pre-phase HEAD was an ancestor of HEAD.
+
+## Outcome (v6.2, Phases 134–136)
+
+Recorded 2026-11-14. The operator's 2026-11-03 decision to scrub minors' names from HEAD and all
+history set a different premise from this NO-GO: personal data of minors is not something credential
+rotation can mitigate, and once history was being rewritten anyway the identifiers cost little extra.
+Phase 134 scrubbed HEAD. Phase 135 rewrote history and took the 10 project-specific GCP identifiers
+out with the names; the 3 generic ones (`SQL_INSTANCE`, `WIF_POOL`, `WIF_PROVIDER`) stay, by label.
+Phase 136 force-pushed `main` and the 43 tags once and deleted every local copy of the old history;
+the all-objects measurement reads 0 in 42 of 42 rows. OPS-28 stands at purge pending: 105 of 107
+sampled pre-rewrite commits were still served by SHA after the push, a GitHub Support purge was
+requested on 2026-11-13, and going public is gated on the preconditions in the make-public todo
+(`2026-11-05-make-repo-public-with-license.md`). See CLAUDE.md § "Git history: rewritten in v6.2".

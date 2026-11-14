@@ -69,3 +69,17 @@ name is written here, and none may be written into any tracked file while doing 
 - **Scope check:** whether to fold in the 13 GCP identifiers while history is being rewritten
   anyway. SEED-001's NO-GO says they do not need it; doing both in one rewrite costs little extra.
   Operator call.
+
+## Done
+
+Closed 2026-11-14 by Phase 136 (DOC-34). Counts only.
+
+- HEAD scrubbed: Phase 134 (PRIV-01).
+- History rewritten: Phase 135 (PRIV-03, SEC-05), 0 hits in every blob, commit message and tag message.
+- Published and old copies deleted: Phase 136 force-pushed `main` and the 43 tags once (2026-11-12),
+  then deleted the backup and the filter-repo state, expired the reflog and pruned. The all-objects
+  measurement reads 0 in 42 of 42 rows.
+- GitHub-side: 105 of 107 sampled pre-rewrite commits were still served by SHA after the push. A
+  Support purge was requested on 2026-11-13 and is pending (OPS-28); going public stays gated on the
+  make-public todo (`2026-11-05-make-repo-public-with-license.md`).
+- Record: CLAUDE.md § "Git history: rewritten in v6.2".

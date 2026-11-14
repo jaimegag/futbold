@@ -3,19 +3,18 @@ gsd_state_version: "1.0"
 milestone: v6.2
 milestone_name: Minors' Data & Identity History Scrub
 current_phase: 136
-current_phase_name: Publish, Cleanup & Done Docs
-status: verifying
-stopped_at: Completed 136-05-PLAN.md
-last_updated: "2026-11-14T05:19:39.069Z"
-last_activity: 2026-11-11
-last_activity_desc: Phase 136 execution started
-state_head: 62e21667d9d2b6193b9eebcbb2794b8d156f3d94
+status: completed
+stopped_at: Phase 136 complete — all phases complete
+last_updated: "2026-11-14T05:34:06.401Z"
+last_activity: 2026-11-14
+last_activity_desc: Phase 136 complete
+state_head: 4960634bd852425e0d1da092935dad66ecf1d076
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 17
   completed_plans: 17
-  percent: 67
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -31,12 +30,12 @@ See: .planning/PROJECT.md (updated 2026-11-07 after Phase 134)
 
 ## Current Position
 
-Phase: 136 (Publish, Cleanup & Done Docs) — EXECUTING
-Plan: 6 of 6 (next: 136-05; 01, 02, 03, 04 and 06 complete)
-Status: Phase complete — ready for verification
-Last activity: 2026-11-11 — Phase 136 execution started
+Phase: 136
+Plan: 6 of 6 complete (01–06)
+Status: All phases complete
+Last activity: 2026-11-14 — Phase 136 complete
 
-Progress: [███████░░░] 67% (1/3 phases)
+Progress: [██████████] 100% (3/3 phases)
 
 
 ## Milestone History — v5.1 (closed 2026-09-19)
@@ -342,13 +341,13 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-11-14T05:19:38.866Z
-Stopped at: Completed 136-05-PLAN.md
+Stopped at: Phase 136 complete — all phases complete
 Resume file: None
 
 ## Operator Next Steps
 
-- Discuss Phase 134 with /gsd-discuss-phase 134 (no 134-CONTEXT.md yet). It has no UI hint, so
-  /gsd-ui-phase is not part of the path.
+- All v6.2 phases (134–136) are complete. Next: /gsd-audit-milestone, then /gsd-complete-milestone
+  (which runs CLAUDE.md's Close procedure, step 0 first, and pushes main + the tag).
 
 ### Quick Tasks Completed
 

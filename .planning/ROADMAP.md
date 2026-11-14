@@ -74,7 +74,7 @@ The replacement expressions and the measurement live in `local/`, which is never
 
 - [x] **Phase 134: HEAD Scrub & Counts-Only Measurement** - The operator can re-run a counts-only measurement from `local/`, and HEAD holds no real player name or team name after green, ordinary commits (completed 2026-11-07)
 - [x] **Phase 135: History Rewrite & Reference Repoint** - Rewritten local history holds no real name, team name or project-specific GCP identity value in any blob or commit message, tracked SHA citations resolve against it, and a restorable backup exists first (completed 2026-11-09)
-- [ ] **Phase 136: Publish, Cleanup & Done Docs** - The rewritten history is force-pushed with approval and deploys green, GitHub-side exposure is known and recorded, every old copy is gone, and the docs say the scrub is done
+- [x] **Phase 136: Publish, Cleanup & Done Docs** - The rewritten history is force-pushed with approval and deploys green, GitHub-side exposure is known and recorded, every old copy is gone, and the docs say the scrub is done (completed 2026-11-14)
 
 <details>
 <summary>✅ v6.1 Security Posture & Dependency Upgrades (Phases 129–133) — SHIPPED 2026-11-01</summary>
@@ -498,7 +498,7 @@ counts, paths and labels only.
      exception to the push policy, and the GitHub-side exposure from criterion 3. The doc-links gate
      passes in a clean checkout of the final `main` (DOC-34).
 
-**Plans**: 6/6 plans executed
+**Plans**: 6/6 plans complete
 **UI hint**: no
 
 Plans:
@@ -546,7 +546,7 @@ built._
 |-------|----------------|--------|-----------|
 | 134 — HEAD Scrub & Counts-Only Measurement | 6/6 | Complete    | 2026-11-07 |
 | 135 — History Rewrite & Reference Repoint | 5/5 | Complete    | 2026-11-09 |
-| 136 — Publish, Cleanup & Done Docs | 6/6 | In Progress | - |
+| 136 — Publish, Cleanup & Done Docs | 6/6 | Complete    | 2026-11-14 |
 
 Phases 1–133 (v0.1–v6.1): all complete — see `.planning/milestones/` for per-milestone detail.
 

@@ -498,7 +498,7 @@ counts, paths and labels only.
      exception to the push policy, and the GitHub-side exposure from criterion 3. The doc-links gate
      passes in a clean checkout of the final `main` (DOC-34).
 
-**Plans**: 4/6 plans executed
+**Plans**: 5/6 plans executed
 **UI hint**: no
 
 Plans:
@@ -515,7 +515,7 @@ Plans:
 - [x] 136-03-PLAN.md — GitHub-side exposure (OPS-28). Tracer: commit-map kept in `local/` (D-07), about 100 pre-rewrite SHAs probed with controls, counts only (D-02); then the operator files the Support purge request, not awaited (D-01), and the make-public todo gains two preconditions (D-03)
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 136-04-PLAN.md — Cleanup (OPS-24, OPS-26). Tracer: `--scope objects` in the local measurement and a clone search; then the deletion go (D-06), backup and `.git/filter-repo/` removed, reflog expired, unreachable objects pruned, every object measured at 0 (D-08)
+- [x] 136-04-PLAN.md — Cleanup (OPS-24, OPS-26). Tracer: `--scope objects` in the local measurement and a clone search; then the deletion go (D-06), backup and `.git/filter-repo/` removed, reflog expired, unreachable objects pruned, every object measured at 0 (D-08)
 
 **Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 136-05-PLAN.md — Done-docs (DOC-34). Tracer: the CLAUDE.md section through the value gate and a clean-checkout doc-links run (D-10); then the SEED-001 Outcome (D-11), the source todo closed (D-12), the final measurement and an ordinary push (D-13)
@@ -546,7 +546,7 @@ built._
 |-------|----------------|--------|-----------|
 | 134 — HEAD Scrub & Counts-Only Measurement | 6/6 | Complete    | 2026-11-07 |
 | 135 — History Rewrite & Reference Repoint | 5/5 | Complete    | 2026-11-09 |
-| 136 — Publish, Cleanup & Done Docs | 4/6 | In Progress | - |
+| 136 — Publish, Cleanup & Done Docs | 5/6 | In Progress | - |
 
 Phases 1–133 (v0.1–v6.1): all complete — see `.planning/milestones/` for per-milestone detail.
 

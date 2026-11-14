@@ -5,16 +5,16 @@ milestone_name: Minors' Data & Identity History Scrub
 current_phase: 136
 current_phase_name: Publish, Cleanup & Done Docs
 status: executing
-stopped_at: Completed 136-03-PLAN.md; GitHub Support purge filed 2026-11-13 and pending; plans 04-05 remain (backup deletion needs operator approval)
-last_updated: "2026-11-13T22:22:26.653Z"
+stopped_at: Completed 136-04-PLAN.md; backup and .git/filter-repo deleted, all-objects measurement 0; plan 05 (done-docs) remains
+last_updated: "2026-11-14T05:02:46.772Z"
 last_activity: 2026-11-11
 last_activity_desc: Phase 136 execution started
-state_head: f21ad039f9951a3ff1c2ddf7bdd967b6201cce7e
+state_head: 7f2d5aed336a0229b6c62f8610c942e04703bdfb
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 17
-  completed_plans: 15
+  completed_plans: 16
   percent: 67
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-11-07 after Phase 134)
 ## Current Position
 
 Phase: 136 (Publish, Cleanup & Done Docs) — EXECUTING
-Plan: 5 of 6 (next: 136-04; 01, 02, 03 and 06 complete)
+Plan: 6 of 6 (next: 136-05; 01, 02, 03, 04 and 06 complete)
 Status: Ready to execute
 Last activity: 2026-11-11 — Phase 136 execution started
 
@@ -340,8 +340,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-11-13T22:22:26.514Z
-Stopped at: Completed 136-03-PLAN.md
+Last session: 2026-11-14T05:02:46.648Z
+Stopped at: Completed 136-04-PLAN.md; backup and .git/filter-repo deleted, all-objects measurement 0; plan 05 (done-docs) remains
 Resume file: None
 
 ## Operator Next Steps
@@ -532,6 +532,7 @@ Resume file: None
 | Phase 136 P06 | multi-session | 6 tasks | 6 files |
 | Phase 136 P02 | multi-session | 3 tasks | 1 files |
 | Phase 136 P03 | multi-session | 3 tasks | 2 files |
+| Phase 136 P04 | multi-session | 3 tasks | 1 files |
 
 ## Decisions
 
@@ -739,6 +740,7 @@ Resume file: None
 - [Phase 136]: D-04 force-push of main + 43 tags run after operator go; pushed 7b7cbbfe; remote equals 44 local refs (forced=36 same=0 new=8)
 - [Phase 136]: 136-06: PG16 client step in test-scripts (not runner pin) and libxslt apk upgrade fix the two CI defects; pushed 196d3957 as an ordinary fast-forward after operator go
 - [Phase 136]: OPS-28 met on its written-down branch: 105 of 105 sampled pre-rewrite commits ever on GitHub still served by SHA; Support purge filed 2026-11-13 (pending); going public blocked on Support confirmation plus a 0-fetchable full commit-map sweep
+- [Phase 136]: 136-04: Phase 135 backup deleted at the operator's go (2026-11-13); .git/filter-repo removed, reflog expired, unreachable pruned; all 26,771 objects measured at 0 (OPS-24, OPS-26)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

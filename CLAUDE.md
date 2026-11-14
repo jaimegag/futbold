@@ -805,6 +805,26 @@ nginx listens on **static port 80** (`frontend/nginx.conf`, `listen 80;`). No `$
 - **Login error pattern:** Use `form.setError('root', { message: '...' })` to surface API-level errors (e.g. 401) in the login form.
 - **Public routes:** `/players/:id?token=` player view and `/login` are outside `ProtectedRoute` — all manager routes are inside it.
 
+## Git history: rewritten in v6.2
+
+- **What was rewritten (v6.2, Phases 134–136):** every ref's history, to drop the player names `P01`..`P18`, the
+  team forms `TEAM_FULL`, `TEAM_W12` and `TEAM_SLUG`, and 10 GCP values (`PROJECT_ID`, `PROJECT_NUMBER`,
+  `SA_RUNTIME`, `SA_DEPLOYER`, `SA_COMPUTE_DEFAULT`, `SQL_CONNECTION`, `AR_PATH`, `RUN_HOST_BACKEND`,
+  `RUN_HOST_BACKEND_PN`, `RUN_HOST_FRONTEND_PN`). Older versions of `docs/images/roster.png`, `docs/images/match-view.png`,
+  `docs/images/player-card.png`, `docs/images/global-stats.png`, `backend/src/test/resources/csvimport/test-game.csv`
+  and `scripts/__tests__/csv-cleanup-dirty.csv` became their HEAD blobs. Kept by design: `SQL_INSTANCE`, `WIF_POOL`,
+  `WIF_PROVIDER` (Phase 135 D-01) and `TEAM_ABBR` in lockfile integrity strings and binary blobs (AR-134-01).
+- **Pre-rewrite SHAs no longer resolve** anywhere the operator controls, so an old SHA in notes, chat or an old CI log
+  is dead. Tracked citations were repointed through the commit-map (DOC-33), kept untracked at `local/136-commit-map`.
+- **The one-time force-push:** `main` and the 43 tags, once, on 2026-11-12, approved at the push step. It is the single
+  exception to "only push main + tags, never force"; every push since is ordinary.
+- **GitHub-side exposure:** after the push, 105 of 107 sampled pre-rewrite commits were still served by SHA (the other 2
+  were never pushed). A Support purge was requested on 2026-11-13 and is pending. Going public is blocked by the two
+  preconditions in `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md`.
+- **Re-run the measurement** from the repo root (about 2.5 minutes; 0 in all 42 SCOPE rows at the v6.2 close). The
+  tools are untracked in `local/`, and the record is Phase 136's `136-MEASUREMENT.md`:
+  `python3 -I local/134-measure.py --summary --format tsv --list-dir local/135-measure-cfg --values local/135-values-ten.txt --scope objects`
+
 ## Design Findings
 
 - **Sketch findings for futbold** (PlayerTradingCard *and* Stats page design decisions, CSS patterns, visual direction — two separate surfaces with non-interchangeable themes) → `Skill("sketch-findings-futbold")`

@@ -5,10 +5,10 @@ milestone_name: Minors' Data & Identity History Scrub
 current_phase: 136
 status: completed
 stopped_at: Phase 136 complete — all phases complete
-last_updated: "2026-11-14T05:34:06.401Z"
+last_updated: "2026-11-15T04:57:16.210Z"
 last_activity: 2026-11-14
 last_activity_desc: Phase 136 complete
-state_head: 4960634bd852425e0d1da092935dad66ecf1d076
+state_head: 81dc95158241ce2ef522786f9e9e581fa51f09e9
 progress:
   total_phases: 3
   completed_phases: 3
@@ -33,7 +33,7 @@ See: .planning/PROJECT.md (updated 2026-11-07 after Phase 134)
 Phase: 136
 Plan: 6 of 6 complete (01–06)
 Status: All phases complete
-Last activity: 2026-11-14 — Phase 136 complete
+Last activity: 2026-11-14 — v6.2 audit follow-up: completed quick task 261114-wwi (Phase 134 review fixes)
 
 Progress: [██████████] 100% (3/3 phases)
 
@@ -359,6 +359,7 @@ Resume file: None
 | 261002-0rt | v5.7 audit tech debt: CI frontend type-check now `npx tsc -b` in both workflows (old `tsc --noEmit` checked 0 files); README Testing/Prereq/Deploy prose WR-01..05 + IN-01..03; CLAUDE.md V13 backfill note | 2026-10-02 | 276bb6c0 | [261002-0rt-fix-v5-7-audit-tech-debt-readme-prose-wr](./milestones/quick/261002-0rt-SUMMARY.md) |
 | 261004-5ta | Phase 115 review WR-01 + IN-01: rename CupBracketSection.test.ts -> cupBracketPenaltyGuard.test.ts (no same-basename .ts/.tsx pair; tsconfig.test.json files entry dropped) and type GetLinkDialog fixtures as Player (after Phase 115) | 2026-10-05 | 8d08b31c | — |
 | 261023-tb3 | v6.0 re-audit items 2 and 3: new PlayerLastSeasonTieBreakIT pins the 127 last-season minutes tie-break by position code (red-checked twice), CLAUDE.md now lists ten ITs, 124-VERIFICATION `verified:` corrected to true UTC; 125 re-verified after the CLAUDE.md edit (after the v6.0 re-audit) | 2026-10-23 | `ad22cc7e`..`2441aaef` | [261023-tb3-v6-0-audit-items-2-3](./milestones/quick/261023-tb3-SUMMARY.md) |
+| 261114-wwi | v6.2 audit: fix Phase 134 code-review findings (13 fixed: IN-04..07 tracked in CLAUDE.md and two frontend tests, WR-01..04 and IN-01/02/03/08/09 in the untracked local/ tools, red-checked 11/11; IN-10/IN-11 named residuals); 134-REVIEW-DISPOSITION.md | 2026-11-14 | `69d0a9fe`..`81dc9515` | [261114-wwi-fix-phase-134-code-review-findings](./milestones/quick/261114-wwi-SUMMARY.md) |
 
 ## Performance Metrics
 

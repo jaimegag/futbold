@@ -6,12 +6,12 @@ import type { PlayerMapping } from '@/types/import';
 
 const mappings: PlayerMapping[] = [
   {
-    csvName: 'J. Smith',
+    csvName: 'C. Reeve',
     minutesPlayed: 90,
     positionMinutes: [],
     status: 'MATCHED',
     matchedPlayerId: 1,
-    matchedPlayerName: 'Jamie Reeve',
+    matchedPlayerName: 'Caspian Reeve',
     candidates: [],
     isStarter: true,
   },

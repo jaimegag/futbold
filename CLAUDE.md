@@ -565,10 +565,11 @@ file changed, the staleness is real: re-verify instead. Never hand-write a diges
 re-fingerprinted, not re-verified, when every line that changed in its covered files since its
 verification commit is either (a) a v6.2 expressions-file replacement (Phase 134's privacy scrub of
 real names and team forms) or (b) a SHA repoint from Phase 135's filter-repo commit-map (DOC-33).
-The proof is mechanical, never a judgment call: `python3 -I local/134-apply.py
---verify-replacement-only <verification-commit> <file>` prints `REPLACEMENT-ONLY: ok` for every
-changed covered file, or re-applying the commit-map to the old bytes reproduces the new bytes
-exactly. Then run `gsd_run query verification.fingerprint <phaseDir> <files...>` and add a
+The proof is mechanical, never a judgment call: run at the repo root from a clean working tree
+(it compares against the bytes on disk, not HEAD, and resolves `<file>` against the current
+directory), `python3 -I local/134-apply.py --verify-replacement-only <verification-commit> <file>`
+prints `REPLACEMENT-ONLY: ok` for every changed covered file, or re-applying the commit-map to the
+old bytes reproduces the new bytes exactly. Then run `gsd_run query verification.fingerprint <phaseDir> <files...>` and add a
 `covered_files_note:` that cites the phase. Any other change to a covered file still means
 re-verify, and a digest is never hand-written. The expressions list lives in `local/`, which is
 untracked by design, so the check runs only on the machine that holds it.
@@ -754,7 +755,7 @@ Every CRUD feature follows this pattern — do not deviate:
 - **Team branding env vars:** `VITE_TEAM_NAME` and `VITE_TEAM_LOGO_URL` (defined in `.env.local`) are available app-wide for team logo and name display (LoginPage, TradingCard, etc.). `VITE_CARD_TEMPLATE_URL` sets the full-bleed background image for PlayerTradingCard; unset = maroon radial gradient fallback.
 - **Shell env BEATS `.env.local` — and is invisible to file inspection.** Vite resolves `import.meta.env` with shell/process env taking precedence over `.env.local`. Phase 73 used this deliberately to capture README screenshots under a fabricated identity without editing any file (`VITE_TEAM_NAME='Riverbend FC' … npm run dev`, plus a `SPRING_DATASOURCE_URL` override pointing the backend at a `futbold_demo` database) — the mitigation was precisely that `.env.local` stayed byte-identical.
 
-  The cost: if a shell has those vars **exported** rather than one-shot-prefixed, every later `npm run dev` / `npm run build` in that shell silently rebrands the app while `.env.local` still reads correctly. This burned real debugging time on 2026-07-29 — the app showed "Riverbend FC" on the login page and nav while `.env.local` said `the real team name`.
+  The cost: if a shell has those vars **exported** rather than one-shot-prefixed, every later `npm run dev` / `npm run build` in that shell silently rebrands the app while `.env.local` still reads correctly. This burned real debugging time on 2026-07-29 — the app showed "Riverbend FC" on the login page and nav while `.env.local` still held the real team name.
 
   **Don't diagnose branding drift by reading `.env.local` — inspect the live process:**
   ```bash

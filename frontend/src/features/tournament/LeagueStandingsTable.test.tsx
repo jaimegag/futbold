@@ -80,7 +80,7 @@ describe('LeagueStandingsTable', () => {
   describe('D-12 our-team row: Tinted + Bold, no rejected marker/badge variants', () => {
     it('renders the isOurTeam row with BOTH bg-muted/50 and font-bold, and no left-border marker or "Our Team" badge', async () => {
       mockGetStandings.mockResolvedValue({
-        rows: [ourTeamRow({ teamName: 'Riverbend FC' }), opponentRow()],
+        rows: [ourTeamRow(), opponentRow()],
       });
       renderTable();
 

@@ -5,16 +5,16 @@ milestone_name: Top 5 Performers, Import Fit & Housekeeping
 current_phase: 137
 current_phase_name: Top 5 Performers
 status: executing
-stopped_at: Phase 137 context gathered; UI-SPEC waived (D-01), next is /gsd-plan-phase 137 --skip-ui
-last_updated: "2026-11-16T03:57:49.157Z"
+stopped_at: Completed 137-01-PLAN.md
+last_updated: "2026-11-16T04:28:51.859Z"
 last_activity: 2026-11-15
-last_activity_desc: v6.3 roadmap created (Phases 137–140, 10/10 requirements mapped)
-state_head: 83412aec1c2804ea9c1380b41b9d93d86635dda6
+last_activity_desc: Phase 137 execution started
+state_head: fa7ea2893475343c7d5c4d0599354c12eda76536
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 2
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-15 at v6.3 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v6.3 Top 5 Performers, Import Fit & Housekeeping. Phase 137 (Top 5 Performers) is next; no v6.3 phase takes a Flyway migration, so V19 stays the next free one
+**Current focus:** Phase 137 — Top 5 Performers
 
 ---
 
 ## Current Position
 
-Phase: 137 (Top 5 Performers) — READY TO EXECUTE
-Plan: —
+Phase: 137 (Top 5 Performers) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-11-15 — v6.3 roadmap created (Phases 137–140, 10/10 requirements mapped)
+Last activity: 2026-11-15 — Phase 137 execution started
 
 Progress: [░░░░░░░░░░] 0% (0/4 phases)
 
@@ -342,9 +342,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-11-16T02:28:17.299Z
-Stopped at: Phase 137 context gathered; UI-SPEC waived (D-01), next is /gsd-plan-phase 137 --skip-ui
-Resume file: .planning/phases/137-top-5-performers/137-CONTEXT.md
+Last session: 2026-11-16T04:28:51.825Z
+Stopped at: Completed 137-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -538,6 +538,7 @@ Resume file: .planning/phases/137-top-5-performers/137-CONTEXT.md
 | Phase 136 P03 | multi-session | 3 tasks | 2 files |
 | Phase 136 P04 | multi-session | 3 tasks | 1 files |
 | Phase 136 P05 | 20 min | 3 tasks | 6 files |
+| Phase 137 P01 | 2min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -748,6 +749,7 @@ Resume file: .planning/phases/137-top-5-performers/137-CONTEXT.md
 - [Phase 136]: 136-04: Phase 135 backup deleted at the operator's go (2026-11-13); .git/filter-repo removed, reflog expired, unreachable pruned; all 26,771 objects measured at 0 (OPS-24, OPS-26)
 - [Phase 136]: The done-docs push for DOC-34 was an ordinary fast-forward run from the interactive session after the operator's go; only the D-04 push was forced
 - [Phase 136]: CLAUDE.md records the v6.2 rewrite in one section, Git history: rewritten in v6.2, before Design Findings
+- [Phase 137]: RANK_ORDINALS extended in place to five entries; no other production change (D-02/D-03/D-05 untouched)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

@@ -11,8 +11,8 @@ the next Flyway migration is still **V19**.
 
 ### Stats — Top Performers
 
-- [ ] **STAT-22**: Manager sees the Top Scorers card list 5 places (1st–5th) instead of 3, keeping today's rules: tied players share a place, up to 3 names show per place, then "+N more"
-- [ ] **STAT-23**: Manager sees the Top Assisters card list 5 places (1st–5th) instead of 3, under the same tie rules
+- [x] **STAT-22**: Manager sees the Top Scorers card list 5 places (1st–5th) instead of 3, keeping today's rules: tied players share a place, up to 3 names show per place, then "+N more"
+- [x] **STAT-23**: Manager sees the Top Assisters card list 5 places (1st–5th) instead of 3, under the same tie rules
 - [ ] **STAT-24**: Both 5-place cards read cleanly on `/stats` at desktop width and at 390px and 360px phone widths — no overflow, no clipped names — verified in a real browser
 
 ### Import
@@ -57,8 +57,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| STAT-22 | Phase 137 | Pending |
-| STAT-23 | Phase 137 | Pending |
+| STAT-22 | Phase 137 | Complete |
+| STAT-23 | Phase 137 | Complete |
 | STAT-24 | Phase 137 | Pending |
 | IMPT-22 | Phase 138 | Pending |
 | IMPT-23 | Phase 138 | Pending |

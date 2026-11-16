@@ -29,6 +29,12 @@ files, before Phase 134 began), so the D-16 carve-out in CLAUDE.md does not appl
 them: the scrub was not the only change to their covered files, and a digest may be refreshed
 without re-verifying only when it was.
 
+Added 2026-11-15 (gsd-core 1.21.0): the archive move alone turns a passed report stale. Phases
+134-136 read `passed` in a worktree at the pre-archive commit `4b53df48` and `stale` after the
+v6.2 archive commit, with every covered file byte-identical; `verification.status` then names
+`CLAUDE.md` in `moved_files`, which is wrong. So every archived report reads stale whatever
+happened to its sources, and this todo's four are the ones known to have real later edits.
+
 ## Shape of the work
 
 The route is re-verify via `/gsd-execute-phase N` for each phase number (97, 100, 112, 124): its

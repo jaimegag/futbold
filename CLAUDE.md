@@ -640,17 +640,17 @@ They therefore called `init.phase-op` with a blank phase, got `phase_found: fals
 lesson from that workaround still stands on its own: a multi-pattern `ls` glob aborts the whole
 command under zsh before `ls` runs, and `2>/dev/null` does not help — use `find`.)
 
-**Still broken on 1.20.0 — `milestone_name` read path (defect 2), tenth version probed.**
-Re-probed 2026-11-04 in a throwaway worktree at tag `v6.1` (no `REQUIREMENTS.md`, so the
+**Still broken on 1.21.0 — `milestone_name` read path (defect 2), eleventh version probed.**
+Re-probed 2026-11-15 on `main` right after the v6.2 close (no `REQUIREMENTS.md`, so the
 between-milestones state): `query progress` returned `milestone_name: null` (with
-`milestone_version: v6.1` correct) while that checkout's `.planning/STATE.md` carried
-`milestone_name: Security Posture & Dependency Upgrades`. The previous probe (1.18.0, 2026-10-30,
-tag `v6.0`) read the same. `getMilestoneInfo`
+`milestone_version: v6.2` correct) while `.planning/STATE.md` carried
+`milestone_name: Minors' Data & Identity History Scrub`. The previous probes (1.20.0, 2026-11-04,
+tag `v6.1`; 1.18.0, 2026-10-30, tag `v6.0`) read the same. `getMilestoneInfo`
 (`gsd-core/bin/lib/roadmap-parser.cjs`) still reads only `milestone:` from STATE.md and scrapes
 `ROADMAP.md` for the name. Only wrong while no milestone is active, and it fails *quietly* — a
 workflow branching on it in that window gets `null`, not an error. A worktree at a
 between-milestones tag reproduces it at any time, not only at a milestone close.
-Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0, 1.16.0, 1.18.0 and now 1.20.0 — the **tenth** version probed.
+Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0, 1.16.0, 1.18.0, 1.20.0 and now 1.21.0 — the **eleventh** version probed.
 1.17.0 (installed by 2026-10-16) and 1.19.0 (skipped: 1.18.0 → 1.20.0 directly) were never probed for this defect.
 Tracked by the pending todo `.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`
 and re-probed at every gsd-core upgrade until upstream fixes it (Phase 133, D-10).
@@ -695,6 +695,10 @@ DIFFER, 0 MISSING** over every `hooks/`-prefixed manifest entry (one more than 1
 the `gsd-path-export.js` SessionStart hook, #5592), and `gsd-node-runner.sh` line 2 reads
 `# gsd-hook-version: 1.20.0`. Same run: the `83-audit-count-sweep.sh` regression check passed 10/10,
 and `transition.md` still guards its confirmation with `gates.confirm_transition != false`.
+**Re-checked on 1.21.0 (2026-11-15): 45 of 45 MATCH, 0 DIFFER, 0 MISSING** over the same
+`hooks/`-prefixed manifest entries; `gsd-node-runner.sh` line 2 reads `# gsd-hook-version: 1.21.0`,
+the installer printed no local-patches notice, the sweep passed 10/10, and the
+`gates.confirm_transition != false` guard is still in `transition.md`.
 
 ### Temp / scratch files — never in the repo root
 

@@ -26,7 +26,8 @@ export interface PerformerRank {
 // react-refresh/only-export-components (a Vite fast-refresh HMR-granularity lint, not a
 // correctness rule) because a second value export sits alongside the component export.
 /* eslint-disable react-refresh/only-export-components */
-const RANK_ORDINALS = ['1st', '2nd', '3rd'] as const;
+// The array's length is the number of places each card shows (five, STAT-22/STAT-23); rankPlayers slices to it.
+const RANK_ORDINALS = ['1st', '2nd', '3rd', '4th', '5th'] as const;
 const VISIBLE_NAMES_PER_RANK = 3;
 
 export function rankPlayers(data: AggregateStat[], stat: 'goals' | 'assists'): PerformerRank[] {

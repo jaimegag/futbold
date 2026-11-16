@@ -67,11 +67,13 @@ describe('rankPlayers', () => {
     expect(rankPlayers(data, 'goals')).toHaveLength(2);
   });
 
-  it('caps at the top three distinct values when five distinct values exist (9, 7, 5, 3, 1 -> only 9, 7, 5)', () => {
-    const data: AggregateStat[] = [9, 7, 5, 3, 1].map((goals, i) =>
+  it('caps at the top five distinct values when six distinct values exist (9, 7, 5, 3, 2, 1 -> only 9, 7, 5, 3, 2)', () => {
+    const data: AggregateStat[] = [9, 7, 5, 3, 2, 1].map((goals, i) =>
       makeStat({ playerId: i + 1, playerName: `P${i}`, goals })
     );
-    expect(rankPlayers(data, 'goals').map(r => r.value)).toEqual([9, 7, 5]);
+    const ranks = rankPlayers(data, 'goals');
+    expect(ranks.map(r => r.value)).toEqual([9, 7, 5, 3, 2]);
+    expect(ranks.map(r => r.ordinal)).toEqual(['1st', '2nd', '3rd', '4th', '5th']);
   });
 
   it('sorts tied players by name with localeCompare (locale-aware, not code-unit order) and ascending playerId as the tiebreak for identical names', () => {
@@ -253,28 +255,34 @@ describe('TopPerformersTable', () => {
     }
   });
 
-  // STAT-18 core: goals 8, 5, 5, 3 render exactly one each of 1st/2nd/3rd, no 4th, correct
-  // values, and the tied 2nd-place players in alphabetical DOM order.
-  it('STAT-18: renders 1st/2nd/3rd (no 4th) with correct values and alphabetical tie order', () => {
+  // STAT-18/STAT-22 core: goals 9, 7, 7, 5, 3, 2, 1 render exactly one each of 1st-5th, no 6th,
+  // the sixth distinct total and its player cut, and the tied 2nd-place players in alphabetical
+  // DOM order.
+  it('STAT-18/STAT-22: renders 1st/2nd/3rd/4th/5th (no 6th) with correct values and alphabetical tie order', () => {
     const data: AggregateStat[] = [
-      makeStat({ playerId: 1, playerName: 'Alice', goals: 8 }),
-      makeStat({ playerId: 2, playerName: 'Carol', goals: 5 }),
-      makeStat({ playerId: 3, playerName: 'Bob', goals: 5 }),
-      makeStat({ playerId: 4, playerName: 'Dan', goals: 3 }),
+      makeStat({ playerId: 1, playerName: 'Alice', goals: 9 }),
+      makeStat({ playerId: 2, playerName: 'Carol', goals: 7 }),
+      makeStat({ playerId: 3, playerName: 'Bob', goals: 7 }),
+      makeStat({ playerId: 4, playerName: 'Dan', goals: 5 }),
+      makeStat({ playerId: 5, playerName: 'Eve', goals: 3 }),
+      makeStat({ playerId: 6, playerName: 'Finn', goals: 2 }),
+      makeStat({ playerId: 7, playerName: 'Gwen', goals: 1 }),
     ];
     render(<TopPerformersTable data={data} />);
     const card = cardFor('Top Scorers');
 
-    expect(within(card).getByText('1st')).toBeDefined();
-    expect(within(card).getByText('2nd')).toBeDefined();
-    expect(within(card).getByText('3rd')).toBeDefined();
-    expect(within(card).queryByText('4th')).toBeNull();
-    expect(within(card).getByText('8')).toBeDefined();
-    expect(within(card).getByText('5')).toBeDefined();
-    expect(within(card).getByText('3')).toBeDefined();
+    for (const ordinal of ['1st', '2nd', '3rd', '4th', '5th']) {
+      expect(within(card).getByText(ordinal)).toBeDefined();
+    }
+    expect(within(card).queryByText('6th')).toBeNull();
+    for (const value of ['9', '7', '5', '3', '2']) {
+      expect(within(card).getByText(value)).toBeDefined();
+    }
+    expect(within(card).queryByText('1')).toBeNull();
+    expect(within(card).queryByText('Gwen')).toBeNull();
 
     const nameSpans = Array.from(card.querySelectorAll('span.truncate')).map(el => el.textContent);
-    expect(nameSpans).toEqual(['Alice', 'Bob', 'Carol', 'Dan']);
+    expect(nameSpans).toEqual(['Alice', 'Bob', 'Carol', 'Dan', 'Eve', 'Finn']);
   });
 
   // D-03/D-04: ordinal and value render exactly once per tied rank; every later tied row leaves

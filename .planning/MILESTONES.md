@@ -1,5 +1,53 @@
 # Milestones
 
+## v6.2 Minors' Data & Identity History Scrub (Shipped: 2026-11-15)
+
+**Phases completed:** 3 phases (134–136), 17 plans
+
+**Goal:** Take the real player names (minors), the real team name and the project-specific GCP
+identity values out of HEAD and out of every commit in history, publish the rewritten history with
+one approved force-push, and record what GitHub still serves for old SHAs.
+
+**Stats:** 103 commits before the close commits; milestone started 2026-11-04, shipped 2026-11-15.
+849 files +18,320 / −3,881 overall, almost all of it `.planning/` (the Phase 134 replacement-only
+scrub of 84 planning files plus the phase records); outside `.planning/`, 15 files +141 / −57
+(CLAUDE.md, the three scrubbed frontend tests, script suites, the two CI workflows and the frontend
+Dockerfile). No Flyway migration, so **V19** is still next. Git range: tag `v6.1` → tag `v6.2`, both
+on the rewritten history (pre-rewrite SHAs no longer resolve).
+
+**Security posture:** trivy 0.76.1, DB 2026-11-15 — 0 fixable HIGH/CRITICAL; 3 accepted not-affected (.trivyignore.yaml); 0 unfixed HIGH/CRITICAL (CVE-2023-54404 matched nothing on this DB; the nested dev-only zod 3.25.76 is still in the lockfile, so the entry stays)
+
+**Requirements:** 11/11 satisfied: PRIV-01, PRIV-02 (Phase 134); PRIV-03, SEC-05, DOC-33
+(Phase 135); DOC-34, OPS-24, OPS-25, OPS-26, OPS-27, OPS-28 (Phase 136). The first audit returned
+`tech_debt`; option B closed every item on 2026-11-15 (Phase 134 code review with 13 of 15 findings
+fixed in quick task 261114-wwi, 135/136 SECURITY.md at 18/18 and 24/24 closed, 135 VALIDATION
+validated, 134/135/136 re-verified), and the re-audit returned **`passed`** (11/11 requirements,
+3/3 phases, 7/7 integration, 3/3 flows).
+
+**Closeout:** `override_closeout`, **only** from acknowledging 4 pending todos, all later-milestone
+work and none a v6.2 deliverable (stale archived verification reports, making the repo public with
+a license, a Postgres 18 upgrade exploration, the post-close `local/` scratch review). All three
+phases read `passed` in `init.manager`. Known verification overrides: 4 newly acknowledged, 1
+carried forward from a prior close (see STATE.md Deferred Items).
+
+**Known gaps (non-blocking):** none against requirements. GitHub still serves 105 of 107 sampled
+pre-rewrite commits by SHA; a Support purge was requested 2026-11-13 and is pending, and it is a
+precondition for making the repo public. Named residuals: 134 IN-10/IN-11 (one-shot `local/`
+tooling, rule 2(a)), 136 R1–R3 (rule 2(a)), and the owner/name in 32 tracked files, left for the
+make-public work. Kept by design: `SQL_INSTANCE`, `WIF_POOL`, `WIF_PROVIDER` (135 D-01) and
+`TEAM_ABBR` in lockfile integrity strings and binary blobs (AR-134-01).
+
+**Key accomplishments:**
+
+- A counts-only measurement engine and a pre-commit value gate in untracked `local/` count every name, team and GCP-identity needle across HEAD, every blob of every ref and every commit message, and never print a value.
+- HEAD scrubbed with ordinary green commits: 3 frontend tests, 84 `.planning/` files and CLAUDE.md moved to the synthetic Riverbend FC set, with every test count equal to the pre-edit baseline (675 vitest, 201 Surefire, 119 Failsafe).
+- History rewritten locally from a verified backup with filter-repo (196 expressions, a lockfile shield, 6 binary/fixture paths swapped for their HEAD blobs), and every tracked SHA citation repointed through the commit-map (DOC-33).
+- `main` and all 43 tags force-pushed once, with approval, and Cloud Run CI/CD run 43317352331 built, scanned and deployed the rewritten `main` green; the manager confirmed the live `/roster`.
+- Every operator-controlled old copy gone (backup, `.git/filter-repo/`, reflog, unreachable objects): all 26,771 local objects measure 0 in all 42 cells.
+- CLAUDE.md records the rewrite ("Git history: rewritten in v6.2"), and two CI defects found on the way (PostgreSQL 16 client in `test-scripts`, libxslt in the frontend image) were fixed and pushed.
+
+---
+
 ## v6.1 Security Posture & Dependency Upgrades (Shipped: 2026-11-01)
 
 **Phases completed:** 5 phases (129–133), 20 plans, 27 tasks

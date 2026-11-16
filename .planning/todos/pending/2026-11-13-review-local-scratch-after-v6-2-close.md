@@ -3,6 +3,9 @@ created: 2026-11-13T00:00:00.000Z
 title: Review the untracked local/ scratch directories after the v6.2 close
 area: planning
 resolves_phase: null  # run after /gsd-complete-milestone for v6.2
+audit_acknowledged:
+  milestone: v6.2
+  at: 2026-11-15
 ---
 
 ## Why

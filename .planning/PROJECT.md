@@ -73,29 +73,37 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v6.2 Minors' Data & Identity History Scrub
+## Last Milestone: v6.2 Minors' Data & Identity History Scrub — ✅ SHIPPED 2026-11-15
 
-**Goal:** Remove every real player's name (they are minors), the real team name and the 10 project-specific
-GCP identity values (3 generic resource names stay, Phase 135 D-01) from HEAD and from every reachable git object and commit message, so the repo is
-safe to make public. Visibility stays private in this milestone.
+**Goal (delivered):** Take every real player's name (they are minors), the real team name and the 10
+project-specific GCP identity values out of HEAD and out of every reachable git object and commit
+message, so the repo is safe to make public. Visibility stayed private.
 
-**Target features:**
-- HEAD scrub as an ordinary commit: real names and the team name replaced with the synthetic
-  Riverbend FC set (`scripts/seed-demo.sql`) in every tracked file, tests green, re-measured to 0
-- History rewrite with `git filter-repo`: `--replace-text` for names, team name and the 10
-  project-specific GCP identity values; old screenshot and CSV blobs replaced or removed; `--replace-message` for commit
-  messages. The expressions file lives in `local/` only
-- SHA remap: the ~166 SHA citations in tracked docs repointed via filter-repo's commit-map, with
-  `doc-links.test.sh`, the failsafe ledger and verification fingerprints kept working
-- Re-measure on the rewritten repo (counts only): 0 hits in every blob of every ref and in every
-  commit message
-- Publish: force-push `main` and all tags (explicit operator approval at that step, a one-time
-  exception to the never-force push policy), clean up local branches and other clones, confirm one
-  Cloud Run dispatch, and settle what GitHub still holds for old SHAs
-- SEED-001 resolved by the same rewrite (the GCP identity values folded in by operator call; 10 rewritten,
-  3 generic resource names kept by the 2026-11-08 call, Phase 135 D-01)
+**Delivered:** 3 phases (134–136), 17 plans, 11/11 requirements, 103 commits before the close
+(started 2026-11-04, shipped 2026-11-15). Outside `.planning/`, 15 files +141/−57. No migration, so
+**V19** is still next. The first audit returned **tech_debt**; option B closed every item the same
+day and the re-audit returned **passed** (11/11 requirements, 3/3 phases, 7/7 integration, 3/3
+flows). The closeout was **override**, only from acknowledging 4 later-milestone todos.
 
-## Last Milestone: v6.1 Security Posture & Dependency Upgrades — ✅ SHIPPED 2026-11-01
+- **Measure and scrub HEAD (PRIV-01, PRIV-02).** A counts-only engine and a pre-commit value gate in
+  untracked `local/`; 3 frontend tests, 84 planning docs and CLAUDE.md moved to the synthetic
+  Riverbend FC set as ordinary green commits, every test count equal to the baseline. Phase 134
+- **Rewrite history (PRIV-03, SEC-05, DOC-33).** `git filter-repo` from a verified mirror backup:
+  names, team forms and 10 GCP values replaced in every blob and message, old screenshots and CSV
+  fixtures swapped for their HEAD blobs, SHA citations repointed through the commit-map. SEED-001
+  resolved. Phase 135
+- **Publish and clean up (DOC-34, OPS-24..28).** One approved force-push of `main` and 43 tags, a
+  green Cloud Run deploy from the rewritten `main`, every local old copy removed (26,771 objects
+  measured at 0), and the GitHub-side exposure recorded: 105 of 107 sampled old commits still served,
+  Support purge pending. Phase 136
+
+**What this milestone paid for.** *Measure in counts, never values.* Every gate, measurement and
+record names a label and a number, so the scrub itself never re-leaked what it removed. *Scrub HEAD
+first, as ordinary commits.* The rewrite then only had to make history match a HEAD that was
+already green. *A force-push does not delete what the host already served.* The exposure is written
+down as a make-public precondition rather than assumed gone.
+
+## Previous Milestone: v6.1 Security Posture & Dependency Upgrades — ✅ SHIPPED 2026-11-01
 
 **Goal (delivered):** Know and fix the app's vulnerability exposure, keep it checked before every
 prod deploy, and get the facts needed to decide whether the repo can go public.
@@ -129,7 +137,7 @@ stacks were clean meant its first real run was green instead of blocking a deplo
 defects by default.* The rule 2 split landed first, so every later review finding was fixed in its
 phase rather than carried, and the carried-forward list ended empty.
 
-## Previous Milestone: v6.0 Roster Rework, Residuals & Railway Off — ✅ SHIPPED 2026-10-23
+### v6.0 Roster Rework, Residuals & Railway Off — ✅ SHIPPED 2026-10-23
 
 **Goal (delivered):** Rebuild the roster around positions actually played, take Railway to zero
 cost, and pay down the carried residuals.
@@ -961,22 +969,32 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ Every residual PROJECT.md carried forward was re-checked against current code and closed with a reason or reclassified (8 struck bullets, each marked `in Phase 133`); the carried-forward list ends empty, and gsd-core defect 2 is now a standing monitor, not a residual — v6.1 Phase 133 (DEBT-01)
 - ✓ HEAD holds no real player name or team name: 18 players and the team forms (full name, first two words, custom-domain slug) are swapped for the synthetic Riverbend FC set across 3 live test files, 84 planning docs and CLAUDE.md, with the frontend gate, `mvn -B verify` and all 13 script suites equal to the pre-edit baseline; one accepted deviation, the team abbreviation's coincidental byte matches in a lockfile `integrity` value and 12 binary files (`134-SECURITY.md` AR-134-01) — v6.2 Phase 134 (PRIV-01)
 - ✓ A counts-only measurement in untracked `local/` reports hits by category across HEAD, every blob of every ref and every commit message without printing a value, fails loud on missing or empty lists, and reads nonzero before the scrub and 0 for names after it — v6.2 Phase 134 (PRIV-02)
+- ✓ No blob in any ref and no commit message holds a real player name, the real team name or a derived form, including the pre-Phase-73 screenshots and pre-Phase-96 CSV fixtures, whose older versions became their HEAD blobs — v6.2 Phase 135 (PRIV-03)
+- ✓ The 10 project-specific GCP identity values are gone from every blob and message; `SQL_INSTANCE`, `WIF_POOL` and `WIF_PROVIDER` stay by design as generic, repo-derived names (Phase 135 D-01); SEED-001 resolved and archived to `.planning/milestones/seeds/` — v6.2 Phase 135 (SEC-05)
+- ✓ Tracked SHA citations resolve against the rewritten history, repointed through filter-repo's commit-map (kept untracked at `local/136-commit-map`), with `doc-links.test.sh` green in a clean checkout — v6.2 Phase 135 (DOC-33)
+- ✓ CLAUDE.md ("Git history: rewritten in v6.2"), the SEED-001 assessment and the source todo describe the scrub as done, including that pre-rewrite SHAs no longer resolve and the remaining GitHub-side exposure — v6.2 Phase 136 (DOC-34)
+- ✓ A pre-rewrite mirror backup existed outside the repo until the publish was verified, then was deleted; local branches, reflog and unreachable objects are gone, and all 26,771 local objects measure 0 — v6.2 Phases 135–136 (OPS-24, OPS-26)
+- ✓ Rewritten `main` and all 43 tags force-pushed once with operator approval, no remote ref at pre-rewrite history; Cloud Run run 43317352331 deployed the rewritten `main` green — v6.2 Phase 136 (OPS-25, OPS-27)
+- ✓ GitHub still serves 105 of 107 sampled pre-rewrite commits by SHA; a Support purge was requested 2026-11-13 (pending), and the purge plus a full commit-map sweep are written as make-public preconditions — v6.2 Phase 136 (OPS-28)
 
 ### Active
 
-**v6.2 Minors' Data & Identity History Scrub** (started 2026-11-04). Phases start at **134**;
-the next Flyway migration is still **V19** (no schema change planned). REQ-IDs are in
-`.planning/REQUIREMENTS.md`.
+**No active milestone** (between v6.2 and the next). Phases start at **137**; the next Flyway
+migration is still **V19**. `.planning/REQUIREMENTS.md` is absent by design until
+`/gsd-new-milestone`.
 
-- [x] No real player name or real team name in any tracked file at HEAD; tests green — Phase 134 (PRIV-01, PRIV-02)
-- [ ] No real player name, team name or GCP identity value in any blob of any ref or in any commit message
-- [ ] SHA citations in tracked docs resolve against the rewritten history
-- [ ] Rewritten `main` and tags published; local branches and clones cleaned up; deploy path re-confirmed
-- [ ] SEED-001 resolved by the rewrite
+Candidates for the next milestone (pending todos, acknowledged at the v6.2 close):
 
-Excluded from v6.2 by operator call: making the repo public (a later, separate decision), and the
-gsd-core monitor todo, which stays a standing monitor in `todos/pending/`. Source todo:
-`2026-11-03-scrub-minors-names-from-head-and-history.md`.
+- Make the repo public with a license, gated on the GitHub Support purge and a 0-fetchable sweep of
+  the full commit-map (`2026-11-05-make-repo-public-with-license.md`)
+- Fix the stale archived verification reports for phases 97, 100, 112 and 124
+  (`2026-11-05-fix-stale-archived-verification-reports.md`)
+- Explore a coordinated Postgres 18 upgrade (`2026-11-12-explore-coordinated-postgres-18-upgrade.md`)
+- Review the untracked `local/` scratch now that v6.2 is closed
+  (`2026-11-13-review-local-scratch-after-v6-2-close.md`)
+
+Excluded from v6.2 by operator call: making the repo public (above), and the gsd-core monitor todo,
+which stays a standing monitor in `todos/pending/`.
 
 Excluded from v6.1 by operator call: the Railway billing check below (closed during the v6.1
 audit) and the gsd-core monitor todo, which stays a standing monitor in `todos/pending/`.
@@ -1287,8 +1305,25 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | Upgrade **within current majors** (Spring Boot 3.5.x, not 4.0; no npm major) unless a CVE forces one | Clears the fixable findings without a migration project; the two remaining spring-webmvc CRITICALs only affect Spring Framework 7 | ✓ Good — v6.1 (DEP-01..03) |
 | SEED-001: **NO-GO on a history scrub**; going public is fine with seven recorded preconditions | A rewrite is irreversible and the 13 identifiers are not secrets; assessment only, no rewrite | ✓ Good — v6.1 (SEC-04) |
 | Calibration rule 2 split: the round limit bounds **new guards**; **found defects are fixed by default** | Carrying WR/IN findings forward kept growing the residual list; the split emptied it within one milestone | ✓ Good — v6.1 (DOC-32) |
+| **Counts only, never values**: measurement, value gate and expressions lists live in untracked `local/` | Any tracked record of the values would re-leak what the scrub removes; labels and counts are enough to prove 0 | ✓ Good — v6.2 (PRIV-02, D-11) |
+| **Scrub HEAD as ordinary commits before rewriting history** | Kept the test gates meaningful (baseline equal line for line) and reduced the rewrite to making history match an already-green HEAD | ✓ Good — v6.2 (PRIV-01) |
+| Rewrite **10 GCP values, keep 3** generic repo-derived names (`SQL_INSTANCE`, `WIF_POOL`, `WIF_PROVIDER`) | They identify nothing once project id and number are gone, and the live deploy path uses them | ✓ Good — v6.2 (SEC-05, D-135-01) |
+| **One approved force-push**, then file a GitHub Support purge and don't wait for it | Old SHAs stayed fetchable after the push (105 of 107 sampled); recording that as a make-public precondition beat blocking the milestone on Support | — Pending — v6.2 (OPS-25, OPS-28); purge not yet confirmed |
 
-## Current State: v6.1 complete (shipped 2026-11-01)
+## Current State: v6.2 complete (shipped 2026-11-15)
+
+**136 phases complete across v0.1–v6.2.**
+
+- v6.2 (Phases 134–136): real player names, team forms and 10 GCP identity values removed from HEAD
+  and from every blob and commit message by a `git filter-repo` rewrite, published by one approved
+  force-push and a green Cloud Run deploy; every local old copy removed; GitHub-side exposure
+  recorded (purge pending). Pre-rewrite SHAs no longer resolve. PRIV-01..03, SEC-05, DOC-33, DOC-34,
+  OPS-24..28
+- **Security posture at close:** trivy 0.76.1, DB 2026-11-15 — 0 fixable HIGH/CRITICAL; 3 accepted not-affected (.trivyignore.yaml); 0 unfixed HIGH/CRITICAL
+- **The closeout was override**: 4 later-milestone todos newly acknowledged; 1 item acknowledged at
+  an earlier close is still suppressed.
+
+### Previous state: v6.1 complete (shipped 2026-11-01)
 
 **133 phases complete across v0.1–v6.1.**
 
@@ -1720,3 +1755,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-11-01 after v6.1 milestone: shipped and archived v6.1 Security Posture & Dependency Upgrades (Phases 129–133, 20 plans, 10/10 requirements; re-audit passed after same-day cleanup of the first audit's tech debt). All ten requirements already in Validated; Active now reads no active milestone, carried-forward list empty. Six Key Decisions added. Closeout `verified_closeout`: 0 newly acknowledged, 2 carried forward. Next phase 134, next migration V19.*
 *2026-11-04 at v6.2 start: Current Milestone set to v6.2 Minors' Data & Identity History Scrub; Active rewritten to its five target outcomes. Operator calls: fold the 13 GCP identity values into the rewrite (resolves SEED-001), remap cited SHAs via the commit-map, keep the repo private.*
 *2026-11-07 after Phase 134 (HEAD Scrub & Counts-Only Measurement): PRIV-01 and PRIV-02 moved Active → Validated. UAT 10/10, re-verification passed 8/8 (the deleted baseline record restored in 6c6c0fe1), SECURITY threats_open 0 (23/23 closed, 3 accepted). Real player set amended from 12 to 18 (D-20). Carried to Phase 135: keep the team-abbreviation needle off binary blobs and lockfile `integrity` lines; classify the over-broad SQL_INSTANCE value.*
+*2026-11-15 after v6.2 milestone: shipped and archived v6.2 Minors' Data & Identity History Scrub (Phases 134–136, 17 plans, 11/11 requirements; re-audit passed after option B closed the first audit's tech debt). PRIV-03, SEC-05, DOC-33, DOC-34 and OPS-24..28 moved Active → Validated. Closeout override_closeout from 4 acknowledged later-milestone todos. Next milestone starts at Phase 137.*

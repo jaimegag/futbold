@@ -2,40 +2,38 @@
 gsd_state_version: "1.0"
 milestone: v6.2
 milestone_name: Minors' Data & Identity History Scrub
-current_phase: 136
-status: completed
-stopped_at: Phase 136 complete — all phases complete
-last_updated: "2026-11-15T04:57:16.210Z"
-last_activity: 2026-11-14
-last_activity_desc: Phase 136 complete
-state_head: 81dc95158241ce2ef522786f9e9e581fa51f09e9
+status: Awaiting next milestone
+stopped_at: Milestone v6.2 complete and archived; next milestone not yet started (no REQUIREMENTS.md)
+last_updated: "2026-11-16T00:47:29.394Z"
+last_activity: 2026-11-15
+last_activity_desc: Milestone v6.2 completed and archived
+state_head: 4b53df48e4ab1b9a5c4ca9aaf3e27a0f8ab051ae
 progress:
   total_phases: 3
   completed_phases: 3
   total_plans: 17
   completed_plans: 17
   percent: 100
+current_phase: 136
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-07 after Phase 134)
+See: .planning/PROJECT.md (updated 2026-11-15 after the v6.2 milestone)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 136 — Publish, Cleanup & Done Docs
+**Current focus:** Planning the next milestone (starts at Phase 137; next Flyway migration V19)
 
 ---
 
 ## Current Position
 
-Phase: 136
-Plan: 6 of 6 complete (01–06)
-Status: All phases complete
-Last activity: 2026-11-14 — v6.2 audit follow-up: completed quick task 261114-wwi (Phase 134 review fixes)
-
-Progress: [██████████] 100% (3/3 phases)
+Phase: Milestone v6.2 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-11-15 — Milestone v6.2 completed and archived
 
 
 ## Milestone History — v5.1 (closed 2026-09-19)
@@ -102,7 +100,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   and the real team name from HEAD and all history
   (`2026-11-03-scrub-minors-names-from-head-and-history.md`) was closed by Phase 136 (DOC-34) into
   `todos/completed/`. Also pending: the stale archived verification reports, the Postgres 18 upgrade
-  exploration and the post-close `local/` scratch review. New 2026-11-05: making the repo
+  exploration and the post-close `local/` scratch review; those three (with the make-public todo
+  below) were acknowledged at the v6.2 close (see Deferred Items). New 2026-11-05: making the repo
   public with a license (`2026-11-05-make-repo-public-with-license.md`, operator call: a later
   milestone, after v6.2). The gsd-core monitor
   (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`), `resolves_phase: null` and
@@ -341,13 +340,14 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-11-14T05:19:38.866Z
-Stopped at: Phase 136 complete — all phases complete
+Stopped at: Milestone v6.2 complete and archived; next milestone not yet started (no REQUIREMENTS.md)
 Resume file: None
 
 ## Operator Next Steps
 
-- All v6.2 phases (134–136) are complete. Next: /gsd-audit-milestone, then /gsd-complete-milestone
-  (which runs CLAUDE.md's Close procedure, step 0 first, and pushes main + the tag).
+
+- Start the next milestone with /gsd-new-milestone
+
 
 ### Quick Tasks Completed
 
@@ -755,6 +755,19 @@ REQUIREMENTS.md under `.planning/milestones/`.
 Acknowledgement suppresses an item from `audit-open` only while its observed state is unchanged;
 edit the artifact and it resurfaces at the next scan and must be acknowledged again.
 
+**v6.2 close (2026-11-15):** **4 items newly acknowledged**, all pending todos for later
+milestones, none a v6.2 deliverable. All four stay in `todos/pending/`. 1 previously acknowledged
+item is still suppressed and carried forward. The `override_closeout` verdict comes **only** from
+these four acknowledgements. Verification freshness was clean: all three phases (134–136) read
+`passed` in `init.manager`.
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| todos | 2026-11-05-fix-stale-archived-verification-reports.md | (presence-only) | 2026-11-15 | v6.2 |
+| todos | 2026-11-05-make-repo-public-with-license.md | (presence-only) | 2026-11-15 | v6.2 |
+| todos | 2026-11-12-explore-coordinated-postgres-18-upgrade.md | (presence-only) | 2026-11-15 | v6.2 |
+| todos | 2026-11-13-review-local-scratch-after-v6-2-close.md | (presence-only); runs after this close | 2026-11-15 | v6.2 |
+
 **v6.0 close (2026-10-23):** **1 item newly acknowledged**, the Phase 125 named residual that the
 v6.0 audit carried as its one tech-debt item: confirm on or after 2026-10-28 that Railway billing
 shows no plan. It is an operator check that cannot be done before that date. The todo stays in
@@ -889,7 +902,5 @@ for the current authoritative status.
 - Phase 127 added (2026-10-19): Roster Actual Positions by Last Season (ROST-25), from Phase 124 UAT — each player's own last season played, not all time
 
 ### Blockers
-
-- ⚠️ [Phase 134] For Phase 135's history rewrite: keep the team-abbreviation needle off binary blobs and lockfile `integrity` lines (`134-SECURITY.md` AR-134-01), and classify the SQL_INSTANCE value, which also matches test-container scaffolding (`134-MEASUREMENT.md`).
 
 No other blockers. (The Phase 94 UX-15 live-browser-proof blocker was resolved before the v5.0 close — UX-15 is `Complete` in `.planning/milestones/v5.0-REQUIREMENTS.md` and the milestone audit passed; line removed 2026-09-15.)

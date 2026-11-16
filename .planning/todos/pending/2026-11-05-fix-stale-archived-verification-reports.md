@@ -3,6 +3,9 @@ created: 2026-11-07T22:12:52.000Z
 title: Re-verify the stale archived VERIFICATION reports of phases 97, 100, 112 and 124
 area: planning
 resolves_phase: null  # operator call 2026-11-05 (D-19): a later phase, after Phase 135's SHA repoint
+audit_acknowledged:
+  milestone: v6.2
+  at: 2026-11-15
 ---
 
 ## Ask

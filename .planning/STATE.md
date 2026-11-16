@@ -100,7 +100,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   and the real team name from HEAD and all history
   (`2026-11-03-scrub-minors-names-from-head-and-history.md`) was closed by Phase 136 (DOC-34) into
   `todos/completed/`. Also pending: the stale archived verification reports, the Postgres 18 upgrade
-  exploration and the post-close `local/` scratch review; those three (with the make-public todo
+  exploration and the post-close `local/` scratch review (done 2026-11-15, now in `todos/completed/`); those three (with the make-public todo
   below) were acknowledged at the v6.2 close (see Deferred Items). New 2026-11-05: making the repo
   public with a license (`2026-11-05-make-repo-public-with-license.md`, operator call: a later
   milestone, after v6.2). The gsd-core monitor

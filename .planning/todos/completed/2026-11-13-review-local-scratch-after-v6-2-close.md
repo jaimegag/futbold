@@ -33,3 +33,13 @@ milestone closes (operator decision, 2026-11-13).
 
 The gate's lists hold the real values by construction, so they are the last local copy of the
 scrubbed data. Retiring the gate means deleting them too.
+
+## Outcome (2026-11-15)
+
+Done after the v6.2 close, at the operator's call. Deleted: `local/130/`-`local/135/`,
+`local/95-offender-capture/`, `local/__pycache__/`, both pre-phase snapshots, and stray scratch
+(`local/129-value-gate.sh`, `kk.txt`, the two dev-server logs). Kept: everything under "Keep while
+in use", the measurement inputs CLAUDE.md's re-run command names, and the spent Phase 134/135
+generators and lists (operator chose to keep them). `local/135-checks.py` and `local/135-repoint.py`
+now point at a deleted `local/135/`; both are single-use rewrite tools with nothing left to run.
+The real-data exports and SubTime CSVs were out of scope (Phase 136 D-09).

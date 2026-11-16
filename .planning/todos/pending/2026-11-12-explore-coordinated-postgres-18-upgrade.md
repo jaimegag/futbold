@@ -2,7 +2,7 @@
 created: 2026-11-12T00:00:00.000Z
 title: Explore a coordinated Postgres 16 → 18 upgrade (all DBs and clients together) for the next milestone
 area: infrastructure
-resolves_phase: null  # unmapped until a milestone scopes it
+resolves_phase: 140  # v6.3 OPS-29 (assessment only; no upgrade ships)
 audit_acknowledged:
   milestone: v6.2
   at: 2026-11-15

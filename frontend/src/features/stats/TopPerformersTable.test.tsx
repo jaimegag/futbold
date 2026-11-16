@@ -230,13 +230,15 @@ describe('TopPerformersTable', () => {
     expect(nameEl.classList.contains('truncate')).toBe(true);
   });
 
-  // Test 9 (D-02/WR-01): loop across all three ranks of one card — not just one tied group.
-  it('renders every rank\'s avatar with exactly avatarColorClass(playerId), across all three ranks', () => {
+  // Test 9 (D-02/WR-01): loop across all five ranks of one card — not just one tied group.
+  it('renders every rank\'s avatar with exactly avatarColorClass(playerId), across all five ranks', () => {
     const data: AggregateStat[] = [
       makeStat({ playerId: 1, playerName: 'Alice', goals: 8 }),
       makeStat({ playerId: 2, playerName: 'Bob', goals: 5 }),
       makeStat({ playerId: 3, playerName: 'Carol', goals: 5 }),
       makeStat({ playerId: 4, playerName: 'Dan', goals: 3 }),
+      makeStat({ playerId: 5, playerName: 'Eve', goals: 2 }),
+      makeStat({ playerId: 6, playerName: 'Finn', goals: 1 }),
     ];
     render(<TopPerformersTable data={data} />);
     const card = cardFor('Top Scorers');
@@ -246,6 +248,8 @@ describe('TopPerformersTable', () => {
       [2, 'Bob'],
       [3, 'Carol'],
       [4, 'Dan'],
+      [5, 'Eve'],
+      [6, 'Finn'],
     ] as const) {
       const nameEl = within(card).getByText(playerName);
       const row = nameEl.parentElement!; // the flex row holding both avatar + name spans
@@ -307,24 +311,27 @@ describe('TopPerformersTable', () => {
     expect(cells[4].textContent).toBe('');
   });
 
-  // D-01: all three ranks' markers share one className, and so do all three ranks' values — no
-  // rank is visually dominant. The marker is muted-foreground, never the brand accent color.
+  // D-01 (extended to five places by Phase 137 D-02): all five ranks' markers share one className,
+  // and so do all five ranks' values — no rank is visually dominant. The marker is
+  // muted-foreground, never the brand accent color.
   it('D-01: all rank markers and all rank values share identical classNames; markers are muted, not accent', () => {
     const data: AggregateStat[] = [
-      makeStat({ playerId: 1, playerName: 'Alice', goals: 8 }),
-      makeStat({ playerId: 2, playerName: 'Bob', goals: 5 }),
-      makeStat({ playerId: 3, playerName: 'Carol', goals: 3 }),
+      makeStat({ playerId: 1, playerName: 'Alice', goals: 9 }),
+      makeStat({ playerId: 2, playerName: 'Bob', goals: 7 }),
+      makeStat({ playerId: 3, playerName: 'Carol', goals: 5 }),
+      makeStat({ playerId: 4, playerName: 'Dan', goals: 3 }),
+      makeStat({ playerId: 5, playerName: 'Eve', goals: 2 }),
     ];
     render(<TopPerformersTable data={data} />);
     const card = cardFor('Top Scorers');
 
-    const markers = ['1st', '2nd', '3rd'].map(t => within(card).getByText(t));
+    const markers = ['1st', '2nd', '3rd', '4th', '5th'].map(t => within(card).getByText(t));
     const markerClassNames = markers.map(m => m.className);
     expect(new Set(markerClassNames).size).toBe(1);
     expect(markerClassNames[0]).toContain('text-muted-foreground');
     expect(markerClassNames[0]).not.toContain(BRAND_ACCENT_TEXT_CLASS);
 
-    const values = ['8', '5', '3'].map(v => within(card).getByText(v));
+    const values = ['9', '7', '5', '3', '2'].map(v => within(card).getByText(v));
     const valueClassNames = values.map(v => v.className);
     expect(new Set(valueClassNames).size).toBe(1);
   });
@@ -542,5 +549,52 @@ describe('TopPerformersTable "+N more" expansion', () => {
     });
     expect(collapseToggle.textContent).toBe('Show less');
     expect(collapseToggle.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  // STAT-23 regression (Phase 137): the assister card ranks five places on its own, and a tie
+  // below 3rd gets the same "+N more" toggle and in-place expansion as a tie at 1st-3rd. The
+  // scorer card in the same render has only two distinct totals, so it shows two places.
+  it('STAT-23: Top Assisters ranks five places independently, and a four-way tie at 4th shows +1 more and expands in place', () => {
+    const data: AggregateStat[] = [
+      makeStat({ playerId: 1, playerName: 'Ava', goals: 2, assists: 7 }),
+      makeStat({ playerId: 2, playerName: 'Ben', goals: 1, assists: 4 }),
+      makeStat({ playerId: 3, playerName: 'Cy', goals: 0, assists: 4 }),
+      makeStat({ playerId: 4, playerName: 'Dot', goals: 0, assists: 3 }),
+      makeStat({ playerId: 5, playerName: 'Eli', goals: 0, assists: 2 }),
+      makeStat({ playerId: 6, playerName: 'Fay', goals: 0, assists: 2 }),
+      makeStat({ playerId: 7, playerName: 'Gil', goals: 0, assists: 2 }),
+      makeStat({ playerId: 8, playerName: 'Hal', goals: 0, assists: 2 }),
+      makeStat({ playerId: 9, playerName: 'Ivo', goals: 0, assists: 1 }),
+    ];
+    render(<TopPerformersTable data={data} />);
+    const namesIn = (group: HTMLElement) =>
+      Array.from(group.querySelectorAll('span.truncate')).map(el => el.textContent);
+
+    const assisterCard = cardFor('Top Assisters');
+    const groups = rankGroupsIn(assisterCard);
+    expect(groups).toHaveLength(5);
+    expect(groups.map(g => g.firstElementChild?.textContent)).toEqual(['1st', '2nd', '3rd', '4th', '5th']);
+    expect(within(assisterCard).queryByText('6th')).toBeNull();
+    expect(namesIn(groups[3])).toEqual(['Eli', 'Fay', 'Gil']);
+    expect(within(assisterCard).queryByText('Hal')).toBeNull();
+    expect(within(assisterCard).getAllByRole('button')).toHaveLength(1);
+
+    const toggle = within(groups[3]).getByRole('button', { name: 'Show 1 more top assister tied at 2 assists' });
+    expect(toggle.textContent).toBe('+1 more');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(toggle);
+    const collapse = within(assisterCard).getByRole('button', { name: 'Show less, top assisters tied at 2 assists' });
+    expect(collapse.getAttribute('aria-expanded')).toBe('true');
+    const expandedGroups = rankGroupsIn(assisterCard);
+    expect(namesIn(expandedGroups[3])).toEqual(['Eli', 'Fay', 'Gil', 'Hal']);
+    expect(namesIn(expandedGroups[4])).toEqual(['Ivo']);
+
+    const scorerCard = cardFor('Top Scorers');
+    const scorerGroups = rankGroupsIn(scorerCard);
+    expect(scorerGroups).toHaveLength(2);
+    expect(scorerGroups.map(g => g.firstElementChild?.textContent)).toEqual(['1st', '2nd']);
+    expect(within(scorerCard).queryByText('3rd')).toBeNull();
+    expect(within(scorerCard).queryByRole('button')).toBeNull();
   });
 });

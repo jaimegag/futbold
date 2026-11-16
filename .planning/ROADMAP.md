@@ -336,8 +336,15 @@ cards read cleanly on a desktop and on a 390px or 360px phone.
      tie-sharing and "+N more" tests still assert the same behavior over five places: none deleted,
      skipped or weakened (STAT-22, STAT-23).
 
-**Plans**: TBD
+**Plans**: 2 plans
 **UI hint**: yes
+
+Plans:
+**Wave 1**
+- [ ] 137-01-PLAN.md — Five places in both cards (STAT-22, STAT-23). Tracer: the two restated cap tests go red, then RANK_ORDINALS gains '4th' and '5th' and 1st-5th render end to end; then the enumerating tests cover five places, one red-checked STAT-23 test for a four-way tie at 4th, and the full frontend gate
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 137-02-PLAN.md — STAT-24 real-browser check. Tracer: futbold_demo seeded, migrated and topped up from an untracked scratch SQL file, shape proven by query; then the interactive session measures both cards at 1280, 390 and 360px, collapsed and expanded (checkpoint), records layout facts only and drops futbold_demo
 
 _The real-browser check needs data that exercises a tied place of four or more names, so "+N more"
 shows; discuss-phase picks the source (the throwaway synthetic demo database is the safe one, dropped

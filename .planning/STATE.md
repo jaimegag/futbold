@@ -1,39 +1,35 @@
 ---
 gsd_state_version: "1.0"
-milestone: v6.2
-milestone_name: Minors' Data & Identity History Scrub
-status: Awaiting next milestone
-stopped_at: Milestone v6.2 complete and archived; next milestone not yet started (no REQUIREMENTS.md)
-last_updated: "2026-11-16T00:47:29.394Z"
+milestone: v6.3
+milestone_name: Top 5 Performers, Import Fit & Housekeeping
+status: planning
+last_updated: "2026-11-16T01:37:38.400Z"
 last_activity: 2026-11-15
-last_activity_desc: Milestone v6.2 completed and archived
-state_head: 4b53df48e4ab1b9a5c4ca9aaf3e27a0f8ab051ae
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 17
-  completed_plans: 17
-  percent: 100
-current_phase: 136
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-15 after the v6.2 milestone)
+See: .planning/PROJECT.md (updated 2026-11-15 at v6.3 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning the next milestone (starts at Phase 137; next Flyway migration V19)
+**Current focus:** v6.3 Top 5 Performers, Import Fit & Housekeeping — defining requirements (starts at Phase 137; next Flyway migration V19)
 
 ---
 
 ## Current Position
 
-Phase: Milestone v6.2 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-11-15 — Milestone v6.2 completed and archived
+Status: Defining requirements
+Last activity: 2026-11-15 — Milestone v6.3 started
 
 
 ## Milestone History — v5.1 (closed 2026-09-19)

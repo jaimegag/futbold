@@ -73,6 +73,32 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v6.3 Top 5 Performers, Import Fit & Housekeeping
+
+**Goal:** Extend the Top Scorers and Top Assisters cards from 3 places to 5, make the CSV import's
+name-matching view fit a phone, and prepare the repo for going public (a license, clean archived
+verification records) while assessing a Postgres 18 upgrade. Phases start at **137**; the next
+Flyway migration is still **V19**. The repo stays private until the GitHub Support purge completes.
+
+**Target features:**
+- **Top 5 performers.** Top Scorers and Top Assisters stay separate cards and each goes from 3
+  places (1st–3rd) to 5 (1st–5th), with today's tie-sharing kept: tied players share a place, up
+  to 3 names per place, then "+N more". Must read well on the stats page, phone widths included.
+- **Import dialog fits a phone.** The name-matching step (`ImportPreviewTable` in `ImportDialog`)
+  restacks at 360px and 390px so every control is reachable with no horizontal scroll (found on a
+  real phone 2026-11-15); verified in a real browser.
+- **License.** A root `LICENSE`, mirrored in `frontend/package.json` and `backend/pom.xml`, a README
+  line, and a third-party asset-rights check. Which license is decided in discuss-phase. The
+  visibility flip itself stays in `2026-11-05-make-repo-public-with-license.md`.
+- **Re-verify the stale archived VERIFICATION reports** of phases 97, 100, 112 and 124
+  (`2026-11-05-fix-stale-archived-verification-reports.md`).
+- **Postgres 16 → 18 assessment.** A written go/no-go covering Cloud SQL, local Homebrew,
+  containers/Testcontainers and the CI clients, upgraded together or not at all. No upgrade ships in
+  this milestone (`2026-11-12-explore-coordinated-postgres-18-upgrade.md`).
+
+Out of this milestone by operator call: making the repo public (blocked on the purge) and the
+gsd-core monitor todo, which stays a standing monitor.
+
 ## Last Milestone: v6.2 Minors' Data & Identity History Scrub — ✅ SHIPPED 2026-11-15
 
 **Goal (delivered):** Take every real player's name (they are minors), the real team name and the 10
@@ -979,11 +1005,11 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-**No active milestone** (between v6.2 and the next). Phases start at **137**; the next Flyway
-migration is still **V19**. `.planning/REQUIREMENTS.md` is absent by design until
-`/gsd-new-milestone`.
+**v6.3 Top 5 Performers, Import Fit & Housekeeping** (started 2026-11-15): see "Current
+Milestone" above; REQ-IDs live in `.planning/REQUIREMENTS.md`.
 
-Candidates for the next milestone (pending todos, acknowledged at the v6.2 close):
+Candidates at v6.3 scoping (pending todos, acknowledged at the v6.2 close). All but the
+make-public flip are in v6.3 scope; the `local/` review closed after the v6.2 close:
 
 - Make the repo public with a license, gated on the GitHub Support purge and a 0-fetchable sweep of
   the full commit-map (`2026-11-05-make-repo-public-with-license.md`)
@@ -1756,3 +1782,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-11-04 at v6.2 start: Current Milestone set to v6.2 Minors' Data & Identity History Scrub; Active rewritten to its five target outcomes. Operator calls: fold the 13 GCP identity values into the rewrite (resolves SEED-001), remap cited SHAs via the commit-map, keep the repo private.*
 *2026-11-07 after Phase 134 (HEAD Scrub & Counts-Only Measurement): PRIV-01 and PRIV-02 moved Active → Validated. UAT 10/10, re-verification passed 8/8 (the deleted baseline record restored in 6c6c0fe1), SECURITY threats_open 0 (23/23 closed, 3 accepted). Real player set amended from 12 to 18 (D-20). Carried to Phase 135: keep the team-abbreviation needle off binary blobs and lockfile `integrity` lines; classify the over-broad SQL_INSTANCE value.*
 *2026-11-15 after v6.2 milestone: shipped and archived v6.2 Minors' Data & Identity History Scrub (Phases 134–136, 17 plans, 11/11 requirements; re-audit passed after option B closed the first audit's tech debt). PRIV-03, SEC-05, DOC-33, DOC-34 and OPS-24..28 moved Active → Validated. Closeout override_closeout from 4 acknowledged later-milestone todos. Next milestone starts at Phase 137.*
+*2026-11-15 at v6.3 start: Current Milestone set to v6.3 Top 5 Performers, Import Fit & Housekeeping; Active points at it. Operator calls: top 5 means 5 places with tie-sharing kept, the import name-matching view restacks with no horizontal scroll, the license is chosen in discuss-phase, Postgres 18 is assess-and-decide only, the repo stays private until the GitHub purge completes.*

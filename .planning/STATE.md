@@ -2,10 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v6.3
 milestone_name: Top 5 Performers, Import Fit & Housekeeping
+current_phase: 137
+current_phase_name: Top 5 Performers
 status: planning
-stopped_at: "Roadmap created; Phase 137 not yet discussed (no 137-CONTEXT.md, no 137-UI-SPEC.md)"
-last_updated: "2026-11-16T01:48:51.000Z"
+stopped_at: Phase 137 context gathered; UI-SPEC waived (D-01), next is /gsd-plan-phase 137 --skip-ui
+last_updated: "2026-11-16T02:28:17.331Z"
 last_activity: 2026-11-15
+last_activity_desc: v6.3 roadmap created (Phases 137–140, 10/10 requirements mapped)
+state_head: 3725cebf77bc5f9757f3c282597589e8958eb1c2
 progress:
   total_phases: 4
   completed_phases: 0
@@ -338,9 +342,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-11-14T05:19:38.866Z
-Stopped at: Roadmap created; Phase 137 not yet discussed (no 137-CONTEXT.md, no 137-UI-SPEC.md)
-Resume file: None
+Last session: 2026-11-16T02:28:17.299Z
+Stopped at: Phase 137 context gathered; UI-SPEC waived (D-01), next is /gsd-plan-phase 137 --skip-ui
+Resume file: .planning/phases/137-top-5-performers/137-CONTEXT.md
 
 ## Operator Next Steps
 

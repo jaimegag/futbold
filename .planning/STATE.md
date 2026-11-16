@@ -3,10 +3,11 @@ gsd_state_version: "1.0"
 milestone: v6.3
 milestone_name: Top 5 Performers, Import Fit & Housekeeping
 status: planning
-last_updated: "2026-11-16T01:37:38.400Z"
+stopped_at: "Roadmap created; Phase 137 not yet discussed (no 137-CONTEXT.md, no 137-UI-SPEC.md)"
+last_updated: "2026-11-16T01:48:51.000Z"
 last_activity: 2026-11-15
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,16 +21,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-15 at v6.3 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v6.3 Top 5 Performers, Import Fit & Housekeeping — defining requirements (starts at Phase 137; next Flyway migration V19)
+**Current focus:** v6.3 Top 5 Performers, Import Fit & Housekeeping. Phase 137 (Top 5 Performers) is next; no v6.3 phase takes a Flyway migration, so V19 stays the next free one
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 137 of 140 (Top 5 Performers) — not started
 Plan: —
-Status: Defining requirements
-Last activity: 2026-11-15 — Milestone v6.3 started
+Status: Planning
+Last activity: 2026-11-15 — v6.3 roadmap created (Phases 137–140, 10/10 requirements mapped)
+
+Progress: [░░░░░░░░░░] 0% (0/4 phases)
 
 
 ## Milestone History — v5.1 (closed 2026-09-19)
@@ -336,13 +339,13 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-11-14T05:19:38.866Z
-Stopped at: Milestone v6.2 complete and archived; next milestone not yet started (no REQUIREMENTS.md)
+Stopped at: Roadmap created; Phase 137 not yet discussed (no 137-CONTEXT.md, no 137-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
 
 
-- Start the next milestone with /gsd-new-milestone
+- Run /gsd-discuss-phase 137. It has no CONTEXT.md and carries a UI hint of yes, so /gsd-ui-phase 137 sits between discuss and plan
 
 
 ### Quick Tasks Completed

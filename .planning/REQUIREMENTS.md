@@ -57,22 +57,22 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| STAT-22 | TBD | Pending |
-| STAT-23 | TBD | Pending |
-| STAT-24 | TBD | Pending |
-| IMPT-22 | TBD | Pending |
-| IMPT-23 | TBD | Pending |
-| LIC-01 | TBD | Pending |
-| LIC-02 | TBD | Pending |
-| LIC-03 | TBD | Pending |
-| VER-01 | TBD | Pending |
-| OPS-29 | TBD | Pending |
+| STAT-22 | Phase 137 | Pending |
+| STAT-23 | Phase 137 | Pending |
+| STAT-24 | Phase 137 | Pending |
+| IMPT-22 | Phase 138 | Pending |
+| IMPT-23 | Phase 138 | Pending |
+| LIC-01 | Phase 139 | Pending |
+| LIC-02 | Phase 139 | Pending |
+| LIC-03 | Phase 139 | Pending |
+| VER-01 | Phase 140 | Pending |
+| OPS-29 | Phase 140 | Pending |
 
 **Coverage:**
 - v1 requirements: 10 total
-- Mapped to phases: 0 (roadmap pending)
-- Unmapped: 10 ⚠️
+- Mapped to phases: 10 (Phases 137–140)
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-11-15*
-*Last updated: 2026-11-15 after initial definition*
+*Last updated: 2026-11-15 after roadmap creation (Phases 137–140)*

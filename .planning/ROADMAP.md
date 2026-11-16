@@ -50,6 +50,7 @@
 - ✅ **v6.0 Roster Rework, Residuals & Railway Off** — Phases 123–128 (shipped 2026-10-23)
 - ✅ **v6.1 Security Posture & Dependency Upgrades** — Phases 129–133 (shipped 2026-11-01)
 - ✅ **v6.2 Minors' Data & Identity History Scrub** — Phases 134–136 (shipped 2026-11-15)
+- 🚧 **v6.3 Top 5 Performers, Import Fit & Housekeeping** — Phases 137–140 (in progress)
 
 ---
 
@@ -58,8 +59,20 @@
 _All phases 1–136 (v0.1–v6.2) are complete and archived — per-milestone detail lives in
 `.planning/milestones/`, e.g. `v6.2-ROADMAP.md` for the phases 134–136 breakdown._
 
-**No active milestone.** The next one starts at **Phase 137**; the next Flyway migration is still
-**V19** (v6.2 added none). Start with `/gsd-new-milestone`.
+### 🚧 v6.3 Top 5 Performers, Import Fit & Housekeeping (In Progress)
+
+**Active milestone: v6.3** (Phases 137–140, started 2026-11-15). No phase adds a Flyway migration, so
+**V19** stays the next free one, and repo visibility stays private throughout (the flip waits on the
+GitHub Support purge). Phases 137 and 138 are the two screens that change. Each sits on its own page
+and its own files, so they are independent, and each needs a real-browser pass at 390px and 360px
+because jsdom cannot observe layout. Phase 139 is the license and the asset-rights check. Phase 140
+is the two records, the re-verified archived reports and the written Postgres 18 go/no-go, and it
+runs last so nothing else in the milestone can re-stale what it regenerates.
+
+- [ ] **Phase 137: Top 5 Performers** - The Top Scorers and Top Assisters cards on `/stats` list five places with today's tie rules, and read cleanly on desktop and at 390px and 360px
+- [ ] **Phase 138: Import Dialog Phone Fit** - The CSV import's name-matching step and the rest of the dialog fit a 390px or 360px phone, with no sideways scroll and nothing cut off
+- [ ] **Phase 139: License & Asset Rights** - A root LICENSE, the same license declared in `frontend/package.json` and `backend/pom.xml`, a README line, and a recorded check that no committed image, font or fixture is beyond its reach
+- [ ] **Phase 140: Verification Records & Postgres 18 Assessment** - The four stale archived verification reports read current again, and a written Postgres 16 to 18 assessment ends in a go or no-go with nothing upgraded
 
 <details>
 <summary>✅ v6.2 Minors' Data & Identity History Scrub (Phases 134–136) — SHIPPED 2026-11-15</summary>
@@ -297,11 +310,154 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
+## Phase Details
+
+### Phase 137: Top 5 Performers
+
+**Goal**: A manager looking at `/stats` sees the five best scorers and the five best assisters, each
+in its own card, with tied players sharing a place exactly as they do for the top three today. Both
+cards read cleanly on a desktop and on a 390px or 360px phone.
+
+**Depends on**: Nothing (first phase of v6.3; independent of Phase 138)
+
+**Requirements**: STAT-22, STAT-23, STAT-24
+
+**Success Criteria** (what must be TRUE):
+  1. The Top Scorers card lists up to five places, 1st through 5th, instead of three. Players tied on
+     a goal total share one place, each place names up to 3 players and shows "+N more" for the rest,
+     and a team with fewer than five distinct goal totals sees only the places that exist, as today
+     (STAT-22).
+  2. The Top Assisters card does the same for assists under the same tie rules, independently of the
+     Top Scorers card (STAT-23).
+  3. In a real browser on `/stats` at a desktop width, 390px and 360px, both 5-place cards show no
+     horizontal overflow, no clipped or overlapping names and no broken "+N more" control, including
+     with a place expanded, and the 4th and 5th places are as legible as the first three (STAT-24).
+  4. `cd frontend && npm run lint && npm run test && npm run build` passes, and the existing
+     tie-sharing and "+N more" tests still assert the same behavior over five places: none deleted,
+     skipped or weakened (STAT-22, STAT-23).
+
+**Plans**: TBD
+**UI hint**: yes
+
+_The real-browser check needs data that exercises a tied place of four or more names, so "+N more"
+shows; discuss-phase picks the source (the throwaway synthetic demo database is the safe one, dropped
+afterwards per CLAUDE.md). Record findings as measurements and row indices, never real player names or
+screenshots of the live stats page: the names are minors'. Phone widths are 390px and 360px only._
+
+### Phase 138: Import Dialog Phone Fit
+
+**Goal**: On a 390px or 360px phone the manager can import a SubTime CSV from the first field to
+Confirm. Every row of the name-matching step can be read and changed, and the rest of the dialog sits
+inside the screen width, with no sideways scrolling and nothing cut off. The name-matching step
+restacks to fit; it does not scroll sideways.
+
+**Depends on**: Nothing (independent of Phase 137)
+
+**Requirements**: IMPT-22, IMPT-23
+
+**Success Criteria** (what must be TRUE):
+  1. At 390px and 360px, every row of the name-matching step shows its CSV name, its status and its
+     player dropdown, and each dropdown can be opened and set (a player, guest or skip). There is no
+     horizontal scroll inside the dialog or on the page, and nothing is cut off (IMPT-22).
+  2. A row with a long CSV name or a long player name stays inside its row: the text wraps or ends in
+     an ellipsis and never pushes the status or the dropdown off-screen (IMPT-22).
+  3. At 390px and 360px, the rest of the dialog is reachable within the screen width, scrolling only
+     vertically: the opponent and date fields, the re-import warning when it shows, and Confirm and
+     Cancel (IMPT-23).
+  4. At desktop width the dialog looks and behaves as it does today, and
+     `cd frontend && npm run lint && npm run test && npm run build` passes with no existing import
+     test deleted, skipped or weakened (IMPT-22, IMPT-23).
+
+**Plans**: TBD
+**UI hint**: yes
+
+_Layout is checked in a real browser at 390px, 360px and one desktop width, because jsdom has no
+layout engine. Any text bounding here follows CLAUDE.md's computed-display rule (never `truncate` on a
+button or a flex container; check the display, not the tag, and assert the negative in the test). The
+check uses a synthetic export, never a real one; record findings without real player names or
+screenshots of a real export._
+
+### Phase 139: License & Asset Rights
+
+**Goal**: The repo states in one place, and the same way everywhere, which license its code is under,
+and every committed image, font and fixture is confirmed to be something that license can cover. A
+later visibility flip then cannot publish the code as "all rights reserved" or ship an asset nobody
+can license. Repo visibility stays private.
+
+**Depends on**: Nothing (independent of Phases 137 and 138)
+
+**Requirements**: LIC-01, LIC-02, LIC-03
+
+**Success Criteria** (what must be TRUE):
+  1. A root LICENSE file holds the full text of the license the operator chose in discuss-phase
+     (LIC-01).
+  2. `frontend/package.json` and `backend/pom.xml` declare that same license, and the README has a
+     line naming it (LIC-02).
+  3. A recorded check lists the committed images, fonts and fixtures and states, for each group, that
+     the chosen license covers it or that it was replaced or removed. Nothing the license cannot
+     cover stays committed, and the check notes that the card template and team logo are
+     env-supplied URLs rather than repo files (LIC-03).
+  4. The manifest edits break nothing: `cd frontend && npm run lint && npm run test && npm run build`
+     passes, `cd backend && mvn -B verify` passes with Docker running, and the script suites pass,
+     including the doc-links gate and the guard that parses `backend/pom.xml`. The repo is still
+     private.
+
+**Plans**: TBD
+**UI hint**: no
+
+_Which license is the operator's call in discuss-phase; the options and the source-available
+trade-off are in the make-the-repo-public todo, which also holds the visibility flip itself and the
+purge preconditions and stays out of this milestone. Reading the rights of a binary asset is a human
+judgment; the record names the group and the verdict, not a per-file checker (calibration rule 5)._
+
+### Phase 140: Verification Records & Postgres 18 Assessment
+
+**Goal**: The four archived verification reports that read stale are re-verified so they stop reading
+stale, and the operator has a written answer, ending in go or no-go, to whether Postgres 16 should
+move to 18 as one coordinated change. Nothing is upgraded.
+
+**Depends on**: Nothing (independent; last by choice, so no other v6.3 edit re-stales its reports)
+
+**Requirements**: VER-01, OPS-29
+
+**Success Criteria** (what must be TRUE):
+  1. After re-verifying phases 97, 100, 112 and 124 through the verifier route, which regenerates
+     each report and its digest (never a hand-written one), `verification.status` no longer reads
+     `stale` for any of the four, and the pending todo about them is closed (VER-01).
+  2. A written Postgres 16 to 18 assessment exists and ends in an explicit go or no-go (OPS-29).
+  3. The assessment covers Cloud SQL (whether 18 is offered in the region, the expected downtime and
+     the backup plan), local Homebrew, the docker-compose and Testcontainers images, and the pinned CI
+     clients (the client pin in both workflows and the postgres container in the DB-migration test),
+     and treats them as one coordinated move: what must change together, or why it cannot (OPS-29).
+  4. No upgrade ships: no database, image, CI pin or Flyway migration changes (V19 stays free), and
+     the CI client stays pinned to the server's major (OPS-29).
+
+**Plans**: TBD
+**UI hint**: no
+
+_Flag for discuss-phase on VER-01: the 2026-11-15 note on the stale-reports todo says that on
+gsd-core 1.21.0 the archive move alone turns a passed report stale (`verification.status` names
+CLAUDE.md in `moved_files`) with every covered file byte-identical. If re-verifying an archived
+report cannot read non-stale for that reason, criterion 1 needs the operator's call on what "no
+longer stale" means before planning, never a hand-written digest. Reports keep CLAUDE.md,
+REQUIREMENTS.md, ROADMAP.md and STATE.md out of `covered_files`. The assessment's probes are
+read-only; any command that changes the Cloud SQL instance is out of scope. The Postgres 18 todo has
+no `resolves_phase`, so close or re-scope it by hand when the assessment lands._
+
 ## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 137 — Top 5 Performers | 0/TBD | Not started | - |
+| 138 — Import Dialog Phone Fit | 0/TBD | Not started | - |
+| 139 — License & Asset Rights | 0/TBD | Not started | - |
+| 140 — Verification Records & Postgres 18 Assessment | 0/TBD | Not started | - |
 
 Phases 1–136 (v0.1–v6.2): all complete — see `.planning/milestones/` for per-milestone detail.
 
-**No active milestone.** Next phase number: 137. Next Flyway migration: V19.
+**Active milestone: v6.3** (started 2026-11-15). The four phases are independent of one another and
+may run in any order; 140 is last by choice, not by dependency. No migration is planned, so V19 stays
+the next free one.
 
 ---
 
@@ -378,3 +534,4 @@ _(empty)_
 - v6.1 archived: 2026-11-01
 - v6.2 started: 2026-11-04
 - v6.2 archived: 2026-11-15
+- v6.3 started: 2026-11-15

@@ -493,3 +493,21 @@ describe('ImportDialog upload-step trigger fit (138-02 rule 2(b))', () => {
     expectCappedTrigger(trigger, within(trigger).getByText('Stored Flat FC — 2026-09-01'));
   });
 });
+
+describe('ImportDialog side gutter (138 review WR-01)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockTournaments.mockResolvedValue(TOURNAMENTS);
+  });
+
+  // tailwind-merge let a bare max-w-4xl displace the primitive's max-w-[calc(100%-2rem)], so the
+  // dialog ran edge to edge on phones. Assert the gutter class survives the merge, and the desktop
+  // cap stays inside it.
+  it('keeps the 1rem side gutter below sm and caps the width at 56rem above it', () => {
+    renderDialog();
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.classList.contains('max-w-[calc(100%-2rem)]')).toBe(true);
+    expect(dialog.classList.contains('max-w-4xl')).toBe(false);
+    expect(dialog.classList.contains('sm:max-w-[min(56rem,calc(100%-2rem))]')).toBe(true);
+  });
+});

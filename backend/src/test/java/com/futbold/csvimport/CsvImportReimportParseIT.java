@@ -29,7 +29,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Phase 138-02 rule 2(b) regression. Attach-mode parse of a match that is a re-import with
  * MANUAL stats read {@code s.getPlayer().getName()} on rows whose LAZY player was never loaded,
  * with open-in-view off and no transaction around parse: a LazyInitializationException, served
- * as a 500. A Mockito test cannot see a lazy proxy, so this runs against real Postgres and calls
+ * as a 500. The names are now resolved in the query, sorted (138 review IN-02).
+ * A Mockito test cannot see a lazy proxy, so this runs against real Postgres and calls
  * the service outside any transaction, exactly as the controller does.
  */
 @SpringBootTest
@@ -74,8 +75,11 @@ class CsvImportReimportParseIT {
         Player edited = playerRepository.save(Player.builder().name("Edited Player").jerseyNumber(2).build());
         statRepository.save(PlayerMatchStat.builder()
             .match(match).player(imported).minutesPlayed(30).source("CSV_IMPORT").build());
+        Player earlier = playerRepository.save(Player.builder().name("Alpha Edited").jerseyNumber(3).build());
         statRepository.save(PlayerMatchStat.builder()
             .match(match).player(edited).minutesPlayed(40).source("MANUAL").build());
+        statRepository.save(PlayerMatchStat.builder()
+            .match(match).player(earlier).minutesPlayed(20).source("MANUAL").build());
 
         byte[] csv = new ClassPathResource("csvimport/test-game-9v9.csv").getContentAsByteArray();
         MockMultipartFile file = new MockMultipartFile("file", "test-game-9v9.csv", "text/csv", csv);
@@ -83,6 +87,7 @@ class CsvImportReimportParseIT {
         CsvImportDto.ParseResponse response = csvImportService.parse(file, "attach", match.getId());
 
         assertThat(response.isReimport()).isTrue();
-        assertThat(response.manuallyEditedPlayerNames()).containsExactly("Edited Player");
+        // Only MANUAL rows, sorted by name so the warning list reads the same on every parse (138 IN-02).
+        assertThat(response.manuallyEditedPlayerNames()).containsExactly("Alpha Edited", "Edited Player");
     }
 }

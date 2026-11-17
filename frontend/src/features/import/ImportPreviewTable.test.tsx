@@ -269,3 +269,15 @@ describe('ImportPreviewTable desktop CSV name wrap (138-02 rule 2(b))', () => {
     expect(name.classList.contains('wrap-anywhere')).toBe(true);
   });
 });
+
+describe('ImportPreviewTable dropdown names (138 review IN-01)', () => {
+  it('names every row dropdown after its CSV row, in both halves', () => {
+    render(
+      <ImportPreviewTable mappings={LONG_MAPPINGS} resolvedOverrides={{}} onOverrideChange={vi.fn()} />,
+    );
+    for (const half of [screen.getByTestId('import-preview-cards'), screen.getByTestId('import-preview-table')]) {
+      expect(within(half).getByRole('combobox', { name: `Roster player for ${LONG_CSV_NAME}` })).toBeTruthy();
+      expect(within(half).getByRole('combobox', { name: 'Roster player for Otto' })).toBeTruthy();
+    }
+  });
+});

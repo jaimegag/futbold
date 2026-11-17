@@ -72,7 +72,7 @@ function PlayerSelect({
         onOverrideChange(m.csvName, val === 'skip' ? null : val === 'guest' ? 'guest' : Number(val))
       }
     >
-      <SelectTrigger className={triggerClassName}>
+      <SelectTrigger className={triggerClassName} aria-label={`Roster player for ${m.csvName}`}>
         {/* SelectTrigger is a flex <button> and the select-value span is flex (select.tsx), so
             truncate on either is inert. Only this inner block span truncates (D-06). */}
         <SelectValue placeholder={m.status === 'AMBIGUOUS' ? 'Select player...' : 'Map or skip...'}>

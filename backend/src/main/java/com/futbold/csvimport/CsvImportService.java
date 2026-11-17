@@ -66,10 +66,7 @@ public class CsvImportService {
 
             isReimport = statRepository.existsByMatchIdAndSource(matchId, "CSV_IMPORT");
             if (isReimport) {
-                manuallyEditedNames = statRepository.findByMatchIdAndSource(matchId, "MANUAL")
-                        .stream()
-                        .map(s -> s.getPlayer().getName())
-                        .collect(Collectors.toList());
+                manuallyEditedNames = statRepository.findPlayerNamesByMatchIdAndSource(matchId, "MANUAL");
             }
 
             // Score conflict detection

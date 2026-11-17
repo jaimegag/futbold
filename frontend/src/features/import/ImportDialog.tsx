@@ -61,7 +61,6 @@ export function ImportDialog({ open, onOpenChange }: Props) {
     ? (tournamentId !== '' ? tournamentId : undefined)
     : selectedMatch?.tournamentId;
   const formatTournament = tournaments.find(t => t.id === formatTournamentId);
-  const selectedTournament = mode === 'create' ? formatTournament : undefined;
   const formatSquadSize = formatTournament?.squadSize;
   const showFormation = formatSquadSize === 9;
   // Phase 116 WR-01: position codes are translated for this squad size at write time, so a
@@ -252,9 +251,11 @@ export function ImportDialog({ open, onOpenChange }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {/* The shared content is centred with translate-y-[-50%], so without this cap a tall step runs
-          off the top and bottom of the screen. The footer scrolls with the content (138 D-07, D-09). */}
+          off the top and bottom of the screen. The footer scrolls with the content (138 D-07, D-09).
+          The width stays inside the primitive's 1rem side gutter: a bare max-w-4xl displaced its
+          max-w-[calc(100%-2rem)] in tailwind-merge, so phones got an edge-to-edge dialog (138 WR-01). */}
       <DialogContent
-        className="max-w-4xl sm:max-w-4xl w-full max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        className="sm:max-w-[min(56rem,calc(100%-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto"
         aria-describedby={undefined}
       >
         <DialogHeader>
@@ -295,8 +296,8 @@ export function ImportDialog({ open, onOpenChange }: Props) {
                       the label truncates on an inner block span (flex button/value are inert, D-06). */}
                   <SelectTrigger className="mt-1 max-w-full">
                     <SelectValue placeholder="Select tournament...">
-                      {selectedTournament ? (
-                        <span className="truncate block min-w-0">{selectedTournament.name}</span>
+                      {formatTournament ? (
+                        <span className="truncate block min-w-0">{formatTournament.name}</span>
                       ) : undefined}
                     </SelectValue>
                   </SelectTrigger>

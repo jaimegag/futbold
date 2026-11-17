@@ -128,6 +128,8 @@ status: complete
 
 The pre-fix M rows are kept in 138-BROWSER-CHECK.md under "Pre-fix measurements".
 
+**After the phase code review:** WR-01 found the phone dialog ran edge to edge, because `max-w-4xl` displaced the primitive's 1rem gutter. The first post-fix walk had counted that as a pass. `9b6f7fa6` fixed it along with WR-02, IN-01 and IN-02 (see 138-REVIEW-DISPOSITION.md). All fifteen rows were then re-measured on `9b6f7fa6` with a fresh futbold_demo, and all pass. The dialog is now 358px at 390, 328px at 360 and 896px at 1280. The earlier set is kept as "Superseded measurements".
+
 ## Gate Output
 
 - Frontend: `npm run lint` is clean, `npm run test` passes 53 files and 684 tests, and `npm run build` succeeds. `frontend/src/components/ui` is byte-identical to `f0f074e6`.

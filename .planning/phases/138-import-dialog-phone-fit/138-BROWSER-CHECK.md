@@ -1,0 +1,71 @@
+# Phase 138 — Browser Check (IMPT-22, IMPT-23)
+
+## Setup
+
+- HEAD measured: working tree equal to `3c5fa427` (frontend) plus `33f90e78` (backend fix), the two rule 2(b) fix commits below. Pre-fix rows were measured on `8c0f43f6` plus the uncommitted backend fix.
+- Backend: pid 89349 on :8080, started with a one-shot prefix. `ps eww -p 89349` carried:
+  `SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/futbold_demo`
+- Vite: dev server on :5173, started by the interactive session with `npm --prefix frontend run dev` (pid not recorded; stopped at teardown).
+- Method: one Claude-in-Chrome tab; each width is a same-origin iframe (border 0) loading `/import` at 1280x900, 390x844 and 360x800. Measured `contentWindow.innerWidth`: 1280, 390, 360. The harness was loaded into each iframe realm by a script tag. Radix selects were driven by dispatched pointer events.
+- Dataset (synthetic `futbold_demo`, counts only): 14 CSV rows, MATCHED 5, AMBIGUOUS 1, UNRECOGNIZED 8; one 51-character CSV name with a 38-letter unbroken token; one 45-character player name; one 40-character tournament name; match 5 a re-import with 2 CSV_IMPORT and 10 MANUAL stats, stored score different from the CSV score.
+- Picks, pass A (create): one UNRECOGNIZED row to a player (the 45-character one), the AMBIGUOUS row to a player, the 51-character-name UNRECOGNIZED row to Guest, one MATCHED row to Skip. Pass B (attach): the AMBIGUOUS row to a player, the rest left as matched.
+- Login: the setup task signed in with one `POST /api/auth/login` (curl, manager credentials from application.yml defaults, never written to a file); the tab reused that session cookie. No password entered in the browser.
+- M fields:
+  - width: iframe innerWidth
+  - step: upload / preview / warning, from the dialog buttons
+  - pageOverX: page scrollWidth minus clientWidth
+  - list: open listbox edges vs the viewport, option count, options whose text spills (null when closed)
+  - formation, hasDate, conflict: presence of the Formation field, the date input and the Keep existing button
+  - dlg.w, dlg.overX: dialog width and horizontal scroll overflow
+  - dlg.leftOut/rightOut/topOut/bottomOut: dialog edges past the viewport
+  - dlg.overflowY, dlg.scrollsY: computed overflow-y and whether it scrolls
+  - dlg.out: visible elements outside the dialog content box; dlg.spill: non-ellipsis elements whose text overflows
+  - dlg.ellipsized, ellLong, ellDisplays, ellOnButton: ellipsized elements, those with 40+ characters, their computed display, those that are a BUTTON
+  - dlg.innerScroll: inner vertical scroll boxes that scroll
+  - cards: shown, n, oneTrigger, metaOk, badgeOut, badgeClipped, nameEll, nameLinesMax, trigDelta
+  - table: shown, cols, trigW (trigger widths), maxH
+  - foot: footer button count and their max overshoot after scrolling the dialog to the bottom
+
+## Pre-fix measurements
+
+Four rows failed on the first walk (`horizontal overflow`). 1280 list-open/preview/conflict: the name-matching table was 868px wide in an 844px box because TableCell is `whitespace-nowrap` and the 51-character CSV name could not wrap. 360 upload: the `w-fit` Tournament trigger was 320px in a 310px content box with the 40-character name. Fixed in `3c5fa427` (rule 2(b)), with three red-checked regression tests.
+
+| Width | State | M line |
+|-------|-------|--------|
+| 1280 | pre-fix-list-open | {"width":1280,"step":"preview","pageOverX":0,"list":{"leftOut":-755.7,"rightOut":-144.6,"topOut":-453,"bottomOut":-10,"opts":14,"optSpill":0},"formation":false,"hasDate":true,"conflict":false,"dlg":{"w":896,"overX":0,"leftOut":-192,"rightOut":-192,"topOut":-169,"bottomOut":-169,"overflowY":"auto","scrollsY":false,"out":41,"spill":1,"ellipsized":1,"ellLong":1,"ellDisplays":["block"],"ellOnButton":0,"innerScroll":1},"cards":{"shown":false,"n":0,"oneTrigger":0,"metaOk":0,"badgeOut":0,"badgeClipped":0,"nameEll":0,"nameLinesMax":0,"trigDelta":0},"table":{"shown":true,"cols":5,"trigW":[192],"maxH":"288px"},"foot":{"n":2,"out":0}} |
+| 1280 | pre-fix-preview | {"width":1280,"step":"preview","pageOverX":0,"list":null,"formation":false,"hasDate":true,"conflict":false,"dlg":{"w":896,"overX":0,"leftOut":-192,"rightOut":-192,"topOut":-187,"bottomOut":-187,"overflowY":"auto","scrollsY":false,"out":41,"spill":1,"ellipsized":2,"ellLong":1,"ellDisplays":["block"],"ellOnButton":0,"innerScroll":1},"cards":{"shown":false,"n":0,"oneTrigger":0,"metaOk":0,"badgeOut":0,"badgeClipped":0,"nameEll":0,"nameLinesMax":0,"trigDelta":0},"table":{"shown":true,"cols":5,"trigW":[192],"maxH":"288px"},"foot":{"n":2,"out":0}} |
+| 1280 | pre-fix-conflict | {"width":1280,"step":"preview","pageOverX":0,"list":null,"formation":false,"hasDate":false,"conflict":true,"dlg":{"w":896,"overX":0,"leftOut":-192,"rightOut":-192,"topOut":-155,"bottomOut":-155,"overflowY":"auto","scrollsY":false,"out":41,"spill":1,"ellipsized":1,"ellLong":1,"ellDisplays":["block"],"ellOnButton":0,"innerScroll":1},"cards":{"shown":false,"n":0,"oneTrigger":0,"metaOk":0,"badgeOut":0,"badgeClipped":0,"nameEll":0,"nameLinesMax":0,"trigDelta":0},"table":{"shown":true,"cols":5,"trigW":[192],"maxH":"288px"},"foot":{"n":2,"out":0}} |
+| 360 | pre-fix-upload | {"width":360,"step":"upload","pageOverX":0,"list":null,"formation":true,"hasDate":false,"conflict":false,"dlg":{"w":360,"overX":0,"leftOut":0,"rightOut":0,"topOut":-150,"bottomOut":-150,"overflowY":"auto","scrollsY":false,"out":1,"spill":2,"ellipsized":0,"ellLong":0,"ellDisplays":[],"ellOnButton":0,"innerScroll":0},"cards":null,"table":null,"foot":{"n":2,"out":0}} |
+
+A third defect blocked the attach pass before any row could be measured: attach-mode parse of a re-import with MANUAL stats returned 500 (`LazyInitializationException`). Fixed in `33f90e78` with `CsvImportReimportParseIT` (red-checked).
+
+## Measurements
+
+| Width | State | M line |
+|-------|-------|--------|
+| 1280 | upload | {"width":1280,"step":"upload","pageOverX":0,"list":null,"formation":true,"hasDate":false,"conflict":false,"dlg":{"w":896,"overX":0,"leftOut":-192,"rightOut":-192,"topOut":-230,"bottomOut":-230,"overflowY":"auto","scrollsY":false,"out":0,"spill":0,"ellipsized":0,"ellLong":0,"ellDisplays":[],"ellOnButton":0,"innerScroll":0},"cards":null,"table":null,"foot":{"n":2,"out":0}} |
+| 1280 | list-open | {"width":1280,"step":"preview","pageOverX":0,"list":{"leftOut":-731.9,"rightOut":-168.4,"topOut":-453,"bottomOut":-10,"opts":14,"optSpill":0},"formation":false,"hasDate":true,"conflict":false,"dlg":{"w":896,"overX":0,"leftOut":-192,"rightOut":-192,"topOut":-169,"bottomOut":-169,"overflowY":"auto","scrollsY":false,"out":0,"spill":0,"ellipsized":1,"ellLong":1,"ellDisplays":["block"],"ellOnButton":0,"innerScroll":1},"cards":{"shown":false,"n":0,"oneTrigger":0,"metaOk":0,"badgeOut":0,"badgeClipped":0,"nameEll":0,"nameLinesMax":0,"trigDelta":0},"table":{"shown":true,"cols":5,"trigW":[192],"maxH":"288px"},"foot":{"n":2,"out":0}} |
+| 1280 | preview | {"width":1280,"step":"preview","pageOverX":0,"list":null,"formation":false,"hasDate":true,"conflict":false,"dlg":{"w":896,"overX":0,"leftOut":-192,"rightOut":-192,"topOut":-187,"bottomOut":-187,"overflowY":"auto","scrollsY":false,"out":0,"spill":0,"ellipsized":2,"ellLong":1,"ellDisplays":["block"],"ellOnButton":0,"innerScroll":1},"cards":{"shown":false,"n":0,"oneTrigger":0,"metaOk":0,"badgeOut":0,"badgeClipped":0,"nameEll":0,"nameLinesMax":0,"trigDelta":0},"table":{"shown":true,"cols":5,"trigW":[192],"maxH":"288px"},"foot":{"n":2,"out":0}} |
+| 1280 | conflict | {"width":1280,"step":"preview","pageOverX":0,"list":null,"formation":false,"hasDate":false,"conflict":true,"dlg":{"w":896,"overX":0,"leftOut":-192,"rightOut":-192,"topOut":-155,"bottomOut":-155,"overflowY":"auto","scrollsY":false,"out":0,"spill":0,"ellipsized":1,"ellLong":1,"ellDisplays":["block"],"ellOnButton":0,"innerScroll":1},"cards":{"shown":false,"n":0,"oneTrigger":0,"metaOk":0,"badgeOut":0,"badgeClipped":0,"nameEll":0,"nameLinesMax":0,"trigDelta":0},"table":{"shown":true,"cols":5,"trigW":[192],"maxH":"288px"},"foot":{"n":2,"out":0}} |
+| 1280 | warning | {"width":1280,"step":"warning","pageOverX":0,"list":null,"formation":false,"hasDate":false,"conflict":false,"dlg":{"w":896,"overX":0,"leftOut":-192,"rightOut":-192,"topOut":-227,"bottomOut":-227,"overflowY":"auto","scrollsY":false,"out":0,"spill":0,"ellipsized":0,"ellLong":0,"ellDisplays":[],"ellOnButton":0,"innerScroll":0},"cards":null,"table":null,"foot":{"n":2,"out":0}} |
+| 390 | upload | {"width":390,"step":"upload","pageOverX":0,"list":null,"formation":true,"hasDate":false,"conflict":false,"dlg":{"w":390,"overX":0,"leftOut":0,"rightOut":0,"topOut":-172,"bottomOut":-172,"overflowY":"auto","scrollsY":false,"out":0,"spill":0,"ellipsized":0,"ellLong":0,"ellDisplays":[],"ellOnButton":0,"innerScroll":0},"cards":null,"table":null,"foot":{"n":2,"out":0}} |
+| 390 | list-open | {"width":390,"step":"preview","pageOverX":0,"list":{"leftOut":-36,"rightOut":0,"topOut":-401,"bottomOut":-10,"opts":14,"optSpill":0},"formation":false,"hasDate":true,"conflict":false,"dlg":{"w":390,"overX":0,"leftOut":0,"rightOut":0,"topOut":-16,"bottomOut":-16,"overflowY":"auto","scrollsY":true,"out":0,"spill":0,"ellipsized":1,"ellLong":1,"ellDisplays":["block"],"ellOnButton":0,"innerScroll":0},"cards":{"shown":true,"n":14,"oneTrigger":14,"metaOk":14,"badgeOut":0,"badgeClipped":0,"nameEll":0,"nameLinesMax":3,"trigDelta":0},"table":{"shown":false,"cols":5,"trigW":[],"maxH":"288px"},"foot":{"n":2,"out":0}} |
+| 390 | preview | {"width":390,"step":"preview","pageOverX":0,"list":null,"formation":false,"hasDate":true,"conflict":false,"dlg":{"w":390,"overX":0,"leftOut":0,"rightOut":0,"topOut":-16,"bottomOut":-16,"overflowY":"auto","scrollsY":true,"out":0,"spill":0,"ellipsized":1,"ellLong":1,"ellDisplays":["block"],"ellOnButton":0,"innerScroll":0},"cards":{"shown":true,"n":14,"oneTrigger":14,"metaOk":14,"badgeOut":0,"badgeClipped":0,"nameEll":0,"nameLinesMax":3,"trigDelta":0},"table":{"shown":false,"cols":5,"trigW":[],"maxH":"288px"},"foot":{"n":2,"out":0}} |
+| 390 | conflict | {"width":390,"step":"preview","pageOverX":0,"list":null,"formation":false,"hasDate":false,"conflict":true,"dlg":{"w":390,"overX":0,"leftOut":0,"rightOut":0,"topOut":-16,"bottomOut":-16,"overflowY":"auto","scrollsY":true,"out":0,"spill":0,"ellipsized":1,"ellLong":1,"ellDisplays":["block"],"ellOnButton":0,"innerScroll":0},"cards":{"shown":true,"n":14,"oneTrigger":14,"metaOk":14,"badgeOut":0,"badgeClipped":0,"nameEll":0,"nameLinesMax":3,"trigDelta":0},"table":{"shown":false,"cols":5,"trigW":[],"maxH":"288px"},"foot":{"n":2,"out":0}} |
+| 390 | warning | {"width":390,"step":"warning","pageOverX":0,"list":null,"formation":false,"hasDate":false,"conflict":false,"dlg":{"w":390,"overX":0,"leftOut":0,"rightOut":0,"topOut":-147,"bottomOut":-147,"overflowY":"auto","scrollsY":false,"out":0,"spill":0,"ellipsized":0,"ellLong":0,"ellDisplays":[],"ellOnButton":0,"innerScroll":0},"cards":null,"table":null,"foot":{"n":2,"out":0}} |
+| 360 | upload | {"width":360,"step":"upload","pageOverX":0,"list":null,"formation":true,"hasDate":false,"conflict":false,"dlg":{"w":360,"overX":0,"leftOut":0,"rightOut":0,"topOut":-150,"bottomOut":-150,"overflowY":"auto","scrollsY":false,"out":0,"spill":0,"ellipsized":1,"ellLong":1,"ellDisplays":["block"],"ellOnButton":0,"innerScroll":0},"cards":null,"table":null,"foot":{"n":2,"out":0}} |
+| 360 | list-open | {"width":360,"step":"preview","pageOverX":0,"list":{"leftOut":-24.6,"rightOut":0,"topOut":-379,"bottomOut":-10,"opts":14,"optSpill":0},"formation":false,"hasDate":true,"conflict":false,"dlg":{"w":360,"overX":0,"leftOut":0,"rightOut":0,"topOut":-16,"bottomOut":-16,"overflowY":"auto","scrollsY":true,"out":0,"spill":0,"ellipsized":1,"ellLong":1,"ellDisplays":["block"],"ellOnButton":0,"innerScroll":0},"cards":{"shown":true,"n":14,"oneTrigger":14,"metaOk":14,"badgeOut":0,"badgeClipped":0,"nameEll":0,"nameLinesMax":3,"trigDelta":0},"table":{"shown":false,"cols":5,"trigW":[],"maxH":"288px"},"foot":{"n":2,"out":0}} |
+| 360 | preview | {"width":360,"step":"preview","pageOverX":0,"list":null,"formation":false,"hasDate":true,"conflict":false,"dlg":{"w":360,"overX":0,"leftOut":0,"rightOut":0,"topOut":-16,"bottomOut":-16,"overflowY":"auto","scrollsY":true,"out":0,"spill":0,"ellipsized":1,"ellLong":1,"ellDisplays":["block"],"ellOnButton":0,"innerScroll":0},"cards":{"shown":true,"n":14,"oneTrigger":14,"metaOk":14,"badgeOut":0,"badgeClipped":0,"nameEll":0,"nameLinesMax":3,"trigDelta":0},"table":{"shown":false,"cols":5,"trigW":[],"maxH":"288px"},"foot":{"n":2,"out":0}} |
+| 360 | conflict | {"width":360,"step":"preview","pageOverX":0,"list":null,"formation":false,"hasDate":false,"conflict":true,"dlg":{"w":360,"overX":0,"leftOut":0,"rightOut":0,"topOut":-16,"bottomOut":-16,"overflowY":"auto","scrollsY":true,"out":0,"spill":0,"ellipsized":1,"ellLong":1,"ellDisplays":["block"],"ellOnButton":0,"innerScroll":0},"cards":{"shown":true,"n":14,"oneTrigger":14,"metaOk":14,"badgeOut":0,"badgeClipped":0,"nameEll":0,"nameLinesMax":3,"trigDelta":0},"table":{"shown":false,"cols":5,"trigW":[],"maxH":"288px"},"foot":{"n":2,"out":0}} |
+| 360 | warning | {"width":360,"step":"warning","pageOverX":0,"list":null,"formation":false,"hasDate":false,"conflict":false,"dlg":{"w":360,"overX":0,"leftOut":0,"rightOut":0,"topOut":-115,"bottomOut":-115,"overflowY":"auto","scrollsY":false,"out":0,"spill":0,"ellipsized":0,"ellLong":0,"ellDisplays":[],"ellOnButton":0,"innerScroll":0},"cards":null,"table":null,"foot":{"n":2,"out":0}} |
+
+Verdict: PASS — the import dialog fits 1280, 390 and 360 in every measured state: no horizontal overflow, every row readable and settable, footer reachable by vertical scroll
+
+Confirm completed ("Import complete" seen): pass A (create) yes at 1280, 390 and 360 (true, true, true); pass B Overwrite and Import yes at 360 (true); at 1280 and 390 pass B backed out by design.
+
+Screenshots were viewed in-session only (360 card stack: long CSV name wraps, long player name ends in an ellipsis, badges inside cards) and none were saved.
+
+## Teardown
+
+- The futbold_demo backend (pid 89349), Vite and the harness file server were stopped; :8080 and :5173 are free, as recorded before the check.
+- `dropdb futbold_demo` succeeded; `local/138` removed. TEARDOWN-OK.

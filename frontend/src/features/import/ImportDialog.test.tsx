@@ -452,3 +452,44 @@ describe('ImportDialog phone card stack (IMPT-22, 138 D-01, D-07)', () => {
     ]);
   });
 });
+
+describe('ImportDialog upload-step trigger fit (138-02 rule 2(b))', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    Element.prototype.hasPointerCapture = vi.fn();
+    Element.prototype.releasePointerCapture = vi.fn();
+    Element.prototype.scrollIntoView = vi.fn();
+    mockTournaments.mockResolvedValue(TOURNAMENTS);
+    mockMatches.mockResolvedValue(MATCHES);
+  });
+
+  // The w-fit Tournament trigger grew past the 360px dialog with a 40-character name (measured in
+  // 138-BROWSER-CHECK.md). Assert the cap and that the label truncates on an inner span, never on
+  // the flex trigger <button> or the flex select-value span (CLAUDE.md, UI Components).
+  function expectCappedTrigger(trigger: HTMLElement, label: HTMLElement) {
+    expect(trigger.classList.contains('max-w-full')).toBe(true);
+    expect(label.tagName).not.toBe('BUTTON');
+    expect(label.getAttribute('data-slot')).not.toBe('select-value');
+    expect(label.closest('[data-slot="select-value"]')).not.toBeNull();
+    expect(label.classList.contains('truncate')).toBe(true);
+    expect(label.classList.contains('block')).toBe(true);
+    expect(label.classList.contains('min-w-0')).toBe(true);
+  }
+
+  it('create: the Tournament trigger is capped and its label truncates on an inner span', async () => {
+    renderDialog();
+    await pickTournament('Nine League');
+    const trigger = comboboxes()[1];
+    await waitFor(() => expect(trigger.textContent).toBe('Nine League'));
+    expectCappedTrigger(trigger, within(trigger).getByText('Nine League'));
+  });
+
+  it('attach: the Match trigger is capped and its label truncates on an inner span', async () => {
+    renderDialog();
+    await switchToAttach();
+    await pickMatch(/Stored Flat FC/);
+    const trigger = comboboxes()[1];
+    await waitFor(() => expect(trigger.textContent).toBe('Stored Flat FC — 2026-09-01'));
+    expectCappedTrigger(trigger, within(trigger).getByText('Stored Flat FC — 2026-09-01'));
+  });
+});

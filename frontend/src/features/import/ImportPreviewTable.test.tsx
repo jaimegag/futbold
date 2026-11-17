@@ -253,3 +253,19 @@ describe('ImportPreviewTable phone cards and long names (IMPT-22, 138 D-02 to D-
     expect(onOverrideChange).toHaveBeenCalledWith('C. Reeve', 5);
   });
 });
+
+describe('ImportPreviewTable desktop CSV name wrap (138-02 rule 2(b))', () => {
+  // TableCell is whitespace-nowrap, so an unbroken CSV name widened the md-and-up table past the
+  // 896px dialog and it scrolled sideways (measured at 1280 in 138-BROWSER-CHECK.md). jsdom cannot
+  // see layout, so assert which element carries the wrap: never the nowrap <td> itself.
+  it('E: the table renders the CSV name in an inner element that wraps, not as bare <td> text', () => {
+    render(
+      <ImportPreviewTable mappings={LONG_MAPPINGS} resolvedOverrides={{}} onOverrideChange={vi.fn()} />,
+    );
+    const name = within(screen.getByTestId('import-preview-table')).getByText(LONG_CSV_NAME);
+    expect(name.tagName).not.toBe('TD');
+    expect(name.closest('td')).not.toBeNull();
+    expect(name.classList.contains('whitespace-normal')).toBe(true);
+    expect(name.classList.contains('wrap-anywhere')).toBe(true);
+  });
+});

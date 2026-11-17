@@ -61,6 +61,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
     ? (tournamentId !== '' ? tournamentId : undefined)
     : selectedMatch?.tournamentId;
   const formatTournament = tournaments.find(t => t.id === formatTournamentId);
+  const selectedTournament = mode === 'create' ? formatTournament : undefined;
   const formatSquadSize = formatTournament?.squadSize;
   const showFormation = formatSquadSize === 9;
   // Phase 116 WR-01: position codes are translated for this squad size at write time, so a
@@ -290,8 +291,14 @@ export function ImportDialog({ open, onOpenChange }: Props) {
                   value={tournamentId !== '' ? String(tournamentId) : ''}
                   onValueChange={v => { setTournamentId(Number(v)); setFormationChoice(null); }}
                 >
-                  <SelectTrigger className="mt-1">
-                    <SelectValue placeholder="Select tournament..." />
+                  {/* w-fit trigger: a long name pushed it past the 360px dialog. max-w-full caps it;
+                      the label truncates on an inner block span (flex button/value are inert, D-06). */}
+                  <SelectTrigger className="mt-1 max-w-full">
+                    <SelectValue placeholder="Select tournament...">
+                      {selectedTournament ? (
+                        <span className="truncate block min-w-0">{selectedTournament.name}</span>
+                      ) : undefined}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {tournaments.map(t => (
@@ -312,8 +319,14 @@ export function ImportDialog({ open, onOpenChange }: Props) {
                   value={matchId !== '' ? String(matchId) : ''}
                   onValueChange={v => { setMatchId(Number(v)); setFormationChoice(null); }}
                 >
-                  <SelectTrigger className="mt-1">
-                    <SelectValue placeholder="Select match..." />
+                  <SelectTrigger className="mt-1 max-w-full">
+                    <SelectValue placeholder="Select match...">
+                      {selectedMatch ? (
+                        <span className="truncate block min-w-0">
+                          {selectedMatch.opponent} — {selectedMatch.matchDate}
+                        </span>
+                      ) : undefined}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {matches.map(m => (

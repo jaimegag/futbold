@@ -94,7 +94,9 @@ export function ImportPreviewTable({ mappings, resolvedOverrides, onOverrideChan
   const columns = [
     columnHelper.accessor('csvName', {
       header: 'CSV Name',
-      cell: info => info.getValue(),
+      // TableCell is whitespace-nowrap, so a long unbroken name widened the table past the
+      // 896px dialog and it scrolled sideways. Let the name wrap, as it does on the cards.
+      cell: info => <span className="whitespace-normal wrap-anywhere">{info.getValue()}</span>,
     }),
     columnHelper.accessor('minutesPlayed', {
       header: 'Minutes',

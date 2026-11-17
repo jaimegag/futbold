@@ -375,12 +375,12 @@ restacks to fit; it does not scroll sideways.
      `cd frontend && npm run lint && npm run test && npm run build` passes with no existing import
      test deleted, skipped or weakened (IMPT-22, IMPT-23).
 
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 **UI hint**: yes
 
 Plans:
 **Wave 1**
-- [ ] 138-01-PLAN.md — Phone card stack and dialog height cap (IMPT-22, IMPT-23). Tracer: a shared PlayerSelect drives a md:hidden card per CSV row and the unchanged md+ table, inside a DialogContent capped at max-h-[calc(100dvh-2rem)] overflow-y-auto, proven by a card-to-confirm test; then the long-name expansion (CSV name wraps, picked name ellipsizes on an inner span), one option list (rule 2(b) fix for a skipped MATCHED row), and the full frontend gate
+- [x] 138-01-PLAN.md — Phone card stack and dialog height cap (IMPT-22, IMPT-23). Tracer: a shared PlayerSelect drives a md:hidden card per CSV row and the unchanged md+ table, inside a DialogContent capped at max-h-[calc(100dvh-2rem)] overflow-y-auto, proven by a card-to-confirm test; then the long-name expansion (CSV name wraps, picked name ellipsizes on an inner span), one option list (rule 2(b) fix for a skipped MATCHED row), and the full frontend gate
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 138-02-PLAN.md — IMPT-22/IMPT-23 real-browser check. Tracer: futbold_demo seeded, migrated and reshaped by a guarded scratch SQL file, a fabricated CSV derived from the tracked 9v9 fixture, parse proven by request; then the interactive session walks the dialog at 1280, 390 and 360px in five states (checkpoint), records layout facts only and drops futbold_demo
@@ -463,7 +463,7 @@ no `resolves_phase`, so close or re-scope it by hand when the assessment lands._
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 137 — Top 5 Performers | 2/2 | Complete    | 2026-11-16 |
-| 138 — Import Dialog Phone Fit | 0/2 | Planned | - |
+| 138 — Import Dialog Phone Fit | 1/2 | In Progress | - |
 | 139 — License & Asset Rights | 0/TBD | Not started | - |
 | 140 — Verification Records & Postgres 18 Assessment | 0/TBD | Not started | - |
 

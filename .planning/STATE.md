@@ -5,16 +5,16 @@ milestone_name: Top 5 Performers, Import Fit & Housekeeping
 current_phase: 138
 current_phase_name: Import Dialog Phone Fit
 status: executing
-stopped_at: Phase 138 planned (2 plans, 2 waves; checker passed); next /gsd-execute-phase 138
-last_updated: "2026-11-17T22:11:51.113Z"
-last_activity: 2026-11-16
-last_activity_desc: Phase 137 complete, transitioned to Phase 138
-state_head: f0f074e62e6d9dfbcb7698bdcf7df10ffcd149ff
+stopped_at: Completed 138-01-PLAN.md
+last_updated: "2026-11-17T22:24:07.273Z"
+last_activity: 2026-11-17
+last_activity_desc: Phase 138 execution started
+state_head: ba34c33729c5dc34c681eae05fadf9ae8708bea1
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 3
   percent: 25
 ---
 
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-11-15 at v6.3 start)
 
 ## Current Position
 
-Phase: 138 (Import Dialog Phone Fit) — READY TO EXECUTE
-Plan: Not started
+Phase: 138 (Import Dialog Phone Fit) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-11-16 — Phase 137 complete, transitioned to Phase 138
+Last activity: 2026-11-17 — Phase 138 execution started
 
 Progress: [███░░░░░░░] 25% (1/4 phases)
 
@@ -342,9 +342,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-11-17T14:55:47.769Z
-Stopped at: Phase 138 context gathered (UI-SPEC waived, D-10); next /gsd-plan-phase 138 --skip-ui
-Resume file: .planning/phases/138-import-dialog-phone-fit/138-CONTEXT.md
+Last session: 2026-11-17T22:24:07.228Z
+Stopped at: Completed 138-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -539,6 +539,7 @@ Resume file: .planning/phases/138-import-dialog-phone-fit/138-CONTEXT.md
 | Phase 136 P04 | multi-session | 3 tasks | 1 files |
 | Phase 136 P05 | 20 min | 3 tasks | 6 files |
 | Phase 137 P01 | 2min | 2 tasks | 2 files |
+| Phase 138 P01 | 2 min | 2 tasks | 4 files |
 
 ## Decisions
 
@@ -750,6 +751,7 @@ Resume file: .planning/phases/138-import-dialog-phone-fit/138-CONTEXT.md
 - [Phase 136]: The done-docs push for DOC-34 was an ordinary fast-forward run from the interactive session after the operator's go; only the D-04 push was forced
 - [Phase 136]: CLAUDE.md records the v6.2 rewrite in one section, Git history: rewritten in v6.2, before Design Findings
 - [Phase 137]: RANK_ORDINALS extended in place to five entries; no other production change (D-02/D-03/D-05 untouched)
+- [Phase 138]: Phone cards and table share one PlayerSelect/rowOptions over one resolvedOverrides entry; closed label truncates on an inner block span; MATCHED rows keep their matched player option after Skip/Guest (rule 2(b))
 
 ## Deferred Items — Acknowledged at Milestone Close
 

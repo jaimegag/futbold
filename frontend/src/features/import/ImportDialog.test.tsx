@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
@@ -343,5 +343,112 @@ describe('ImportDialog format note (116 WR-01)', () => {
     renderDialog();
     await waitFor(() => expect(mockTournaments).toHaveBeenCalled());
     expect(screen.queryByText(/v\d+ tournament$/)).toBeNull();
+  });
+});
+
+// Phase 138 IMPT-22/IMPT-23: below md each CSV row is a card whose dropdown is the same PlayerSelect
+// the table renders, so a phone pick and a table pick are one resolvedOverrides entry.
+const PHONE_PARSE: ParseResponse = {
+  ...PARSE_RESPONSE,
+  playerMappings: [
+    {
+      csvName: 'Owen',
+      minutesPlayed: 60,
+      positionMinutes: [{ position: 'GK', minutes: 60 }],
+      status: 'MATCHED',
+      matchedPlayerId: 1,
+      matchedPlayerName: 'Owen Marsh',
+      candidates: [],
+      isStarter: true,
+    },
+    {
+      csvName: 'Felix',
+      minutesPlayed: 45,
+      positionMinutes: [{ position: 'CM', minutes: 45 }],
+      status: 'AMBIGUOUS',
+      matchedPlayerId: null,
+      matchedPlayerName: null,
+      candidates: [
+        { playerId: 11, playerName: 'Felix Amory' },
+        { playerId: 7, playerName: 'Felix Pike' },
+      ],
+      isStarter: false,
+    },
+    {
+      csvName: 'Zeb',
+      minutesPlayed: 30,
+      positionMinutes: [],
+      status: 'UNRECOGNIZED',
+      matchedPlayerId: null,
+      matchedPlayerName: null,
+      candidates: [
+        { playerId: 1, playerName: 'Owen Marsh' },
+        { playerId: 11, playerName: 'Felix Amory' },
+        { playerId: 7, playerName: 'Felix Pike' },
+      ],
+      isStarter: false,
+    },
+  ],
+};
+
+describe('ImportDialog phone card stack (IMPT-22, 138 D-01, D-07)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    Element.prototype.hasPointerCapture = vi.fn();
+    Element.prototype.releasePointerCapture = vi.fn();
+    Element.prototype.scrollIntoView = vi.fn();
+    mockTournaments.mockResolvedValue(TOURNAMENTS);
+    mockMatches.mockResolvedValue(MATCHES);
+    mockParse.mockResolvedValue(PARSE_RESPONSE);
+    mockConfirm.mockResolvedValue({ matchId: 99, statsWritten: 1, eventsWritten: 0 });
+  });
+
+  it('sets a player, Guest and Skip from the phone cards; the table mirrors each pick and Confirm sends them', async () => {
+    mockParse.mockResolvedValueOnce(PHONE_PARSE);
+    renderDialog();
+    await pickTournament('Seven League');
+    await upload();
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.classList.contains('max-h-[calc(100dvh-2rem)]')).toBeTruthy();
+    expect(dialog.classList.contains('overflow-y-auto')).toBeTruthy();
+
+    const cards = screen.getByTestId('import-preview-cards');
+    const stepRoot = [...dialog.children].find(c => c.contains(cards))!;
+    expect(stepRoot.classList.contains('min-w-0')).toBeTruthy();
+
+    expect(screen.getByText('Resolve all ambiguous players before confirming.')).toBeTruthy();
+    const confirmBtn = screen.getByRole('button', { name: 'Confirm Import' }) as HTMLButtonElement;
+    expect(confirmBtn.disabled).toBe(true);
+
+    function cardFor(csvName: string): HTMLElement {
+      const card = within(cards)
+        .getAllByTestId('import-preview-card')
+        .find(c => within(c).getByTestId('import-preview-card-name').textContent === csvName);
+      expect(card).toBeTruthy();
+      return card as HTMLElement;
+    }
+
+    await pick(within(cardFor('Owen')).getByRole('combobox'), /Skip this player/);
+    await pick(within(cardFor('Felix')).getByRole('combobox'), 'Felix Pike');
+    await pick(within(cardFor('Zeb')).getByRole('combobox'), /Guest/);
+
+    await waitFor(() =>
+      expect(screen.queryByText('Resolve all ambiguous players before confirming.')).toBeNull(),
+    );
+
+    const cardBoxes = within(cards).getAllByRole('combobox');
+    const tableBoxes = within(screen.getByTestId('import-preview-table')).getAllByRole('combobox');
+    expect(tableBoxes).toHaveLength(cardBoxes.length);
+    cardBoxes.forEach((box, i) => {
+      expect(tableBoxes[i].textContent).toBe(box.textContent);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Import' }));
+    await waitFor(() => expect(mockConfirm).toHaveBeenCalledTimes(1));
+    const req = mockConfirm.mock.calls[0][0] as ConfirmRequest;
+    expect(req.players).toEqual([
+      { playerId: 7, minutesPlayed: 45, positionMinutes: [{ position: 'CM', minutes: 45 }], isStarter: false },
+    ]);
   });
 });

@@ -250,14 +250,19 @@ export function ImportDialog({ open, onOpenChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl sm:max-w-4xl w-full" aria-describedby={undefined}>
+      {/* The shared content is centred with translate-y-[-50%], so without this cap a tall step runs
+          off the top and bottom of the screen. The footer scrolls with the content (138 D-07, D-09). */}
+      <DialogContent
+        className="max-w-4xl sm:max-w-4xl w-full max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        aria-describedby={undefined}
+      >
         <DialogHeader>
           <DialogTitle>Import SubTime CSV</DialogTitle>
         </DialogHeader>
 
         {/* STEP 1: Upload */}
         {step === 'upload' && (
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             <div>
               <Label>CSV File</Label>
               <Input ref={fileInputRef} type="file" accept=".csv" onChange={handleFileChange} className="mt-1" />
@@ -364,7 +369,9 @@ export function ImportDialog({ open, onOpenChange }: Props) {
 
         {/* STEP 2: Preview */}
         {step === 'preview' && parseResult && (
-          <div className="space-y-4">
+          // min-w-0: DialogContent is a grid, so without it a nowrap dropdown label sets the column's
+          // minimum width and pushes the step past the dialog at 360px (GetLinkDialog IN-05).
+          <div className="min-w-0 space-y-4">
             {mode === 'create' ? (
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -452,7 +459,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
 
         {/* STEP 3: Re-import warning */}
         {step === 'warning' && parseResult && (
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             <div className="border border-orange-300 bg-orange-50 rounded p-3 text-sm">
               <p className="font-medium mb-2">Re-import warning</p>
               <p>
@@ -485,7 +492,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
 
         {/* STEP 4: Success */}
         {step === 'success' && confirmResult && (
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             <div className="border border-green-300 bg-green-50 rounded p-3 text-sm">
               <p className="font-medium mb-1">Import complete</p>
               <p>{confirmResult.statsWritten} player stat{confirmResult.statsWritten !== 1 ? 's' : ''} imported, {confirmResult.eventsWritten} event{confirmResult.eventsWritten !== 1 ? 's' : ''} recorded.</p>

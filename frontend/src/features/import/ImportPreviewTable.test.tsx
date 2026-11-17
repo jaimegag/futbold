@@ -58,7 +58,7 @@ describe('ImportPreviewTable (UX-13, D-04)', () => {
     }
   });
 
-  it('keeps the max-h-72 height cap and stays visible below md (D-04)', () => {
+  it('keeps the max-h-72 height cap on the md-and-up table box, and every row stays reachable below md as a card (D-04, 138 D-01)', () => {
     render(
       <ImportPreviewTable mappings={mappings} resolvedOverrides={{}} onOverrideChange={vi.fn()} />,
     );
@@ -70,7 +70,30 @@ describe('ImportPreviewTable (UX-13, D-04)', () => {
     expect(container!.classList.contains('overflow-y-auto')).toBeTruthy();
     expect(container!.classList.contains('border')).toBeTruthy();
     expect(container!.classList.contains('rounded')).toBeTruthy();
-    expect(document.querySelector('.hidden')).toBeNull();
-    expect(document.querySelector('[class*="md:block"]')).toBeNull();
+    // 138 D-01: the table is the md-and-up half; the md:hidden card stack is the phone half.
+    expect(container!.classList.contains('hidden')).toBeTruthy();
+    expect(container!.classList.contains('md:block')).toBeTruthy();
+
+    const cards = screen.getByTestId('import-preview-cards');
+    expect(cards.classList.contains('md:hidden')).toBeTruthy();
+    expect(container!.contains(cards)).toBe(false);
+    expect([...cards.classList].some(c => c.startsWith('max-h-'))).toBe(false);
+    expect(cards.classList.contains('overflow-y-auto')).toBe(false);
+
+    const cardEls = within(cards).getAllByTestId('import-preview-card');
+    expect(cardEls.length).toBe(mappings.length);
+    for (const card of cardEls) {
+      expect(within(card).getAllByRole('combobox')).toHaveLength(1);
+    }
+
+    // IMPT-22 ordering edge: cards keep the parse order, same as the table body.
+    const cardNames = within(cards)
+      .getAllByTestId('import-preview-card-name')
+      .map(el => el.textContent);
+    const bodyNames = within(table)
+      .getAllByRole('row')
+      .slice(1)
+      .map(r => r.querySelector('td')!.textContent);
+    expect(cardNames).toEqual(bodyNames);
   });
 });

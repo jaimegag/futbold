@@ -30,6 +30,22 @@ const ROLE_BADGE: Record<string, string> = {
   Sub: 'bg-slate-100 text-slate-600',
 };
 
+// One option list for every row: Skip, Guest, then the candidates, or the matched player when the
+// backend sent none. CsvImportService leaves candidates empty for MATCHED rows, so a MATCHED row set
+// to Skip or Guest must still list its matched player or it could not be set back (rule 2(b), 138).
+function rowOptions(m: PlayerMapping): { value: string; label: string }[] {
+  const options = [
+    { value: 'skip', label: '— Skip this player —' },
+    { value: 'guest', label: '— Guest (keep events, no stats) —' },
+  ];
+  if (m.candidates.length > 0) {
+    for (const c of m.candidates) options.push({ value: String(c.playerId), label: c.playerName });
+  } else if (m.matchedPlayerId !== null) {
+    options.push({ value: String(m.matchedPlayerId), label: m.matchedPlayerName ?? '' });
+  }
+  return options;
+}
+
 // The one player dropdown: the md-and-up table cell and the below-md phone card both render this,
 // so a pick on either half is the same resolvedOverrides entry (138 D-01, T-138-01).
 function PlayerSelect({
@@ -43,58 +59,30 @@ function PlayerSelect({
   onOverrideChange: Props['onOverrideChange'];
   triggerClassName: string;
 }) {
-  if (m.status === 'MATCHED' && override === undefined) {
-    // Auto-matched — show name, allow override via Select
-    return (
-      <Select
-        value={String(m.matchedPlayerId)}
-        onValueChange={val =>
-          onOverrideChange(m.csvName, val === 'skip' ? null : val === 'guest' ? 'guest' : Number(val))
-        }
-      >
-        <SelectTrigger className={triggerClassName}>
-          <SelectValue>{m.matchedPlayerName}</SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="skip">— Skip this player —</SelectItem>
-          <SelectItem value="guest">— Guest (keep events, no stats) —</SelectItem>
-          {m.candidates.length > 0
-            ? m.candidates.map(opt => (
-                <SelectItem key={opt.playerId} value={String(opt.playerId)}>
-                  {opt.playerName}
-                </SelectItem>
-              ))
-            : (
-                <SelectItem value={String(m.matchedPlayerId!)}>
-                  {m.matchedPlayerName}
-                </SelectItem>
-              )
-          }
-        </SelectContent>
-      </Select>
-    );
-  }
-
-  const currentValue = override !== undefined
+  const value = override !== undefined
     ? (override === null ? 'skip' : override === 'guest' ? 'guest' : String(override))
-    : '';
+    : m.status === 'MATCHED' ? String(m.matchedPlayerId) : '';
+  const options = rowOptions(m);
+  const selected = options.find(o => o.value === value);
 
   return (
     <Select
-      value={currentValue}
+      value={value}
       onValueChange={val =>
         onOverrideChange(m.csvName, val === 'skip' ? null : val === 'guest' ? 'guest' : Number(val))
       }
     >
       <SelectTrigger className={triggerClassName}>
-        <SelectValue placeholder={m.status === 'AMBIGUOUS' ? 'Select player...' : 'Map or skip...'} />
+        {/* SelectTrigger is a flex <button> and the select-value span is flex (select.tsx), so
+            truncate on either is inert. Only this inner block span truncates (D-06). */}
+        <SelectValue placeholder={m.status === 'AMBIGUOUS' ? 'Select player...' : 'Map or skip...'}>
+          {selected ? <span className="truncate block min-w-0">{selected.label}</span> : undefined}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="skip">— Skip this player —</SelectItem>
-        <SelectItem value="guest">— Guest (keep events, no stats) —</SelectItem>
-        {m.candidates.map(opt => (
-          <SelectItem key={opt.playerId} value={String(opt.playerId)}>
-            {opt.playerName}
+        {options.map(o => (
+          <SelectItem key={o.value} value={o.value}>
+            {o.label}
           </SelectItem>
         ))}
       </SelectContent>

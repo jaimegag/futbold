@@ -1,5 +1,6 @@
 package com.futbold.stats;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -131,6 +132,9 @@ public interface PlayerMatchStatRepository extends JpaRepository<PlayerMatchStat
 
     boolean existsByMatchIdAndSource(Long matchId, String source);
 
+    // player is LAZY and open-in-view is off: CsvImportService.parse reads s.getPlayer().getName()
+    // outside a session, so the player must come with the rows (attach re-import 500 otherwise).
+    @EntityGraph(attributePaths = "player")
     List<PlayerMatchStat> findByMatchIdAndSource(Long matchId, String source);
 
     void deleteByMatchIdAndSource(Long matchId, String source);

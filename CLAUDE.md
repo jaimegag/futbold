@@ -101,7 +101,7 @@ down rather than executing it as scoped.
 - **Why this is a manual rule:** CI's `test-frontend` job gates **both** deploy workflows — `Cloud Run CI/CD`, the only live deploy, and the manual `Railway CI/CD`, paused since Phase 125 — on this exact suite (type-check → lint → unit tests). Both workflows carry an identical `test-backend` / `test-frontend` / `test-scripts` / `security-scan` job set, and both gate `deploy` on all four. GSD's automatic post-merge test gate does **not** run on this monorepo — the repo root has no `package.json`/`Makefile` to sniff, and the gate's `timeout`-wrapped command also fails on this macOS box (no `timeout` binary). So a green local milestone can still push a red test to CI (this happened once: a stale Phase 44 queryKey seed broke `PlayerTradingCard.test.tsx` and was only caught in CI). The executor/verifier must run the frontend suite explicitly.
 - **Backend tests:** `cd backend && mvn -B test` runs `*Test.java` only — the fast, unit-only
   subset, no Docker needed. CI's `test-backend` job in both workflows runs the superset
-  `mvn --batch-mode verify` (see below), which additionally executes the ten `*IT.java`
+  `mvn --batch-mode verify` (see below), which additionally executes the eleven `*IT.java`
   Testcontainers integration tests. Run `mvn -B test` locally when backend code changes; on its own
   it proves nothing about IT-backed behavior.
 - **`*IT.java` integration tests DO run in CI and gate both deploys.** `backend/pom.xml` binds
@@ -111,7 +111,7 @@ down rather than executing it as scoped.
   - **Use `mvn -B verify`** (Docker required) to prove IT-backed behavior. `mvn -B test` stays the
     fast unit-only path (`*Test.java`, no Docker). `mvn -B test -Dtest=ClassName` is still useful for
     iterating on one class.
-  - **The ten ITs, all green, zero quarantined:** `MatchControllerIT`, `PlayerControllerIT`,
+  - **The eleven ITs, all green, zero quarantined:** `CsvImportReimportParseIT`, `MatchControllerIT`, `PlayerControllerIT`,
     `PlayerLastSeasonTieBreakIT`, `PlayerViewControllerIT`, `PlayerViewDeactivatedResolutionIT`, `AggregateStatsControllerIT`,
     `TournamentControllerIT`, `V13BackfillMigrationIT`, `V16PositionRewriteMigrationIT`, `V17MatchFormationMigrationIT`.
   - **Quarantine policy (D-03), in force for any future regression:** an `@Disabled` IT needs a

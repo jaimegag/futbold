@@ -5,11 +5,11 @@ milestone_name: Top 5 Performers, Import Fit & Housekeeping
 current_phase: 138
 current_phase_name: Import Dialog Phone Fit
 status: planning
-stopped_at: "Phase 137 complete; Phase 138 not yet discussed (no 138-CONTEXT.md, no 138-UI-SPEC.md)"
-last_updated: "2026-11-17T03:16:19.026Z"
+stopped_at: Phase 138 context gathered (UI-SPEC waived, D-10); next /gsd-plan-phase 138 --skip-ui
+last_updated: "2026-11-17T14:55:47.812Z"
 last_activity: 2026-11-16
 last_activity_desc: Phase 137 complete, transitioned to Phase 138
-state_head: 0f285344c40e651c2f97c7c3316c89180f9988db
+state_head: 89a00a0ab5cfa04a738d7e4d87ba48929762fcb1
 progress:
   total_phases: 4
   completed_phases: 1
@@ -342,14 +342,14 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-11-16T04:28:51.825Z
-Stopped at: Phase 137 complete; Phase 138 not yet discussed (no 138-CONTEXT.md, no 138-UI-SPEC.md)
-Resume file: None
+Last session: 2026-11-17T14:55:47.769Z
+Stopped at: Phase 138 context gathered (UI-SPEC waived, D-10); next /gsd-plan-phase 138 --skip-ui
+Resume file: .planning/phases/138-import-dialog-phone-fit/138-CONTEXT.md
 
 ## Operator Next Steps
 
 
-- Run /gsd-discuss-phase 138. It has no CONTEXT.md and carries a UI hint of yes, so /gsd-ui-phase 138 sits between discuss and plan
+- Run /gsd-plan-phase 138 --skip-ui. 138-CONTEXT.md exists and D-10 waives the UI-SPEC despite the UI hint of yes
 
 
 ### Quick Tasks Completed

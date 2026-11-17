@@ -1002,6 +1002,8 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ A pre-rewrite mirror backup existed outside the repo until the publish was verified, then was deleted; local branches, reflog and unreachable objects are gone, and all 26,771 local objects measure 0 — v6.2 Phases 135–136 (OPS-24, OPS-26)
 - ✓ Rewritten `main` and all 43 tags force-pushed once with operator approval, no remote ref at pre-rewrite history; Cloud Run run 43317352331 deployed the rewritten `main` green — v6.2 Phase 136 (OPS-25, OPS-27)
 - ✓ GitHub still serves 105 of 107 sampled pre-rewrite commits by SHA; a Support purge was requested 2026-11-13 (pending), and the purge plus a full commit-map sweep are written as make-public preconditions — v6.2 Phase 136 (OPS-28)
+- ✓ Top Scorers and Top Assisters cards on `/stats` each list five places (1st–5th) with today's tie rules: tied players share a place, up to 3 names then "+N more" — v6.3 Phase 137 (STAT-22, STAT-23)
+- ✓ Both five-place cards read cleanly at 1280, 390 and 360px, collapsed and expanded, measured in a real browser on synthetic `futbold_demo` data (`137-BROWSER-CHECK.md`) — v6.3 Phase 137 (STAT-24)
 
 ### Active
 

@@ -93,3 +93,42 @@ Screenshots were viewed in-session only (360 card stack: long CSV name wraps, lo
 
 - After each walk, the futbold_demo backend (pids 89349, then 97215), Vite and the harness file server were stopped; :8080 and :5173 are free, as recorded before the check.
 - futbold_demo was dropped and `local/138` removed after each walk (recreated by `createdb` + `scripts/seed-demo.sh` + the guarded scratch SQL for the re-measure). TEARDOWN-OK both times.
+
+## G-138-4: Import history table (Plan 03)
+
+### Setup
+
+- HEAD: `6a4370cb` (the Task 1 fix), measured on the working tree served by Vite.
+- Backend: pid 58128, read from `ps eww`: SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/futbold_demo (DATASOURCE_OK printed before /import opened). Started with a one-shot prefix, never exported.
+- Vite: pid 45970 (`node .../frontend/node_modules/.bin/vite`), already running before the check.
+- Method: one Claude-in-Chrome tab; same-origin iframes (border 0) loading http://localhost:5173/import at 1280x900, 390x844 and 360x800, each confirmed by `contentWindow.innerWidth` = 1280, 390 and 360. The import dialog stayed closed. The harness ran in each iframe's realm.
+- Dataset (counts only): the demo seed plus 3 import_log rows from a guarded scratch SQL file (DATA_OK `3,70,1`); file name lengths 20, 70 and 68; one 64-letter unbroken token; 1 row with no match.
+- M fields:
+  - width: window.innerWidth
+  - pageOverX: documentElement scrollWidth − clientWidth
+  - n: tbody row count
+  - minW: computed min-width of the table's shell (table.parentElement)
+  - tableOver: table width − shell clientWidth (positive = the shell clips the table)
+  - scroll: overflow box (shell.parentElement) scrollWidth − clientWidth
+  - lastColOut: max over rows of last cell right − box right, with the box scrolled fully right
+  - nameDisplay: sorted unique computed display of the File cells
+  - nameEll: File cells where the cell or a descendant computes text-overflow ellipsis
+  - nameSpill: File cells whose text Range rects pass the cell's left or right edge by more than 0.5px
+  - longLines: distinct rounded line tops of the longest File cell's text
+- Login: one `POST /api/auth/login` by curl with the manager defaults from application.yml (never written to a file or typed in the browser); the tab reused that session cookie.
+
+### Measurements
+
+| Width | State | M line |
+|-------|-------|--------|
+| 1280 | history | {"width":1280,"pageOverX":0,"n":3,"minW":"560px","tableOver":0,"scroll":0,"lastColOut":-1,"nameDisplay":["table-cell"],"nameEll":0,"nameSpill":0,"longLines":1} |
+| 390 | history | {"width":390,"pageOverX":0,"n":3,"minW":"560px","tableOver":0,"scroll":202,"lastColOut":-1,"nameDisplay":["table-cell"],"nameEll":0,"nameSpill":0,"longLines":3} |
+| 360 | history | {"width":360,"pageOverX":0,"n":3,"minW":"560px","tableOver":0,"scroll":232,"lastColOut":-1,"nameDisplay":["table-cell"],"nameEll":0,"nameSpill":0,"longLines":3} |
+
+Verdict (G-138-4): PASS — at 1280, 390 and 360 every import file name reads in full without hover; on phones the table scrolls inside its own box with no column cut off, and the page never scrolls sideways
+
+### Teardown
+
+- The futbold_demo backend (pid 58128) was stopped; :8080 was restarted with no prefix (pid 59025, `/api/auth/me` → 401, `ps eww` carries no futbold_demo), matching servers-before (listening on the default database).
+- :5173 Vite (pid 45970) was left running, as before the check; this task did not start it.
+- `dropdb futbold_demo` succeeded and `local/138` was removed. TEARDOWN-OK.

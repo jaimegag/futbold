@@ -3,28 +3,28 @@ phase: 138
 review: 138-REVIEW.md
 titles: json
 findings:
-  - id: WR-01
-    severity: warning
-    disposition: fixed
-    title: "The dialog runs edge to edge on phones because `max-w-4xl` replaces the shared `max-w-[calc(100%-2rem)]` gutter"
-  - id: WR-02
-    severity: warning
-    disposition: fixed
-    title: "Impossible-state guard — the `mode === 'create'` ternary on `selectedTournament`"
   - id: IN-01
     severity: info
     disposition: fixed
-    title: "The phone-card player dropdown has no accessible name tying it to its CSV row"
-  - id: IN-02
-    severity: info
-    disposition: fixed
-    title: "The `@EntityGraph` fix ties a shared finder's fetch plan to one caller, and the warning names have no order"
+    title: "The Match cell can still push the table past the 560px shell and re-arm the clip"
 open: 0
-total: 4
-recorded: 2026-11-17T18:30:00.000Z
+total: 1
+recorded: 2026-11-18T00:00:00.000Z
 ---
 
 # Phase 138: Code Review Disposition
+
+The frontmatter covers the current `138-REVIEW.md`, the incremental review of gap-closure plan
+138-03 (G-138-4, report commit `075a0d79`, diff base `2c182dd8`).
+
+| Finding | Severity | Disposition | Source |
+|---------|----------|-------------|--------|
+| IN-01 | info | fixed | b3a95101 — `wrap-anywhere` on the Match cell and the shell comment corrected; one assertion added to the existing G-138-4 test, red-checked (failed at `ImportHistoryTable.test.tsx:53` before the fix); frontend gate green (686 tests) |
+
+## Earlier review (report at commit `2c182dd8`, plans 138-01/138-02)
+
+That report was replaced by the 138-03 review; its ids are reused there, so they are listed here
+rather than in the frontmatter. All four were fixed.
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|

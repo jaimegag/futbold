@@ -11,6 +11,8 @@ const BASE: ImportLogEntry = {
   matchLabel: 'vs Riverside FC',
 };
 const makeEntry = (o: Partial<ImportLogEntry> = {}): ImportLogEntry => ({ ...BASE, ...o });
+// 70-character synthetic export name (G-138-4).
+const LONG = 'subtime-export-matchday-07-second-half-corrected-final-version-two.csv';
 
 describe('ImportHistoryTable (UX-13, D-03/D-03a)', () => {
   // Two cases merged, no assertion dropped — NR-87-01 / calibration rule 3.
@@ -28,26 +30,29 @@ describe('ImportHistoryTable (UX-13, D-03/D-03a)', () => {
     }
   });
 
-  it('the table sits in a rounded-md/border/overflow-hidden shell inside an overflow-x-auto parent', () => {
-    render(<ImportHistoryTable entries={[makeEntry()]} />);
-    const shell = screen.getByRole('table').parentElement!;
+  it('G-138-4: the overflow-hidden shell, not the <table>, carries min-w-[560px] inside the overflow-x-auto parent, and a long file name wraps in full', () => {
+    render(<ImportHistoryTable entries={[makeEntry({ filename: LONG })]} />);
+    const table = screen.getByRole('table');
+    const shell = table.parentElement!;
     expect(shell.classList.contains('rounded-md')).toBeTruthy();
     expect(shell.classList.contains('border')).toBeTruthy();
     expect(shell.classList.contains('overflow-hidden')).toBeTruthy();
+    expect(shell.classList.contains('min-w-[560px]')).toBeTruthy();
+    // The <table> itself must NOT carry the min-width (the shell would clip it there).
+    expect(table.classList.contains('min-w-[560px]')).toBeFalsy();
     expect(shell.parentElement!.classList.contains('overflow-x-auto')).toBeTruthy();
+
+    const name = within(table).getByText(LONG);
+    expect(name.textContent).toBe(LONG);
+    expect(name.classList.contains('wrap-anywhere')).toBeTruthy();
+    // A title tooltip cannot open on a touch screen, so the full name must render;
+    // assert the negative: no truncate on the name element or any ancestor (CLAUDE.md UI Components).
+    expect(name.closest('.truncate')).toBeNull();
   });
 
-  it('preserves the empty state and the truncated, title-bearing filename cell (D-03a)', () => {
-    const { unmount } = render(<ImportHistoryTable entries={[]} />);
+  it('preserves the empty state (D-03a)', () => {
+    render(<ImportHistoryTable entries={[]} />);
     expect(screen.getByText('No imports yet')).toBeTruthy();
     expect(screen.queryByRole('table')).toBeNull();
-    unmount();
-
-    const long = 'a-genuinely-long-original-subtime-export-filename-that-truncates.csv';
-    render(<ImportHistoryTable entries={[makeEntry({ filename: long })]} />);
-    const cell = within(screen.getByRole('table')).getByTitle(long);
-    expect(cell.classList.contains('max-w-[200px]')).toBeTruthy();
-    expect(cell.classList.contains('truncate')).toBeTruthy();
-    expect(cell.textContent).toBe(long);
   });
 });

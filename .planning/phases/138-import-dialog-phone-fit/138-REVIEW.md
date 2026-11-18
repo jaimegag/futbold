@@ -1,145 +1,96 @@
 ---
 phase: 138-import-dialog-phone-fit
-reviewed: 2026-11-17T17:45:00Z
+reviewed: 2026-11-18T11:05:00Z
 depth: standard
-files_reviewed: 6
+files_reviewed: 3
 files_reviewed_list:
-  - backend/src/main/java/com/futbold/stats/PlayerMatchStatRepository.java
-  - backend/src/test/java/com/futbold/csvimport/CsvImportReimportParseIT.java
-  - frontend/src/features/import/ImportDialog.test.tsx
-  - frontend/src/features/import/ImportDialog.tsx
-  - frontend/src/features/import/ImportPreviewTable.test.tsx
-  - frontend/src/features/import/ImportPreviewTable.tsx
+  - frontend/src/features/import/ImportHistoryTable.tsx
+  - frontend/src/features/import/ImportHistoryTable.test.tsx
+  - .planning/phases/138-import-dialog-phone-fit/138-BROWSER-CHECK.md
 findings:
   critical: 0
-  warning: 2
-  info: 2
-  total: 4
-  necessity: 1
+  warning: 0
+  info: 1
+  total: 1
+  necessity: 0
 status: issues_found
 ---
 
-# Phase 138: Code Review Report
+# Phase 138: Code Review Report (incremental, Plan 03 / G-138-4)
 
-**Reviewed:** 2026-11-17T17:45:00Z
+**Reviewed:** 2026-11-18T11:05:00Z
 **Depth:** standard
-**Files Reviewed:** 6
+**Files Reviewed:** 3
 **Status:** issues_found
 
 ## Summary
 
-Reviewed the phase diff (`987f8f7d..HEAD`) for the six listed files, plus the code they call: the
-shadcn `dialog.tsx`, `select.tsx`, `badge.tsx` and `table.tsx` primitives, `cn`/`twMerge`,
-`CsvImportService.parse`, the `PlayerMatchStat` mappings and `application.yml`.
+This is an incremental review of the changes since `2c182dd8`, limited to gap-closure plan 138-03
+(G-138-4). It covers the `ImportHistoryTable.tsx` change, its regression test, and only the appended
+`## G-138-4: Import history table (Plan 03)` section of `138-BROWSER-CHECK.md`. The earlier review of
+this phase (WR-01, WR-02, IN-01, IN-02) is in git at `2c182dd8`, and `138-REVIEW-DISPOSITION.md`
+records its outcome. This file replaces that report as the orchestrator instructed.
 
-The functional changes hold up:
+What was checked, and holds:
 
-- `PlayerSelect` and `rowOptions` keep the old option semantics for every row status. They also
-  fix the earlier defect where a MATCHED row set to Skip or Guest lost its matched player
-  (test D covers it).
-- The inner-span truncation follows the CLAUDE.md shape: the label is on a block span inside the
-  flex `select-value` span, never on the `<button>`. When `selected` is undefined, the children
-  evaluate to `undefined`, so Radix falls back to its own ItemText or placeholder rendering as
-  intended.
-- `wrap-anywhere` (Tailwind 4.3.3) is the right choice for the auto-layout table cell, because it
-  lowers the column's min-content width, which `break-words` would not.
-- `npx vitest run src/features/import` passes (4 files, 33 tests).
+- **The fix matches the documented precedent.** `min-w-[560px]` sits on the `overflow-hidden` shell,
+  not the `<table>`, in the same class order as `LeagueStandingsTable.tsx:91-97`. The File cell drops
+  `max-w-[200px] truncate` and `title` for `wrap-anywhere`.
+- **Tailwind emits both classes.** Tailwind 4.3.3 is installed, and the built CSS contains
+  `.wrap-anywhere{overflow-wrap:anywhere}` and `.min-w-\[560px\]{min-width:560px}`. `overflow-wrap:
+  anywhere`, unlike `break-word`, lowers the cell's min-content contribution, which is what keeps the
+  File column from widening the table past the shell.
+- **The regression test checks the right elements.** It asserts the shell is `table.parentElement`
+  and carries the min width. It asserts the negative on the table itself and checks the
+  `overflow-x-auto` grandparent. On the name it asserts the negative form, `closest('.truncate')`
+  null, as CLAUDE.md § UI Components asks. Three tests, none skipped or focused. The file runs
+  green (3/3), and eslint is clean on both files.
+- **The browser record is internally consistent.** At 390 and 360, `scroll` is 202 and 232. These
+  equal 560 minus the 358px and 328px PageShell columns that the plan's key_links name.
+  `tableOver` 0 matches a 558px table inside a 560px shell with 1px borders (`shell.clientWidth`
+  excludes the border). `lastColOut` -1 is that same border inset. `nameDisplay` records the
+  computed display `table-cell`, as CLAUDE.md requires, not the tag. The section holds counts,
+  pixels and computed keywords only, with no file name, opponent or image reference. The teardown
+  records `futbold_demo` dropped and :8080 back on the default database.
 
-**Other callers of `findByMatchIdAndSource`:** there are none. The only call site is
-`CsvImportService.java:69` (attach-mode re-import detection inside `parse`, which has no
-`@Transactional`; `confirm` at line 324 does). The method of the same name on
-`MatchEventRepository.java:24` is a separate repository and the annotation does not touch it.
-`deleteByMatchIdAndSource` (line 140, called at `CsvImportService.java:378`) is a separate derived
-method without the graph. No unit test stubs the finder. The graph is Spring's default FETCH type
-and names only `player`, and `match` is already LAZY (`PlayerMatchStat.java:21`, `:25`), so no
-other fetch behavior changes. `application.yml:11` has `open-in-view: false`, and nothing enables
-`hibernate.enable_lazy_load_no_trans`, so the IT really runs outside a session. That matches the
-SUMMARY's red-check claim.
-
-The two warnings are a dialog width fault that the phase's own context note misdescribes, and an
-impossible-state guard.
+One Info finding: the 560px floor rests on an assumption about content that one cell does not
+enforce.
 
 ## Narrative Findings (AI reviewer)
 
-## Warnings
-
-### WR-01: The dialog runs edge to edge on phones because `max-w-4xl` replaces the shared `max-w-[calc(100%-2rem)]` gutter
-
-**File:** `frontend/src/features/import/ImportDialog.tsx:256-259`
-**Issue:** `DialogContent` merges classes through `cn` → `twMerge`, and `max-w-4xl` conflicts with
-the primitive's `max-w-[calc(100%-2rem)]` (`components/ui/dialog.tsx`), so the gutter class is
-dropped. Probed with the repo's own `tailwind-merge`. The merged list has no
-`max-w-[calc(100%-2rem)]`; it ends `... max-w-4xl sm:max-w-4xl w-full max-h-[calc(100dvh-2rem)] overflow-y-auto`.
-At 390px and 360px, `w-full` is therefore 100% of the viewport. `138-BROWSER-CHECK.md` records
-exactly this: `"dlg":{"w":360,...,"leftOut":0,"rightOut":0,...,"topOut":-16,"bottomOut":-16}`.
-The phase capped the height with a 1rem margin top and bottom, but the dialog has no side margin
-at all. Its border and rounded corners sit on the screen edges, and no overlay shows beside it to
-mark it as a modal. The phase's premise was wrong. `138-CONTEXT.md:128` states that the shared
-content keeps `max-w-[calc(100%-2rem)]`, and that is false for this dialog. The browser check
-counted `leftOut: 0` as a pass, so it could not catch this.
-**Fix:** Keep the primitive's base gutter and widen only from `sm` up, capped by the same gutter:
-```tsx
-<DialogContent
-  className="sm:max-w-[min(56rem,calc(100%-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto"
-  aria-describedby={undefined}
->
-```
-`w-full` is already in the base. The `sm:` class replaces the base `sm:max-w-lg`, and the base
-`max-w-[calc(100%-2rem)]` stays in place below `sm`. Regression test (jsdom can read the class
-list): extend the phone-card test's dialog assertions with
-`expect(dialog.classList.contains('max-w-[calc(100%-2rem)]')).toBe(true)` and
-`expect(dialog.classList.contains('max-w-4xl')).toBe(false)`. Then re-measure 360 and 1280 in a
-browser. The expected result is a dialog 328px wide at 360 with `leftOut` of -16, and still 896px
-at 1280.
-
-### WR-02: Impossible-state guard — the `mode === 'create'` ternary on `selectedTournament`
-
-**File:** `frontend/src/features/import/ImportDialog.tsx:64`
-**Category:** necessity
-**Issue:** `const selectedTournament = mode === 'create' ? formatTournament : undefined;` guards
-against reading the attach-mode tournament. But `selectedTournament`'s only reader is the
-Tournament `SelectValue` at line 298, which sits inside `{mode === 'create' && (...)}` (line 287).
-That block never renders in attach mode, so the `undefined` branch is never used. The extra name
-also suggests a second notion of "selected tournament" beside `formatTournament`, and none exists:
-in create mode `formatTournament` is already `tournaments.find(t => t.id === tournamentId)`
-(lines 60-63).
-**Fix:** Drop line 64 and render `formatTournament` at line 298:
-`{formatTournament ? <span className="truncate block min-w-0">{formatTournament.name}</span> : undefined}`.
-
 ## Info
 
-### IN-01: The phone-card player dropdown has no accessible name tying it to its CSV row
+### IN-01: The Match cell can still push the table past the 560px shell and re-arm the clip
 
-**File:** `frontend/src/features/import/ImportPreviewTable.tsx:69-73` (rendered at 166-171 and 119-124)
-**Issue:** The `SelectTrigger` has role `combobox`, and a combobox takes no name from its content.
-The new card has no visible label either, so a screen reader announces each of the 14 card
-dropdowns as an unnamed combobox, with only the CSV name above it as visual context. The tests have
-to locate them with `within(cardFor(...))`, not `getByRole('combobox', { name })`, because of this.
-The table half was already the same before this phase, but the card stack is new surface.
-**Fix:** In `PlayerSelect`, add
-`aria-label={`Roster player for ${m.csvName}`}` to `SelectTrigger`. That one change names the
-dropdown in both halves.
-
-### IN-02: The `@EntityGraph` fix ties a shared finder's fetch plan to one caller, and the warning names have no order
-
-**File:** `backend/src/main/java/com/futbold/stats/PlayerMatchStatRepository.java:135-138`
-**Issue:** The fix is correct and, as shown above, changes no other caller's behavior. But the one
-caller (`CsvImportService.java:69-72`) needs only player names. It loads whole `PlayerMatchStat`
-and `Player` entities to map them to `getName()`, and the repository comment has to describe a
-different class's session state to explain why. The derived query also has no `ORDER BY`, so
-`manuallyEditedPlayerNames` (shown as the `<ul>` in `ImportDialog.tsx:481-485`) can come back in
-a different order on each parse. The one-row IT (`containsExactly`) cannot see that.
-**Fix:** Optional. Use a projection that needs no session and returns a stable order:
-```java
-@Query("SELECT pms.player.name FROM PlayerMatchStat pms " +
-       "WHERE pms.match.id = :matchId AND pms.source = :source ORDER BY pms.player.name")
-List<String> findPlayerNamesByMatchIdAndSource(@Param("matchId") Long matchId, @Param("source") String source);
+**File:** `frontend/src/features/import/ImportHistoryTable.tsx:15-19, 48-50`
+**Issue:** G-138-4's fix holds only while the table's min-content stays at or below the shell's
+560px. The plan says that once the shell is wider than that min-content, "the shell cannot clip
+anything at any width, whatever the content". That is true for the File cell, which now wraps
+anywhere, but not for the Match cell. Match has no `wrap-anywhere`, so its min-content is its longest
+unbroken word. That word comes from `"vs " + m.getOpponent() + " — " + dateStr`
+(`ImportLogController.java:32`). `opponent` is manager-entered free text, `VARCHAR(200)`
+(`V1__create_schema.sql:33`). The other columns already take about 280px: Date is `whitespace-nowrap`
+at about 190px, and its width depends on the locale (`toLocaleString(undefined, …)`), Rows is about
+45px, and the File cell plus padding is about 30px. So an opponent token of about 38 or more
+characters with no space or hyphen would make the auto-layout `w-full` table wider than the shell,
+and the shell's `overflow-hidden` would clip the Rows column at every width. That is the same trap
+G-138-4 closed. The JSX comment's "room for File and Match to wrap" also says Match wraps freely,
+which it does only at spaces and hyphens. Real team names make this unlikely, so this is Info, not
+a Warning.
+**Fix:** Give the Match cell the same class as File. The class has no visible effect on normal
+labels and makes the floor hold for any content:
+```tsx
+<td className="py-2 pr-4 text-muted-foreground wrap-anywhere">
+  {entry.matchLabel ?? '—'}
+</td>
 ```
-Then call it from `parse` and drop the `.stream().map(...)`. `CsvImportReimportParseIT` still
-covers it unchanged.
+Under rule 2(b), add one assertion to the existing G-138-4 test instead of a new test, and red-check
+it:
+`expect(within(table).getByText(BASE.matchLabel!).classList.contains('wrap-anywhere')).toBeTruthy()`.
+If the cell is left as it is, correct the comment on lines 15-18 so it says only File wraps anywhere.
 
 ---
 
-_Reviewed: 2026-11-17T17:45:00Z_
+_Reviewed: 2026-11-18T11:05:00Z_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_

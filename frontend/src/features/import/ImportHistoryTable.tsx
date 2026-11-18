@@ -12,7 +12,11 @@ export function ImportHistoryTable({ entries }: Props) {
 
   return (
     <div className="overflow-x-auto">
-      <div className="rounded-md border overflow-hidden bg-white">
+      {/* G-138-4: min-w sits on this shell, not the <table>. The shell's overflow-hidden (kept for
+          the corner radius) would clip a wider table instead of letting the overflow-x-auto
+          parent scroll it. 560 = the nowrap Date column plus Rows, with room for File and Match
+          to wrap, well above the table's min-content. */}
+      <div className="min-w-[560px] rounded-md border overflow-hidden bg-white">
         <table className="w-full text-sm">
           <thead>
             {/* D-03: restyled in place on the LeagueStandingsTable precedent \u2014 no TanStack
@@ -37,9 +41,10 @@ export function ImportHistoryTable({ entries }: Props) {
                     minute: '2-digit',
                   })}
                 </td>
-                <td className="py-2 pr-4 max-w-[200px] truncate" title={entry.filename}>
-                  {entry.filename}
-                </td>
+                {/* A touch screen cannot open a title tooltip, so the name renders in full and
+                    wraps anywhere (which still breaks an unbroken export name). Replaces Phase 87's
+                    keep-as-is choice for this cell (87-CONTEXT.md D-03a), per G-138-4. */}
+                <td className="py-2 pr-4 wrap-anywhere">{entry.filename}</td>
                 <td className="py-2 pr-4 text-muted-foreground">
                   {entry.matchLabel ?? '\u2014'}
                 </td>

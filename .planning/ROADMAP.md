@@ -375,7 +375,7 @@ restacks to fit; it does not scroll sideways.
      `cd frontend && npm run lint && npm run test && npm run build` passes with no existing import
      test deleted, skipped or weakened (IMPT-22, IMPT-23).
 
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 **UI hint**: yes
 
 Plans:
@@ -386,7 +386,7 @@ Plans:
 - [x] 138-02-PLAN.md — IMPT-22/IMPT-23 real-browser check. Tracer: futbold_demo seeded, migrated and reshaped by a guarded scratch SQL file, a fabricated CSV derived from the tracked 9v9 fixture, parse proven by request; then the interactive session walks the dialog at 1280, 390 and 360px in five states (checkpoint), records layout facts only and drops futbold_demo
 
 **Wave 3** *(gap closure, G-138-4)*
-- [ ] 138-03-PLAN.md — Import history table at 360px (UAT gap G-138-4). Tracer: the overflow-hidden shell gets min-w-[560px] so the overflow-x-auto parent scrolls instead of clipping (LeagueStandingsTable precedent), and the File cell trades its hover-only ellipsis for wrap-anywhere, proven red-first by one regression test and the frontend gate; then the interactive session measures the table at 1280, 390 and 360px on synthetic futbold_demo data (checkpoint) and drops futbold_demo
+- [x] 138-03-PLAN.md — Import history table at 360px (UAT gap G-138-4). Tracer: the overflow-hidden shell gets min-w-[560px] so the overflow-x-auto parent scrolls instead of clipping (LeagueStandingsTable precedent), and the File cell trades its hover-only ellipsis for wrap-anywhere, proven red-first by one regression test and the frontend gate; then the interactive session measures the table at 1280, 390 and 360px on synthetic futbold_demo data (checkpoint) and drops futbold_demo
 
 _Layout is checked in a real browser at 390px, 360px and one desktop width, because jsdom has no
 layout engine. Any text bounding here follows CLAUDE.md's computed-display rule (never `truncate` on a
@@ -466,7 +466,7 @@ no `resolves_phase`, so close or re-scope it by hand when the assessment lands._
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 137 — Top 5 Performers | 2/2 | Complete    | 2026-11-16 |
-| 138 — Import Dialog Phone Fit | 2/3 | In Progress | - |
+| 138 — Import Dialog Phone Fit | 3/3 | In Progress | - |
 | 139 — License & Asset Rights | 0/TBD | Not started | - |
 | 140 — Verification Records & Postgres 18 Assessment | 0/TBD | Not started | - |
 

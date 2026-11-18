@@ -48,6 +48,9 @@ describe('ImportHistoryTable (UX-13, D-03/D-03a)', () => {
     // A title tooltip cannot open on a touch screen, so the full name must render;
     // assert the negative: no truncate on the name element or any ancestor (CLAUDE.md UI Components).
     expect(name.closest('.truncate')).toBeNull();
+    // 138 review IN-01: the Match cell wraps anywhere too, or a long unbroken opponent name would
+    // widen the table past the shell and overflow-hidden would clip the Rows column again.
+    expect(within(table).getByText('vs Riverside FC').classList.contains('wrap-anywhere')).toBeTruthy();
   });
 
   it('preserves the empty state (D-03a)', () => {

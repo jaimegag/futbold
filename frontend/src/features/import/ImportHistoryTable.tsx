@@ -15,7 +15,7 @@ export function ImportHistoryTable({ entries }: Props) {
       {/* G-138-4: min-w sits on this shell, not the <table>. The shell's overflow-hidden (kept for
           the corner radius) would clip a wider table instead of letting the overflow-x-auto
           parent scroll it. 560 = the nowrap Date column plus Rows, with room for File and Match
-          to wrap, well above the table's min-content. */}
+          (both wrap-anywhere) to wrap, so the table's min-content stays under it. */}
       <div className="min-w-[560px] rounded-md border overflow-hidden bg-white">
         <table className="w-full text-sm">
           <thead>
@@ -45,7 +45,9 @@ export function ImportHistoryTable({ entries }: Props) {
                     wraps anywhere (which still breaks an unbroken export name). Replaces Phase 87's
                     keep-as-is choice for this cell (87-CONTEXT.md D-03a), per G-138-4. */}
                 <td className="py-2 pr-4 wrap-anywhere">{entry.filename}</td>
-                <td className="py-2 pr-4 text-muted-foreground">
+                {/* Wraps anywhere like File: an unbroken opponent name must not widen the table
+                    past the min-w shell, whose overflow-hidden would clip Rows (138 review IN-01). */}
+                <td className="py-2 pr-4 text-muted-foreground wrap-anywhere">
                   {entry.matchLabel ?? '\u2014'}
                 </td>
                 <td className="py-2 pr-3 text-right tabular-nums">{entry.rowCount}</td>

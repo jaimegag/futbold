@@ -56,10 +56,11 @@ created: "2026-11-17"
 Run on 2026-11-17: the quick run command gave **2 files, 31 tests passed**.
 
 ¹ `CsvImportReimportParseIT` passed in the phase verification run (`138-VERIFICATION.md`, commit
-`53f4bd9a`), which came after the last backend change (`9b6f7fa6`). The 2026-11-17 re-run could not
-start: the local Docker daemon returned HTTP 500 on `/version` (Testcontainers "Could not find a
-valid Docker environment"). This is an infrastructure fault, not a test failure. CI's `test-backend`
-job runs this IT on every deploy.
+`53f4bd9a`), which came after the last backend change (`9b6f7fa6`). The first 2026-11-17 re-run could
+not start: the local Docker daemon returned HTTP 500 on `/_ping` and `/version` (Testcontainers
+"Could not find a valid Docker environment"), an infrastructure fault, not a test failure. Once the
+daemon answered again it was re-run on 2026-11-18 at `3369c011`: Tests run 1, Failures 0, Errors 0,
+BUILD SUCCESS.
 
 ---
 

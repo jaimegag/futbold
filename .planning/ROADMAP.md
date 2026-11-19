@@ -419,8 +419,15 @@ can license. Repo visibility stays private.
      including the doc-links gate and the guard that parses `backend/pom.xml`. The repo is still
      private.
 
-**Plans**: TBD
+**Plans**: 2 plans
 **UI hint**: no
+
+Plans:
+**Wave 1**
+- [ ] 139-01-PLAN.md — Declare MIT everywhere (LIC-01, LIC-02, LIC-03). Tracer: one commit adds the root LICENSE (MIT text, D-02 copyright line, pinned by sha256), the license field in package.json and its lock root, a licenses block in pom.xml and a closing README License section, proven byte-equal across all four and green on the pom guard; then remove the unused Vite starter react.svg and run the full success-criterion-4 gate set (frontend lint/test/build, mvn -B verify, all script suites, doc-links in a clean worktree)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 139-02-PLAN.md — Asset-rights check (LIC-03). Tracer: the D-12 inventory, the fixture, diagram, font and env checks and the agent's look at all 14 PNGs, written to 139-ASSET-RIGHTS.md with a covered or removed verdict per group; the operator confirms the images at the tracer gate, the reply is recorded verbatim, and the folded todo's steps 1 and 2 are marked done (it stays pending)
 
 _Which license is the operator's call in discuss-phase; the options and the source-available
 trade-off are in the make-the-repo-public todo, which also holds the visibility flip itself and the

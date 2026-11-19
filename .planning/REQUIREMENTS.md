@@ -18,7 +18,7 @@ the next Flyway migration is still **V19**.
 ### Import
 
 - [x] **IMPT-22**: On a phone (390px and 360px), the manager can see and operate every row of the CSV import's name-matching step (CSV name, status, player dropdown) with no horizontal scroll and nothing cut off
-- [ ] **IMPT-23**: On a phone (390px and 360px), the rest of the import dialog (opponent and date fields, re-import warning, Confirm/Cancel) is reachable within the screen width — verified in a real browser
+- [x] **IMPT-23**: On a phone (390px and 360px), the rest of the import dialog (opponent and date fields, re-import warning, Confirm/Cancel) is reachable within the screen width — verified in a real browser
 
 ### License
 
@@ -61,7 +61,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | STAT-23 | Phase 137 | Complete |
 | STAT-24 | Phase 137 | Complete |
 | IMPT-22 | Phase 138 | Complete |
-| IMPT-23 | Phase 138 | Pending |
+| IMPT-23 | Phase 138 | Complete |
 | LIC-01 | Phase 139 | Pending |
 | LIC-02 | Phase 139 | Pending |
 | LIC-03 | Phase 139 | Pending |

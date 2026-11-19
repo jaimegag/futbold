@@ -1,7 +1,7 @@
 ---
 phase: 138-import-dialog-phone-fit
 verified: 2026-11-18T16:10:00Z
-status: human_needed
+status: passed
 score: 29/29 must-haves verified
 covered_files:
   - .planning/phases/138-import-dialog-phone-fit/138-01-PLAN.md

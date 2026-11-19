@@ -70,7 +70,7 @@ is the two records, the re-verified archived reports and the written Postgres 18
 runs last so nothing else in the milestone can re-stale what it regenerates.
 
 - [x] **Phase 137: Top 5 Performers** - The Top Scorers and Top Assisters cards on `/stats` list five places with today's tie rules, and read cleanly on desktop and at 390px and 360px (completed 2026-11-16)
-- [ ] **Phase 138: Import Dialog Phone Fit** - The CSV import's name-matching step and the rest of the dialog fit a 390px or 360px phone, with no sideways scroll and nothing cut off
+- [x] **Phase 138: Import Dialog Phone Fit** - The CSV import's name-matching step and the rest of the dialog fit a 390px or 360px phone, with no sideways scroll and nothing cut off (completed 2026-11-18)
 - [ ] **Phase 139: License & Asset Rights** - A root LICENSE, the same license declared in `frontend/package.json` and `backend/pom.xml`, a README line, and a recorded check that no committed image, font or fixture is beyond its reach
 - [ ] **Phase 140: Verification Records & Postgres 18 Assessment** - The four stale archived verification reports read current again, and a written Postgres 16 to 18 assessment ends in a go or no-go with nothing upgraded
 
@@ -375,7 +375,7 @@ restacks to fit; it does not scroll sideways.
      `cd frontend && npm run lint && npm run test && npm run build` passes with no existing import
      test deleted, skipped or weakened (IMPT-22, IMPT-23).
 
-**Plans**: 3/3 plans executed
+**Plans**: 3/3 plans complete
 **UI hint**: yes
 
 Plans:
@@ -466,7 +466,7 @@ no `resolves_phase`, so close or re-scope it by hand when the assessment lands._
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 137 — Top 5 Performers | 2/2 | Complete    | 2026-11-16 |
-| 138 — Import Dialog Phone Fit | 3/3 | In Progress | - |
+| 138 — Import Dialog Phone Fit | 3/3 | Complete    | 2026-11-18 |
 | 139 — License & Asset Rights | 0/TBD | Not started | - |
 | 140 — Verification Records & Postgres 18 Assessment | 0/TBD | Not started | - |
 

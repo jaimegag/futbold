@@ -22,8 +22,8 @@ the next Flyway migration is still **V19**.
 
 ### License
 
-- [ ] **LIC-01**: The repo carries a root `LICENSE` file for the license chosen in discuss-phase
-- [ ] **LIC-02**: `frontend/package.json` and `backend/pom.xml` declare the same license, and the README names it
+- [x] **LIC-01**: The repo carries a root `LICENSE` file for the license chosen in discuss-phase
+- [x] **LIC-02**: `frontend/package.json` and `backend/pom.xml` declare the same license, and the README names it
 - [ ] **LIC-03**: A recorded check confirms no committed image, font or fixture carries rights the chosen license cannot cover
 
 ### Verification Records
@@ -62,8 +62,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | STAT-24 | Phase 137 | Complete |
 | IMPT-22 | Phase 138 | Complete |
 | IMPT-23 | Phase 138 | Complete |
-| LIC-01 | Phase 139 | Pending |
-| LIC-02 | Phase 139 | Pending |
+| LIC-01 | Phase 139 | Complete |
+| LIC-02 | Phase 139 | Complete |
 | LIC-03 | Phase 139 | Pending |
 | VER-01 | Phase 140 | Pending |
 | OPS-29 | Phase 140 | Pending |

@@ -5,16 +5,16 @@ milestone_name: Top 5 Performers, Import Fit & Housekeeping
 current_phase: 139
 current_phase_name: License & Asset Rights
 status: executing
-stopped_at: Phase 139 planned (2 plans, 2 waves); ready to execute
-last_updated: "2026-11-20T01:42:23.432Z"
+stopped_at: Completed 139-01-PLAN.md
+last_updated: "2026-11-20T01:47:05.523Z"
 last_activity: 2026-11-19
 last_activity_desc: Phase 139 execution started
-state_head: 46d5bd771ee71447db5f4357a048a6525282adf0
+state_head: bc05d3a9e3006d36f0ca196cbed06f202753f058
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 7
-  completed_plans: 5
+  completed_plans: 6
   percent: 50
 ---
 
@@ -32,8 +32,8 @@ See: .planning/PROJECT.md (updated 2026-11-15 at v6.3 start)
 ## Current Position
 
 Phase: 139 (License & Asset Rights) — EXECUTING
-Plan: 1 of 2
-Status: Executing Phase 139
+Plan: 2 of 2
+Status: Ready to execute
 Last activity: 2026-11-19 — Phase 139 execution started
 
 Progress: [█████░░░░░] 50% (2/4 phases)
@@ -342,9 +342,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-11-19T04:58:40.610Z
-Stopped at: Phase 139 planned (2 plans, 2 waves); ready to execute
-Resume file: .planning/phases/139-license-asset-rights/139-CONTEXT.md
+Last session: 2026-11-20T01:47:05.473Z
+Stopped at: Completed 139-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -541,6 +541,7 @@ Resume file: .planning/phases/139-license-asset-rights/139-CONTEXT.md
 | Phase 137 P01 | 2min | 2 tasks | 2 files |
 | Phase 138 P01 | 2 min | 2 tasks | 4 files |
 | Phase 138 P03 | interactive+headless (untimed) | 2 tasks | 3 files |
+| Phase 139 P01 | 5min | 2 tasks | 6 files |
 
 ## Decisions
 
@@ -753,6 +754,8 @@ Resume file: .planning/phases/139-license-asset-rights/139-CONTEXT.md
 - [Phase 136]: CLAUDE.md records the v6.2 rewrite in one section, Git history: rewritten in v6.2, before Design Findings
 - [Phase 137]: RANK_ORDINALS extended in place to five entries; no other production change (D-02/D-03/D-05 untouched)
 - [Phase 138]: Phone cards and table share one PlayerSelect/rowOptions over one resolvedOverrides entry; closed label truncates on an inner block span; MATCHED rows keep their matched player option after Skip/Guest (rule 2(b))
+- [Phase 139]: Omitted <distribution> from the pom licenses block (artifact never published to a Maven repository)
+- [Phase 139]: Hand-inserted the lockfile root license line instead of running npm, which would drop unrelated libc lines
 
 ## Deferred Items — Acknowledged at Milestone Close
 

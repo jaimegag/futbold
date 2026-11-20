@@ -99,9 +99,9 @@ Frontend gate at dfc04c64: `npm run lint` exit 0, `vitest run --no-file-parallel
 
 ## Named residuals
 
-- **The other archived reports (about 37)** still read stale only because of gsd-core 1.21.0's archive-move defect (`verification.status` names CLAUDE.md in moved_files with byte-identical covered files). No sweep. This sits next to the standing gsd-core monitor todo `2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`.
+- **The other archived reports:** corrected by quick task 261120-om4. The archive move leaves each moved report's `covered_files` on `.planning/phases/` paths, and for all but one of the digest-bearing stale reports a later phase also changed covered code or docs. Census on 2026-11-20: 133 archived reports, 67 not `passed` (27 with no digest, 39 with real later content changes, 1 that differed only by the archive move and DOC-33 SHA repoints). Phase 106 was the one repointed. CLAUDE.md § "Verification fingerprints" now holds the repoint close step and the standing note that this staleness is history, not debt.
 - **136's D-07 exposure (accepted):** CLAUDE.md and the make-public todo stay covered, so any later CLAUDE.md edit (the v6.3 close included), or that todo moving to completed/, re-stales 136. The report says so in `covered_files_note` and in its body.
-- **97-REVIEW IN-01/IN-02:** these stay as the earlier report's named residuals, carried forward unchanged by the 97 verifier.
+- **97-REVIEW IN-01/IN-02:** these stay as the earlier report's named residuals, carried forward unchanged by the 97 verifier. Fixed since by quick task 261120-om4 (`11f68834`).
 
 ## Verification
 

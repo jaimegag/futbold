@@ -247,7 +247,7 @@ unmentioned.
 0. **Run the security scan first — a red scan blocks the close.** From the repo root, with Docker running and `mvn`, `jq` and `curl` on PATH (Apple-silicon macOS or x86_64 Linux, the only hosts with a pinned trivy build): `bash scripts/security-scan.sh --posture`. It downloads the pinned trivy and fresh vulnerability databases itself and runs the same four-target gate as the `security-scan` deploy job. **Pass condition:** it prints `SECURITY SCAN: PASSED` and exits 0, meaning no HIGH or CRITICAL finding with a fix available outside `.trivyignore.yaml`. `FOUND` (exit 1) blocks the close until each finding is fixed, or triaged not-affected into `.trivyignore.yaml` as an entry scoped to its CVE id and version-pinned package purl with a `statement` giving the reason (rule 2(b)). `COULD NOT RUN` (exit 2) is a scanner, database or setup error, not a result: fix the cause and re-run, never close on it. On a pass, re-review every `.trivyignore.yaml` entry against current code (the script prints which entries matched a live finding) and remove any whose fix is now reachable within the current majors. **Record the result** as the one `**Security posture:**` line the script prints, added by hand to this milestone's entry in `.planning/MILESTONES.md` once `/gsd-complete-milestone` has written that entry (MILESTONES.md states the rule). The record lives in that file, so step 6 needs no new row. This step is numbered 0 so that steps 1–7, cited by number elsewhere, keep their numbers.
 1. **Extend `ALLOW_ABSENT` in `scripts/__tests__/doc-links.test.sh`, or repoint the citation, FIRST — before any move or delete.** This is the general rule, and it is the one thing that would have prevented the v4.2 close's 11 broken references across 8 files: the moving/deleting commit is then green with no transient red, instead of citations dangling until a follow-up fix.
 2. Move or delete each entry per the table above: `git mv` for an `archive` verdict, into the destination named in that row; `git rm -r` for a tracked `delete` verdict; plain `rm -rf` for a `delete` verdict that is entirely gitignored (nothing tracked to `git rm`). (`.planning/quick/` will typically already be empty at this point, per its row above — that is expected, not a gap: it archives continuously, not at close.)
-3. Repoint any other live citation of a path that just moved or was deleted (for example, `.planning/STATE.md`'s `### Quick Tasks Completed` table — see the divergence noted below) in the same commit as the move.
+3. Repoint any other live citation of a path that just moved or was deleted (for example, `.planning/STATE.md`'s `### Quick Tasks Completed` table — see the divergence noted below) in the same commit as the move. This includes each just-archived `*-VERIFICATION.md`'s own `covered_files`, which you repoint and re-fingerprint per "Repoint after the archive move" in § "Verification fingerprints", in this same commit. At the v6.3 close that applies to 137-140.
 4. Run `bash scripts/__tests__/doc-links.test.sh` **in a clean checkout, not your working tree**, and confirm it prints "Results: N passed, 0 failed" before committing anything. Use a throwaway worktree — `git worktree add --detach "$(mktemp -d)/check" HEAD`, run the suite inside it, then `git worktree remove --force`. **A working-tree run is not evidence**: this suite decides "dead path" by whether a file exists on disk, so an untracked file that happens to sit in your tree makes a citation resolve locally that a clean checkout — and therefore CI — scores as dead. Phase 91 shipped exactly that: a `.planning/milestone.lock` citation gave 6 passed / 0 failed locally and 5 passed / 1 failed in a clean checkout, past both an executor's verify step and a code review (see `91-SECURITY.md`, "Materialized Threats"). This suite gates `test-scripts`, which gates `deploy` in both workflows, so a local-only green blocks both deploys on push.
 5. Commit the move/delete and its citation repoints together — never split a move from the repoint of its own citations across two commits.
 6. **Add a row to the classification table above for any new top-level `.planning/` entry that did not exist when this policy was last edited.** This is what keeps the enumeration closed — an entry with no row is exactly the silent-default failure mode that left `.planning/research/` stale for four milestones before anyone looked.
@@ -556,7 +556,8 @@ and regenerates the report and its digest; `/gsd-verify-work` runs the same step
 is `stale` (`VERIFICATION_ROUTES`: "`stale` has ONE route: `execute-phase`").
 
 If a report is already stale, first run `git diff --quiet <verification-commit> HEAD -- <file>` on
-each covered file. If the **only** changed file is a milestone-wide planning file, dropping it and
+each covered file (`<verification-commit>` is the commit that wrote the current `covered_digest`, as in
+"Repoint after the archive move" below). If the **only** changed file is a milestone-wide planning file, dropping it and
 recomputing with `gsd_run query verification.fingerprint <phaseDir> <files...>` is legitimate. Add a
 `covered_files_note:` saying so, which is what the v5.3 close did. If any phase artifact or source
 file changed, the staleness is real: re-verify instead. Never hand-write a digest.
@@ -573,6 +574,35 @@ old bytes reproduces the new bytes exactly. Then run `gsd_run query verification
 `covered_files_note:` that cites the phase. Any other change to a covered file still means
 re-verify, and a digest is never hand-written. The expressions list lives in `local/`, which is
 untracked by design, so the check runs only on the machine that holds it.
+
+**Repoint after the archive move.** The milestone archive (`.planning/phases/NN-*` moved into
+`.planning/milestones/vX.Y-phases/NN-*`) does not rewrite `covered_files` inside the moved
+VERIFICATION.md. A report listing its own `.planning/phases/...` paths therefore reads `stale` right
+after the close, though no byte changed. For each just-archived report:
+
+- **The base is the commit that wrote its current `covered_digest`:** the oldest hit of
+  `git log --format=%H -S '<digest>' -- <old report path>`. Never the last commit to touch the
+  report. On 2026-11-20 that choice counted 12 reports as path-only, and 11 of them had real later
+  code changes.
+- For every covered file, `git rev-parse <base>:<old path>` must equal the blob at the new path:
+  `git rev-parse HEAD:<new path>` once committed, or `git hash-object <new path>` before the
+  archival commit.
+- Only then repoint the entries and recompute with
+  `gsd_run query verification.fingerprint <phaseDir> --files <list>`. Write back `covered_files` and
+  `covered_digest`, and add a `covered_files_note:` saying the paths were repointed after the
+  archive move.
+- Any other difference means no re-fingerprint: the paragraphs above apply. For a report archived
+  before v6.2, the carve-out above also admits DOC-33 SHA repoints. Never hand-write a digest.
+
+**An archived report that reads `stale` is history, not debt.** When a later phase changed a
+covered code or doc file, the staleness is accurate: the code moved on. It is not a health signal
+and not tech debt, the report is not re-verified, and milestone audits do not list it. Only the
+active milestone's reports gate anything. The census, taken 2026-11-20 (re-derive, don't trust a
+figure): 133 archived reports, 67 not `passed`. 27 carry no digest (26 pre-v5.0, plus v0.1 Phase
+01, whose frontmatter does not parse), 39 changed in real content after verification, and 1
+(Phase 106) differed only by the archive move and DOC-33 SHA repoints, so quick task 261120-om4
+repointed it. That same day's own edits (the CsvParser fix and a step appended to the make-public
+todo) then staled 97 and 136 in turn, both accurately.
 
 ### REVIEW.md `status:` is not the record after `--fix`
 

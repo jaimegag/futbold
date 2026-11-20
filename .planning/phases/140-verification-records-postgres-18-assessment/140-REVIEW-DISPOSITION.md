@@ -5,9 +5,9 @@ titles: json
 findings:
   - id: IN-01
     severity: info
-    disposition: open
+    disposition: skipped
     title: "No frontend test sends an OUT-only substitution through ImportDialog's confirm payload"
-open: 1
+open: 0
 total: 1
 recorded: 2026-11-20T09:53:21.499Z
 ---
@@ -16,7 +16,7 @@ recorded: 2026-11-20T09:53:21.499Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| IN-01 | info | open | - |
+| IN-01 | info | skipped | Optional hardening, not built (CLAUDE.md rule 2(a)): dfc04c64 is a type-only fix with no runtime behaviour, so rule 2(b) needs no regression test and the build's type-check is the guard. Named residual in 140-01-SUMMARY. |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

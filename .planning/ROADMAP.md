@@ -72,7 +72,7 @@ runs last so nothing else in the milestone can re-stale what it regenerates.
 - [x] **Phase 137: Top 5 Performers** - The Top Scorers and Top Assisters cards on `/stats` list five places with today's tie rules, and read cleanly on desktop and at 390px and 360px (completed 2026-11-16)
 - [x] **Phase 138: Import Dialog Phone Fit** - The CSV import's name-matching step and the rest of the dialog fit a 390px or 360px phone, with no sideways scroll and nothing cut off (completed 2026-11-18)
 - [x] **Phase 139: License & Asset Rights** - A root LICENSE, the same license declared in `frontend/package.json` and `backend/pom.xml`, a README line, and a recorded check that no committed image, font or fixture is beyond its reach (completed 2026-11-19)
-- [ ] **Phase 140: Verification Records & Postgres 18 Assessment** - The four stale archived verification reports read current again, and a written Postgres 16 to 18 assessment ends in a go or no-go with nothing upgraded
+- [ ] **Phase 140: Verification Records & Postgres 18 Assessment** - The five stale archived verification reports (phases 97, 100, 112, 124 and 136) read current again, and a written Postgres 16 to 18 assessment ends in a go or no-go with nothing upgraded
 
 <details>
 <summary>✅ v6.2 Minors' Data & Identity History Scrub (Phases 134–136) — SHIPPED 2026-11-15</summary>
@@ -436,8 +436,8 @@ judgment; the record names the group and the verdict, not a per-file checker (ca
 
 ### Phase 140: Verification Records & Postgres 18 Assessment
 
-**Goal**: The four archived verification reports that read stale are re-verified so they stop reading
-stale, and the operator has a written answer, ending in go or no-go, to whether Postgres 16 should
+**Goal**: The five archived verification reports that read stale (phases 97, 100, 112, 124 and 136)
+are re-verified so they stop reading stale, and the operator has a written answer, ending in go or no-go, to whether Postgres 16 should
 move to 18 as one coordinated change. Nothing is upgraded.
 
 **Depends on**: Nothing (independent; last by choice, so no other v6.3 edit re-stales its reports)
@@ -445,9 +445,9 @@ move to 18 as one coordinated change. Nothing is upgraded.
 **Requirements**: VER-01, OPS-29
 
 **Success Criteria** (what must be TRUE):
-  1. After re-verifying phases 97, 100, 112 and 124 through the verifier route, which regenerates
+  1. After re-verifying phases 97, 100, 112, 124 and 136 through the verifier route, which regenerates
      each report and its digest (never a hand-written one), `verification.status` no longer reads
-     `stale` for any of the four, and the pending todo about them is closed (VER-01).
+     `stale` for any of the five, and the pending todo about them is closed (VER-01).
   2. A written Postgres 16 to 18 assessment exists and ends in an explicit go or no-go (OPS-29).
   3. The assessment covers Cloud SQL (whether 18 is offered in the region, the expected downtime and
      the backup plan), local Homebrew, the docker-compose and Testcontainers images, and the pinned CI
@@ -468,9 +468,10 @@ gsd-core 1.21.0 the archive move alone turns a passed report stale (`verificatio
 CLAUDE.md in `moved_files`) with every covered file byte-identical. If re-verifying an archived
 report cannot read non-stale for that reason, criterion 1 needs the operator's call on what "no
 longer stale" means before planning, never a hand-written digest. Reports keep CLAUDE.md,
-REQUIREMENTS.md, ROADMAP.md and STATE.md out of `covered_files`. The assessment's probes are
-read-only; any command that changes the Cloud SQL instance is out of scope. The Postgres 18 todo has
-no `resolves_phase`, so close or re-scope it by hand when the assessment lands._
+REQUIREMENTS.md, ROADMAP.md and STATE.md out of `covered_files`, except that 136 keeps CLAUDE.md
+covered by D-07. The assessment's probes are
+read-only; any command that changes the Cloud SQL instance is out of scope. The Postgres 18 todo carries
+`resolves_phase: 140`, and Plan 02 closes it per D-12._
 
 ## Progress
 

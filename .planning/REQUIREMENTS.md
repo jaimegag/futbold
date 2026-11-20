@@ -28,7 +28,7 @@ the next Flyway migration is still **V19**.
 
 ### Verification Records
 
-- [ ] **VER-01**: The archived VERIFICATION reports of phases 97, 100, 112 and 124 are re-verified so `verification.status` no longer reads `stale` for any of them, closing `2026-11-05-fix-stale-archived-verification-reports.md`
+- [ ] **VER-01**: The archived VERIFICATION reports of phases 97, 100, 112, 124 and 136 are re-verified so `verification.status` no longer reads `stale` for any of them, closing `2026-11-05-fix-stale-archived-verification-reports.md`
 
 ### Ops
 

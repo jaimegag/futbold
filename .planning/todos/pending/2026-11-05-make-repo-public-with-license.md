@@ -42,6 +42,14 @@ Status: steps 1 and 2 are done in Phase 139. Steps 3 to 5 stay open, blocked on 
 5. **Check repo settings that change meaning once public:** Actions on fork PRs (require approval
    for outside contributors), secrets/vars exposure to fork workflows, branch protection on
    `main`, and whether issues/discussions should be open.
+6. **Name this project in the POM's project-info block** (139-REVIEW IN-02, added by quick task
+   261120-om4). Once the public repo URL is chosen, declare `<url>`, `<developers>` and `<scm>` in
+   `backend/pom.xml`. All three are inherited from `spring-boot-starter-parent` today, so the
+   effective POM credits Spring (Spring Boot's URL and scm, a `Spring` developer). An empty
+   `<developers/>` does not stop the inherited list, so the entry must name this project's
+   maintainer; who that is stays an operator call at that step. Check the result with
+   `mvn -B help:effective-pom` from `backend/`, and keep `scripts/__tests__/failsafe-binding.test.sh`
+   green. Do it no later than the visibility flip in step 4.
 
 ## Depends on
 

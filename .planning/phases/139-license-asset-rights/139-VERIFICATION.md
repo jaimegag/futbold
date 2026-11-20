@@ -16,7 +16,8 @@ covered_files:
   - frontend/package-lock.json
   - frontend/package.json
   - frontend/public/vite.svg
-covered_digest: "v4:sha256:6291e045d1feec722142a5537aa15930ad944b825fcfd0131e9a2f485cdb8c97"
+covered_digest: "v4:sha256:276afa4c9e9be33f0ecc6f86da1802c7e661cd9459469ab9842d8a7e565f02ee"
+covered_files_note: "Re-fingerprinted 2026-11-20 by quick task 261120-om4 after step 6 was appended to the make-public todo (139-REVIEW IN-02); the diff adds lines only, steps 1-5 and both Phase 139 completion markers are unchanged, so no verdict input changed."
 behavior_unverified: 0
 overrides_applied: 0
 ---

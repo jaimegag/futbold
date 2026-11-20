@@ -188,3 +188,7 @@ Railway was the secondary deployment until Phase 125 (October 2026). It is pause
 This project was designed and built end-to-end using the [GSD Core](https://github.com/open-gsd/gsd-core) AI-assisted workflow (`@opengsd/gsd-core` on npm). The `.planning/` folder (included in the repo) contains the full project definition, milestone roadmap, phase plans, and architectural decision log for anyone curious about how the app was conceived and built.
 
 > **Working on this repo with Claude Code?** Set up a local `.claude/settings.json` permissions allowlist first so GSD's background executor agents can run without stalling on approval prompts. See **CLAUDE.md → "Claude Code / GSD Setup"** for the exact config (it stays local/gitignored — never committed).
+
+## License
+
+Futbold is released under the [MIT License](LICENSE).

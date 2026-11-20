@@ -19,6 +19,13 @@
   <name>futbold</name>
   <description>Soccer team management application</description>
 
+  <licenses>
+    <license>
+      <name>MIT</name>
+      <url>https://opensource.org/licenses/MIT</url>
+    </license>
+  </licenses>
+
   <properties>
     <java.version>21</java.version>
 

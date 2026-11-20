@@ -3,6 +3,9 @@ created: 2026-11-20T00:00:00.000Z
 title: Revisit the Postgres 16 to 18 upgrade when a trigger fires
 area: infrastructure
 resolves_phase: null  # revisit trigger from Phase 140 OPS-29 (no-go)
+audit_acknowledged:
+  milestone: v6.3
+  at: 2026-11-21
 ---
 
 ## Trigger

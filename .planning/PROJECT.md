@@ -4,7 +4,9 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v6.0 shipped 2026-10-23):** 128 phases complete across milestones v0.1–v6.0. **Preferred positions are gone.** Players carry name, jersey and photo only, and Flyway V18 dropped `player_positions` after an export. **`/roster` is built around actual positions**: group-coloured badges scored on each player's own last season played, labeled action pills under a centred header, sortable Last appeared and Joined columns, and a deactivated name with no keyboard route. **Railway is off**: torn down by runbook and documented as paused, so Cloud Run is the only live deploy. **Squad size is locked once a tournament has matches.** The v5.9, v5.10 and v6.0 review residuals are closed. Frontend suite: **673 tests**. Next Flyway migration is **V19**. (Earlier: v5.9 made recorded positions match the roles the team plays (V16) and stored a 9v9 import's formation (V17).)
+**Current state (v6.3 shipped 2026-11-21):** 140 phases complete across milestones v0.1–v6.3. **The Top Scorers and Top Assisters cards on `/stats` list five places**, tie-sharing kept. **The CSV import dialog fits a phone**: the name-matching step is a card per row below `md`, and the `/import` history table scrolls in its own box. **The repo carries an MIT license** and a recorded asset-rights check, but stays private until the GitHub Support purge completes. v6.2 removed the real player and team names and 10 GCP identity values from all of git history; v6.1 put a trivy `security-scan` job in front of every deploy. Postgres stays on 16 (v6.3 NO-GO, with a dated revisit trigger). Next Flyway migration is still **V19**.
+
+**Prior state (v6.0 shipped 2026-10-23):** 128 phases complete across milestones v0.1–v6.0. **Preferred positions are gone.** Players carry name, jersey and photo only, and Flyway V18 dropped `player_positions` after an export. **`/roster` is built around actual positions**: group-coloured badges scored on each player's own last season played, labeled action pills under a centred header, sortable Last appeared and Joined columns, and a deactivated name with no keyboard route. **Railway is off**: torn down by runbook and documented as paused, so Cloud Run is the only live deploy. **Squad size is locked once a tournament has matches.** The v5.9, v5.10 and v6.0 review residuals are closed. Frontend suite: **673 tests**. Next Flyway migration is **V19**. (Earlier: v5.9 made recorded positions match the roles the team plays (V16) and stored a 9v9 import's formation (V17).)
 
 <details>
 <summary>Prior state (v5.4 shipped 2026-09-26)</summary>
@@ -73,33 +75,38 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v6.3 Top 5 Performers, Import Fit & Housekeeping
+## Last Milestone: v6.3 Top 5 Performers, Import Fit & Housekeeping — ✅ SHIPPED 2026-11-21
 
-**Goal:** Extend the Top Scorers and Top Assisters cards from 3 places to 5, make the CSV import's
-name-matching view fit a phone, and prepare the repo for going public (a license, clean archived
-verification records) while assessing a Postgres 18 upgrade. Phases start at **137**; the next
-Flyway migration is still **V19**. The repo stays private until the GitHub Support purge completes.
+**Goal (delivered):** Extend the Top Scorers and Top Assisters cards from 3 places to 5, make the
+CSV import dialog fit a phone, and prepare the repo for going public (a license, clean archived
+verification records) while assessing a Postgres 18 upgrade. Visibility stayed private.
 
-**Target features:**
-- **Top 5 performers.** Top Scorers and Top Assisters stay separate cards and each goes from 3
-  places (1st–3rd) to 5 (1st–5th), with today's tie-sharing kept: tied players share a place, up
-  to 3 names per place, then "+N more". Must read well on the stats page, phone widths included.
-- **Import dialog fits a phone.** The name-matching step (`ImportPreviewTable` in `ImportDialog`)
-  restacks at 360px and 390px so every control is reachable with no horizontal scroll (found on a
-  real phone 2026-11-15); verified in a real browser.
-- **License.** A root `LICENSE`, mirrored in `frontend/package.json` and `backend/pom.xml`, a README
-  line, and a third-party asset-rights check. Which license is decided in discuss-phase. The
-  visibility flip itself stays in `2026-11-05-make-repo-public-with-license.md`.
-- **Re-verify the stale archived VERIFICATION reports** of phases 97, 100, 112 and 124
-  (`2026-11-05-fix-stale-archived-verification-reports.md`).
-- **Postgres 16 → 18 assessment.** A written go/no-go covering Cloud SQL, local Homebrew,
-  containers/Testcontainers and the CI clients, upgraded together or not at all. No upgrade ships in
-  this milestone (`2026-11-12-explore-coordinated-postgres-18-upgrade.md`).
+**Delivered:** 4 phases (137–140), 9 plans, 10/10 requirements, 101 commits before the close
+(started 2026-11-15, shipped 2026-11-21). No migration, so **V19** is still next. The audit returned
+**passed** (10/10 requirements, 4/4 phases, 5/5 integration, 3/3 flows); its tech-debt items were
+paid down by quick task 261120-om4 before the close. The closeout was **override**, only from
+acknowledging the Postgres 18 revisit-trigger todo.
 
-Out of this milestone by operator call: making the repo public (blocked on the purge) and the
-gsd-core monitor todo, which stays a standing monitor.
+- **Top 5 performers (STAT-22..24).** Both cards list 1st–5th with tie-sharing kept, by extending
+  `RANK_ORDINALS`; measured in Chrome at 1280, 390 and 360px on synthetic data. Phase 137
+- **Import dialog fits a phone (IMPT-22, IMPT-23).** The name-matching step restacks into one card
+  per CSV row below `md`, the dialog scrolls as one area capped to the viewport, and the `/import`
+  history table scrolls in its own box; three defects found by the browser check were fixed in the
+  phase. Phase 138
+- **License (LIC-01..03).** MIT in a root `LICENSE`, `package.json`, `pom.xml` and the README; every
+  committed image, font and fixture checked and operator-confirmed; the unused `react.svg` removed.
+  Phase 139
+- **Verification records and Postgres 18 (VER-01, OPS-29).** The stale archived reports of phases
+  97, 100, 112, 124 and 136 re-verified against today's code and re-fingerprinted (`v4:sha256:`);
+  a six-place Postgres 16 → 18 assessment ending in **NO-GO**, with a dated revisit trigger. Phase 140
 
-## Last Milestone: v6.2 Minors' Data & Identity History Scrub — ✅ SHIPPED 2026-11-15
+**What this milestone paid for.** *Measure layout in a real browser.* Every phone-width claim was
+checked in Chrome at 390 and 360px, and that check found the three Phase 138 defects that jsdom
+could not. *Re-verify, don't re-fingerprint.* A stale report was checked against today's code before
+its digest was regenerated. *Assess before upgrading.* Writing the Postgres move down as one
+coordinated six-place change made the no-go cheap and the revisit trigger concrete.
+
+## Previous Milestone: v6.2 Minors' Data & Identity History Scrub — ✅ SHIPPED 2026-11-15
 
 **Goal (delivered):** Take every real player's name (they are minors), the real team name and the 10
 project-specific GCP identity values out of HEAD and out of every reachable git object and commit
@@ -129,7 +136,7 @@ first, as ordinary commits.* The rewrite then only had to make history match a H
 already green. *A force-push does not delete what the host already served.* The exposure is written
 down as a make-public precondition rather than assumed gone.
 
-## Previous Milestone: v6.1 Security Posture & Dependency Upgrades — ✅ SHIPPED 2026-11-01
+### v6.1 Security Posture & Dependency Upgrades — ✅ SHIPPED 2026-11-01
 
 **Goal (delivered):** Know and fix the app's vulnerability exposure, keep it checked before every
 prod deploy, and get the facts needed to decide whether the repo can go public.
@@ -1013,19 +1020,20 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-**v6.3 Top 5 Performers, Import Fit & Housekeeping** (started 2026-11-15): see "Current
-Milestone" above; REQ-IDs live in `.planning/REQUIREMENTS.md`.
+No milestone is active (v6.3 shipped 2026-11-21). The next one starts at **Phase 141** with
+`/gsd-new-milestone`; `.planning/REQUIREMENTS.md` is absent until then.
 
-Candidates at v6.3 scoping (pending todos, acknowledged at the v6.2 close). All but the
-make-public flip are in v6.3 scope; the `local/` review closed after the v6.2 close:
+Candidates for the next milestone (pending todos):
 
-- Make the repo public with a license, gated on the GitHub Support purge and a 0-fetchable sweep of
-  the full commit-map (`2026-11-05-make-repo-public-with-license.md`)
-- Fix the stale archived verification reports for phases 97, 100, 112 and 124
-  (`2026-11-05-fix-stale-archived-verification-reports.md`)
-- Explore a coordinated Postgres 18 upgrade (`2026-11-12-explore-coordinated-postgres-18-upgrade.md`)
-- Review the untracked `local/` scratch now that v6.2 is closed
-  (`2026-11-13-review-local-scratch-after-v6-2-close.md`)
+- Make the repo public, gated on the GitHub Support purge and a 0-fetchable sweep of the full
+  commit-map; the license and asset check are done (Phase 139), and step 6 (POM project info) was
+  added by quick task 261120-om4 (`2026-11-05-make-repo-public-with-license.md`)
+- Revisit the Postgres 16 → 18 upgrade when a trigger fires, by 2028-03-01 at the latest
+  (`2026-11-20-revisit-postgres-18-upgrade.md`, acknowledged at the v6.3 close)
+- The gsd-core monitor todo stays a standing monitor in `todos/pending/`.
+
+Done in v6.3: the stale archived verification reports (VER-01), the Postgres 18 exploration
+(OPS-29) and the `local/` scratch review (closed after the v6.2 close).
 
 Excluded from v6.2 by operator call: making the repo public (above), and the gsd-core monitor todo,
 which stays a standing monitor in `todos/pending/`.
@@ -1343,8 +1351,27 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | **Scrub HEAD as ordinary commits before rewriting history** | Kept the test gates meaningful (baseline equal line for line) and reduced the rewrite to making history match an already-green HEAD | ✓ Good — v6.2 (PRIV-01) |
 | Rewrite **10 GCP values, keep 3** generic repo-derived names (`SQL_INSTANCE`, `WIF_POOL`, `WIF_PROVIDER`) | They identify nothing once project id and number are gone, and the live deploy path uses them | ✓ Good — v6.2 (SEC-05, D-135-01) |
 | **One approved force-push**, then file a GitHub Support purge and don't wait for it | Old SHAs stayed fetchable after the push (105 of 107 sampled); recording that as a make-public precondition beat blocking the milestone on Support | — Pending — v6.2 (OPS-25, OPS-28); purge not yet confirmed |
+| Extend Top Performers by **widening `RANK_ORDINALS` to five**, places 4–5 styled like 1–3 | The tie and "+N more" rules were already per place, so one array change plus restated tests delivered both cards; no UI-SPEC needed | ✓ Good — v6.3 (STAT-22..24, D-137-01/02) |
+| Below `md`, the import name-matching step is a **card per CSV row**; long names wrap, never ellipsis | A table cannot fit three controls at 360px without horizontal scroll; the card reuses the same `PlayerSelect` | ✓ Good — v6.3 (IMPT-22, D-138-01..04) |
+| License is **MIT**, declared in four places, `"private": true` kept | Simplest permissive license for a personal app; visibility stays a separate, purge-gated decision | ✓ Good — v6.3 (LIC-01..02, D-139-01..04) |
+| Stale archived reports are **re-verified against today's code**, never just re-fingerprinted | A digest regenerated without a check would launder real regressions into `passed` | ✓ Good — v6.3 (VER-01, D-140-01..04) |
+| Postgres 16 → 18: **NO-GO**, revisit on a dated or support trigger | Nothing the app needs today outweighs downtime and a six-place coordinated change; 16 is supported on Cloud SQL until 2029 | — Pending — v6.3 (OPS-29); revisit by 2028-03-01 |
 
-## Current State: v6.2 complete (shipped 2026-11-15)
+## Current State: v6.3 complete (shipped 2026-11-21)
+
+**140 phases complete across v0.1–v6.3.**
+
+- v6.3 (Phases 137–140): Top Scorers and Top Assisters list five places; the CSV import dialog and
+  `/import` history table fit 390px and 360px; MIT license declared in four places with an
+  asset-rights record; five stale archived reports re-verified; Postgres 18 assessed, NO-GO.
+  STAT-22..24, IMPT-22, IMPT-23, LIC-01..03, VER-01, OPS-29
+- **Security posture at close:** trivy 0.76.1, DB 2026-11-20 — 0 fixable HIGH/CRITICAL; 3 accepted
+  not-affected (.trivyignore.yaml); 0 unfixed HIGH/CRITICAL (libxml2 CVE-2026-86144 in the frontend
+  image fixed at the close)
+- **The closeout was override**: 1 item newly acknowledged (the Postgres 18 revisit trigger); 2
+  items acknowledged at earlier closes are still suppressed.
+
+### Previous state: v6.2 complete (shipped 2026-11-15)
 
 **136 phases complete across v0.1–v6.2.**
 
@@ -1792,3 +1819,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-11-15 after v6.2 milestone: shipped and archived v6.2 Minors' Data & Identity History Scrub (Phases 134–136, 17 plans, 11/11 requirements; re-audit passed after option B closed the first audit's tech debt). PRIV-03, SEC-05, DOC-33, DOC-34 and OPS-24..28 moved Active → Validated. Closeout override_closeout from 4 acknowledged later-milestone todos. Next milestone starts at Phase 137.*
 *2026-11-15 at v6.3 start: Current Milestone set to v6.3 Top 5 Performers, Import Fit & Housekeeping; Active points at it. Operator calls: top 5 means 5 places with tie-sharing kept, the import name-matching view restacks with no horizontal scroll, the license is chosen in discuss-phase, Postgres 18 is assess-and-decide only, the repo stays private until the GitHub purge completes.*
 *2026-11-20 after Phase 140 (Verification Records & Postgres 18 Assessment): VER-01 and OPS-29 moved Active → Validated. UAT 1/1 (Cloud SQL unchanged), verification passed, SECURITY threats_open 0 (11/11 closed, 2 accepted), VALIDATION nyquist-compliant. Postgres 18: NO-GO. All four v6.3 phases complete; next is the milestone audit.*
+*2026-11-21 after v6.3 milestone: shipped and archived v6.3 Top 5 Performers, Import Fit & Housekeeping (Phases 137–140, 9 plans, 10/10 requirements; audit passed on its first run). Current Milestone moved to Last Milestone; Active cleared, with the make-public and Postgres 18 revisit todos as candidates; five v6.3 decisions added to Key Decisions. Closeout override_closeout from 1 acknowledged todo. The close's posture scan found libxml2 CVE-2026-86144, fixed in `frontend/Dockerfile`. Next milestone starts at Phase 141.*

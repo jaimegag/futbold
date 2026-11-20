@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-11-15
+**Updated:** 2026-11-21
 
 ---
 
@@ -50,29 +50,30 @@
 - ✅ **v6.0 Roster Rework, Residuals & Railway Off** — Phases 123–128 (shipped 2026-10-23)
 - ✅ **v6.1 Security Posture & Dependency Upgrades** — Phases 129–133 (shipped 2026-11-01)
 - ✅ **v6.2 Minors' Data & Identity History Scrub** — Phases 134–136 (shipped 2026-11-15)
-- 🚧 **v6.3 Top 5 Performers, Import Fit & Housekeeping** — Phases 137–140 (in progress)
+- ✅ **v6.3 Top 5 Performers, Import Fit & Housekeeping** — Phases 137–140 (shipped 2026-11-21)
 
 ---
 
 ## Phases
 
-_All phases 1–136 (v0.1–v6.2) are complete and archived — per-milestone detail lives in
-`.planning/milestones/`, e.g. `v6.2-ROADMAP.md` for the phases 134–136 breakdown._
+_All phases 1–140 (v0.1–v6.3) are complete and archived — per-milestone detail lives in
+`.planning/milestones/`, e.g. `v6.3-ROADMAP.md` for the phases 137–140 breakdown._
 
-### 🚧 v6.3 Top 5 Performers, Import Fit & Housekeeping (In Progress)
+**No active milestone.** The next one starts at **Phase 141**; the next Flyway migration is still
+**V19** (v6.3 added none). Start with `/gsd-new-milestone`.
 
-**Active milestone: v6.3** (Phases 137–140, started 2026-11-15). No phase adds a Flyway migration, so
-**V19** stays the next free one, and repo visibility stays private throughout (the flip waits on the
-GitHub Support purge). Phases 137 and 138 are the two screens that change. Each sits on its own page
-and its own files, so they are independent, and each needs a real-browser pass at 390px and 360px
-because jsdom cannot observe layout. Phase 139 is the license and the asset-rights check. Phase 140
-is the two records, the re-verified archived reports and the written Postgres 18 go/no-go, and it
-runs last so nothing else in the milestone can re-stale what it regenerates.
+<details>
+<summary>✅ v6.3 Top 5 Performers, Import Fit & Housekeeping (Phases 137–140) — SHIPPED 2026-11-21</summary>
 
-- [x] **Phase 137: Top 5 Performers** - The Top Scorers and Top Assisters cards on `/stats` list five places with today's tie rules, and read cleanly on desktop and at 390px and 360px (completed 2026-11-16)
-- [x] **Phase 138: Import Dialog Phone Fit** - The CSV import's name-matching step and the rest of the dialog fit a 390px or 360px phone, with no sideways scroll and nothing cut off (completed 2026-11-18)
-- [x] **Phase 139: License & Asset Rights** - A root LICENSE, the same license declared in `frontend/package.json` and `backend/pom.xml`, a README line, and a recorded check that no committed image, font or fixture is beyond its reach (completed 2026-11-19)
-- [x] **Phase 140: Verification Records & Postgres 18 Assessment** - The five stale archived verification reports (phases 97, 100, 112, 124 and 136) read current again, and a written Postgres 16 to 18 assessment ends in a go or no-go with nothing upgraded (completed 2026-11-20)
+- [x] Phase 137: Top 5 Performers (2/2 plans) — completed 2026-11-16
+- [x] Phase 138: Import Dialog Phone Fit (3/3 plans) — completed 2026-11-18
+- [x] Phase 139: License & Asset Rights (2/2 plans) — completed 2026-11-19
+- [x] Phase 140: Verification Records & Postgres 18 Assessment (2/2 plans) — completed 2026-11-20
+
+Full phase detail: `.planning/milestones/v6.3-ROADMAP.md`.
+Milestone audit (passed, 10/10 requirements): `.planning/milestones/v6.3-MILESTONE-AUDIT.md`.
+
+</details>
 
 <details>
 <summary>✅ v6.2 Minors' Data & Identity History Scrub (Phases 134–136) — SHIPPED 2026-11-15</summary>
@@ -310,183 +311,11 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
-## Phase Details
-
-### Phase 137: Top 5 Performers
-
-**Goal**: A manager looking at `/stats` sees the five best scorers and the five best assisters, each
-in its own card, with tied players sharing a place exactly as they do for the top three today. Both
-cards read cleanly on a desktop and on a 390px or 360px phone.
-
-**Depends on**: Nothing (first phase of v6.3; independent of Phase 138)
-
-**Requirements**: STAT-22, STAT-23, STAT-24
-
-**Success Criteria** (what must be TRUE):
-  1. The Top Scorers card lists up to five places, 1st through 5th, instead of three. Players tied on
-     a goal total share one place, each place names up to 3 players and shows "+N more" for the rest,
-     and a team with fewer than five distinct goal totals sees only the places that exist, as today
-     (STAT-22).
-  2. The Top Assisters card does the same for assists under the same tie rules, independently of the
-     Top Scorers card (STAT-23).
-  3. In a real browser on `/stats` at a desktop width, 390px and 360px, both 5-place cards show no
-     horizontal overflow, no clipped or overlapping names and no broken "+N more" control, including
-     with a place expanded, and the 4th and 5th places are as legible as the first three (STAT-24).
-  4. `cd frontend && npm run lint && npm run test && npm run build` passes, and the existing
-     tie-sharing and "+N more" tests still assert the same behavior over five places: none deleted,
-     skipped or weakened (STAT-22, STAT-23).
-
-**Plans**: 2/2 plans complete
-**UI hint**: yes
-
-Plans:
-**Wave 1**
-- [x] 137-01-PLAN.md — Five places in both cards (STAT-22, STAT-23). Tracer: the two restated cap tests go red, then RANK_ORDINALS gains '4th' and '5th' and 1st-5th render end to end; then the enumerating tests cover five places, one red-checked STAT-23 test for a four-way tie at 4th, and the full frontend gate
-
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 137-02-PLAN.md — STAT-24 real-browser check. Tracer: futbold_demo seeded, migrated and topped up from an untracked scratch SQL file, shape proven by query; then the interactive session measures both cards at 1280, 390 and 360px, collapsed and expanded (checkpoint), records layout facts only and drops futbold_demo
-
-_The real-browser check needs data that exercises a tied place of four or more names, so "+N more"
-shows; discuss-phase picks the source (the throwaway synthetic demo database is the safe one, dropped
-afterwards per CLAUDE.md). Record findings as measurements and row indices, never real player names or
-screenshots of the live stats page: the names are minors'. Phone widths are 390px and 360px only._
-
-### Phase 138: Import Dialog Phone Fit
-
-**Goal**: On a 390px or 360px phone the manager can import a SubTime CSV from the first field to
-Confirm. Every row of the name-matching step can be read and changed, and the rest of the dialog sits
-inside the screen width, with no sideways scrolling and nothing cut off. The name-matching step
-restacks to fit; it does not scroll sideways.
-
-**Depends on**: Nothing (independent of Phase 137)
-
-**Requirements**: IMPT-22, IMPT-23
-
-**Success Criteria** (what must be TRUE):
-  1. At 390px and 360px, every row of the name-matching step shows its CSV name, its status and its
-     player dropdown, and each dropdown can be opened and set (a player, guest or skip). There is no
-     horizontal scroll inside the dialog or on the page, and nothing is cut off (IMPT-22).
-  2. A row with a long CSV name or a long player name stays inside its row: the text wraps or ends in
-     an ellipsis and never pushes the status or the dropdown off-screen (IMPT-22).
-  3. At 390px and 360px, the rest of the dialog is reachable within the screen width, scrolling only
-     vertically: the opponent and date fields, the re-import warning when it shows, and Confirm and
-     Cancel (IMPT-23).
-  4. At desktop width the dialog looks and behaves as it does today, and
-     `cd frontend && npm run lint && npm run test && npm run build` passes with no existing import
-     test deleted, skipped or weakened (IMPT-22, IMPT-23).
-
-**Plans**: 3/3 plans complete
-**UI hint**: yes
-
-Plans:
-**Wave 1**
-- [x] 138-01-PLAN.md — Phone card stack and dialog height cap (IMPT-22, IMPT-23). Tracer: a shared PlayerSelect drives a md:hidden card per CSV row and the unchanged md+ table, inside a DialogContent capped at max-h-[calc(100dvh-2rem)] overflow-y-auto, proven by a card-to-confirm test; then the long-name expansion (CSV name wraps, picked name ellipsizes on an inner span), one option list (rule 2(b) fix for a skipped MATCHED row), and the full frontend gate
-
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 138-02-PLAN.md — IMPT-22/IMPT-23 real-browser check. Tracer: futbold_demo seeded, migrated and reshaped by a guarded scratch SQL file, a fabricated CSV derived from the tracked 9v9 fixture, parse proven by request; then the interactive session walks the dialog at 1280, 390 and 360px in five states (checkpoint), records layout facts only and drops futbold_demo
-
-**Wave 3** *(gap closure, G-138-4)*
-- [x] 138-03-PLAN.md — Import history table at 360px (UAT gap G-138-4). Tracer: the overflow-hidden shell gets min-w-[560px] so the overflow-x-auto parent scrolls instead of clipping (LeagueStandingsTable precedent), and the File cell trades its hover-only ellipsis for wrap-anywhere, proven red-first by one regression test and the frontend gate; then the interactive session measures the table at 1280, 390 and 360px on synthetic futbold_demo data (checkpoint) and drops futbold_demo
-
-_Layout is checked in a real browser at 390px, 360px and one desktop width, because jsdom has no
-layout engine. Any text bounding here follows CLAUDE.md's computed-display rule (never `truncate` on a
-button or a flex container; check the display, not the tag, and assert the negative in the test). The
-check uses a synthetic export, never a real one; record findings without real player names or
-screenshots of a real export._
-
-### Phase 139: License & Asset Rights
-
-**Goal**: The repo states in one place, and the same way everywhere, which license its code is under,
-and every committed image, font and fixture is confirmed to be something that license can cover. A
-later visibility flip then cannot publish the code as "all rights reserved" or ship an asset nobody
-can license. Repo visibility stays private.
-
-**Depends on**: Nothing (independent of Phases 137 and 138)
-
-**Requirements**: LIC-01, LIC-02, LIC-03
-
-**Success Criteria** (what must be TRUE):
-  1. A root LICENSE file holds the full text of the license the operator chose in discuss-phase
-     (LIC-01).
-  2. `frontend/package.json` and `backend/pom.xml` declare that same license, and the README has a
-     line naming it (LIC-02).
-  3. A recorded check lists the committed images, fonts and fixtures and states, for each group, that
-     the chosen license covers it or that it was replaced or removed. Nothing the license cannot
-     cover stays committed, and the check notes that the card template and team logo are
-     env-supplied URLs rather than repo files (LIC-03).
-  4. The manifest edits break nothing: `cd frontend && npm run lint && npm run test && npm run build`
-     passes, `cd backend && mvn -B verify` passes with Docker running, and the script suites pass,
-     including the doc-links gate and the guard that parses `backend/pom.xml`. The repo is still
-     private.
-
-**Plans**: 2/2 plans complete
-**UI hint**: no
-
-Plans:
-**Wave 1**
-- [x] 139-01-PLAN.md — Declare MIT everywhere (LIC-01, LIC-02, LIC-03). Tracer: one commit adds the root LICENSE (MIT text, D-02 copyright line, pinned by sha256), the license field in package.json and its lock root, a licenses block in pom.xml and a closing README License section, proven byte-equal across all four and green on the pom guard; then remove the unused Vite starter react.svg and run the full success-criterion-4 gate set (frontend lint/test/build, mvn -B verify, all script suites, doc-links in a clean worktree)
-
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 139-02-PLAN.md — Asset-rights check (LIC-03). Tracer: the D-12 inventory, the fixture, diagram, font and env checks and the agent's look at all 14 PNGs, written to 139-ASSET-RIGHTS.md with a covered or removed verdict per group; the operator confirms the images at the tracer gate, the reply is recorded verbatim, and the folded todo's steps 1 and 2 are marked done (it stays pending)
-
-_Which license is the operator's call in discuss-phase; the options and the source-available
-trade-off are in the make-the-repo-public todo, which also holds the visibility flip itself and the
-purge preconditions and stays out of this milestone. Reading the rights of a binary asset is a human
-judgment; the record names the group and the verdict, not a per-file checker (calibration rule 5)._
-
-### Phase 140: Verification Records & Postgres 18 Assessment
-
-**Goal**: The five archived verification reports that read stale (phases 97, 100, 112, 124 and 136)
-are re-verified so they stop reading stale, and the operator has a written answer, ending in go or no-go, to whether Postgres 16 should
-move to 18 as one coordinated change. Nothing is upgraded.
-
-**Depends on**: Nothing (independent; last by choice, so no other v6.3 edit re-stales its reports)
-
-**Requirements**: VER-01, OPS-29
-
-**Success Criteria** (what must be TRUE):
-  1. After re-verifying phases 97, 100, 112, 124 and 136 through the verifier route, which regenerates
-     each report and its digest (never a hand-written one), `verification.status` no longer reads
-     `stale` for any of the five, and the pending todo about them is closed (VER-01).
-  2. A written Postgres 16 to 18 assessment exists and ends in an explicit go or no-go (OPS-29).
-  3. The assessment covers Cloud SQL (whether 18 is offered in the region, the expected downtime and
-     the backup plan), local Homebrew, the docker-compose and Testcontainers images, and the pinned CI
-     clients (the client pin in both workflows and the postgres container in the DB-migration test),
-     and treats them as one coordinated move: what must change together, or why it cannot (OPS-29).
-  4. No upgrade ships: no database, image, CI pin or Flyway migration changes (V19 stays free), and
-     the CI client stays pinned to the server's major (OPS-29).
-
-**Plans**: 2/2 plans complete
-**UI hint**: no
-
-Plans:
-- [x] 140-01-PLAN.md — Re-verify the five archived reports (VER-01). Tracer: prove the execute-phase route in a throwaway worktree (D-03), then gsd-verifier regenerates 124's report and it reads passed from a clean checkout; then the interactive session spawns verifiers for 97, 100, 112 and 136, the D-02 regression rule applies, VER-01 and this section are reworded to five (D-06), and the folded todo closes. Not autonomous: gsd-executor cannot spawn gsd-verifier, so run it with --interactive or let the session do the spawns at the checkpoints
-- [x] 140-02-PLAN.md — Postgres 16 to 18 assessment (OPS-29). Tracer: the six-place inventory, a read-only Cloud SQL probe, tooling and incompatibility checks and the D-11 gain test, written to 140-PG18-ASSESSMENT.md ending in Go/no-go; then the D-08 trial only on a GO lean, the D-12 follow-up (revisit-trigger todo or seed), the folded todo closed, and proof that no pin or migration changed
-
-_Flag for discuss-phase on VER-01: the 2026-11-15 note on the stale-reports todo says that on
-gsd-core 1.21.0 the archive move alone turns a passed report stale (`verification.status` names
-CLAUDE.md in `moved_files`) with every covered file byte-identical. If re-verifying an archived
-report cannot read non-stale for that reason, criterion 1 needs the operator's call on what "no
-longer stale" means before planning, never a hand-written digest. Reports keep CLAUDE.md,
-REQUIREMENTS.md, ROADMAP.md and STATE.md out of `covered_files`, except that 136 keeps CLAUDE.md
-covered by D-07. The assessment's probes are
-read-only; any command that changes the Cloud SQL instance is out of scope. The Postgres 18 todo carries
-`resolves_phase: 140`, and Plan 02 closes it per D-12._
-
 ## Progress
 
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 137 — Top 5 Performers | 2/2 | Complete    | 2026-11-16 |
-| 138 — Import Dialog Phone Fit | 3/3 | Complete    | 2026-11-18 |
-| 139 — License & Asset Rights | 2/2 | Complete    | 2026-11-19 |
-| 140 — Verification Records & Postgres 18 Assessment | 2/2 | Complete    | 2026-11-20 |
+Phases 1–140 (v0.1–v6.3): all complete — see `.planning/milestones/` for per-milestone detail.
 
-Phases 1–136 (v0.1–v6.2): all complete — see `.planning/milestones/` for per-milestone detail.
-
-**Active milestone: v6.3** (started 2026-11-15). The four phases are independent of one another and
-may run in any order; 140 is last by choice, not by dependency. No migration is planned, so V19 stays
-the next free one.
+**No active milestone.** Next phase number: 141. Next Flyway migration: V19.
 
 ---
 
@@ -564,3 +393,4 @@ _(empty)_
 - v6.2 started: 2026-11-04
 - v6.2 archived: 2026-11-15
 - v6.3 started: 2026-11-15
+- v6.3 archived: 2026-11-21

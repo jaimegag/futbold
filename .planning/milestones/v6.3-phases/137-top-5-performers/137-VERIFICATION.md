@@ -4,16 +4,17 @@ verified: 2026-11-15T23:45:00Z
 status: passed
 score: 22/23 must-haves verified
 covered_files:
-  - .planning/phases/137-top-5-performers/137-01-PLAN.md
-  - .planning/phases/137-top-5-performers/137-01-SUMMARY.md
-  - .planning/phases/137-top-5-performers/137-02-PLAN.md
-  - .planning/phases/137-top-5-performers/137-02-SUMMARY.md
-  - .planning/phases/137-top-5-performers/137-BROWSER-CHECK.md
-  - .planning/phases/137-top-5-performers/137-REVIEW.md
+  - .planning/milestones/v6.3-phases/137-top-5-performers/137-01-PLAN.md
+  - .planning/milestones/v6.3-phases/137-top-5-performers/137-01-SUMMARY.md
+  - .planning/milestones/v6.3-phases/137-top-5-performers/137-02-PLAN.md
+  - .planning/milestones/v6.3-phases/137-top-5-performers/137-02-SUMMARY.md
+  - .planning/milestones/v6.3-phases/137-top-5-performers/137-BROWSER-CHECK.md
+  - .planning/milestones/v6.3-phases/137-top-5-performers/137-REVIEW.md
   - frontend/src/features/stats/StatsPage.tsx
   - frontend/src/features/stats/TopPerformersTable.test.tsx
   - frontend/src/features/stats/TopPerformersTable.tsx
-covered_digest: "v4:sha256:c4db2bb6a48725baa89135843aba7b587ca90dea7cda5d899fd37a833aaa762d"
+covered_digest: "v4:sha256:9ce7d5baeee4f08c17d6379e68beab44ce0b2ae50b0fc447977005b171eca2fd"
+covered_files_note: "Paths repointed after the v6.3 archive move (2026-11-21): every covered file is byte-identical to its blob at the commit that wrote the previous digest, so the digest was recomputed with verification.fingerprint, not re-verified."
 behavior_unverified: 0
 overrides_applied: 0
 human_verification:

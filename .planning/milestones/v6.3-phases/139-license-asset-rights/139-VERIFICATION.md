@@ -4,11 +4,11 @@ verified: 2026-11-20T02:25:28Z
 status: passed
 score: 21/21 must-haves verified
 covered_files:
-  - .planning/phases/139-license-asset-rights/139-01-PLAN.md
-  - .planning/phases/139-license-asset-rights/139-01-SUMMARY.md
-  - .planning/phases/139-license-asset-rights/139-02-PLAN.md
-  - .planning/phases/139-license-asset-rights/139-02-SUMMARY.md
-  - .planning/phases/139-license-asset-rights/139-ASSET-RIGHTS.md
+  - .planning/milestones/v6.3-phases/139-license-asset-rights/139-01-PLAN.md
+  - .planning/milestones/v6.3-phases/139-license-asset-rights/139-01-SUMMARY.md
+  - .planning/milestones/v6.3-phases/139-license-asset-rights/139-02-PLAN.md
+  - .planning/milestones/v6.3-phases/139-license-asset-rights/139-02-SUMMARY.md
+  - .planning/milestones/v6.3-phases/139-license-asset-rights/139-ASSET-RIGHTS.md
   - .planning/todos/pending/2026-11-05-make-repo-public-with-license.md
   - LICENSE
   - README.md
@@ -16,8 +16,8 @@ covered_files:
   - frontend/package-lock.json
   - frontend/package.json
   - frontend/public/vite.svg
-covered_digest: "v4:sha256:276afa4c9e9be33f0ecc6f86da1802c7e661cd9459469ab9842d8a7e565f02ee"
-covered_files_note: "Re-fingerprinted 2026-11-20 by quick task 261120-om4 after step 6 was appended to the make-public todo (139-REVIEW IN-02); the diff adds lines only, steps 1-5 and both Phase 139 completion markers are unchanged, so no verdict input changed."
+covered_digest: "v4:sha256:276111a64b5960c66b08a93d6736bb0599566f0bf018ddcb7e1cf90299b60990"
+covered_files_note: "Re-fingerprinted 2026-11-20 by quick task 261120-om4 after step 6 was appended to the make-public todo (139-REVIEW IN-02); the diff adds lines only, steps 1-5 and both Phase 139 completion markers are unchanged, so no verdict input changed. Paths repointed after the v6.3 archive move (2026-11-21): every covered file is byte-identical to its blob at the commit that wrote the previous digest, so the digest was recomputed with verification.fingerprint, not re-verified."
 behavior_unverified: 0
 overrides_applied: 0
 ---

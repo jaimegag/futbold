@@ -4,14 +4,14 @@ verified: 2026-11-18T16:10:00Z
 status: passed
 score: 29/29 must-haves verified
 covered_files:
-  - .planning/phases/138-import-dialog-phone-fit/138-01-PLAN.md
-  - .planning/phases/138-import-dialog-phone-fit/138-01-SUMMARY.md
-  - .planning/phases/138-import-dialog-phone-fit/138-02-PLAN.md
-  - .planning/phases/138-import-dialog-phone-fit/138-02-SUMMARY.md
-  - .planning/phases/138-import-dialog-phone-fit/138-03-PLAN.md
-  - .planning/phases/138-import-dialog-phone-fit/138-03-SUMMARY.md
-  - .planning/phases/138-import-dialog-phone-fit/138-BROWSER-CHECK.md
-  - .planning/phases/138-import-dialog-phone-fit/138-REVIEW-DISPOSITION.md
+  - .planning/milestones/v6.3-phases/138-import-dialog-phone-fit/138-01-PLAN.md
+  - .planning/milestones/v6.3-phases/138-import-dialog-phone-fit/138-01-SUMMARY.md
+  - .planning/milestones/v6.3-phases/138-import-dialog-phone-fit/138-02-PLAN.md
+  - .planning/milestones/v6.3-phases/138-import-dialog-phone-fit/138-02-SUMMARY.md
+  - .planning/milestones/v6.3-phases/138-import-dialog-phone-fit/138-03-PLAN.md
+  - .planning/milestones/v6.3-phases/138-import-dialog-phone-fit/138-03-SUMMARY.md
+  - .planning/milestones/v6.3-phases/138-import-dialog-phone-fit/138-BROWSER-CHECK.md
+  - .planning/milestones/v6.3-phases/138-import-dialog-phone-fit/138-REVIEW-DISPOSITION.md
   - backend/src/main/java/com/futbold/csvimport/CsvImportService.java
   - backend/src/main/java/com/futbold/stats/PlayerMatchStatRepository.java
   - backend/src/test/java/com/futbold/csvimport/CsvImportReimportParseIT.java
@@ -21,8 +21,8 @@ covered_files:
   - frontend/src/features/import/ImportHistoryTable.tsx
   - frontend/src/features/import/ImportPreviewTable.test.tsx
   - frontend/src/features/import/ImportPreviewTable.tsx
-covered_digest: "v4:sha256:b0177024f45f967c225eef8b5da0ab0ecaaf9b8fd627b6946e6742bbcea7bd32"
-covered_files_note: "138-UAT.md is left out on purpose: the human re-test below writes to it, and listing it would make this report stale the moment UAT test 4 is recorded. REQUIREMENTS.md, ROADMAP.md and STATE.md are left out per CLAUDE.md § Verification fingerprints."
+covered_digest: "v4:sha256:9715afe65bb3f1b1ffb785a339af10dd0e11a8db733498340821f4e3211abd40"
+covered_files_note: "138-UAT.md is left out on purpose: the human re-test below writes to it, and listing it would make this report stale the moment UAT test 4 is recorded. REQUIREMENTS.md, ROADMAP.md and STATE.md are left out per CLAUDE.md § Verification fingerprints. Paths repointed after the v6.3 archive move (2026-11-21): every covered file is byte-identical to its blob at the commit that wrote the previous digest, so the digest was recomputed with verification.fingerprint, not re-verified."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:

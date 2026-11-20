@@ -2,40 +2,38 @@
 gsd_state_version: "1.0"
 milestone: v6.3
 milestone_name: Top 5 Performers, Import Fit & Housekeeping
-current_phase: 140
-status: completed
-stopped_at: Phase 140 complete — all phases complete
-last_updated: "2026-11-20T17:12:16.230Z"
-last_activity: 2026-11-20
-last_activity_desc: Phase 140 complete
-state_head: 1df380f89303516a5784ac521a7fb562759897ef
+status: Awaiting next milestone
+stopped_at: v6.3 shipped and archived 2026-11-21; no active milestone, next is /gsd-new-milestone (Phase 141)
+last_updated: "2026-11-20T23:32:24.518Z"
+last_activity: 2026-11-21
+last_activity_desc: Milestone v6.3 completed and archived
+state_head: c73375fbe71bc38eedf89257c849cbb8a1b444bd
 progress:
   total_phases: 4
   completed_phases: 4
   total_plans: 9
   completed_plans: 9
   percent: 100
+current_phase: 140
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-15 at v6.3 start)
+See: .planning/PROJECT.md (updated 2026-11-21 after the v6.3 close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v6.3 milestone close — all four phases complete; next `/gsd-audit-milestone`
+**Current focus:** Planning the next milestone — start with `/gsd-new-milestone` (Phase 141, Flyway V19)
 
 ---
 
 ## Current Position
 
-Phase: 140
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-11-20 - Completed quick task 261120-om4: v6.3 audit tech-debt paydown
-
-Progress: [██████████] 100% (4/4 phases)
+Phase: Milestone v6.3 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-11-21 — Milestone v6.3 completed and archived
 
 
 ## Milestone History — v5.1 (closed 2026-09-19)
@@ -348,7 +346,8 @@ Resume file: None
 ## Operator Next Steps
 
 
-- Run /gsd-audit-milestone (v6.3: Phases 137–140 all complete), then /gsd-complete-milestone
+
+- Start the next milestone with /gsd-new-milestone
 
 
 ### Quick Tasks Completed
@@ -766,6 +765,16 @@ REQUIREMENTS.md under `.planning/milestones/`.
 
 Acknowledgement suppresses an item from `audit-open` only while its observed state is unchanged;
 edit the artifact and it resurfaces at the next scan and must be acknowledged again.
+
+**v6.3 close (2026-11-21):** **1 item newly acknowledged**, the Postgres 18 revisit-trigger todo
+that Phase 140's OPS-29 no-go filed (`resolves_phase: null`). It is a standing trigger, not a v6.3
+deliverable, and stays in `todos/pending/`. 2 previously acknowledged items are still suppressed
+and carried forward. The `override_closeout` verdict comes **only** from this one acknowledgement.
+Verification freshness was clean: all four phases (137–140) read `passed` in `init.manager`.
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| todos | 2026-11-20-revisit-postgres-18-upgrade.md | (presence-only); OPS-29 no-go revisit trigger | 2026-11-21 | v6.3 |
 
 **v6.2 close (2026-11-15):** **4 items newly acknowledged**, all pending todos for later
 milestones, none a v6.2 deliverable. All four stay in `todos/pending/`. 1 previously acknowledged

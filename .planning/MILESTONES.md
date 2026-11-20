@@ -1,5 +1,52 @@
 # Milestones
 
+## v6.3 Top 5 Performers, Import Fit & Housekeeping (Shipped: 2026-11-21)
+
+**Phases completed:** 4 phases (137–140), 9 plans
+
+**Goal:** Extend the Top Scorers and Top Assisters cards from 3 places to 5, make the CSV import
+dialog fit a phone, and prepare the repo for going public (a license, clean archived verification
+records) while assessing a Postgres 18 upgrade. The repo stays private until the GitHub Support
+purge completes.
+
+**Stats:** 101 commits before the close commits; milestone started 2026-11-15, shipped 2026-11-21.
+97 files +11,962 / −869 overall, most of it `.planning/`; outside `.planning/`, 22 files +857 / −174
+(the import dialog, preview and history tables and their tests, the Top Performers card, `LICENSE`,
+`pom.xml`, `package.json`, the README, CsvParser/CsvImportService and CLAUDE.md). One more file at
+the close: `frontend/Dockerfile` (libxml2, below). No Flyway migration, so **V19** is still next.
+Git range: tag `v6.2` → tag `v6.3`.
+
+**Security posture:** trivy 0.76.1, DB 2026-11-20 — 0 fixable HIGH/CRITICAL; 3 accepted not-affected (.trivyignore.yaml); 0 unfixed HIGH/CRITICAL (the first close scan was FOUND on CVE-2026-86144, libxml2 2.13.9-r2 in the nginx:alpine frontend image; fixed at the close by upgrading to 2.13.9-r3 in `frontend/Dockerfile`, then re-scanned PASSED. All three ignore entries re-reviewed and kept: the spring-webmvc fix is still Spring Framework 7 only, and the nested dev-only zod 3.25.76 is still in the lockfile)
+
+**Requirements:** 10/10 satisfied: STAT-22, STAT-23, STAT-24 (Phase 137); IMPT-22, IMPT-23
+(Phase 138); LIC-01, LIC-02, LIC-03 (Phase 139); VER-01, OPS-29 (Phase 140). The audit returned
+**`passed`** on its first run (10/10 requirements, 4/4 phases, 5/5 integration, 3/3 flows, all four
+phases Nyquist-compliant); its info-level tech debt was paid down by quick task 261120-om4 before
+the close.
+
+**Closeout:** `override_closeout`, **only** from acknowledging 1 pending todo, the Postgres 18
+revisit trigger that Phase 140's NO-GO filed (`resolves_phase: null`), which stays in
+`todos/pending/`. All four phases read `passed` in `init.manager`. Known verification overrides: 1
+newly acknowledged, 2 carried forward from a prior close (see STATE.md Deferred Items). After the
+archive move, 137–139 had their `covered_files` repointed and re-fingerprinted (byte-identical to
+the digest commits); 140's report reads `stale` as archived history, because the acknowledge marker
+changed the todo it covers.
+
+**Known gaps (non-blocking):** none against requirements. Named residuals: 139-REVIEW IN-02 (the
+effective POM inherits url/developers/scm from the parent), tracked as step 6 of the make-public
+todo. The repo stays private: the GitHub Support purge requested 2026-11-13 is still pending.
+
+**Key accomplishments:**
+
+- Top Scorers and Top Assisters list five places (1st–5th) with tie-sharing and "+N more" kept, by widening `RANK_ORDINALS`, with a tie-at-4th regression test; measured in Chrome at 1280, 390 and 360px on synthetic data.
+- The CSV import's name-matching step restacks into a card per CSV row below `md`, the dialog scrolls as one area capped to `100dvh - 2rem`, and the browser check's three defects were fixed in the phase.
+- The `/import` history table scrolls inside its own box on a phone and every file name wraps in full (G-138-4, from UAT).
+- MIT declared in `LICENSE`, `frontend/package.json` (and the lockfile root), `backend/pom.xml` and the README; every committed image, font and fixture checked and operator-confirmed (`139-ASSET-RIGHTS.md`).
+- The archived reports of phases 97, 100, 112, 124 and 136 re-verified against today's code and re-fingerprinted (`v4:sha256:`), all `passed` from a clean checkout.
+- A Postgres 16 → 18 assessment across all six places ends in NO-GO; nothing upgraded, with a revisit trigger dated 2028-03-01 at the latest.
+
+---
+
 ## v6.2 Minors' Data & Identity History Scrub (Shipped: 2026-11-15)
 
 **Phases completed:** 3 phases (134–136), 17 plans

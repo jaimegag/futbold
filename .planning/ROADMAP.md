@@ -71,7 +71,7 @@ runs last so nothing else in the milestone can re-stale what it regenerates.
 
 - [x] **Phase 137: Top 5 Performers** - The Top Scorers and Top Assisters cards on `/stats` list five places with today's tie rules, and read cleanly on desktop and at 390px and 360px (completed 2026-11-16)
 - [x] **Phase 138: Import Dialog Phone Fit** - The CSV import's name-matching step and the rest of the dialog fit a 390px or 360px phone, with no sideways scroll and nothing cut off (completed 2026-11-18)
-- [ ] **Phase 139: License & Asset Rights** - A root LICENSE, the same license declared in `frontend/package.json` and `backend/pom.xml`, a README line, and a recorded check that no committed image, font or fixture is beyond its reach
+- [x] **Phase 139: License & Asset Rights** - A root LICENSE, the same license declared in `frontend/package.json` and `backend/pom.xml`, a README line, and a recorded check that no committed image, font or fixture is beyond its reach (completed 2026-11-19)
 - [ ] **Phase 140: Verification Records & Postgres 18 Assessment** - The four stale archived verification reports read current again, and a written Postgres 16 to 18 assessment ends in a go or no-go with nothing upgraded
 
 <details>
@@ -419,7 +419,7 @@ can license. Repo visibility stays private.
      including the doc-links gate and the guard that parses `backend/pom.xml`. The repo is still
      private.
 
-**Plans**: 2/2 plans executed
+**Plans**: 2/2 plans complete
 **UI hint**: no
 
 Plans:
@@ -474,7 +474,7 @@ no `resolves_phase`, so close or re-scope it by hand when the assessment lands._
 |-------|----------------|--------|-----------|
 | 137 — Top 5 Performers | 2/2 | Complete    | 2026-11-16 |
 | 138 — Import Dialog Phone Fit | 3/3 | Complete    | 2026-11-18 |
-| 139 — License & Asset Rights | 2/2 | In Progress | - |
+| 139 — License & Asset Rights | 2/2 | Complete    | 2026-11-19 |
 | 140 — Verification Records & Postgres 18 Assessment | 0/TBD | Not started | - |
 
 Phases 1–136 (v0.1–v6.2): all complete — see `.planning/milestones/` for per-milestone detail.

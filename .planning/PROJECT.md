@@ -1006,6 +1006,8 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ Both five-place cards read cleanly at 1280, 390 and 360px, collapsed and expanded, measured in a real browser on synthetic `futbold_demo` data (`137-BROWSER-CHECK.md`) — v6.3 Phase 137 (STAT-24)
 - ✓ On a phone (390px and 360px) the CSV import's name-matching step restacks into one card per row (CSV name, status, player dropdown) with no horizontal scroll and nothing cut off — v6.3 Phase 138 (IMPT-22)
 - ✓ The rest of the import dialog (opponent and date fields, re-import warning, Confirm/Cancel) and the `/import` history table fit 390px and 360px, measured in a real browser on synthetic `futbold_demo` data (`138-BROWSER-CHECK.md`) — v6.3 Phase 138 (IMPT-23)
+- ✓ One license, MIT, declared the same way in a root `LICENSE`, `frontend/package.json` (and the lockfile root), `backend/pom.xml` and a README line; the effective POM lists MIT only — v6.3 Phase 139 (LIC-01, LIC-02)
+- ✓ Every committed image, font and fixture checked against MIT (`139-ASSET-RIGHTS.md`, operator-confirmed 2026-11-19); the unused Vite `react.svg` removed; repo stays private — v6.3 Phase 139 (LIC-03)
 
 ### Active
 

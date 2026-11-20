@@ -35,6 +35,10 @@ public class CsvParser {
 
     public record PositionMinuteRaw(String position, int minutes) {}
 
+    /**
+     * One substitution. {@code playerIn} is null for an OUT-only line (a player taken off
+     * with no one coming on, so the team plays a player down); {@code playerOut} is always set.
+     */
     public record SubEvent(int minute, String playerIn, String playerOut) {}
 
     public record GoalEvent(int minute, String scorer, String assister, boolean isOwnGoal) {}
@@ -205,15 +209,13 @@ public class CsvParser {
 
         if (subsIdx >= 0) {
             // Step 6: Read sub rows until blank line
-            int j = subsIdx + 1;
-            while (j < lines.size()) {
+            for (int j = subsIdx + 1; j < lines.size(); j++) {
                 String line = lines.get(j);
                 if (line.isBlank()) {
                     break;
                 }
                 // Skip Swap lines
                 if (line.contains(" Swap:")) {
-                    j++;
                     continue;
                 }
                 // Parse: "MM:SS,  Sub: PlayerIn IN PlayerOut OUT"
@@ -247,7 +249,6 @@ public class CsvParser {
                             String playerOut = names.replaceAll("\\s+OUT$", "").trim();
                             if (!playerOut.isEmpty() && !hasResidualSubMarker(playerOut)) {
                                 subEvents.add(new SubEvent(minute, null, playerOut));
-                                j++;
                                 continue;
                             }
                         }
@@ -259,7 +260,6 @@ public class CsvParser {
                     String playerOut = inOut[1].trim().replaceAll("\\s+OUT$", "").trim();
                     subEvents.add(new SubEvent(minute, playerIn, playerOut));
                 }
-                j++;
             }
         }
 

@@ -28,11 +28,11 @@ the next Flyway migration is still **V19**.
 
 ### Verification Records
 
-- [ ] **VER-01**: The archived VERIFICATION reports of phases 97, 100, 112, 124 and 136 are re-verified so `verification.status` no longer reads `stale` for any of them, closing `2026-11-05-fix-stale-archived-verification-reports.md`
+- [x] **VER-01**: The archived VERIFICATION reports of phases 97, 100, 112, 124 and 136 are re-verified so `verification.status` no longer reads `stale` for any of them, closing `2026-11-05-fix-stale-archived-verification-reports.md`
 
 ### Ops
 
-- [ ] **OPS-29**: A written Postgres 16 → 18 assessment, ending in a go/no-go, covers Cloud SQL (version offered in the region, downtime, backup plan), local Homebrew, docker-compose/Testcontainers images and the pinned CI clients, treated as one coordinated move; no upgrade ships in v6.3
+- [x] **OPS-29**: A written Postgres 16 → 18 assessment, ending in a go/no-go, covers Cloud SQL (version offered in the region, downtime, backup plan), local Homebrew, docker-compose/Testcontainers images and the pinned CI clients, treated as one coordinated move; no upgrade ships in v6.3
 
 ## Future Requirements
 
@@ -65,8 +65,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | LIC-01 | Phase 139 | Complete |
 | LIC-02 | Phase 139 | Complete |
 | LIC-03 | Phase 139 | Complete |
-| VER-01 | Phase 140 | Pending |
-| OPS-29 | Phase 140 | Pending |
+| VER-01 | Phase 140 | Complete |
+| OPS-29 | Phase 140 | Complete |
 
 **Coverage:**
 - v1 requirements: 10 total

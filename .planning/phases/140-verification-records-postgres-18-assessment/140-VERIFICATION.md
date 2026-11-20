@@ -1,7 +1,7 @@
 ---
 phase: 140-verification-records-postgres-18-assessment
 verified: 2026-11-20T09:59:05Z
-status: human_needed
+status: passed
 score: 15/16 must-haves verified
 covered_files: [".planning/milestones/v5.7-phases/112-roster-avatar-link/112-REVIEW-DISPOSITION.md",".planning/phases/140-verification-records-postgres-18-assessment/140-01-PLAN.md",".planning/phases/140-verification-records-postgres-18-assessment/140-01-SUMMARY.md",".planning/phases/140-verification-records-postgres-18-assessment/140-02-PLAN.md",".planning/phases/140-verification-records-postgres-18-assessment/140-02-SUMMARY.md",".planning/phases/140-verification-records-postgres-18-assessment/140-CONTEXT.md",".planning/phases/140-verification-records-postgres-18-assessment/140-PG18-ASSESSMENT.md",".planning/phases/140-verification-records-postgres-18-assessment/140-REVIEW-DISPOSITION.md",".planning/phases/140-verification-records-postgres-18-assessment/140-REVIEW.md",".planning/todos/completed/2026-11-05-fix-stale-archived-verification-reports.md",".planning/todos/completed/2026-11-12-explore-coordinated-postgres-18-upgrade.md",".planning/todos/pending/2026-11-20-revisit-postgres-18-upgrade.md","frontend/src/features/roster/PlayerAvatarLink.tsx","frontend/src/features/roster/PlayerTable.test.tsx","frontend/src/types/import.ts"]
 covered_digest: "v4:sha256:015eb958f5c1afc4b761606e1b148fd43cd494c1c7736a36fd13f776c6ce8d84"

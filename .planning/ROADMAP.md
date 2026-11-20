@@ -72,7 +72,7 @@ runs last so nothing else in the milestone can re-stale what it regenerates.
 - [x] **Phase 137: Top 5 Performers** - The Top Scorers and Top Assisters cards on `/stats` list five places with today's tie rules, and read cleanly on desktop and at 390px and 360px (completed 2026-11-16)
 - [x] **Phase 138: Import Dialog Phone Fit** - The CSV import's name-matching step and the rest of the dialog fit a 390px or 360px phone, with no sideways scroll and nothing cut off (completed 2026-11-18)
 - [x] **Phase 139: License & Asset Rights** - A root LICENSE, the same license declared in `frontend/package.json` and `backend/pom.xml`, a README line, and a recorded check that no committed image, font or fixture is beyond its reach (completed 2026-11-19)
-- [ ] **Phase 140: Verification Records & Postgres 18 Assessment** - The five stale archived verification reports (phases 97, 100, 112, 124 and 136) read current again, and a written Postgres 16 to 18 assessment ends in a go or no-go with nothing upgraded
+- [x] **Phase 140: Verification Records & Postgres 18 Assessment** - The five stale archived verification reports (phases 97, 100, 112, 124 and 136) read current again, and a written Postgres 16 to 18 assessment ends in a go or no-go with nothing upgraded (completed 2026-11-20)
 
 <details>
 <summary>✅ v6.2 Minors' Data & Identity History Scrub (Phases 134–136) — SHIPPED 2026-11-15</summary>
@@ -456,12 +456,12 @@ move to 18 as one coordinated change. Nothing is upgraded.
   4. No upgrade ships: no database, image, CI pin or Flyway migration changes (V19 stays free), and
      the CI client stays pinned to the server's major (OPS-29).
 
-**Plans**: 2 plans
+**Plans**: 2/2 plans complete
 **UI hint**: no
 
 Plans:
-- [ ] 140-01-PLAN.md — Re-verify the five archived reports (VER-01). Tracer: prove the execute-phase route in a throwaway worktree (D-03), then gsd-verifier regenerates 124's report and it reads passed from a clean checkout; then the interactive session spawns verifiers for 97, 100, 112 and 136, the D-02 regression rule applies, VER-01 and this section are reworded to five (D-06), and the folded todo closes. Not autonomous: gsd-executor cannot spawn gsd-verifier, so run it with --interactive or let the session do the spawns at the checkpoints
-- [ ] 140-02-PLAN.md — Postgres 16 to 18 assessment (OPS-29). Tracer: the six-place inventory, a read-only Cloud SQL probe, tooling and incompatibility checks and the D-11 gain test, written to 140-PG18-ASSESSMENT.md ending in Go/no-go; then the D-08 trial only on a GO lean, the D-12 follow-up (revisit-trigger todo or seed), the folded todo closed, and proof that no pin or migration changed
+- [x] 140-01-PLAN.md — Re-verify the five archived reports (VER-01). Tracer: prove the execute-phase route in a throwaway worktree (D-03), then gsd-verifier regenerates 124's report and it reads passed from a clean checkout; then the interactive session spawns verifiers for 97, 100, 112 and 136, the D-02 regression rule applies, VER-01 and this section are reworded to five (D-06), and the folded todo closes. Not autonomous: gsd-executor cannot spawn gsd-verifier, so run it with --interactive or let the session do the spawns at the checkpoints
+- [x] 140-02-PLAN.md — Postgres 16 to 18 assessment (OPS-29). Tracer: the six-place inventory, a read-only Cloud SQL probe, tooling and incompatibility checks and the D-11 gain test, written to 140-PG18-ASSESSMENT.md ending in Go/no-go; then the D-08 trial only on a GO lean, the D-12 follow-up (revisit-trigger todo or seed), the folded todo closed, and proof that no pin or migration changed
 
 _Flag for discuss-phase on VER-01: the 2026-11-15 note on the stale-reports todo says that on
 gsd-core 1.21.0 the archive move alone turns a passed report stale (`verification.status` names
@@ -480,7 +480,7 @@ read-only; any command that changes the Cloud SQL instance is out of scope. The 
 | 137 — Top 5 Performers | 2/2 | Complete    | 2026-11-16 |
 | 138 — Import Dialog Phone Fit | 3/3 | Complete    | 2026-11-18 |
 | 139 — License & Asset Rights | 2/2 | Complete    | 2026-11-19 |
-| 140 — Verification Records & Postgres 18 Assessment | 0/TBD | Not started | - |
+| 140 — Verification Records & Postgres 18 Assessment | 2/2 | Complete    | 2026-11-20 |
 
 Phases 1–136 (v0.1–v6.2): all complete — see `.planning/milestones/` for per-milestone detail.
 

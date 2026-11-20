@@ -5,10 +5,10 @@ milestone_name: Top 5 Performers, Import Fit & Housekeeping
 current_phase: 140
 status: completed
 stopped_at: Phase 140 complete — all phases complete
-last_updated: "2026-11-20T15:41:10.275Z"
+last_updated: "2026-11-20T17:12:16.230Z"
 last_activity: 2026-11-20
 last_activity_desc: Phase 140 complete
-state_head: 74caead3cab2e557bf4234643fcba7b4b65c9ba1
+state_head: 1df380f89303516a5784ac521a7fb562759897ef
 progress:
   total_phases: 4
   completed_phases: 4
@@ -33,7 +33,7 @@ See: .planning/PROJECT.md (updated 2026-11-15 at v6.3 start)
 Phase: 140
 Plan: Not started
 Status: All phases complete
-Last activity: 2026-11-20 — Phase 140 complete
+Last activity: 2026-11-20 - Completed quick task 261120-om4: v6.3 audit tech-debt paydown
 
 Progress: [██████████] 100% (4/4 phases)
 
@@ -362,6 +362,7 @@ Resume file: None
 | 261004-5ta | Phase 115 review WR-01 + IN-01: rename CupBracketSection.test.ts -> cupBracketPenaltyGuard.test.ts (no same-basename .ts/.tsx pair; tsconfig.test.json files entry dropped) and type GetLinkDialog fixtures as Player (after Phase 115) | 2026-10-05 | 8d08b31c | — |
 | 261023-tb3 | v6.0 re-audit items 2 and 3: new PlayerLastSeasonTieBreakIT pins the 127 last-season minutes tie-break by position code (red-checked twice), CLAUDE.md now lists ten ITs, 124-VERIFICATION `verified:` corrected to true UTC; 125 re-verified after the CLAUDE.md edit (after the v6.0 re-audit) | 2026-10-23 | `ad22cc7e`..`2441aaef` | [261023-tb3-v6-0-audit-items-2-3](./milestones/quick/261023-tb3-SUMMARY.md) |
 | 261114-wwi | v6.2 audit: fix Phase 134 code-review findings (13 fixed: IN-04..07 tracked in CLAUDE.md and two frontend tests, WR-01..04 and IN-01/02/03/08/09 in the untracked local/ tools, red-checked 11/11; IN-10/IN-11 named residuals); 134-REVIEW-DISPOSITION.md | 2026-11-14 | `69d0a9fe`..`81dc9515` | [261114-wwi-fix-phase-134-code-review-findings](./milestones/quick/261114-wwi-SUMMARY.md) |
+| 261120-om4 | v6.3 audit tech-debt paydown: archive path-repoint close step and stale-report standing note in CLAUDE.md; 106 repointed (11 others failed the byte-identity proof and stay historical); CsvParser 97-REVIEW IN-01/IN-02 fixed; 139 IN-02 tracked as make-public todo step 6; 139 and 140 re-fingerprinted (before the v6.3 close) | 2026-11-20 | `1acb3b4b`..`1df380f8` | [261120-om4-v6-3-audit-tech-debt-paydown](./milestones/quick/261120-om4-SUMMARY.md) |
 
 ## Performance Metrics
 

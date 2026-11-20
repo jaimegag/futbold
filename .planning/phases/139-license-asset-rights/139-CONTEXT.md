@@ -105,7 +105,8 @@ run and the repo-settings review are not part of this phase.
 - `scripts/__tests__/failsafe-binding.test.sh`: parses `backend/pom.xml` with `yq`. The new block
   must not touch the nodes it pins
 - `scripts/__tests__/doc-links.test.sh`: run it in a clean worktree (CLAUDE.md, "Close procedure"
-  step 4), because the README line links `LICENSE`
+  step 4) as a regression gate. It does not check the README's root-level `LICENSE` link (its
+  path pattern skips root files); the same-commit rule in 139-01 covers that link
 - `CLAUDE.md` § "Testing & Verification": frontend `lint`/`test`/`build`, and backend `mvn -B verify`
   with Docker running
 

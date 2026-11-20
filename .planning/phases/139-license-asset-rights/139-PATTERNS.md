@@ -60,7 +60,7 @@ Existing end of file (line 186 onward): `## Built with GSD`, a paragraph, then a
 
 Released under the [MIT License](LICENSE).
 ```
-The relative link `LICENSE` is checked by `scripts/__tests__/doc-links.test.sh`, so run it in a clean worktree (LICENSE must be committed first or the link reads dead).
+The relative link `LICENSE` is NOT checked by `scripts/__tests__/doc-links.test.sh`: its path pattern keeps only `.planning`, `scripts`, `backend`, `frontend`, `docs` and `.github` paths, so a root-level `LICENSE` is skipped. Adding LICENSE and the README link in the same commit is what keeps the link live (139-01 `SAME_COMMIT_OK`). Still run doc-links in a clean worktree as a regression gate.
 
 ### `frontend/src/assets/react.svg` (delete)
 Importer check done: `grep -rIl "react.svg" frontend --exclude-dir=node_modules --exclude-dir=dist` returns no files, so nothing imports it. `git rm frontend/src/assets/react.svg`. `frontend/public/vite.svg` stays (favicon, `frontend/index.html:5`). After the delete, `frontend/src/assets/` has no tracked files left, so no empty-dir concerns. Verify with `cd frontend && npm run lint && npm run test && npm run build`.

@@ -4,18 +4,17 @@ verified: 2026-09-25T03:48:54Z
 status: passed
 score: 15/16 must-haves verified
 covered_files:
-
-  - .planning/phases/106-match-timeline-substitution-accessibility-refactor/106-01-PLAN.md
-  - .planning/phases/106-match-timeline-substitution-accessibility-refactor/106-01-SUMMARY.md
-  - .planning/phases/106-match-timeline-substitution-accessibility-refactor/106-02-PLAN.md
-  - .planning/phases/106-match-timeline-substitution-accessibility-refactor/106-02-SUMMARY.md
-  - .planning/phases/106-match-timeline-substitution-accessibility-refactor/106-CONTEXT.md
-  - .planning/phases/106-match-timeline-substitution-accessibility-refactor/106-REVIEW.md
+  - .planning/milestones/v5.4-phases/106-match-timeline-substitution-accessibility-refactor/106-01-PLAN.md
+  - .planning/milestones/v5.4-phases/106-match-timeline-substitution-accessibility-refactor/106-01-SUMMARY.md
+  - .planning/milestones/v5.4-phases/106-match-timeline-substitution-accessibility-refactor/106-02-PLAN.md
+  - .planning/milestones/v5.4-phases/106-match-timeline-substitution-accessibility-refactor/106-02-SUMMARY.md
+  - .planning/milestones/v5.4-phases/106-match-timeline-substitution-accessibility-refactor/106-CONTEXT.md
+  - .planning/milestones/v5.4-phases/106-match-timeline-substitution-accessibility-refactor/106-REVIEW.md
   - frontend/src/features/match/MatchEventTimeline.test.tsx
   - frontend/src/features/match/MatchEventTimeline.tsx
 
-covered_digest: "v1:sha256:13dfa641df764bfc87102b340e4c4fc68e11ac16422ad25d55ab24561a234b4d"
-covered_files_note: "Re-fingerprinted 2026-09-26 at the v5.4 close with `gsd_run query verification.fingerprint` after commit e1c4a147 (todo 2026-09-25-match-event-timeline-comment-fixes: REVIEW IN-01/IN-02). Re-verified, not just re-stamped: the diff is comments plus a two-line move of the TimelineMessageState alias, no runtime change; frontend lint, build and full vitest 528/528 green. See the Post-close re-verification section."
+covered_digest: "v4:sha256:d22f53e37eda02e279c488c53e3be4e51cb19edf99ddb7a4b0b73336f0c64643"
+covered_files_note: "Re-fingerprinted 2026-09-26 at the v5.4 close with `gsd_run query verification.fingerprint` after commit e1c4a147 (todo 2026-09-25-match-event-timeline-comment-fixes: REVIEW IN-01/IN-02). Re-verified, not just re-stamped: the diff is comments plus a two-line move of the TimelineMessageState alias, no runtime change; frontend lint, build and full vitest 528/528 green. See the Post-close re-verification section. On 2026-11-20, quick task 261120-om4 repointed covered_files from `.planning/phases/` to the archive path after the milestone archive move, which does not rewrite them. The byte-identity proof against the digest commit (3adcf76c) passed, and the only content differences were DOC-33 SHA repoints (Phase 134 D-16 carve-out (b)). The digest was recomputed with verification.fingerprint and never hand-written."
 behavior_unverified: 0
 overrides_applied: 0
 human_verification:

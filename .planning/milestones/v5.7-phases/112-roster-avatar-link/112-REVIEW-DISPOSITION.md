@@ -5,13 +5,13 @@ titles: json
 findings:
   - id: IN-01
     severity: info
-    disposition: open
+    disposition: skipped
     title: "Screen readers now read active and deactivated rows' avatars differently"
   - id: IN-02
     severity: info
-    disposition: open
+    disposition: fixed
     title: "The `photoUrl` fixtures in A4/A5 never render an `<img>` under jsdom"
-open: 2
+open: 0
 total: 2
 recorded: 2026-10-01T02:18:38.000Z
 ---
@@ -20,8 +20,8 @@ recorded: 2026-10-01T02:18:38.000Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| IN-01 | info | open | - |
-| IN-02 | info | open | - |
+| IN-01 | info | skipped | Accepted, not a defect (the review's own verdict): the name is always exposed, so the AT asymmetry is harmless. Recorded by Phase 140. |
+| IN-02 | info | fixed | Phase 140: comment in PlayerTable.test.tsx marks the A4/A5 photoUrl fixtures as cosmetic under jsdom. |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

@@ -1081,6 +1081,10 @@ describe('PlayerTable', () => {
       expect(screen.getByTestId('location').textContent).toBe('/players/7');
     });
 
+    // The photoUrl fixtures in A4 and A5 are cosmetic under jsdom: Radix AvatarImage renders only after
+    // the image's load event, which jsdom never fires, so these rows show the initials fallback. The
+    // assertions key on the [data-slot="avatar"] root, present either way; the photo path is a browser
+    // UAT check (112-REVIEW IN-02).
     it('A4: ROST-14/15 — each renderer exposes one link per ACTIVE player, the name, and only active rows get an avatar link pointing where their name points', () => {
       renderWithLocation([
         makePlayer({ id: 1, name: 'Alex Ruiz', jerseyNumber: 11, photoUrl: 'https://example.test/alex.jpg' }),

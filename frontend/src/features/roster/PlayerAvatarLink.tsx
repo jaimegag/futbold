@@ -10,7 +10,7 @@ import { PlayerAvatar } from './PlayerAvatar';
 // absolutely positioned 44px box centred on the avatar widens the pointer target without adding
 // to layout. Deactivated rows render no anchor, so they get no extension. The box paints above
 // later non-positioned siblings and overhangs the avatar by up to 4px, so every call site must
-// leave at least 4px of clearance around the avatar (PlayerTable's gap-2.5 does).
+// leave at least 4px of clearance around the avatar (PlayerTable's gap-3 does).
 export function PlayerAvatarLink(props: ComponentProps<typeof PlayerAvatar>) {
   return (
     <Link

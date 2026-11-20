@@ -37,7 +37,7 @@ export interface ParsedGoalEvent {
 
 export interface ParsedSubEvent {
   minute: number;
-  playerInCsvName: string;
+  playerInCsvName: string | null; // null for an OUT-only substitution line (Phase 97, IMPT-14)
   playerOutCsvName: string;
 }
 

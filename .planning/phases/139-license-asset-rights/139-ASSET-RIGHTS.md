@@ -5,8 +5,8 @@ identity value. The labels are `P01`..`P18` (players), `TEAM_FULL`, `TEAM_W12`, 
 the GCP identity labels of Phase 134 (see CLAUDE.md, "Git history: rewritten in v6.2"). The names visible in
 a screenshot are counted and compared with the fabricated `scripts/seed-demo.sql` by count, never written
 here. The license is MIT, declared in the root `LICENSE` that Plan 139-01 added. The verdict of record for a
-binary asset is the operator's confirmation, quoted verbatim in the section at the end. Until that section
-is filled in, every verdict below is provisional.
+binary asset is the operator's confirmation, quoted verbatim in the section at the end (`## Operator
+confirmation`), which covers all 14 images.
 
 ## Setup
 
@@ -34,8 +34,8 @@ Verdict is `covered` (MIT can cover it) or `removed` (taken out of the repo).
 
 | Id | Group | Paths | Origin | Check | Result | Verdict |
 |----|-------|-------|--------|-------|--------|---------|
-| G1 | README screenshots | `docs/images/roster.png`, `docs/images/global-stats.png`, `docs/images/player-card.png`, `docs/images/match-view.png`, `docs/images/match-timeline.png`, `docs/images/pitch-view.png` | The operator's own screenshots of this app, captured from the fabricated seed `scripts/seed-demo.sql` (Phase 73, D-07) | Agent looked at each image and counted names against seed-demo.sql (see Image look), then operator look | All names seen occur in seed-demo.sql, no GCP identifier visible (agent); operator confirmation pending | covered |
-| G2 | Archived phone screenshots | `.planning/milestones/v5.0-phases/92-stats-page-defaults-mobile-readability/92-ux14-360.png`, `.planning/milestones/v5.0-phases/92-stats-page-defaults-mobile-readability/92-ux14-390.png`, `.planning/milestones/v5.0-phases/93-player-facing-tournament-access/93-view07-scoped-360.png`, `.planning/milestones/v5.0-phases/93-player-facing-tournament-access/93-view08-detail-360.png`, `.planning/milestones/v5.0-phases/93-player-facing-tournament-access/93-view09-inert-360.png` | The operator's own work, from the demo dataset (D-07) | Same look and count as G1 | 92-ux14-360 and 92-ux14-390: all names in seed-demo.sql. The three 93-view images: 1 name each not in seed-demo.sql (the env-supplied capture team name, documented in `93-04-SUMMARY.md`), so the agent flagged them; operator look decides | covered |
+| G1 | README screenshots | `docs/images/roster.png`, `docs/images/global-stats.png`, `docs/images/player-card.png`, `docs/images/match-view.png`, `docs/images/match-timeline.png`, `docs/images/pitch-view.png` | The operator's own screenshots of this app, captured from the fabricated seed `scripts/seed-demo.sql` (Phase 73, D-07) | Agent looked at each image and counted names against seed-demo.sql (see Image look), then operator look | All names seen occur in seed-demo.sql, no GCP identifier visible (agent); operator confirmed | covered |
+| G2 | Archived phone screenshots | `.planning/milestones/v5.0-phases/92-stats-page-defaults-mobile-readability/92-ux14-360.png`, `.planning/milestones/v5.0-phases/92-stats-page-defaults-mobile-readability/92-ux14-390.png`, `.planning/milestones/v5.0-phases/93-player-facing-tournament-access/93-view07-scoped-360.png`, `.planning/milestones/v5.0-phases/93-player-facing-tournament-access/93-view08-detail-360.png`, `.planning/milestones/v5.0-phases/93-player-facing-tournament-access/93-view09-inert-360.png` | The operator's own work, from the demo dataset (D-07) | Same look and count as G1 | 92-ux14-360 and 92-ux14-390: all names in seed-demo.sql. The three 93-view images: 1 name each not in seed-demo.sql (the env-supplied capture team name, documented in `93-04-SUMMARY.md`), so the agent flagged them; operator confirmed all three | covered |
 | G3 | Architecture diagrams | `docs/images/arch-gcp.png`, `docs/images/arch-logical.png`, `docs/images/arch-railway.png`, `docs/diagrams/arch-gcp.excalidraw`, `docs/diagrams/arch-logical.excalidraw`, `docs/diagrams/arch-railway.excalidraw` | The operator's own work, drawn in Excalidraw (D-08) | jq: 0 image elements and 0 embedded files in each `.excalidraw` (element types arrow, rectangle, text only). Measure tool `--where`: no output, exit 0, for each. The three PNG renders show no third-party logo or embedded image | Clean. Product names appear as text only. No GCP identifier is visible | covered |
 | G4a | Vite starter favicon | `frontend/public/vite.svg` | Scaffold commit `c881d496` (2026-02-27), never modified since. It is the create-vite template asset from the vitejs/vite project, which is MIT-licensed (D-06) | `git log --format=%h -- frontend/public/vite.svg` lists `c881d496` only. sha256 `4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb`, 1497 bytes. `frontend/node_modules/vite/LICENSE.md` opens "Vite is released under the MIT license" | Upstream MIT. Kept as the favicon (`frontend/index.html` line 5) | covered |
 | G4b | Vite starter logo | `frontend/src/assets/react.svg` | Same scaffold commit `c881d496`, from the Vite starter template | Nothing in `frontend/` referenced it (search outside node_modules and dist matched 0 files) | Deleted by Plan 139-01, commit `bc05d3a9` (D-05). Not in the 24-line inventory | removed |
@@ -67,24 +67,25 @@ override when Phase 93 captured these images. `93-04-SUMMARY.md` in the same dir
 and describes it as an artifact of the demo capture, not a seed row. It shares the invented club's
 first word with the seed, and it ends in a short age-group suffix. The agent cannot tell whether that suffix
 mirrors a real team's age group, so it is the operator's call. Phase 135's 2026-11-09 check approved these three
-as synthetic (see below).
+as synthetic (see below). The operator's reply in `## Operator confirmation` covers all 14 images, these three
+included, so the flag is resolved and the three Operator cells read `confirmed`.
 
 | NN | Path | Names seen | In seed-demo.sql | GCP identifier visible | Third-party logo | Agent verdict | Operator |
 |----|------|-----------|------------------|------------------------|------------------|---------------|----------|
-| 01 | `docs/images/roster.png` | 11 | 11 | no | none | synthetic | pending |
-| 02 | `docs/images/global-stats.png` | 14 | 14 | no | none | synthetic | pending |
-| 03 | `docs/images/player-card.png` | 1 | 1 | no | none | synthetic | pending |
-| 04 | `docs/images/match-view.png` | 11 | 11 | no | none | synthetic | pending |
-| 05 | `docs/images/match-timeline.png` | 8 | 8 | no | none | synthetic | pending |
-| 06 | `docs/images/pitch-view.png` | 0 | 0 | no | none | synthetic | pending |
-| 07 | `.planning/milestones/v5.0-phases/92-stats-page-defaults-mobile-readability/92-ux14-360.png` | 5 | 5 | no | none | synthetic | pending |
-| 08 | `.planning/milestones/v5.0-phases/92-stats-page-defaults-mobile-readability/92-ux14-390.png` | 5 | 5 | no | none | synthetic | pending |
-| 09 | `.planning/milestones/v5.0-phases/93-player-facing-tournament-access/93-view07-scoped-360.png` | 3 | 2 | no | none | flagged (1 of 3 names not in seed-demo.sql) | pending |
-| 10 | `.planning/milestones/v5.0-phases/93-player-facing-tournament-access/93-view08-detail-360.png` | 7 | 6 | no | none | flagged (1 of 7 names not in seed-demo.sql) | pending |
-| 11 | `.planning/milestones/v5.0-phases/93-player-facing-tournament-access/93-view09-inert-360.png` | 4 | 3 | no | none | flagged (1 of 4 names not in seed-demo.sql) | pending |
-| 12 | `docs/images/arch-gcp.png` | 0 | 0 | no | none | diagram | pending |
-| 13 | `docs/images/arch-logical.png` | 0 | 0 | no | none | diagram | pending |
-| 14 | `docs/images/arch-railway.png` | 0 | 0 | no | none | diagram | pending |
+| 01 | `docs/images/roster.png` | 11 | 11 | no | none | synthetic | confirmed |
+| 02 | `docs/images/global-stats.png` | 14 | 14 | no | none | synthetic | confirmed |
+| 03 | `docs/images/player-card.png` | 1 | 1 | no | none | synthetic | confirmed |
+| 04 | `docs/images/match-view.png` | 11 | 11 | no | none | synthetic | confirmed |
+| 05 | `docs/images/match-timeline.png` | 8 | 8 | no | none | synthetic | confirmed |
+| 06 | `docs/images/pitch-view.png` | 0 | 0 | no | none | synthetic | confirmed |
+| 07 | `.planning/milestones/v5.0-phases/92-stats-page-defaults-mobile-readability/92-ux14-360.png` | 5 | 5 | no | none | synthetic | confirmed |
+| 08 | `.planning/milestones/v5.0-phases/92-stats-page-defaults-mobile-readability/92-ux14-390.png` | 5 | 5 | no | none | synthetic | confirmed |
+| 09 | `.planning/milestones/v5.0-phases/93-player-facing-tournament-access/93-view07-scoped-360.png` | 3 | 2 | no | none | flagged (1 of 3 names not in seed-demo.sql) | confirmed |
+| 10 | `.planning/milestones/v5.0-phases/93-player-facing-tournament-access/93-view08-detail-360.png` | 7 | 6 | no | none | flagged (1 of 7 names not in seed-demo.sql) | confirmed |
+| 11 | `.planning/milestones/v5.0-phases/93-player-facing-tournament-access/93-view09-inert-360.png` | 4 | 3 | no | none | flagged (1 of 4 names not in seed-demo.sql) | confirmed |
+| 12 | `docs/images/arch-gcp.png` | 0 | 0 | no | none | diagram | confirmed |
+| 13 | `docs/images/arch-logical.png` | 0 | 0 | no | none | diagram | confirmed |
+| 14 | `docs/images/arch-railway.png` | 0 | 0 | no | none | diagram | confirmed |
 
 Notes on the look:
 
@@ -98,6 +99,20 @@ Notes on the look:
   `.planning/milestones/v6.2-phases/135-history-rewrite-reference-repoint/`, holds the operator's verbatim
   `approve — all synthetic or diagram` over these PNGs, dated 2026-11-09. `git log --since=2026-11-08` over
   every inventoried image, diagram and fixture path prints no commit, so none changed after that check.
+
+## Operator confirmation
+
+Date: 2026-11-19.
+
+The operator was shown all 14 image paths, the agent's first look (images 01 to 08 synthetic, 09 to 11 flagged
+because each shows the stand-in team name set through a one-shot `VITE_TEAM_NAME` override in Phase 93 that is
+not in `scripts/seed-demo.sql`, and 12 to 14 diagrams with no logo), and the question: "Type 'approved', or list
+the paths that show real data or a third-party logo. Please give an explicit yes or no on images 9-11."
+
+Operator response, verbatim: `approved`
+
+The reply names no path, so no row is flagged. It covers all 14 images, including 09 to 11. Every Operator cell
+reads `confirmed`, and every group verdict above stands as written.
 
 ## Not in the repo
 

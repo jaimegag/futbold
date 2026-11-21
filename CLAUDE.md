@@ -485,34 +485,30 @@ rejection) — and carries no equivalent migrator for ROADMAP, REQUIREMENTS or S
 ### REQUIREMENTS.md's Status column is an enum — never write free text into it
 
 `.planning/REQUIREMENTS.md`'s traceability table (`| Requirement | Phase | Status |`) is parsed by
-the GSD CLI, not just read by humans. Two gates bound the vocabulary — and, re-read from the
-installed gsd-core 1.16.0 source on 2026-10-07, the two forward-flip gates **do not accept the same list**:
+the GSD CLI, not just read by humans. Since gsd-core 1.22.0 (#6238, re-read from the installed
+source on 2026-11-21) every gate reads the cell's **leading status word**, not the whole cell:
+`markdown-table.cjs`'s `leadingRequirementStatus` matches
+`/^(pending|in\s+progress|gaps\s+found|complete)(?!\w)/i` at the start of the trimmed cell and checks
+the word against each gate's own list. A note after the word is therefore tolerated:
+`Pending (blocked on X)` advances and `Complete (note)` counts as complete and can be reverted.
 
-- `requirements mark-complete`'s forward-flip allowlist is **asymmetric across the two modules
-  that implement it**: `gsd-core/bin/lib/milestone.cjs` (`if (/^(pending|gaps found)$/i.test(current.trim()))`)
-  accepts only `Pending` or `Gaps Found`, **two** values, case-insensitive; while
-  `gsd-core/bin/lib/phase.cjs` (`if (/^(?:pending|in progress|gaps found)$/i.test(current.trim()))`, under the
-  "#2788: accept `Gaps Found` too" comment) accepts the same
-  two plus `In Progress`, **three** values. A row sitting at `In Progress` flips to `Complete`
+- `requirements mark-complete`'s forward-flip list is still **asymmetric across the two modules
+  that implement it**: `gsd-core/bin/lib/milestone.cjs` accepts `['pending', 'gaps found']`,
+  **two** words, while `gsd-core/bin/lib/phase.cjs` (the `phase complete` path) accepts
+  `['pending', 'in progress', 'gaps found']`, **three**. A row at `In Progress` flips to `Complete`
   through the `phase.cjs` path but not through the `milestone.cjs` path.
-- `revert-phase` flips back only from a cell that is `Complete` and nothing else (case-insensitive,
-  so `complete`/`COMPLETE` also match). Verified against gsd-core 1.16.0 on
-  2026-10-07: `milestone.cjs`'s `cmdRequirementsRevertPhase` gates the flip on
-  `if (/^complete$/i.test(current.trim()))`; no `/^complete$/i` gate appears in `phase.cjs`.
+- `revert-phase` (`milestone.cjs`) flips back only from a cell whose leading word is `Complete`.
 
-A cell carrying anything else — `Complete (adversarially proven, 85-05)`,
-`Already satisfied (standing criterion)` — matches neither gate and **fails silently in both
-directions**. `mark-complete` returns `updated: false` with *every* bucket empty: not
-`already_complete`, not `not_found`, not `table_unmatched`. A caller checking those buckets sees a
-clean result and concludes success, and the row can never be moved again by tooling. Verified
-against gsd-core 1.11.0 on 2026-08-29 (the silent-failure behavior itself was not re-probed on 1.16.0; only the
-two allowlists above were re-read); the checkbox
-surface is rolled back to match (#2788 defect 2), so the two surfaces stay consistent while both
-stay stuck.
+A cell whose leading word is anything else — `Already satisfied (standing criterion)`, `Blocked`,
+`Deferred`, `Completed`, a glued word such as `Pendingx` — is still refused in both directions.
+A refusal is not reliably reported: on 1.11.0 (2026-08-29) `mark-complete` returned
+`updated: false` with every bucket empty, Phase 85 saw `not_found` against a custom status string,
+and per the 1.22.0 changelog `phase complete` skipped such a row while still reporting an update.
+The 1.22.0 refusal output has not been re-probed here, so after any flip check the cell itself.
 
-**This is not a gsd-core defect — do not patch it.** The allowlist is deliberately fail-closed so a
-row reading `Blocked` is never silently flipped to `Complete`. The fix is on our side: keep the
-Status cell to the vocabulary and put nuance in a footnote beneath the table (adding a fourth
+**This is not a gsd-core defect — do not patch it.** The gate is deliberately fail-closed so a
+row reading `Blocked` is never silently flipped to `Complete`. The fix is on our side: start the
+Status cell with a vocabulary word and put longer nuance in a footnote beneath the table (adding a fourth
 column is untested against `markdown-table.cjs`'s declared `['Requirement','Phase','Status']`
 schema — don't). Bit us once in Phase 85, where TEST-10/TEST-11 needed a hand-edit after
 `mark-complete` reported `not_found` against a custom status string.
@@ -670,17 +666,18 @@ They therefore called `init.phase-op` with a blank phase, got `phase_found: fals
 lesson from that workaround still stands on its own: a multi-pattern `ls` glob aborts the whole
 command under zsh before `ls` runs, and `2>/dev/null` does not help — use `find`.)
 
-**Still broken on 1.21.0 — `milestone_name` read path (defect 2), eleventh version probed.**
-Re-probed 2026-11-15 on `main` right after the v6.2 close (no `REQUIREMENTS.md`, so the
+**Still broken on 1.22.0 — `milestone_name` read path (defect 2), twelfth version probed.**
+Re-probed 2026-11-21 on `main` right after the v6.3 close (no `REQUIREMENTS.md`, so the
 between-milestones state): `query progress` returned `milestone_name: null` (with
-`milestone_version: v6.2` correct) while `.planning/STATE.md` carried
-`milestone_name: Minors' Data & Identity History Scrub`. The previous probes (1.20.0, 2026-11-04,
+`milestone_version: v6.3` correct) while `.planning/STATE.md` carried
+`milestone_name: Top 5 Performers, Import Fit & Housekeeping`. The 1.21.0 probe (2026-11-15, after
+the v6.2 close) read the same. The previous probes (1.20.0, 2026-11-04,
 tag `v6.1`; 1.18.0, 2026-10-30, tag `v6.0`) read the same. `getMilestoneInfo`
 (`gsd-core/bin/lib/roadmap-parser.cjs`) still reads only `milestone:` from STATE.md and scrapes
 `ROADMAP.md` for the name. Only wrong while no milestone is active, and it fails *quietly* — a
 workflow branching on it in that window gets `null`, not an error. A worktree at a
 between-milestones tag reproduces it at any time, not only at a milestone close.
-Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0, 1.16.0, 1.18.0, 1.20.0 and now 1.21.0 — the **eleventh** version probed.
+Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0, 1.16.0, 1.18.0, 1.20.0, 1.21.0 and now 1.22.0 — the **twelfth** version probed.
 1.17.0 (installed by 2026-10-16) and 1.19.0 (skipped: 1.18.0 → 1.20.0 directly) were never probed for this defect.
 Tracked by the pending todo `.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`
 and re-probed at every gsd-core upgrade until upstream fixes it (Phase 133, D-10).
@@ -729,6 +726,9 @@ and `transition.md` still guards its confirmation with `gates.confirm_transition
 `hooks/`-prefixed manifest entries; `gsd-node-runner.sh` line 2 reads `# gsd-hook-version: 1.21.0`,
 the installer printed no local-patches notice, the sweep passed 10/10, and the
 `gates.confirm_transition != false` guard is still in `transition.md`.
+**Re-checked on 1.22.0 (2026-11-21): 45 of 45 MATCH, 0 DIFFER, 0 MISSING**; `gsd-node-runner.sh`
+line 2 reads `# gsd-hook-version: 1.22.0`, no local-patches backup was written, the sweep passed
+10/10, and the `gates.confirm_transition != false` guard is still in `transition.md`.
 
 ### Temp / scratch files — never in the repo root
 

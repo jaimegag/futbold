@@ -210,4 +210,22 @@ describe('StatsPage keeps the chosen sort across an uncached tab change (141 WR-
     await waitFor(() => expect(screen.getByTestId('stats-results').getAttribute('aria-busy')).toBe('false'));
     expect(screen.getByTestId('stats-results').className).not.toContain('opacity-50');
   });
+
+  it('the position breakdown keeps its previous rows on screen while By Season loads', async () => {
+    mockStatsApi.getAggregateStats.mockReset();
+    mockStatsApi.getPositionBreakdown.mockReset();
+    mockStatsApi.getPositionBreakdown.mockResolvedValueOnce([
+      { playerId: 7, playerName: 'Gus', positionMinutes: [{ position: 'GK', minutes: 90 }] },
+    ]);
+    mockStatsApi.getPositionBreakdown.mockImplementationOnce(() => new Promise(() => {}));
+    renderStatsPage([], ['2025']);
+
+    await screen.findByText('Gus');
+    fireEvent.click(screen.getByRole('button', { name: 'By Season' }));
+    await waitFor(() => {
+      expect(mockStatsApi.getPositionBreakdown).toHaveBeenCalledWith({ seasons: ['2025'] });
+    });
+    expect(screen.getByText('Gus')).toBeTruthy();
+    expect(screen.getByTestId('stats-results').getAttribute('aria-busy')).toBe('true');
+  });
 });

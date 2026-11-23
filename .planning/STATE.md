@@ -1,39 +1,35 @@
 ---
 gsd_state_version: "1.0"
-milestone: v6.3
-status: Awaiting next milestone
-stopped_at: v6.3 shipped and archived 2026-11-21; no active milestone, next is /gsd-new-milestone (Phase 141)
-last_updated: "2026-11-22T22:44:07.111Z"
-last_activity: 2026-11-21
-last_activity_desc: Milestone v6.3 completed and archived
-state_head: 948e3a79405c1f7a268e65aaf1c790bdd34e2b18
+milestone: v6.4
+milestone_name: Mobile Stats Sort & Tournament Top Performers
+status: planning
+last_updated: "2026-11-23T14:10:23.001Z"
+last_activity: 2026-11-23
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 9
-  completed_plans: 9
-  percent: 100
-milestone_name: Top 5 Performers, Import Fit & Housekeeping
-current_phase: 140
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-21 after the v6.3 close)
+See: .planning/PROJECT.md (updated 2026-11-23 at the v6.4 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning the next milestone — start with `/gsd-new-milestone` (Phase 141, Flyway V19)
+**Current focus:** v6.4 Mobile Stats Sort & Tournament Top Performers — defining requirements and roadmap (starts at Phase 141; Flyway V19 still free)
 
 ---
 
 ## Current Position
 
-Phase: Milestone v6.3 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-11-21 — Milestone v6.3 completed and archived
+Status: Defining requirements
+Last activity: 2026-11-23 — Milestone v6.4 started
 
 
 ## Accumulated Context
@@ -52,12 +48,12 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-11-20T02:53:17.402Z
-Stopped at: v6.3 shipped and archived 2026-11-21; no active milestone, next is /gsd-new-milestone (Phase 141)
+Stopped at: v6.4 started 2026-11-23; requirements and roadmap being defined
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Finish v6.4 requirements and roadmap, then `/gsd-discuss-phase 141`
 
 
 ### Quick Tasks Completed

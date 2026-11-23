@@ -75,6 +75,22 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v6.4 Mobile Stats Sort & Tournament Top Performers
+
+**Goal:** Let the `/stats` player cards on a phone be sorted, and show each tournament's top scorers
+and assisters on its page to managers and token holders alike.
+
+**Target features:**
+- **Mobile sort on `/stats`.** Below `md`, a "Sort by" select (all seven table columns) and an
+  ascending/descending toggle above the player cards, sharing the table's sort state so the order
+  matches desktop (default Goals, descending).
+- **Tournament top performers.** `/tournaments/:id` shows Top Scorers and Top Assisters scoped to
+  that tournament, with the `/stats` ranking rules (5 places, ties share a place, players on 0 never
+  ranked), below the standings (league) or bracket (cup) and above the matches list.
+- **Token access to it.** Token holders see the same cards through a new token-scoped endpoint that
+  returns only those leaderboard rows. Teammates' names are shown (operator call); a name is not a
+  link for a token holder.
+
 ## Last Milestone: v6.3 Top 5 Performers, Import Fit & Housekeeping — ✅ SHIPPED 2026-11-21
 
 **Goal (delivered):** Extend the Top Scorers and Top Assisters cards from 3 places to 5, make the
@@ -1020,20 +1036,16 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-No milestone is active (v6.3 shipped 2026-11-21). The next one starts at **Phase 141** with
-`/gsd-new-milestone`; `.planning/REQUIREMENTS.md` is absent until then.
+Milestone v6.4 Mobile Stats Sort & Tournament Top Performers (starts at Phase 141); the
+requirement IDs live in `.planning/REQUIREMENTS.md`.
 
-Candidates for the next milestone (pending todos):
+- [ ] Phone users can sort the `/stats` player cards by any table column, in either direction
+- [ ] Managers see a tournament's top scorers and assisters on `/tournaments/:id`
+- [ ] Token holders see the same tournament top performers through a token-scoped endpoint
 
-- Make the repo public, gated on the GitHub Support purge and a 0-fetchable sweep of the full
-  commit-map; the license and asset check are done (Phase 139), and step 6 (POM project info) was
-  added by quick task 261120-om4 (`2026-11-05-make-repo-public-with-license.md`)
-- Revisit the Postgres 16 → 18 upgrade when a trigger fires, by 2028-03-01 at the latest
-  (`2026-11-20-revisit-postgres-18-upgrade.md`, acknowledged at the v6.3 close)
-- The gsd-core monitor todo stays a standing monitor in `todos/pending/`.
-
-Done in v6.3: the stale archived verification reports (VER-01), the Postgres 18 exploration
-(OPS-29) and the `local/` scratch review (closed after the v6.2 close).
+Excluded from v6.4 by operator call (2026-11-23): making the repo public (the GitHub Support purge
+has not happened), the Postgres 18 revisit (no trigger has fired) and the gsd-core monitor todo
+(1.22.0 is still installed, so there is nothing new to probe). All three stay in `todos/pending/`.
 
 Excluded from v6.2 by operator call: making the repo public (above), and the gsd-core monitor todo,
 which stays a standing monitor in `todos/pending/`.
@@ -1820,3 +1832,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-11-15 at v6.3 start: Current Milestone set to v6.3 Top 5 Performers, Import Fit & Housekeeping; Active points at it. Operator calls: top 5 means 5 places with tie-sharing kept, the import name-matching view restacks with no horizontal scroll, the license is chosen in discuss-phase, Postgres 18 is assess-and-decide only, the repo stays private until the GitHub purge completes.*
 *2026-11-20 after Phase 140 (Verification Records & Postgres 18 Assessment): VER-01 and OPS-29 moved Active → Validated. UAT 1/1 (Cloud SQL unchanged), verification passed, SECURITY threats_open 0 (11/11 closed, 2 accepted), VALIDATION nyquist-compliant. Postgres 18: NO-GO. All four v6.3 phases complete; next is the milestone audit.*
 *2026-11-21 after v6.3 milestone: shipped and archived v6.3 Top 5 Performers, Import Fit & Housekeeping (Phases 137–140, 9 plans, 10/10 requirements; audit passed on its first run). Current Milestone moved to Last Milestone; Active cleared, with the make-public and Postgres 18 revisit todos as candidates; five v6.3 decisions added to Key Decisions. Closeout override_closeout from 1 acknowledged todo. The close's posture scan found libxml2 CVE-2026-86144, fixed in `frontend/Dockerfile`. Next milestone starts at Phase 141.*
+*2026-11-23 at v6.4 start: Current Milestone set to v6.4 Mobile Stats Sort & Tournament Top Performers; Active rewritten to its three target outcomes. Operator calls: a sort select plus direction toggle on phones, token holders see teammates' names in the tournament leaderboard, the cards sit below standings/bracket. All three pending todos excluded.*

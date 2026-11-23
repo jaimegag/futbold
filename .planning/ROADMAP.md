@@ -348,8 +348,15 @@ column headers drive, so the order never changes when the screen is resized or r
      column header on desktop, narrow below `md`, and the select, the toggle and the card order all
      show that sort (STAT-27).
 
-**Plans**: TBD
+**Plans**: 2 plans
 **UI hint**: yes
+
+Plans:
+**Wave 1**
+- [ ] 141-01-PLAN.md — Phone "Sort by" select and direction button over the one shared SortingState (STAT-25, STAT-26, STAT-27, D-01 to D-06). Tracer: the select drives the cards and desktop headers, with no empty sort (D-01), one column, and the D-03 first directions; then the direction button and sr-only status; then the D-04 tile swap, the D-05 same-render reset and D-06 nulls-last, with red-checked regression tests and the full frontend gate
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 141-02-PLAN.md — Real-browser check on synthetic futbold_demo. Tracer: futbold_demo seeded and migrated through a backend bound to it, dataset proven by query, harness written; then the interactive session measures 390 and 360px, crosses md to 1024px and back, checks the D-05 tab reset (checkpoint), records layout facts only and drops futbold_demo
 
 _The sort state lives inside `AggregateStatsTable` today (`useState<SortingState>`, default Goals
 descending), and the `md:hidden` card stack reads the same rows; discuss-phase decides how the control

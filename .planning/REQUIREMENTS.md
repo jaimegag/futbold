@@ -42,20 +42,20 @@ None deferred from this milestone's scoping.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| STAT-25 | TBD | Pending |
-| STAT-26 | TBD | Pending |
-| STAT-27 | TBD | Pending |
-| TOUR-07 | TBD | Pending |
-| TOUR-08 | TBD | Pending |
-| TOUR-09 | TBD | Pending |
-| VIEW-19 | TBD | Pending |
-| VIEW-20 | TBD | Pending |
+| STAT-25 | Phase 141 | Pending |
+| STAT-26 | Phase 141 | Pending |
+| STAT-27 | Phase 141 | Pending |
+| TOUR-07 | Phase 142 | Pending |
+| TOUR-08 | Phase 142 | Pending |
+| TOUR-09 | Phase 142 | Pending |
+| VIEW-19 | Phase 142 | Pending |
+| VIEW-20 | Phase 142 | Pending |
 
 **Coverage:**
 - v6.4 requirements: 8 total
-- Mapped to phases: 0
-- Unmapped: 8 ⚠️
+- Mapped to phases: 8 (Phases 141–142)
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-11-23*
-*Last updated: 2026-11-23 after initial definition*
+*Last updated: 2026-11-23 after roadmap creation (Phases 141–142)*

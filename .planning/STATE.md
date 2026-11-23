@@ -6,7 +6,7 @@ status: planning
 last_updated: "2026-11-23T14:10:23.001Z"
 last_activity: 2026-11-23
 progress:
-  total_phases: 0
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,16 +20,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-23 at the v6.4 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v6.4 Mobile Stats Sort & Tournament Top Performers — defining requirements and roadmap (starts at Phase 141; Flyway V19 still free)
+**Current focus:** v6.4 Mobile Stats Sort & Tournament Top Performers — roadmap approved, Phases 141–142 (Flyway V19 still free)
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 141 of 142 (Mobile Stats Sort) — not started; no 141-CONTEXT.md yet
 Plan: —
-Status: Defining requirements
-Last activity: 2026-11-23 — Milestone v6.4 started
+Status: Roadmap ready; no phase started
+Last activity: 2026-11-23 — Roadmap created for v6.4 (Phases 141–142)
 
 
 ## Accumulated Context
@@ -48,12 +48,12 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-11-20T02:53:17.402Z
-Stopped at: v6.4 started 2026-11-23; requirements and roadmap being defined
+Stopped at: v6.4 roadmap approved 2026-11-23; Phase 141 not yet discussed (no 141-CONTEXT.md, no 141-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
 
-- Finish v6.4 requirements and roadmap, then `/gsd-discuss-phase 141`
+- `/gsd-discuss-phase 141`, then `/gsd-ui-phase 141` (UI hint: yes), then `/gsd-plan-phase 141`
 
 
 ### Quick Tasks Completed

@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-11-21
+**Updated:** 2026-11-23
 
 ---
 
@@ -51,6 +51,7 @@
 - ✅ **v6.1 Security Posture & Dependency Upgrades** — Phases 129–133 (shipped 2026-11-01)
 - ✅ **v6.2 Minors' Data & Identity History Scrub** — Phases 134–136 (shipped 2026-11-15)
 - ✅ **v6.3 Top 5 Performers, Import Fit & Housekeeping** — Phases 137–140 (shipped 2026-11-21)
+- 🚧 **v6.4 Mobile Stats Sort & Tournament Top Performers** — Phases 141–142 (in progress)
 
 ---
 
@@ -59,8 +60,18 @@
 _All phases 1–140 (v0.1–v6.3) are complete and archived — per-milestone detail lives in
 `.planning/milestones/`, e.g. `v6.3-ROADMAP.md` for the phases 137–140 breakdown._
 
-**No active milestone.** The next one starts at **Phase 141**; the next Flyway migration is still
-**V19** (v6.3 added none). Start with `/gsd-new-milestone`.
+### 🚧 v6.4 Mobile Stats Sort & Tournament Top Performers (In Progress)
+
+**Active milestone: v6.4** (Phases 141–142, started 2026-11-23). No phase adds a Flyway migration, so
+**V19** stays the next free one. Both phases change a screen, so each needs a real-browser pass at 390px
+and 360px (jsdom cannot observe layout), and each closes only on `cd frontend && npm run lint && npm run test && npm run build`
+passing; Phase 142 also touches the backend, so its IT-backed behavior is proven with `cd backend && mvn -B verify`
+(Docker). The two phases are independent: Phase 141 edits the `/stats` player cards, Phase 142 edits the
+tournament detail page and adds one token endpoint. Phase 142 holds both audiences (manager and token
+holder) because they render the same cards through the same page component and one shared row shape.
+
+- [ ] **Phase 141: Mobile Stats Sort** - A phone user sorts the `/stats` player cards by any table column and flips the direction, sharing one sort state with the desktop table
+- [ ] **Phase 142: Tournament Top Performers** - A manager, and a token holder through a new minimal token-scoped endpoint, sees Top Scorers and Top Assisters for one tournament on its page
 
 <details>
 <summary>✅ v6.3 Top 5 Performers, Import Fit & Housekeeping (Phases 137–140) — SHIPPED 2026-11-21</summary>
@@ -311,11 +322,94 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
+## Phase Details
+
+### Phase 141: Mobile Stats Sort
+
+**Goal**: A manager on a phone can put the `/stats` player cards in the order they want. A "Sort by"
+select and a direction toggle sit above the cards, and they drive the same sort the desktop table's
+column headers drive, so the order never changes when the screen is resized or rotated across `md`.
+
+**Depends on**: Nothing (first phase of v6.4; independent of Phase 142)
+
+**Requirements**: STAT-25, STAT-26, STAT-27
+
+**Success Criteria** (what must be TRUE):
+  1. At 390px and 360px, `/stats` shows a "Sort by" select above the player cards. It lists every column
+     the desktop table currently shows (Player, Games, Goals, Assists, Minutes, plus Min/Game and % Min
+     when those are shown), and choosing one reorders the cards by it, with no horizontal scroll
+     (STAT-25).
+  2. A toggle beside the select flips the order between ascending and descending, the cards reverse,
+     and the current direction is visible without opening the select (STAT-26).
+  3. On first load the cards are ordered by Goals, descending, the select reads "Goals" and the toggle
+     reads descending, matching the desktop table's default (STAT-27).
+  4. The phone control and the desktop column headers are one sort: sort by Assists with the select,
+     widen the window past `md`, and the table is sorted by Assists in the same order; click another
+     column header on desktop, narrow below `md`, and the select, the toggle and the card order all
+     show that sort (STAT-27).
+
+**Plans**: TBD
+**UI hint**: yes
+
+_The sort state lives inside `AggregateStatsTable` today (`useState<SortingState>`, default Goals
+descending), and the `md:hidden` card stack reads the same rows; discuss-phase decides how the control
+and the table share it. Phone widths are 390px and 360px only. Verify in a real browser on the throwaway
+synthetic demo database, record layout facts only, and never put real player names in a screenshot or
+note: the names are minors'._
+
+### Phase 142: Tournament Top Performers
+
+**Goal**: A manager opening `/tournaments/:id` sees who scored and who assisted in that tournament, as
+Top Scorers and Top Assisters cards ranked by the same rules as `/stats`. A player opening the same
+tournament through their link sees the same cards, served by a new token endpoint that returns only what
+the cards need.
+
+**Depends on**: Nothing (independent of Phase 141)
+
+**Requirements**: TOUR-07, TOUR-08, TOUR-09, VIEW-19, VIEW-20
+
+**Success Criteria** (what must be TRUE):
+  1. A manager opening a tournament sees Top Scorers and Top Assisters cards counting only that
+     tournament's matches. On a league tournament they sit below the standings, on a cup tournament below
+     the bracket, and in both cases above the matches list (TOUR-07).
+  2. The cards follow the `/stats` ranking rules: five places, players tied on a total share a place,
+     players on 0 are never ranked, and a player who scored or assisted in that tournament and has since
+     been deactivated is still ranked (TOUR-07, TOUR-09).
+  3. A tournament with no goals or assists yet shows "No goals or assists recorded yet." in place of the
+     rankings (TOUR-08).
+  4. A token holder opening `/tournaments/:id?token=` sees the same two cards in the same place, with
+     teammates' names shown as plain text and not as links, without logging in, and with no horizontal
+     overflow at 390px and 360px (VIEW-19).
+  5. The new token endpoint refuses an invalid or expired token exactly as the sibling
+     `/api/player/{token}/tournaments/{id}/...` endpoints do, answers 404 for an unknown tournament, and for a
+     tournament the holder can open returns only player id, name, goals and assists, for players with at
+     least one goal or assist, and no minutes, games or positions (VIEW-20).
+
+**Plans**: TBD
+**UI hint**: yes
+
+_The manager side can reuse `TopPerformersTable` and `rankPlayers` with the existing `/api/stats` endpoint
+filtered by `tournamentIds`; confirm it includes deactivated players and pin that with a test (TOUR-09).
+The token response is narrower than the manager's `AggregateStat` rows, so discuss-phase settles one row
+shape both modes feed the shared cards, rather than a second ranking path (server-side top-5 is out of
+scope). The token endpoint sits beside the existing tournament endpoints in `PlayerViewController`,
+repeats their `resolvedPlayer` defense-in-depth check, and is covered by an integration test (`mvn -B
+verify`). No migration: V19 stays free. Check both modes in a real browser on the throwaway synthetic demo
+database at 390px and 360px, recording layout facts only (the names are minors')._
+
+---
+
 ## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 141 — Mobile Stats Sort | 0/0 | Not started | - |
+| 142 — Tournament Top Performers | 0/0 | Not started | - |
 
 Phases 1–140 (v0.1–v6.3): all complete — see `.planning/milestones/` for per-milestone detail.
 
-**No active milestone.** Next phase number: 141. Next Flyway migration: V19.
+**Active milestone: v6.4** (started 2026-11-23). The two phases are independent and may run in either
+order. No migration is planned, so V19 stays the next free one.
 
 ---
 
@@ -394,3 +488,4 @@ _(empty)_
 - v6.2 archived: 2026-11-15
 - v6.3 started: 2026-11-15
 - v6.3 archived: 2026-11-21
+- v6.4 started: 2026-11-23

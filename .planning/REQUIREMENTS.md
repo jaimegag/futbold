@@ -9,9 +9,9 @@ Milestone v6.4 Mobile Stats Sort & Tournament Top Performers. Each maps to one r
 
 ### Stats — mobile sort
 
-- [ ] **STAT-25**: On `/stats` below `md`, a phone user can choose the sort column from a "Sort by" select listing every column the desktop table currently shows (Player, Games, Goals, Assists, Minutes, plus Min/Game and % Min when those are shown)
-- [ ] **STAT-26**: A phone user can flip the sort direction between ascending and descending with a toggle beside the select
-- [ ] **STAT-27**: The phone control and the desktop column headers share one sort state (default Goals, descending), so resizing or rotating across `md` keeps the same order
+- [x] **STAT-25**: On `/stats` below `md`, a phone user can choose the sort column from a "Sort by" select listing every column the desktop table currently shows (Player, Games, Goals, Assists, Minutes, plus Min/Game and % Min when those are shown)
+- [x] **STAT-26**: A phone user can flip the sort direction between ascending and descending with a toggle beside the select
+- [x] **STAT-27**: The phone control and the desktop column headers share one sort state (default Goals, descending), so resizing or rotating across `md` keeps the same order
 
 ### Tournament — top performers
 
@@ -42,9 +42,9 @@ None deferred from this milestone's scoping.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| STAT-25 | Phase 141 | Pending |
-| STAT-26 | Phase 141 | Pending |
-| STAT-27 | Phase 141 | Pending |
+| STAT-25 | Phase 141 | Complete |
+| STAT-26 | Phase 141 | Complete |
+| STAT-27 | Phase 141 | Complete |
 | TOUR-07 | Phase 142 | Pending |
 | TOUR-08 | Phase 142 | Pending |
 | TOUR-09 | Phase 142 | Pending |

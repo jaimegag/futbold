@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useId, useMemo, useState, type KeyboardEvent } from 'react';
 import {
   useReactTable,
@@ -7,6 +8,7 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import { BrandTable } from '@/components/ui/brand-table';
+import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PlayerAvatar } from '@/features/roster/PlayerAvatar';
 import type { AggregateStat } from '@/types/stats';
@@ -147,6 +149,13 @@ export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctM
     setSorting([{ id, desc: table.getColumn(id)?.getFirstSortDir() === 'desc' }]);
   }
 
+  // The direction button only moves the current column between descending and ascending.
+  function handleSortDirectionToggle() {
+    setSorting([{ id: current.id, desc: !current.desc }]);
+  }
+
+  const currentLabel = sortOptions.find(option => option.id === current.id)?.label;
+
   const rows = table.getRowModel().rows;
   const isEmpty = rows.length === 0;
 
@@ -181,6 +190,22 @@ export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctM
               </SelectContent>
             </Select>
           </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label={
+              current.desc
+                ? 'Sorted descending. Switch to ascending'
+                : 'Sorted ascending. Switch to descending'
+            }
+            onClick={handleSortDirectionToggle}
+          >
+            {current.desc ? <ArrowDown aria-hidden="true" /> : <ArrowUp aria-hidden="true" />}
+          </Button>
+          <span role="status" className="sr-only">
+            {`Sorted by ${currentLabel}, ${current.desc ? 'descending' : 'ascending'}`}
+          </span>
         </div>
       )}
 

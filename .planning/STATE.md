@@ -2,9 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v6.4
 milestone_name: Mobile Stats Sort & Tournament Top Performers
+current_phase: 141
+current_phase_name: not started; no 141-CONTEXT.md yet
 status: planning
-last_updated: "2026-11-23T14:10:23.001Z"
+stopped_at: Phase 141 context gathered; next /gsd-ui-phase 141 (UI hint yes, no 141-UI-SPEC.md)
+last_updated: "2026-11-23T14:50:01.494Z"
 last_activity: 2026-11-23
+last_activity_desc: Roadmap created for v6.4 (Phases 141–142)
+state_head: 573fbba5381aec6c06f02aa7bd2ae981268908b7
 progress:
   total_phases: 2
   completed_phases: 0
@@ -47,9 +52,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-11-20T02:53:17.402Z
-Stopped at: v6.4 roadmap approved 2026-11-23; Phase 141 not yet discussed (no 141-CONTEXT.md, no 141-UI-SPEC.md)
-Resume file: None
+Last session: 2026-11-23T14:50:01.473Z
+Stopped at: Phase 141 context gathered; next /gsd-ui-phase 141 (UI hint yes, no 141-UI-SPEC.md)
+Resume file: .planning/phases/141-mobile-stats-sort/141-CONTEXT.md
 
 ## Operator Next Steps
 

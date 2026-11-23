@@ -330,4 +330,109 @@ describe('mobile sort control (Phase 141)', () => {
     expect(directionButton(ASC_LABEL)).toBeTruthy();
     expect(cardOrder()).toEqual(['Abe']);
   });
+
+  const tilesOf = (name: string) => {
+    const card = within(screen.getByTestId('stats-cards'))
+      .getAllByRole('button')
+      .find(c => c.querySelector('span.truncate')?.textContent === name)!;
+    const tiles = Array.from(card.querySelector('.grid-cols-4')!.children);
+    return tiles.map(tile => {
+      const spans = tile.querySelectorAll('span');
+      return { value: spans[0].textContent, label: spans[1].textContent, className: tile.className };
+    });
+  };
+  const desktopCell = (playerName: string, columnLabel: string) => {
+    const index = headerLabels().indexOf(columnLabel);
+    const row = Array.from(screen.getByRole('table').querySelectorAll('tbody tr')).find(
+      tr => tr.querySelector('td')?.textContent === playerName
+    )!;
+    return row.querySelectorAll('td')[index].textContent;
+  };
+
+  it('D-04: the 4th tile shows Min/Game or % Min with the desktop formatting while that column is sorted, and Mins otherwise', async () => {
+    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} showMinPerGame showPctMinutes />);
+
+    await chooseSort('Min/Game');
+    await sortTrigger('Sort by Min/Game');
+    expect(tilesOf('Abe')[3]).toMatchObject({ value: '50.0', label: 'Min/Game' });
+    expect(tilesOf('Bea')[3]).toMatchObject({ value: '42.5', label: 'Min/Game' });
+    expect(tilesOf('Dov')[3]).toMatchObject({ value: '—', label: 'Min/Game' });
+    for (const name of ['Abe', 'Bea', 'Cleo', 'Dov', 'Eve']) {
+      expect(tilesOf(name)).toHaveLength(4);
+    }
+    // No highlight on the swapped tile: it keeps exactly the classes of the first tile.
+    expect(tilesOf('Abe')[3].className).toBe(tilesOf('Abe')[0].className);
+    expect(desktopCell('Abe', 'Min/Game')).toBe(tilesOf('Abe')[3].value);
+
+    await chooseSort('% Min');
+    await sortTrigger('Sort by % Min');
+    expect(tilesOf('Abe')[3]).toMatchObject({ value: '61.3%', label: '% Min' });
+    expect(tilesOf('Dov')[3]).toMatchObject({ value: '—', label: '% Min' });
+    expect(desktopCell('Abe', '% Min')).toBe(tilesOf('Abe')[3].value);
+
+    await chooseSort('Goals');
+    await sortTrigger('Sort by Goals');
+    expect(tilesOf('Abe')[3]).toMatchObject({ value: '100', label: 'Mins' });
+  });
+
+  it('D-06: null Min/Game and % Min sort last in both directions, and values compare as numbers', async () => {
+    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} showMinPerGame showPctMinutes />);
+
+    await chooseSort('Min/Game');
+    expect(cardOrder()).toEqual(['Abe', 'Cleo', 'Bea', 'Eve', 'Dov']);
+    expect(tableOrder()).toEqual(cardOrder());
+    fireEvent.click(directionButton(DESC_LABEL));
+    expect(cardOrder()).toEqual(['Eve', 'Bea', 'Cleo', 'Abe', 'Dov']);
+    expect(tableOrder()).toEqual(cardOrder());
+
+    await chooseSort('% Min');
+    expect(cardOrder()).toEqual(['Bea', 'Abe', 'Cleo', 'Eve', 'Dov']);
+    expect(tableOrder()).toEqual(cardOrder());
+    fireEvent.click(directionButton(DESC_LABEL));
+    expect(cardOrder()).toEqual(['Eve', 'Cleo', 'Abe', 'Bea', 'Dov']);
+    expect(tableOrder()).toEqual(cardOrder());
+  });
+
+  it('D-05: leaving by-tournament while sorted by Min/Game resets to Goals descending in the same render, and returning does not restore it', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const onRowClick = vi.fn();
+      const { rerender } = render(
+        <AggregateStatsTable data={SORT_DATA} onRowClick={onRowClick} showMinPerGame showPctMinutes />
+      );
+      await chooseSort('Min/Game');
+      await sortTrigger('Sort by Min/Game');
+
+      consoleError.mockClear();
+      rerender(<AggregateStatsTable data={SORT_DATA} onRowClick={onRowClick} />);
+      // Synchronous, straight after the rerender: no render shows a missing column's sort.
+      expect(within(sortControls()).getByRole('combobox', { name: 'Sort by Goals' })).toBeTruthy();
+      expect(statusText()).toBe('Sorted by Goals, descending');
+      expect(directionButton(DESC_LABEL)).toBeTruthy();
+      expect(cardOrder()).toEqual(['Cleo', 'Eve', 'Abe', 'Dov', 'Bea']);
+      expect(tableOrder()).toEqual(cardOrder());
+      expect(headerFor('Goals').getAttribute('aria-sort')).toBe('descending');
+      expect(headerLabels()).not.toContain('Min/Game');
+      expect(consoleError.mock.calls.some(call => call.join(' ').includes('does not exist'))).toBe(false);
+
+      rerender(<AggregateStatsTable data={SORT_DATA} onRowClick={onRowClick} showMinPerGame showPctMinutes />);
+      await sortTrigger('Sort by Goals');
+      expect(headerFor('Min/Game').getAttribute('aria-sort')).toBe('none');
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
+
+  it('D-05: a sort on a column that still exists survives the tab change', async () => {
+    const onRowClick = vi.fn();
+    const { rerender } = render(
+      <AggregateStatsTable data={SORT_DATA} onRowClick={onRowClick} showMinPerGame showPctMinutes />
+    );
+    await chooseSort('Assists');
+    await sortTrigger('Sort by Assists');
+
+    rerender(<AggregateStatsTable data={SORT_DATA} onRowClick={onRowClick} />);
+    await sortTrigger('Sort by Assists');
+    expect(cardOrder()).toEqual(['Bea', 'Eve', 'Dov', 'Abe', 'Cleo']);
+  });
 });

@@ -275,4 +275,59 @@ describe('mobile sort control (Phase 141)', () => {
     rerender(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
     await sortTrigger('Sort by Goals');
   });
+
+  const DESC_LABEL = 'Sorted descending. Switch to ascending';
+  const ASC_LABEL = 'Sorted ascending. Switch to descending';
+  const directionButton = (name: string) =>
+    within(sortControls()).getByRole('button', { name });
+  const statusText = () => within(sortControls()).getByRole('status').textContent;
+
+  it('STAT-26: the direction button flips the order, its icon, its label, the status line and the desktop aria-sort, and tied rows keep input order', async () => {
+    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    await sortTrigger('Sort by Goals');
+
+    let button = directionButton(DESC_LABEL);
+    expect(button.querySelector('.lucide-arrow-down')).not.toBeNull();
+    expect(button.querySelector('.lucide-arrow-up')).toBeNull();
+    expect(statusText()).toBe('Sorted by Goals, descending');
+
+    fireEvent.click(button);
+    button = directionButton(ASC_LABEL);
+    expect(button.querySelector('.lucide-arrow-up')).not.toBeNull();
+    expect(button.querySelector('.lucide-arrow-down')).toBeNull();
+    expect(statusText()).toBe('Sorted by Goals, ascending');
+    expect(headerFor('Goals').getAttribute('aria-sort')).toBe('ascending');
+    expect(cardOrder()).toEqual(['Bea', 'Dov', 'Eve', 'Abe', 'Cleo']);
+    expect(tableOrder()).toEqual(cardOrder());
+    await sortTrigger('Sort by Goals');
+
+    fireEvent.click(button);
+    button = directionButton(DESC_LABEL);
+    expect(button.querySelector('.lucide-arrow-down')).not.toBeNull();
+    expect(statusText()).toBe('Sorted by Goals, descending');
+    expect(headerFor('Goals').getAttribute('aria-sort')).toBe('descending');
+    expect(cardOrder()).toEqual(['Cleo', 'Eve', 'Abe', 'Dov', 'Bea']);
+    expect(tableOrder()).toEqual(cardOrder());
+  });
+
+  it('D-03: re-selecting the current column changes nothing', async () => {
+    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    await chooseSort('Assists');
+    await sortTrigger('Sort by Assists');
+    fireEvent.click(directionButton(DESC_LABEL));
+    expect(cardOrder()).toEqual(['Cleo', 'Abe', 'Dov', 'Eve', 'Bea']);
+
+    await chooseSort('Assists');
+    expect(directionButton(ASC_LABEL)).toBeTruthy();
+    expect(cardOrder()).toEqual(['Cleo', 'Abe', 'Dov', 'Eve', 'Bea']);
+    expect(tableOrder()).toEqual(cardOrder());
+  });
+
+  it('STAT-26: with one row the control renders and the direction button still flips', async () => {
+    render(<AggregateStatsTable data={[SORT_DATA[3]]} onRowClick={vi.fn()} />);
+    await sortTrigger('Sort by Goals');
+    fireEvent.click(directionButton(DESC_LABEL));
+    expect(directionButton(ASC_LABEL)).toBeTruthy();
+    expect(cardOrder()).toEqual(['Abe']);
+  });
 });

@@ -404,7 +404,9 @@ describe('mobile sort control (Phase 141)', () => {
       await sortTrigger('Sort by Min/Game');
 
       consoleError.mockClear();
-      rerender(<AggregateStatsTable data={SORT_DATA} onRowClick={onRowClick} />);
+      // A fresh data array with the flags off models StatsPage's tab switch, which swaps both.
+      // Without new data TanStack keeps its cached sort and never reads the stale column id.
+      rerender(<AggregateStatsTable data={[...SORT_DATA]} onRowClick={onRowClick} />);
       // Synchronous, straight after the rerender: no render shows a missing column's sort.
       expect(within(sortControls()).getByRole('combobox', { name: 'Sort by Goals' })).toBeTruthy();
       expect(statusText()).toBe('Sorted by Goals, descending');

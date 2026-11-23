@@ -43,6 +43,28 @@ function handleCardKeyDown(
 
 const columnHelper = createColumnHelper<AggregateStat>();
 
+// One formatter per optional column, shared by the desktop cells and the phone tile so both
+// views show identical strings: one decimal, a percent sign for the share, a dash for no value.
+function formatMinPerGame(value: number | null | undefined): string {
+  return value != null ? value.toFixed(1) : '—';
+}
+
+function formatPctMinutes(value: number | null | undefined): string {
+  return value != null ? `${value.toFixed(1)}%` : '—';
+}
+
+// D-04: the phone card keeps four tiles. The fourth shows minutes unless the sort column is
+// one of the two optional columns, in which case it shows that stat with its own label.
+function fourthTile(stat: AggregateStat, sortColumnId: string): { value: string; label: string } {
+  if (sortColumnId === 'minPerGame') {
+    return { value: formatMinPerGame(stat.minPerGame), label: 'Min/Game' };
+  }
+  if (sortColumnId === 'pctMinutes') {
+    return { value: formatPctMinutes(stat.pctMinutes), label: '% Min' };
+  }
+  return { value: String(stat.minutesPlayed), label: 'Mins' };
+}
+
 // The stats table is sorted at all times, so the default is a constant the state starts from.
 const DEFAULT_SORTING: SortingState = [{ id: 'goals', desc: true }];
 
@@ -82,27 +104,24 @@ function getColumns(showMinPerGame: boolean, showPctMinutes: boolean) {
     }),
     ...(showMinPerGame
       ? [
-          columnHelper.accessor('minPerGame', {
+          // D-06: a missing value maps to undefined so it sorts last in both directions.
+          columnHelper.accessor(row => row.minPerGame ?? undefined, {
             id: 'minPerGame',
             header: 'Min/Game',
             sortDescFirst: true,
-            cell: info => {
-              const v = info.getValue();
-              return v != null ? v.toFixed(1) : '—';
-            },
+            sortUndefined: 'last',
+            cell: info => formatMinPerGame(info.getValue()),
           }),
         ]
       : []),
     ...(showPctMinutes
       ? [
-          columnHelper.accessor('pctMinutes', {
+          columnHelper.accessor(row => row.pctMinutes ?? undefined, {
             id: 'pctMinutes',
             header: '% Min',
             sortDescFirst: true,
-            cell: info => {
-              const v = info.getValue();
-              return v != null ? `${v.toFixed(1)}%` : '—';
-            },
+            sortUndefined: 'last',
+            cell: info => formatPctMinutes(info.getValue()),
           }),
         ]
       : []),
@@ -127,6 +146,18 @@ export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctM
   const columns = useMemo(() => getColumns(showMinPerGame ?? false, showPctMinutes ?? false), [showMinPerGame, showPctMinutes]);
   const sortOptions = useMemo(() => getSortOptions(columns), [columns]);
 
+  // D-05: when the sorted column stops existing (Min/Game or % Min on leaving by-tournament),
+  // the table must never see its id. The table, select, button and tiles read the derived
+  // effectiveSorting, so no render shows a missing column. The stored sort is reset in the
+  // same pass (React's adjust-state-while-rendering pattern), so returning to by-tournament
+  // does not bring the old sort back.
+  const validIds = new Set(sortOptions.map(option => option.id));
+  const sortValid = sorting.length > 0 && sorting.every(entry => validIds.has(entry.id));
+  const effectiveSorting = sortValid ? sorting : DEFAULT_SORTING;
+  if (!sortValid) {
+    setSorting(DEFAULT_SORTING);
+  }
+
   const table = useReactTable({
     data,
     columns,
@@ -136,11 +167,11 @@ export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctM
     enableSortingRemoval: false,
     // One sort column only, so the phone select can always name it.
     enableMultiSort: false,
-    state: { sorting },
+    state: { sorting: effectiveSorting },
     onSortingChange: setSorting,
   });
 
-  const current = sorting[0] ?? DEFAULT_SORTING[0];
+  const current = effectiveSorting[0];
 
   // D-03: choosing a different column starts at that column's first direction, which is the
   // same direction a first desktop header click gives. Choosing the current column does nothing.
@@ -217,6 +248,7 @@ export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctM
         ) : (
           rows.map(row => {
             const stat = row.original;
+            const tile = fourthTile(stat, current.id);
             return (
               <div
                 key={row.id}
@@ -232,10 +264,10 @@ export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctM
                     <span className="font-medium text-sm truncate block">{stat.playerName}</span>
                   </div>
                 </div>
-                {/* IN-02 (90-REVIEW.md): the mobile grid is deliberately capped at 4 stats
-                    (GP/Goals/Assists/Mins) — the two optional desktop columns (Min/Game, % Min)
-                    are intentionally not surfaced here; the grid is already at its width budget
-                    at 360px. */}
+                {/* IN-02 (90-REVIEW.md): the mobile grid stays capped at 4 tiles, because it is
+                    already at its width budget at 360px. The 4th tile normally shows minutes.
+                    While the sort column is Min/Game or % Min, the 4th tile shows that stat
+                    instead, with its own label and the desktop formatting (Phase 141 D-04). */}
                 <div className="mt-2 grid grid-cols-4 gap-1.5">
                   <div className="text-center bg-slate-100 rounded-md py-1.5 px-0.5">
                     <span className="block text-[15px] tabular-nums font-medium">{stat.appearances}</span>
@@ -250,8 +282,8 @@ export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctM
                     <span className="block text-[9.5px] uppercase tracking-wide text-muted-foreground">Assists</span>
                   </div>
                   <div className="text-center bg-slate-100 rounded-md py-1.5 px-0.5">
-                    <span className="block text-[15px] tabular-nums font-medium">{stat.minutesPlayed}</span>
-                    <span className="block text-[9.5px] uppercase tracking-wide text-muted-foreground">Mins</span>
+                    <span className="block text-[15px] tabular-nums font-medium">{tile.value}</span>
+                    <span className="block text-[9.5px] uppercase tracking-wide text-muted-foreground">{tile.label}</span>
                   </div>
                 </div>
               </div>

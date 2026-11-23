@@ -168,7 +168,7 @@ describe('StatsPage filter defaults (D-04, SC-2)', () => {
 // and the manager's chosen sort survives instead of falling back to Goals.
 // ---------------------------------------------------------------------------
 describe('StatsPage keeps the chosen sort across an uncached tab change (141 WR-01)', () => {
-  it('a sort chosen on All Time is still applied after By Season finishes loading', async () => {
+  it('a sort chosen on All Time is still applied after By Season finishes loading, with the old rows dimmed meanwhile', async () => {
     const stat = (playerId: number, playerName: string, goals: number, assists: number) => ({
       playerId, playerName, appearances: 1, goals, assists, minutesPlayed: 90, minPerGame: 90, pctMinutes: 100,
     });
@@ -190,6 +190,11 @@ describe('StatsPage keeps the chosen sort across an uncached tab change (141 WR-
     await waitFor(() => {
       expect(mockStatsApi.getAggregateStats).toHaveBeenCalledWith({ seasons: ['2025'] });
     });
+    // While By Season loads, the All Time rows stay mounted but dimmed and marked busy.
+    const results = screen.getByTestId('stats-results');
+    await waitFor(() => expect(results.getAttribute('aria-busy')).toBe('true'));
+    expect(results.className).toContain('opacity-50');
+
     resolveSeason([stat(1, 'Abe', 5, 1), stat(2, 'Bea', 1, 6)]);
 
     await waitFor(() => {
@@ -202,5 +207,7 @@ describe('StatsPage keeps the chosen sort across an uncached tab change (141 WR-
       within(screen.getByTestId('stats-sort-controls')).getByRole('combobox', { name: 'Sort by Assists' }),
     ).toBeTruthy();
     expect(screen.getByRole('columnheader', { name: /^Assists/ }).getAttribute('aria-sort')).toBe('descending');
+    await waitFor(() => expect(screen.getByTestId('stats-results').getAttribute('aria-busy')).toBe('false'));
+    expect(screen.getByTestId('stats-results').className).not.toContain('opacity-50');
   });
 });

@@ -47,7 +47,12 @@ export function StatsPage() {
 
   // WR-01 (Phase 141): keep the previous rows on screen while a new tab or filter loads. The
   // loading line would otherwise unmount AggregateStatsTable and drop the manager's chosen sort.
-  const { data: aggregateStats = [], isLoading, isError: aggregateError } = useQuery({
+  const {
+    data: aggregateStats = [],
+    isLoading,
+    isError: aggregateError,
+    isPlaceholderData: aggregateRefreshing,
+  } = useQuery({
     queryKey: queryKeys.stats.aggregate(tab, selectedTournamentIds, selectedSeasons),
     placeholderData: keepPreviousData,
     queryFn: () =>
@@ -64,8 +69,9 @@ export function StatsPage() {
       (tab === 'by-season' && selectedSeasons.length > 0),
   });
 
-  const { data: positionBreakdown = [] } = useQuery({
+  const { data: positionBreakdown = [], isPlaceholderData: breakdownRefreshing } = useQuery({
     queryKey: queryKeys.stats.positionBreakdown(tab, selectedTournamentIds, selectedSeasons),
+    placeholderData: keepPreviousData,
     queryFn: () =>
       statsApi.getPositionBreakdown(
         tab === 'by-tournament'
@@ -140,7 +146,13 @@ export function StatsPage() {
       ) : isLoading ? (
         <p className="text-sm text-muted-foreground">Loading stats...</p>
       ) : (
-        <>
+        // While a new tab or filter loads, the previous rows stay mounted (WR-01) but are dimmed,
+        // the same refreshing cue PlayerDetailPage uses, so they never read as the new selection.
+        <div
+          data-testid="stats-results"
+          aria-busy={aggregateRefreshing || breakdownRefreshing}
+          className={aggregateRefreshing || breakdownRefreshing ? 'transition-opacity opacity-50' : 'transition-opacity'}
+        >
           <AggregateStatsTable
             data={aggregateStats}
             onRowClick={(id, name) => setBreakdownPlayer({ id, name })}
@@ -149,7 +161,7 @@ export function StatsPage() {
           />
           <TopPerformersTable data={aggregateStats} />
           <PositionBreakdownTable data={positionBreakdown} />
-        </>
+        </div>
       )}
 
       <PlayerMatchBreakdownDialog

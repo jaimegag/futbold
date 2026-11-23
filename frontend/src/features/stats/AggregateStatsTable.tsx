@@ -1,4 +1,4 @@
-import { useMemo, useState, type KeyboardEvent } from 'react';
+import { useId, useMemo, useState, type KeyboardEvent } from 'react';
 import {
   useReactTable,
   getCoreRowModel,
@@ -7,6 +7,7 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import { BrandTable } from '@/components/ui/brand-table';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PlayerAvatar } from '@/features/roster/PlayerAvatar';
 import type { AggregateStat } from '@/types/stats';
 
@@ -40,32 +41,49 @@ function handleCardKeyDown(
 
 const columnHelper = createColumnHelper<AggregateStat>();
 
+// The stats table is sorted at all times, so the default is a constant the state starts from.
+const DEFAULT_SORTING: SortingState = [{ id: 'goals', desc: true }];
+
+// Every column names its id and its first sort direction explicitly (D-03). TanStack's own
+// pick for a missing sortDescFirst keys off the first row's value, so it would depend on data.
 function getColumns(showMinPerGame: boolean, showPctMinutes: boolean) {
   return [
     columnHelper.accessor('playerName', {
+      id: 'playerName',
       header: 'Player',
+      sortDescFirst: false,
       cell: info => info.getValue(),
     }),
     columnHelper.accessor('appearances', {
+      id: 'appearances',
       header: 'Games',
+      sortDescFirst: true,
       cell: info => info.getValue(),
     }),
     columnHelper.accessor('goals', {
+      id: 'goals',
       header: 'Goals',
+      sortDescFirst: true,
       cell: info => info.getValue(),
     }),
     columnHelper.accessor('assists', {
+      id: 'assists',
       header: 'Assists',
+      sortDescFirst: true,
       cell: info => info.getValue(),
     }),
     columnHelper.accessor('minutesPlayed', {
+      id: 'minutesPlayed',
       header: 'Minutes',
+      sortDescFirst: true,
       cell: info => info.getValue(),
     }),
     ...(showMinPerGame
       ? [
           columnHelper.accessor('minPerGame', {
+            id: 'minPerGame',
             header: 'Min/Game',
+            sortDescFirst: true,
             cell: info => {
               const v = info.getValue();
               return v != null ? v.toFixed(1) : '—';
@@ -76,7 +94,9 @@ function getColumns(showMinPerGame: boolean, showPctMinutes: boolean) {
     ...(showPctMinutes
       ? [
           columnHelper.accessor('pctMinutes', {
+            id: 'pctMinutes',
             header: '% Min',
+            sortDescFirst: true,
             cell: info => {
               const v = info.getValue();
               return v != null ? `${v.toFixed(1)}%` : '—';
@@ -87,19 +107,45 @@ function getColumns(showMinPerGame: boolean, showPctMinutes: boolean) {
   ];
 }
 
+// The phone select lists the desktop headers. Options are read from the same column defs the
+// headers render, so the two lists cannot drift apart.
+function getSortOptions(columns: ReadonlyArray<{ id?: string; header?: unknown }>) {
+  return columns.flatMap(def =>
+    typeof def.id === 'string' && typeof def.header === 'string'
+      ? [{ id: def.id, label: def.header }]
+      : []
+  );
+}
+
 export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctMinutes }: AggregateStatsTableProps) {
-  const [sorting, setSorting] = useState<SortingState>([{ id: 'goals', desc: true }]);
+  const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING);
+  const prefixId = useId();
+  const valueId = useId();
 
   const columns = useMemo(() => getColumns(showMinPerGame ?? false, showPctMinutes ?? false), [showMinPerGame, showPctMinutes]);
+  const sortOptions = useMemo(() => getSortOptions(columns), [columns]);
 
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    // D-01: the sort is never empty, so a header click moves between descending and ascending.
+    enableSortingRemoval: false,
+    // One sort column only, so the phone select can always name it.
+    enableMultiSort: false,
     state: { sorting },
     onSortingChange: setSorting,
   });
+
+  const current = sorting[0] ?? DEFAULT_SORTING[0];
+
+  // D-03: choosing a different column starts at that column's first direction, which is the
+  // same direction a first desktop header click gives. Choosing the current column does nothing.
+  function handleSortColumnChange(id: string) {
+    if (id === current.id) return;
+    setSorting([{ id, desc: table.getColumn(id)?.getFirstSortDir() === 'desc' }]);
+  }
 
   const rows = table.getRowModel().rows;
   const isEmpty = rows.length === 0;
@@ -112,6 +158,31 @@ export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctM
         emptyMessage={EMPTY_MESSAGE}
         onRowClick={(row) => onRowClick(row.original.playerId, row.original.playerName)}
       />
+
+      {!isEmpty && (
+        <div className="md:hidden flex items-center gap-2 mb-2" data-testid="stats-sort-controls">
+          <div className="flex-1 min-w-0">
+            <Select value={current.id} onValueChange={handleSortColumnChange}>
+              {/* The font weight sits on the trigger because Radix drops a className on the value
+                  node. The trigger is a button, so it carries no truncate class. */}
+              <SelectTrigger
+                aria-labelledby={`${prefixId} ${valueId}`}
+                className="w-full bg-white justify-start *:data-[slot=select-value]:font-medium [&>svg]:ml-auto"
+              >
+                <span id={prefixId} className="text-muted-foreground">Sort by</span>
+                <SelectValue id={valueId} />
+              </SelectTrigger>
+              <SelectContent>
+                {sortOptions.map(option => (
+                  <SelectItem key={option.id} value={option.id}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      )}
 
       <div className="md:hidden space-y-2" data-testid="stats-cards">
         {isEmpty ? (

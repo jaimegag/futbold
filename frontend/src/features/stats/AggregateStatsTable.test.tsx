@@ -1,5 +1,5 @@
-import { render, screen, fireEvent, within, createEvent } from '@testing-library/react';
-import { vi } from 'vitest';
+import { render, screen, fireEvent, within, createEvent, waitFor } from '@testing-library/react';
+import { vi, beforeEach } from 'vitest';
 import { AggregateStatsTable } from './AggregateStatsTable';
 import type { AggregateStat } from '@/types/stats';
 
@@ -133,5 +133,146 @@ describe('AggregateStatsTable', () => {
 
     const cardStack = screen.getByTestId('stats-cards');
     expect(cardStack.textContent).toBe('No stats available for this filter.');
+  });
+});
+
+// Phase 141: the phone "Sort by" select and direction button drive the same TanStack sort the
+// desktop headers drive (STAT-25, STAT-26, STAT-27). Fabricated names only (minors' roster).
+describe('mobile sort control (Phase 141)', () => {
+  beforeEach(() => {
+    // jsdom does not implement these; Radix Select's pointer-based open/scroll handling needs
+    // them stubbed so fireEvent can open the listbox in tests (same stubs as TournamentForm.test).
+    Element.prototype.hasPointerCapture = vi.fn();
+    Element.prototype.releasePointerCapture = vi.fn();
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  // Input order is Dov, Bea, Eve, Abe, Cleo so no sort order equals the input order.
+  const SORT_DATA: AggregateStat[] = [
+    makeStat({ playerId: 4, playerName: 'Dov', appearances: 1, goals: 2, assists: 2, minutesPlayed: 30, minPerGame: null, pctMinutes: null }),
+    makeStat({ playerId: 2, playerName: 'Bea', appearances: 5, goals: 0, assists: 4, minutesPlayed: 250, minPerGame: 42.5, pctMinutes: 83.3 }),
+    makeStat({ playerId: 5, playerName: 'Eve', appearances: 3, goals: 3, assists: 3, minutesPlayed: 90, minPerGame: 9.5, pctMinutes: 8.7 }),
+    makeStat({ playerId: 1, playerName: 'Abe', appearances: 2, goals: 3, assists: 1, minutesPlayed: 100, minPerGame: 50, pctMinutes: 61.3 }),
+    makeStat({ playerId: 3, playerName: 'Cleo', appearances: 4, goals: 6, assists: 0, minutesPlayed: 180, minPerGame: 45, pctMinutes: 40 }),
+  ];
+
+  const sortControls = () => screen.getByTestId('stats-sort-controls');
+  const sortTrigger = (name: string) =>
+    within(sortControls()).findByRole('combobox', { name });
+  const openSelect = () => {
+    const trigger = within(sortControls()).getByRole('combobox');
+    fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
+    fireEvent.click(trigger);
+  };
+  const chooseSort = async (label: string) => {
+    openSelect();
+    const option = await screen.findByRole('option', { name: label });
+    fireEvent.pointerUp(option);
+    fireEvent.click(option);
+    // Radix hides the rest of the page from role queries while the listbox is open.
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+  };
+  const cardOrder = () =>
+    within(screen.getByTestId('stats-cards'))
+      .queryAllByRole('button')
+      .map(card => card.querySelector('span.truncate')?.textContent);
+  const tableOrder = () =>
+    Array.from(screen.getByRole('table').querySelectorAll('tbody tr')).map(
+      tr => tr.querySelector('td')?.textContent
+    );
+  const stripArrow = (text: string | null) => (text ?? '').replace(/ [↑↓]$/, '');
+  const headerFor = (label: string) =>
+    screen.getAllByRole('columnheader').find(h => stripArrow(h.textContent) === label)!;
+  const headerLabels = () =>
+    screen.getAllByRole('columnheader').map(h => stripArrow(h.textContent));
+
+  it('STAT-27: defaults to Goals descending in both views, with ties kept in input order', async () => {
+    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    await sortTrigger('Sort by Goals');
+    expect(cardOrder()).toEqual(['Cleo', 'Eve', 'Abe', 'Dov', 'Bea']);
+    expect(tableOrder()).toEqual(cardOrder());
+    expect(headerFor('Goals').getAttribute('aria-sort')).toBe('descending');
+  });
+
+  it('STAT-25: lists exactly the five visible desktop headers, in header order, when Min/Game and % Min are hidden', async () => {
+    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    // Captured before opening the select: Radix aria-hides the page while it is open.
+    const labels = headerLabels();
+    expect(labels).toEqual(['Player', 'Games', 'Goals', 'Assists', 'Minutes']);
+    await sortTrigger('Sort by Goals');
+    openSelect();
+    await screen.findAllByRole('option');
+    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(labels);
+  });
+
+  it('STAT-25: lists all seven desktop headers, Min/Game and % Min last, when both are shown', async () => {
+    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} showMinPerGame showPctMinutes />);
+    const labels = headerLabels();
+    expect(labels).toEqual(['Player', 'Games', 'Goals', 'Assists', 'Minutes', 'Min/Game', '% Min']);
+    await sortTrigger('Sort by Goals');
+    openSelect();
+    await screen.findAllByRole('option');
+    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(labels);
+  });
+
+  it('STAT-25/STAT-27: choosing Assists sorts both views by assists descending, then choosing Player sorts them ascending (D-02, D-03)', async () => {
+    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    await sortTrigger('Sort by Goals');
+
+    await chooseSort('Assists');
+    await sortTrigger('Sort by Assists');
+    expect(cardOrder()).toEqual(['Bea', 'Eve', 'Dov', 'Abe', 'Cleo']);
+    expect(tableOrder()).toEqual(cardOrder());
+    expect(headerFor('Assists').getAttribute('aria-sort')).toBe('descending');
+    expect(headerFor('Goals').getAttribute('aria-sort')).toBe('none');
+
+    await chooseSort('Player');
+    await sortTrigger('Sort by Player');
+    expect(cardOrder()).toEqual(['Abe', 'Bea', 'Cleo', 'Dov', 'Eve']);
+    expect(tableOrder()).toEqual(cardOrder());
+    expect(headerFor('Player').getAttribute('aria-sort')).toBe('ascending');
+    expect(headerFor('Assists').getAttribute('aria-sort')).toBe('none');
+  });
+
+  it('STAT-27: a desktop header click drives the phone select (D-02)', async () => {
+    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    fireEvent.click(headerFor('Minutes').querySelector('button')!);
+    await sortTrigger('Sort by Minutes');
+    expect(cardOrder()).toEqual(['Bea', 'Cleo', 'Abe', 'Eve', 'Dov']);
+    expect(tableOrder()).toEqual(cardOrder());
+  });
+
+  it('D-01: clicking the sorted desktop header flips its direction and never clears the sort', async () => {
+    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    fireEvent.click(headerFor('Goals').querySelector('button')!);
+    expect(headerFor('Goals').getAttribute('aria-sort')).toBe('ascending');
+    fireEvent.click(headerFor('Goals').querySelector('button')!);
+    expect(headerFor('Goals').getAttribute('aria-sort')).toBe('descending');
+    await sortTrigger('Sort by Goals');
+  });
+
+  it('a shift-click on a second desktop header replaces the sort instead of adding a key', async () => {
+    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    fireEvent.click(headerFor('Assists').querySelector('button')!, { shiftKey: true });
+    expect(headerFor('Goals').getAttribute('aria-sort')).toBe('none');
+    expect(headerFor('Assists').getAttribute('aria-sort')).toBe('descending');
+    await sortTrigger('Sort by Assists');
+  });
+
+  it('the control row sits directly above and outside the card stack, is md:hidden, and is absent with zero rows until rows arrive', async () => {
+    const { rerender } = render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    const cards = screen.getByTestId('stats-cards');
+    // Identity first, class last (the D-12 rule in this file).
+    expect(cards.contains(sortControls())).toBe(false);
+    expect(sortControls().nextElementSibling).toBe(cards);
+    expect(sortControls().classList.contains('md:hidden')).toBe(true);
+
+    rerender(<AggregateStatsTable data={[]} onRowClick={vi.fn()} />);
+    expect(screen.queryByTestId('stats-sort-controls')).toBeNull();
+    expect(screen.getByTestId('stats-cards').textContent).toBe('No stats available for this filter.');
+    expect(headerFor('Goals').getAttribute('aria-sort')).toBe('descending');
+
+    rerender(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    await sortTrigger('Sort by Goals');
   });
 });

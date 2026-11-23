@@ -3,7 +3,7 @@ gsd_state_version: "1.0"
 milestone: v6.4
 milestone_name: Mobile Stats Sort & Tournament Top Performers
 current_phase: 141
-current_phase_name: not started; no 141-CONTEXT.md yet
+current_phase_name: Mobile Stats Sort
 status: planning
 stopped_at: Phase 141 UI-SPEC approved; next /gsd-plan-phase 141
 last_updated: "2026-11-23T14:54:33.050Z"

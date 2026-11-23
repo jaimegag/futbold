@@ -21,7 +21,7 @@ created: "2026-11-24"
 | Property | Value |
 |----------|-------|
 | **Framework** | vitest (jsdom) + Testing Library |
-| **Config file** | `frontend/vite.config.ts` |
+| **Config file** | `frontend/vitest.config.ts` |
 | **Quick run command** | `npm --prefix frontend run test -- src/features/stats/AggregateStatsTable.test.tsx` |
 | **Full suite command** | `cd frontend && npm run lint && npm run test && npm run build` |
 | **Estimated runtime** | ~2 seconds (quick); full gate a few minutes |

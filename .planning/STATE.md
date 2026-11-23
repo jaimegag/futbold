@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-11-23 at the v6.4 start)
 
 ## Current Position
 
-Phase: 141 of 142 (Mobile Stats Sort) — not started; no 141-CONTEXT.md yet
+Phase: 141 of 142 (Mobile Stats Sort) — context gathered (141-CONTEXT.md); no 141-UI-SPEC.md yet
 Plan: —
 Status: Roadmap ready; no phase started
 Last activity: 2026-11-23 — Roadmap created for v6.4 (Phases 141–142)
@@ -58,7 +58,7 @@ Resume file: .planning/phases/141-mobile-stats-sort/141-CONTEXT.md
 
 ## Operator Next Steps
 
-- `/gsd-discuss-phase 141`, then `/gsd-ui-phase 141` (UI hint: yes), then `/gsd-plan-phase 141`
+- `/gsd-ui-phase 141` (UI hint: yes), then `/gsd-plan-phase 141`
 
 
 ### Quick Tasks Completed

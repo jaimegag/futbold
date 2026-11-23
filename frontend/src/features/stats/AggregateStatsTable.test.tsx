@@ -310,6 +310,8 @@ describe('mobile sort control (Phase 141)', () => {
     expect(tableOrder()).toEqual(cardOrder());
   });
 
+  // This pins the user-visible outcome, which comes from Radix: the controlled Select never calls
+  // onValueChange with the value already selected, so the component needs no guard of its own.
   it('D-03: re-selecting the current column changes nothing', async () => {
     render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
     await chooseSort('Assists');
@@ -390,6 +392,23 @@ describe('mobile sort control (Phase 141)', () => {
     expect(tableOrder()).toEqual(cardOrder());
     fireEvent.click(directionButton(DESC_LABEL));
     expect(cardOrder()).toEqual(['Eve', 'Cleo', 'Abe', 'Bea', 'Dov']);
+    expect(tableOrder()).toEqual(cardOrder());
+  });
+
+  // TanStack's sortUndefined comparator never reaches the row-index tie-break for two missing values,
+  // so this pins the observed order: several null rows stay last, in input order, both ways.
+  it('D-06: two null rows both sort last and keep their input order in both directions', async () => {
+    const twoNulls: AggregateStat[] = [
+      ...SORT_DATA,
+      makeStat({ playerId: 6, playerName: 'Fay', appearances: 2, goals: 1, assists: 1, minutesPlayed: 60, minPerGame: null, pctMinutes: null }),
+    ];
+    render(<AggregateStatsTable data={twoNulls} onRowClick={vi.fn()} showMinPerGame showPctMinutes />);
+
+    await chooseSort('Min/Game');
+    expect(cardOrder()).toEqual(['Abe', 'Cleo', 'Bea', 'Eve', 'Dov', 'Fay']);
+    expect(tableOrder()).toEqual(cardOrder());
+    fireEvent.click(directionButton(DESC_LABEL));
+    expect(cardOrder()).toEqual(['Eve', 'Bea', 'Cleo', 'Abe', 'Dov', 'Fay']);
     expect(tableOrder()).toEqual(cardOrder());
   });
 

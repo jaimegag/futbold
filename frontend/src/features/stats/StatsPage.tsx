@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { statsApi } from '@/api/stats';
 import { tournamentsApi } from '@/api/tournaments';
 import { queryKeys } from '@/lib/queryKeys';
@@ -45,8 +45,11 @@ export function StatsPage() {
     (tab === 'by-tournament' && selectedTournamentIds.length === 0) ||
     (tab === 'by-season' && selectedSeasons.length === 0);
 
+  // WR-01 (Phase 141): keep the previous rows on screen while a new tab or filter loads. The
+  // loading line would otherwise unmount AggregateStatsTable and drop the manager's chosen sort.
   const { data: aggregateStats = [], isLoading, isError: aggregateError } = useQuery({
     queryKey: queryKeys.stats.aggregate(tab, selectedTournamentIds, selectedSeasons),
+    placeholderData: keepPreviousData,
     queryFn: () =>
       statsApi.getAggregateStats(
         tab === 'by-tournament'

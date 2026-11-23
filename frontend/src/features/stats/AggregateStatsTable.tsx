@@ -53,14 +53,19 @@ function formatPctMinutes(value: number | null | undefined): string {
   return value != null ? `${value.toFixed(1)}%` : '—';
 }
 
+// The two optional columns' ids and labels, shared by the desktop header and the phone tile so a
+// rename cannot leave one of them stale.
+const MIN_PER_GAME = { id: 'minPerGame', label: 'Min/Game' } as const;
+const PCT_MINUTES = { id: 'pctMinutes', label: '% Min' } as const;
+
 // D-04: the phone card keeps four tiles. The fourth shows minutes unless the sort column is
 // one of the two optional columns, in which case it shows that stat with its own label.
 function fourthTile(stat: AggregateStat, sortColumnId: string): { value: string; label: string } {
-  if (sortColumnId === 'minPerGame') {
-    return { value: formatMinPerGame(stat.minPerGame), label: 'Min/Game' };
+  if (sortColumnId === MIN_PER_GAME.id) {
+    return { value: formatMinPerGame(stat.minPerGame), label: MIN_PER_GAME.label };
   }
-  if (sortColumnId === 'pctMinutes') {
-    return { value: formatPctMinutes(stat.pctMinutes), label: '% Min' };
+  if (sortColumnId === PCT_MINUTES.id) {
+    return { value: formatPctMinutes(stat.pctMinutes), label: PCT_MINUTES.label };
   }
   return { value: String(stat.minutesPlayed), label: 'Mins' };
 }
@@ -106,8 +111,8 @@ function getColumns(showMinPerGame: boolean, showPctMinutes: boolean) {
       ? [
           // D-06: a missing value maps to undefined so it sorts last in both directions.
           columnHelper.accessor(row => row.minPerGame ?? undefined, {
-            id: 'minPerGame',
-            header: 'Min/Game',
+            id: MIN_PER_GAME.id,
+            header: MIN_PER_GAME.label,
             sortDescFirst: true,
             sortUndefined: 'last',
             cell: info => formatMinPerGame(info.getValue()),
@@ -117,8 +122,8 @@ function getColumns(showMinPerGame: boolean, showPctMinutes: boolean) {
     ...(showPctMinutes
       ? [
           columnHelper.accessor(row => row.pctMinutes ?? undefined, {
-            id: 'pctMinutes',
-            header: '% Min',
+            id: PCT_MINUTES.id,
+            header: PCT_MINUTES.label,
             sortDescFirst: true,
             sortUndefined: 'last',
             cell: info => formatPctMinutes(info.getValue()),
@@ -129,7 +134,8 @@ function getColumns(showMinPerGame: boolean, showPctMinutes: boolean) {
 }
 
 // The phone select lists the desktop headers. Options are read from the same column defs the
-// headers render, so the two lists cannot drift apart.
+// headers render. A column whose header is not a string gets no option, but it stays sortable
+// from its desktop header, because sort validity is decided by column id (below), not by label.
 function getSortOptions(columns: ReadonlyArray<{ id?: string; header?: unknown }>) {
   return columns.flatMap(def =>
     typeof def.id === 'string' && typeof def.header === 'string'
@@ -151,7 +157,7 @@ export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctM
   // effectiveSorting, so no render shows a missing column. The stored sort is reset in the
   // same pass (React's adjust-state-while-rendering pattern), so returning to by-tournament
   // does not bring the old sort back.
-  const validIds = new Set(sortOptions.map(option => option.id));
+  const validIds = new Set(columns.map(column => column.id));
   const sortValid = sorting.length > 0 && sorting.every(entry => validIds.has(entry.id));
   const effectiveSorting = sortValid ? sorting : DEFAULT_SORTING;
   if (!sortValid) {
@@ -174,9 +180,9 @@ export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctM
   const current = effectiveSorting[0];
 
   // D-03: choosing a different column starts at that column's first direction, which is the
-  // same direction a first desktop header click gives. Choosing the current column does nothing.
+  // same direction a first desktop header click gives. Choosing the current column does nothing:
+  // the controlled Radix Select never calls onValueChange with the value already selected.
   function handleSortColumnChange(id: string) {
-    if (id === current.id) return;
     setSorting([{ id, desc: table.getColumn(id)?.getFirstSortDir() === 'desc' }]);
   }
 

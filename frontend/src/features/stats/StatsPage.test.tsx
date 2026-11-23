@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { defaultTournamentSelection } from '@/lib/statsFilterOptions';
 import { queryKeys } from '@/lib/queryKeys';
@@ -159,5 +159,48 @@ describe('StatsPage filter defaults (D-04, SC-2)', () => {
         expect.objectContaining({ tournamentIds: ['2'] }),
       );
     });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// WR-01 (Phase 141): a tab or filter change to data that is not cached yet keeps the
+// previous rows on screen while it loads. AggregateStatsTable therefore stays mounted,
+// and the manager's chosen sort survives instead of falling back to Goals.
+// ---------------------------------------------------------------------------
+describe('StatsPage keeps the chosen sort across an uncached tab change (141 WR-01)', () => {
+  it('a sort chosen on All Time is still applied after By Season finishes loading', async () => {
+    const stat = (playerId: number, playerName: string, goals: number, assists: number) => ({
+      playerId, playerName, appearances: 1, goals, assists, minutesPlayed: 90, minPerGame: 90, pctMinutes: 100,
+    });
+    // Queued before render: the All Time fetch starts as soon as the page mounts.
+    mockStatsApi.getAggregateStats.mockReset();
+    mockStatsApi.getAggregateStats.mockResolvedValueOnce([stat(1, 'Abe', 3, 0), stat(2, 'Bea', 0, 4)]);
+    let resolveSeason: (rows: unknown[]) => void = () => {};
+    mockStatsApi.getAggregateStats.mockImplementationOnce(
+      () => new Promise(resolve => { resolveSeason = resolve; }),
+    );
+    renderStatsPage([], ['2025']);
+
+    const assistsHeader = await screen.findByRole('columnheader', { name: /^Assists/ });
+    fireEvent.click(within(assistsHeader).getByRole('button'));
+    const controls = screen.getByTestId('stats-sort-controls');
+    await within(controls).findByRole('combobox', { name: 'Sort by Assists' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'By Season' }));
+    await waitFor(() => {
+      expect(mockStatsApi.getAggregateStats).toHaveBeenCalledWith({ seasons: ['2025'] });
+    });
+    resolveSeason([stat(1, 'Abe', 5, 1), stat(2, 'Bea', 1, 6)]);
+
+    await waitFor(() => {
+      const names = Array.from(screen.getByRole('table').querySelectorAll('tbody tr')).map(
+        tr => tr.querySelector('td')?.textContent,
+      );
+      expect(names).toEqual(['Bea', 'Abe']);
+    });
+    expect(
+      within(screen.getByTestId('stats-sort-controls')).getByRole('combobox', { name: 'Sort by Assists' }),
+    ).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: /^Assists/ }).getAttribute('aria-sort')).toBe('descending');
   });
 });

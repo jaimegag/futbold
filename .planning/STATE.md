@@ -5,16 +5,16 @@ milestone_name: Mobile Stats Sort & Tournament Top Performers
 current_phase: 141
 current_phase_name: Mobile Stats Sort
 status: executing
-stopped_at: Phase 141 planned (2 plans, 2 waves); next /gsd-execute-phase 141
-last_updated: "2026-11-23T15:59:36.978Z"
+stopped_at: Completed 141-01-PLAN.md
+last_updated: "2026-11-23T22:32:44.999Z"
 last_activity: 2026-11-23
-last_activity_desc: Phase 141 planned (2 plans, verification passed)
-state_head: e05e3608ede73f494c621259c472425bc3ca169c
+last_activity_desc: Phase 141 execution started
+state_head: ab1577e076000bd3af8a798df4c5a253441dea77
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 2
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-23 at the v6.4 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v6.4 Mobile Stats Sort & Tournament Top Performers — roadmap approved, Phases 141–142 (Flyway V19 still free)
+**Current focus:** Phase 141 — Mobile Stats Sort
 
 ---
 
 ## Current Position
 
-Phase: 141 (Mobile Stats Sort) — READY TO EXECUTE
-Plan: 0 of 2 complete (141-01 wave 1, 141-02 wave 2)
+Phase: 141 (Mobile Stats Sort) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-11-23 — Phase 141 planned (2 plans, plan checker passed on iteration 2)
+Last activity: 2026-11-23 — Phase 141 execution started
 
 
 ## Accumulated Context
@@ -52,9 +52,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-11-23T14:54:33.027Z
-Stopped at: Phase 141 planned (2 plans, 2 waves); next /gsd-execute-phase 141
-Resume file: .planning/phases/141-mobile-stats-sort/141-01-PLAN.md
+Last session: 2026-11-23T22:32:44.974Z
+Stopped at: Completed 141-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -83,12 +83,16 @@ Resume file: .planning/phases/141-mobile-stats-sort/141-01-PLAN.md
 | Phase 138 P03 | interactive+headless (untimed) | 2 tasks | 3 files |
 | Phase 139 P01 | 5min | 2 tasks | 6 files |
 | Phase 139 P02 | n/a (continuation) | 2 tasks | 2 files |
+| Phase 141 P01 | 6 min | 3 tasks | 2 files |
 
 ## Decisions
 
 - [Phase 138]: Phone cards and table share one PlayerSelect/rowOptions over one resolvedOverrides entry; closed label truncates on an inner block span; MATCHED rows keep their matched player option after Skip/Guest (rule 2(b))
 - [Phase 139]: Omitted <distribution> from the pom licenses block (artifact never published to a Maven repository)
 - [Phase 139]: Hand-inserted the lockfile root license line instead of running npm, which would drop unrelated libc lines
+- [Phase 141]: D-05 reset shipped as a guarded setState during render (lint accepts it), not an effect
+- [Phase 141]: D-06 nulls-last via sortUndefined last on null-to-undefined accessors, no custom sortingFn
+- [Phase 141]: enableSortingRemoval and enableMultiSort set only on AggregateStatsTable's own useReactTable call
 
 ## Deferred Items — Acknowledged at Milestone Close
 

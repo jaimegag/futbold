@@ -1,12 +1,25 @@
 ---
 phase: 142-tournament-top-performers
 verified: 2026-11-24T15:54:06Z
-status: human_needed
+status: passed
 score: 42/45 must-haves verified (5/5 roadmap success criteria; 3 plan-02 clauses superseded by recorded review fixes, override decision requested)
 covered_files: [".planning/phases/142-tournament-top-performers/142-01-PLAN.md", ".planning/phases/142-tournament-top-performers/142-01-SUMMARY.md", ".planning/phases/142-tournament-top-performers/142-02-PLAN.md", ".planning/phases/142-tournament-top-performers/142-02-SUMMARY.md", ".planning/phases/142-tournament-top-performers/142-03-PLAN.md", ".planning/phases/142-tournament-top-performers/142-03-SUMMARY.md", ".planning/phases/142-tournament-top-performers/142-BROWSER-CHECK.md", ".planning/phases/142-tournament-top-performers/142-REVIEW-DISPOSITION.md", ".planning/phases/142-tournament-top-performers/142-SECURITY.md", "backend/src/main/java/com/futbold/config/SecurityConfig.java", "backend/src/main/java/com/futbold/playerview/PlayerViewController.java", "backend/src/main/java/com/futbold/playerview/PlayerViewInterceptor.java", "backend/src/main/java/com/futbold/stats/PlayerMatchStatRepository.java", "backend/src/main/java/com/futbold/stats/StatsDto.java", "backend/src/main/java/com/futbold/stats/StatsService.java", "backend/src/test/java/com/futbold/auth/ViewerAuthorizationTest.java", "backend/src/test/java/com/futbold/playerview/PlayerViewControllerIT.java", "backend/src/test/java/com/futbold/stats/AggregateStatsControllerIT.java", "frontend/src/api/playerView.ts", "frontend/src/features/import/useImportMutations.ts", "frontend/src/features/match/useMatchMutations.test.ts", "frontend/src/features/match/useMatchMutations.ts", "frontend/src/features/match/useStatsMutations.ts", "frontend/src/features/stats/StatsPage.tsx", "frontend/src/features/stats/TopPerformersTable.test.tsx", "frontend/src/features/stats/TopPerformersTable.tsx", "frontend/src/features/tournament/TournamentDetailPage.test.tsx", "frontend/src/features/tournament/TournamentDetailPage.tsx", "frontend/src/lib/queryKeys.ts", "frontend/src/types/stats.ts"]
 covered_digest: "v4:sha256:a2663bf2b754372561d2bdc5d838f433d2558c38c5db6229deac2ea4407f2dab"
 behavior_unverified: 0
-overrides_applied: 0
+overrides_applied: 3
+overrides:
+  - must_have: "D-05 / UC-2: a failed request renders nothing and calls console.error ... including the token endpoint's 404 and 401 answers"
+    reason: "142 IN-02 (58347033): EXPIRED/INVALID_TOKEN is already explained by the page's token-error copy, so it is not logged twice; 404 and other failures still log"
+    accepted_by: "Jaime Gonzalez Aguilar"
+    accepted_at: "2026-11-24T16:03:27Z"
+  - must_have: "TOUR-07 / D-09: the same key and request /stats sends for that one tournament, so the cache entry is shared, never conflicting"
+    reason: "142 WR-02: same request, non-colliding key, but not a shared entry in practice; comment corrected and aggregateAll invalidation added (WR-01)"
+    accepted_by: "Jaime Gonzalez Aguilar"
+    accepted_at: "2026-11-24T16:03:27Z"
+  - must_have: "D-04: /stats does not change"
+    reason: "UI review fix 0e3be722 dropped the hover shadow from the shared empty box per UI-SPEC; all enumerated /stats pins hold"
+    accepted_by: "Jaime Gonzalez Aguilar"
+    accepted_at: "2026-11-24T16:03:27Z"
 human_verification:
   - test: "Decide whether to accept three Plan 02 must-have clauses as superseded by the post-plan review fixes (see 'Superseded clauses' in the report; suggested override YAML is given there)"
     expected: "Each clause is either accepted as an override (the phase can then read passed) or rejected (it becomes a gap to re-plan)"

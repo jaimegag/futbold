@@ -3,38 +3,37 @@ gsd_state_version: "1.0"
 milestone: v6.4
 milestone_name: Mobile Stats Sort & Tournament Top Performers
 current_phase: 142
-current_phase_name: Tournament Top Performers
-status: verifying
-stopped_at: Completed 142-03-PLAN.md
-last_updated: "2026-11-24T15:23:24.644Z"
+status: completed
+stopped_at: Phase 142 complete — all phases complete
+last_updated: "2026-11-24T16:18:19.004Z"
 last_activity: 2026-11-24
-last_activity_desc: Phase 142 execution started
-state_head: 3745e36ca441cc2f445fe62018620b3adb199785
+last_activity_desc: Phase 142 complete
+state_head: bf5f130943b0ff56e15ee368dcc19dd3bd13895c
 progress:
   total_phases: 2
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 5
   completed_plans: 5
-  percent: 50
+  percent: 100
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-24 after Phase 141)
+See: .planning/PROJECT.md (updated 2026-11-24 after Phase 142)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 142 — Tournament Top Performers
+**Current focus:** v6.4 milestone audit and close (all phases complete)
 
 ---
 
 ## Current Position
 
-Phase: 142 (Tournament Top Performers) — EXECUTING
-Plan: 3 of 3
-Status: Phase complete — ready for verification
-Last activity: 2026-11-24 — Phase 142 execution started
+Phase: 142
+Plan: Not started
+Status: All phases complete
+Last activity: 2026-11-24 — Phase 142 complete
 
 
 ## Accumulated Context
@@ -53,12 +52,12 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-11-24T15:23:24.608Z
-Stopped at: Completed 142-03-PLAN.md
+Stopped at: Phase 142 complete — all phases complete
 Resume file: None
 
 ## Operator Next Steps
 
-- `/gsd-ui-phase 142` (UI hint: yes; 142-CONTEXT.md written 2026-11-24), then `/gsd-plan-phase 142`
+- `/gsd-audit-milestone`, then `/gsd-complete-milestone` (v6.4: Phases 141 and 142 both complete)
 
 
 ### Quick Tasks Completed

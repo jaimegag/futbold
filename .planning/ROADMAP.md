@@ -71,7 +71,7 @@ tournament detail page and adds one token endpoint. Phase 142 holds both audienc
 holder) because they render the same cards through the same page component and one shared row shape.
 
 - [x] **Phase 141: Mobile Stats Sort** - A phone user sorts the `/stats` player cards by any table column and flips the direction, sharing one sort state with the desktop table (completed 2026-11-24)
-- [ ] **Phase 142: Tournament Top Performers** - A manager, and a token holder through a new minimal token-scoped endpoint, sees Top Scorers and Top Assisters for one tournament on its page
+- [x] **Phase 142: Tournament Top Performers** - A manager, and a token holder through a new minimal token-scoped endpoint, sees Top Scorers and Top Assisters for one tournament on its page (completed 2026-11-24)
 
 <details>
 <summary>✅ v6.3 Top 5 Performers, Import Fit & Housekeeping (Phases 137–140) — SHIPPED 2026-11-21</summary>
@@ -393,7 +393,7 @@ the cards need.
      tournament the holder can open returns only player id, name, goals and assists, for players with at
      least one goal or assist, and no minutes, games or positions (VIEW-20).
 
-**Plans**: 3/3 plans executed
+**Plans**: 3/3 plans complete
 **UI hint**: yes
 
 Plans:
@@ -420,7 +420,7 @@ database at 390px and 360px, recording layout facts only (the names are minors')
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 141 — Mobile Stats Sort | 2/2 | Complete    | 2026-11-24 |
-| 142 — Tournament Top Performers | 3/3 | In Progress | - |
+| 142 — Tournament Top Performers | 3/3 | Complete    | 2026-11-24 |
 
 Phases 1–140 (v0.1–v6.3): all complete — see `.planning/milestones/` for per-milestone detail.
 

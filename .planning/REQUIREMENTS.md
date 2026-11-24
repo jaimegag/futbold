@@ -15,14 +15,14 @@ Milestone v6.4 Mobile Stats Sort & Tournament Top Performers. Each maps to one r
 
 ### Tournament — top performers
 
-- [ ] **TOUR-07**: A manager sees Top Scorers and Top Assisters cards on `/tournaments/:id`, scoped to that tournament, with the `/stats` ranking rules (5 places, ties share a place, players on 0 never ranked), placed last on the page, after the existing sections (league: after the matches list; cup: after the bracket)
-- [ ] **TOUR-08**: A tournament with no goals or assists yet shows "No goals or assists recorded yet." in place of the rankings
-- [ ] **TOUR-09**: Deactivated players who scored or assisted in that tournament are still ranked on its leaderboard
+- [x] **TOUR-07**: A manager sees Top Scorers and Top Assisters cards on `/tournaments/:id`, scoped to that tournament, with the `/stats` ranking rules (5 places, ties share a place, players on 0 never ranked), placed last on the page, after the existing sections (league: after the matches list; cup: after the bracket)
+- [x] **TOUR-08**: A tournament with no goals or assists yet shows "No goals or assists recorded yet." in place of the rankings
+- [x] **TOUR-09**: Deactivated players who scored or assisted in that tournament are still ranked on its leaderboard
 
 ### Token view
 
-- [ ] **VIEW-19**: A token holder sees the same Top Scorers and Top Assisters cards on `/tournaments/:id?token=`
-- [ ] **VIEW-20**: A new token-scoped endpoint serves those cards: reachable only for a tournament the token holder can already open, returning only player id, name, goals and assists for players with at least one goal or assist (no minutes, games or positions)
+- [x] **VIEW-19**: A token holder sees the same Top Scorers and Top Assisters cards on `/tournaments/:id?token=`
+- [x] **VIEW-20**: A new token-scoped endpoint serves those cards: reachable only for a tournament the token holder can already open, returning only player id, name, goals and assists for players with at least one goal or assist (no minutes, games or positions)
 
 ## Future Requirements
 
@@ -45,11 +45,11 @@ None deferred from this milestone's scoping.
 | STAT-25 | Phase 141 | Complete |
 | STAT-26 | Phase 141 | Complete |
 | STAT-27 | Phase 141 | Complete |
-| TOUR-07 | Phase 142 | Pending |
-| TOUR-08 | Phase 142 | Pending |
-| TOUR-09 | Phase 142 | Pending |
-| VIEW-19 | Phase 142 | Pending |
-| VIEW-20 | Phase 142 | Pending |
+| TOUR-07 | Phase 142 | Complete |
+| TOUR-08 | Phase 142 | Complete |
+| TOUR-09 | Phase 142 | Complete |
+| VIEW-19 | Phase 142 | Complete |
+| VIEW-20 | Phase 142 | Complete |
 
 **Coverage:**
 - v6.4 requirements: 8 total

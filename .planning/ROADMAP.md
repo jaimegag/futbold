@@ -393,7 +393,7 @@ the cards need.
      tournament the holder can open returns only player id, name, goals and assists, for players with at
      least one goal or assist, and no minutes, games or positions (VIEW-20).
 
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 **UI hint**: yes
 
 Plans:
@@ -402,7 +402,7 @@ Plans:
 - [x] 142-02-PLAN.md — Top Performers as the tournament page's last section in both modes (TOUR-07, TOUR-08, TOUR-09, VIEW-19, D-01 to D-07, D-09). Tracer: a manager sees it from `/api/stats?tournamentIds=<id>` through the narrow `TopPerformerRow` type and an opt-in `variant="section"`; then the token branch with session-wins; then the D-05 console.error, the cup/empty/loading/error coverage, the /stats non-regression pins and the full frontend gate
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 142-03-PLAN.md — Real-browser check on synthetic futbold_demo. Tracer: futbold_demo seeded, migrated through a backend bound to it, topped up in `local/142` (long name, 4-way inactive tie, fixture-less tournament), token endpoint proven by curl, harness written; then the interactive session measures both modes at 390 and 360px plus 1024px (checkpoint), records layout facts only and drops futbold_demo
+- [x] 142-03-PLAN.md — Real-browser check on synthetic futbold_demo. Tracer: futbold_demo seeded, migrated through a backend bound to it, topped up in `local/142` (long name, 4-way inactive tie, fixture-less tournament), token endpoint proven by curl, harness written; then the interactive session measures both modes at 390 and 360px plus 1024px (checkpoint), records layout facts only and drops futbold_demo
 
 _The manager side can reuse `TopPerformersTable` and `rankPlayers` with the existing `/api/stats` endpoint
 filtered by `tournamentIds`; confirm it includes deactivated players and pin that with a test (TOUR-09).
@@ -420,7 +420,7 @@ database at 390px and 360px, recording layout facts only (the names are minors')
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 141 — Mobile Stats Sort | 2/2 | Complete    | 2026-11-24 |
-| 142 — Tournament Top Performers | 2/3 | In Progress | - |
+| 142 — Tournament Top Performers | 3/3 | In Progress | - |
 
 Phases 1–140 (v0.1–v6.3): all complete — see `.planning/milestones/` for per-milestone detail.
 

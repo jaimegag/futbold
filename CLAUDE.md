@@ -304,6 +304,32 @@ sets" below for why the STATE.md repointing step in this policy touches cell con
 - Settings only load if `.claude/` was watched at session start, so after first creating the file, **restart Claude Code or open `/permissions`** to activate it.
 - If write denials persist *after* a restart, it's the OS Bash sandbox (not approvals) — add `"sandbox": { "enabled": false }` to the same file.
 
+### `/gsd-progress` and `/gsd-new-milestone` show the carried-forward items
+
+**Whenever either command runs, add a `## Carried Forward` section to its output.** In
+`/gsd-progress`, put it after the report and before "Next Up". In `/gsd-new-milestone`, show it
+before the first scoping question. These items are candidates for the next milestone's scope, so
+the operator needs them in front of them while choosing. Neither workflow shows them on its own:
+`/gsd-progress`'s "Verification Debt" comes from `audit-uat`, which counts only open UAT and
+verification items. It read 0 while all the items below were open (2026-11-24).
+
+Read these sources fresh every time; never list them from memory:
+
+1. **Pending todos:** every `.planning/todos/pending/*.md`, with its title and what it is
+   waiting on.
+2. **Acknowledged deferrals:** `.planning/STATE.md` § "Deferred Items — Acknowledged at Milestone
+   Close". Acknowledging an item hides it from `audit-open`; it does not resolve it.
+3. **Named residuals:** the "Named residuals" section and `tech_debt:` frontmatter of the newest
+   `.planning/milestones/<vX.Y>-MILESTONE-AUDIT.md`, including any accepted-risk registers it
+   points to (for example AR-142-01..04 in `142-SECURITY.md`).
+4. **Known gaps:** the "Known gaps" line of the newest entry in `.planning/MILESTONES.md`.
+5. **Dormant seeds:** `.planning/seeds/`, if the directory exists.
+
+Give one line per item: what it is, why it was carried, and the file that records it. Older
+deferrals (v4.2 to v6.2) in `.planning/STATE-ARCHIVE.md` are history: mention that they exist
+with a pointer, and don't list them. Never summarize all of this as "no debt": say which source
+each count comes from.
+
 ### A closed phase hands off to `/gsd-discuss-phase`, NEVER to `/gsd-plan-phase`
 
 **Before writing any "Next:" or "▶ Next Up" block that names a phase command, run this:**

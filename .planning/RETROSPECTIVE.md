@@ -4,6 +4,55 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v6.4 — Mobile Stats Sort & Tournament Top Performers
+
+**Shipped:** 2026-11-24
+**Phases:** 2 (141–142) | **Plans:** 5
+
+### What Was Built
+- Below `md` on `/stats`, a "Sort by" select and a direction button drive the same TanStack
+  `SortingState` as the desktop headers, so the sort is never empty and survives crossing `md`;
+  measured at 390 and 360px on synthetic data (STAT-25..27)
+- `/tournaments/:id` ends with Top Scorers and Top Assisters scoped to that tournament, ranked by the
+  `/stats` rules, with an empty-state line and deactivated scorers still ranked (TOUR-07..09)
+- A token endpoint, `GET /api/player/{token}/tournaments/{id}/top-performers`, returns only id,
+  name, goals and assists, so token holders see the same cards through one narrow row type
+  (VIEW-19, VIEW-20)
+
+### What Worked
+- **Reuse over new paths.** The manager side reads `/api/stats` scoped by `tournamentIds`; the token
+  endpoint wraps the same aggregate query. TOUR-09 needed no query change, only a pinning test.
+- **One shared state, not two synced ones.** Lifting the existing `SortingState` to serve both the
+  select and the headers made "the order survives crossing `md`" true by construction.
+- **Discuss-phase settled placement before planning.** D-142-01 moved the section to the end of the
+  page in both formats, so no existing section had to move.
+- **A first-pass audit with no tech debt**, and a verified closeout with nothing newly acknowledged.
+
+### What Was Inefficient
+- **Phase 141's review warning (WR-01) needed two passes.** The `keepPreviousData` fix exposed two
+  side effects (undimmed placeholder rows, a breakdown that vanished while loading), fixed in
+  c0c489e6, plus a missing test closed by f6c3571f.
+- **Phase 142's verification asked for an override decision.** Three Plan 02 must-have clauses had
+  been superseded by later review fixes, and UAT had to accept that explicitly.
+
+### Patterns Established
+- A token-scoped view of manager data is the manager query plus a field projection, never a
+  second ranking or aggregation path.
+- An opt-in `variant` prop lets a shared card change its framing on a new page while the original
+  page stays byte-identical.
+
+### Key Lessons
+- When a review fix changes behaviour a plan's must-haves describe, update or annotate the plan's
+  clauses in the same fix, so verification doesn't have to raise them as an override.
+- Check a "keep previous data" fix for what else still renders during the refetch: it changes what
+  the user sees while loading, not only the final state.
+
+### Cost Observations
+- Sessions: not recorded
+- Notable: 70 commits over 2 days; 22 backend/frontend source files changed (+1,373/−128).
+
+---
+
 ## Milestone: v6.3 — Top 5 Performers, Import Fit & Housekeeping
 
 **Shipped:** 2026-11-21
@@ -2205,18 +2254,18 @@ overclaim into a real asymmetry between `milestone.cjs` (two accepted values) an
 from memory (the same norm the header note sets), the most recent milestones are recorded here
 with first-hand figures only, and `—` where a metric was never captured at the time.
 
-| Metric | v5.0 | v5.1 | v5.2 | v5.3 | v5.4 | v5.5 | v5.6 | v5.7 | v5.8 | v5.9 | v5.10 | v6.0 | v6.1 | v6.2 | v6.3 |
-|--------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
-| Phases | 4 (92–95) | 4 (96–99) | 2 (100–101) | 3 (102–104) | 3 (105–107) | 2 (108–109) | 2 (110–111) | 2 (112–113) | 2 (114–115) | 4 (116–119) | 3 (120–122) | 6 (123–128) | 5 (129–133) | 3 (134–136) | 4 (137–140) |
-| Plans | 16 | 11 | 7 | 4 | 5 | 3 | 5 | 4 | 3 | 19 | 3 | 20 | 20 | 17 | 9 |
-| Tasks | 41 | 25 | 16 | 11 | 9 | 7 | 11 | 5 | 6 | 69 | 11 | 51 | 27 | — | — |
-| Requirements | 9/9 | 8/8 | 5/5 | 6/6 | 7/7 | 6/6 | 4/4 | 9/9 | 5/5 | 14/14 | 6/6 | 20/20 | 10/10 | 11/11 | 10/10 |
-| Commits / span | 140 over 7 days | 115 over 4 days | 60 over 3 days | 65 over 3 days | 68 over 3 days | 45 over 2 days | 86 over 4 days | 53 over 3 days | 47 over 2 days | 166 over 5 days | 71 over 3 days | 210 over 7 days | 183 over 9 days | 103 over 12 days | 101 over 6 days |
-| Files changed | 51 code files (+4,476/−779) | 34 non-planning files (+1,335/−208); 101 total | 9 non-planning files (+866/−58); 44 total | 16 non-planning files (+1,743/−293); 67 total | 4 frontend files (+307/−61) plus CLAUDE.md; 53 total before the close | 10 frontend files (+1,424/−134); 39 total before the close | 8 frontend files (+920/−99) | 4 frontend files (+173/−8) plus README, CLAUDE.md, six screenshots and two one-line workflow edits | 11 frontend files (+32/−16), `bootstrap-gcp.sh` +4, `CLOUD-RUN-SETUP.md` +35/−3 | 33 non-planning files (+2,520/−114); 127 total | 8 non-planning files (+605/−34); 50 total before the close | 79 non-planning files (+2,585/−630); 190 total before the close | 17 non-planning files (+3,173/−2,098; +537/−91 without the npm lockfile); 125 total before the close | 15 non-planning files (+141/−57); 849 total before the close | 22 non-planning files (+857/−174); 97 total before the close |
-| Gap closure plans needed | 2 (94-04, 94-05) | 1 (98-03) — plus Phase 99 added mid-milestone from Phase 96 UAT | 0 — but three audit blockers closed post-hoc on Phase 100 (secure/validate/re-verify), which is the same cost under a different name | 0 | 1 (107-02, docs-only) | 0 — but review and audit residuals (109 WR-01..03, R-109-1, 108 WR-01) landed as separate commits with re-verification | 1 (111-02, G-111-4) — plus post-audit closing work on 111: 5 review fixes, 5 Nyquist tests, 3 missing artifacts | 0 — audit debt (5 README warnings, the zero-file CI type-check) paid down by quick task 261002-0rt before the close | 0 (114 fixed WR-01/IN-01 in its one round), plus quick task 261004-5ta for 115 WR-01/IN-01 after review | 4 (117-05, 117-06, 119-04, 119-05) — plus the post-audit cleanup (116 WR-01/IN-01..03) and re-verification of 116–118 | 0 — review fixes landed in each phase's one round; 121 IN-01 was a post-audit docstring fix | 4 (Phase 128, inserted from the first audit) | 0 — the first audit's tech_debt items (IN-04, two SUMMARY keys, four stale verifications) were closed in place the same day | 1 (136-06, the two CI defects) — plus the first audit's process artifacts closed same-day by option B | 1 (138-03, G-138-4 from UAT) — plus quick task 261120-om4 for the audit's info-level debt |
-| Milestone audit | passed 9/9, integration 9/9, flows 4/4, 0 blockers | tech_debt 8/8, phases 4/4, integration 8/8, flows 4/4, **0 blockers** | **gaps_found — 3 blockers**, all Phase 100 coverage artifacts, all closed in place; re-scored 5/5, 2/2, 3/3, 4/4 | tech_debt 6/6, phases 3/3, integration 6/6, flows 3/3, **0 blockers** | **passed** 7/7, phases 3/3, integration 4/4, flows 2/2, 0 blockers | tech_debt 6/6, phases 2/2, integration 7/7, flows 4/4, 0 blockers | tech_debt → **passed** after closing in-session: 4/4, phases 2/2, integration 5/5, flows 4/4 | tech_debt 9/9, phases 2/2, integration 5/5, flows 4/4, 0 blockers | tech_debt 5/5, phases 2/2, integration 5/5, flows 2/2, 0 blockers; both pre-close items resolved | tech_debt → **passed** after a same-day cleanup: 14/14, phases 4/4, integration 5/5, flows 2/2 | tech_debt 6/6, phases 3/3, integration 5/5, flows 4/4, **0 blockers** | tech_debt → **passed** after Phase 128: 20/20, phases 6/6, integration 5/5, flows 5/5 | tech_debt → **passed** after a same-day cleanup: 10/10, phases 5/5, integration 5/5, flows 2/2 | tech_debt → **passed** after option B: 11/11, phases 3/3, integration 7/7, flows 3/3 | **passed** first run: 10/10, phases 4/4, integration 5/5, flows 3/3 |
-| Closeout | verified_closeout (0 new, 3 carried) | override_closeout (0 new, 2 carried) — four stale digests, diagnosed not re-stamped | override_closeout (3 new, 2 carried) — one stale digest, cause narrowed to a single planning file | override_closeout (6 new, 3 carried) — acknowledgements only; **verification freshness clean** after the `covered_files` root-cause fix | **verified_closeout** (0 new, 2 carried) — two residual todos fixed at the close; 106/107 re-verified and re-fingerprinted | override_closeout (1 new, 2 carried) — one pre-existing todo acknowledged; **verification freshness clean** (108 re-verified 14/14 before close) | **verified_closeout** (0 new, 2 carried) — one debug session resolved, not acknowledged | override_closeout (1 new, 2 carried) — one post-audit todo acknowledged; 113 **re-verified** (not re-stamped) after the paydown staled it | **verified_closeout** (0 new, 2 carried). 115 **re-verified** after the quick task; ADV-1 closed by a second CI run | **verified_closeout** (0 new, 2 carried) — after normalizing two archived `status: verified` reports that crashed 1.16.0's `audit-open` | verified_closeout (0 new, 2 carried) | override_closeout (1 new, 2 carried). Only the dated Railway billing todo; **verification freshness clean** | **verified_closeout** (0 new, 2 carried). Posture: 0 fixable HIGH/CRITICAL, 3 accepted not-affected |
-| UAT | 4 phases UAT-passed | 96 (4/4), 97 (4/4), 99 (1/1); **98 has no UAT file** — its two human checks were discharged in-session and recorded in 98-VERIFICATION.md | 100 (13/13, 0 issues) and 101 (10/10) — but 100's ran *after* the phase was marked complete, prompted by the audit | 102, 103, 104 all `complete` | 105 (4/4), 106 (3/3), 107 (1/1), 0 issues | 108 (5/5), 109 (6/6); 109 UAT found one pre-existing defect outside the phase | 110 (3/3, after the G-110-4 reversal), 111 (4/5; the one issue, G-111-4, closed by 111-02) | 112 (7/7), 113 (5/5), 0 issues | 114 (3/3), 115 (1/1), 0 issues | 116 (6/6), 117 (2/2), 119 (4/4), 0 issues; 118 docs-only, no UAT | 120 (2/2), 121 (3/3), 122 (4/4), 0 issues | 123 (6/6), 124 (7/7), 126 (5/5), 127 (2/2), 128 (1/1), 0 issues; 125 operator-run, no UAT | 129 (3/3), 131 (2/2), 132 (2/2), 133 (1/1), 0 issues; 130 operator-approved at its deploy checkpoint, no UAT file |
+| Metric | v5.0 | v5.1 | v5.2 | v5.3 | v5.4 | v5.5 | v5.6 | v5.7 | v5.8 | v5.9 | v5.10 | v6.0 | v6.1 | v6.2 | v6.3 | v6.4 |
+|--------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------| ------ |
+| Phases | 4 (92–95) | 4 (96–99) | 2 (100–101) | 3 (102–104) | 3 (105–107) | 2 (108–109) | 2 (110–111) | 2 (112–113) | 2 (114–115) | 4 (116–119) | 3 (120–122) | 6 (123–128) | 5 (129–133) | 3 (134–136) | 4 (137–140) | 2 (141–142) |
+| Plans | 16 | 11 | 7 | 4 | 5 | 3 | 5 | 4 | 3 | 19 | 3 | 20 | 20 | 17 | 9 | 5 |
+| Tasks | 41 | 25 | 16 | 11 | 9 | 7 | 11 | 5 | 6 | 69 | 11 | 51 | 27 | — | — | 10 |
+| Requirements | 9/9 | 8/8 | 5/5 | 6/6 | 7/7 | 6/6 | 4/4 | 9/9 | 5/5 | 14/14 | 6/6 | 20/20 | 10/10 | 11/11 | 10/10 | 8/8 |
+| Commits / span | 140 over 7 days | 115 over 4 days | 60 over 3 days | 65 over 3 days | 68 over 3 days | 45 over 2 days | 86 over 4 days | 53 over 3 days | 47 over 2 days | 166 over 5 days | 71 over 3 days | 210 over 7 days | 183 over 9 days | 103 over 12 days | 101 over 6 days | 70 over 2 days |
+| Files changed | 51 code files (+4,476/−779) | 34 non-planning files (+1,335/−208); 101 total | 9 non-planning files (+866/−58); 44 total | 16 non-planning files (+1,743/−293); 67 total | 4 frontend files (+307/−61) plus CLAUDE.md; 53 total before the close | 10 frontend files (+1,424/−134); 39 total before the close | 8 frontend files (+920/−99) | 4 frontend files (+173/−8) plus README, CLAUDE.md, six screenshots and two one-line workflow edits | 11 frontend files (+32/−16), `bootstrap-gcp.sh` +4, `CLOUD-RUN-SETUP.md` +35/−3 | 33 non-planning files (+2,520/−114); 127 total | 8 non-planning files (+605/−34); 50 total before the close | 79 non-planning files (+2,585/−630); 190 total before the close | 17 non-planning files (+3,173/−2,098; +537/−91 without the npm lockfile); 125 total before the close | 15 non-planning files (+141/−57); 849 total before the close | 22 non-planning files (+857/−174); 97 total before the close | 22 backend/frontend source files (+1,373/−128) |
+| Gap closure plans needed | 2 (94-04, 94-05) | 1 (98-03) — plus Phase 99 added mid-milestone from Phase 96 UAT | 0 — but three audit blockers closed post-hoc on Phase 100 (secure/validate/re-verify), which is the same cost under a different name | 0 | 1 (107-02, docs-only) | 0 — but review and audit residuals (109 WR-01..03, R-109-1, 108 WR-01) landed as separate commits with re-verification | 1 (111-02, G-111-4) — plus post-audit closing work on 111: 5 review fixes, 5 Nyquist tests, 3 missing artifacts | 0 — audit debt (5 README warnings, the zero-file CI type-check) paid down by quick task 261002-0rt before the close | 0 (114 fixed WR-01/IN-01 in its one round), plus quick task 261004-5ta for 115 WR-01/IN-01 after review | 4 (117-05, 117-06, 119-04, 119-05) — plus the post-audit cleanup (116 WR-01/IN-01..03) and re-verification of 116–118 | 0 — review fixes landed in each phase's one round; 121 IN-01 was a post-audit docstring fix | 4 (Phase 128, inserted from the first audit) | 0 — the first audit's tech_debt items (IN-04, two SUMMARY keys, four stale verifications) were closed in place the same day | 1 (136-06, the two CI defects) — plus the first audit's process artifacts closed same-day by option B | 1 (138-03, G-138-4 from UAT) — plus quick task 261120-om4 for the audit's info-level debt | 0 |
+| Milestone audit | passed 9/9, integration 9/9, flows 4/4, 0 blockers | tech_debt 8/8, phases 4/4, integration 8/8, flows 4/4, **0 blockers** | **gaps_found — 3 blockers**, all Phase 100 coverage artifacts, all closed in place; re-scored 5/5, 2/2, 3/3, 4/4 | tech_debt 6/6, phases 3/3, integration 6/6, flows 3/3, **0 blockers** | **passed** 7/7, phases 3/3, integration 4/4, flows 2/2, 0 blockers | tech_debt 6/6, phases 2/2, integration 7/7, flows 4/4, 0 blockers | tech_debt → **passed** after closing in-session: 4/4, phases 2/2, integration 5/5, flows 4/4 | tech_debt 9/9, phases 2/2, integration 5/5, flows 4/4, 0 blockers | tech_debt 5/5, phases 2/2, integration 5/5, flows 2/2, 0 blockers; both pre-close items resolved | tech_debt → **passed** after a same-day cleanup: 14/14, phases 4/4, integration 5/5, flows 2/2 | tech_debt 6/6, phases 3/3, integration 5/5, flows 4/4, **0 blockers** | tech_debt → **passed** after Phase 128: 20/20, phases 6/6, integration 5/5, flows 5/5 | tech_debt → **passed** after a same-day cleanup: 10/10, phases 5/5, integration 5/5, flows 2/2 | tech_debt → **passed** after option B: 11/11, phases 3/3, integration 7/7, flows 3/3 | **passed** first run: 10/10, phases 4/4, integration 5/5, flows 3/3 | passed 8/8, integration 9/9, flows 4/4, no tech debt |
+| Closeout | verified_closeout (0 new, 3 carried) | override_closeout (0 new, 2 carried) — four stale digests, diagnosed not re-stamped | override_closeout (3 new, 2 carried) — one stale digest, cause narrowed to a single planning file | override_closeout (6 new, 3 carried) — acknowledgements only; **verification freshness clean** after the `covered_files` root-cause fix | **verified_closeout** (0 new, 2 carried) — two residual todos fixed at the close; 106/107 re-verified and re-fingerprinted | override_closeout (1 new, 2 carried) — one pre-existing todo acknowledged; **verification freshness clean** (108 re-verified 14/14 before close) | **verified_closeout** (0 new, 2 carried) — one debug session resolved, not acknowledged | override_closeout (1 new, 2 carried) — one post-audit todo acknowledged; 113 **re-verified** (not re-stamped) after the paydown staled it | **verified_closeout** (0 new, 2 carried). 115 **re-verified** after the quick task; ADV-1 closed by a second CI run | **verified_closeout** (0 new, 2 carried) — after normalizing two archived `status: verified` reports that crashed 1.16.0's `audit-open` | verified_closeout (0 new, 2 carried) | override_closeout (1 new, 2 carried). Only the dated Railway billing todo; **verification freshness clean** | **verified_closeout** (0 new, 2 carried). Posture: 0 fixable HIGH/CRITICAL, 3 accepted not-affected | verified_closeout (0 new, 3 carried) |
+| UAT | 4 phases UAT-passed | 96 (4/4), 97 (4/4), 99 (1/1); **98 has no UAT file** — its two human checks were discharged in-session and recorded in 98-VERIFICATION.md | 100 (13/13, 0 issues) and 101 (10/10) — but 100's ran *after* the phase was marked complete, prompted by the audit | 102, 103, 104 all `complete` | 105 (4/4), 106 (3/3), 107 (1/1), 0 issues | 108 (5/5), 109 (6/6); 109 UAT found one pre-existing defect outside the phase | 110 (3/3, after the G-110-4 reversal), 111 (4/5; the one issue, G-111-4, closed by 111-02) | 112 (7/7), 113 (5/5), 0 issues | 114 (3/3), 115 (1/1), 0 issues | 116 (6/6), 117 (2/2), 119 (4/4), 0 issues; 118 docs-only, no UAT | 120 (2/2), 121 (3/3), 122 (4/4), 0 issues | 123 (6/6), 124 (7/7), 126 (5/5), 127 (2/2), 128 (1/1), 0 issues; 125 operator-run, no UAT | 129 (3/3), 131 (2/2), 132 (2/2), 133 (1/1), 0 issues; 130 operator-approved at its deploy checkpoint, no UAT file | 141 (3/3), 142 (2/2) |
 
 **Trend confirmed in v5.1 — the staleness question is now a solved procedure, not a judgment call.**
 v5.0 established that `verification: stale` is a fingerprint question; v5.1 closed the loop by

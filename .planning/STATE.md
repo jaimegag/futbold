@@ -5,11 +5,11 @@ milestone_name: Mobile Stats Sort & Tournament Top Performers
 current_phase: 142
 current_phase_name: Tournament Top Performers
 status: planning
-stopped_at: Phase 141 complete; Phase 142 not yet discussed (no 142-CONTEXT.md, no 142-UI-SPEC.md)
-last_updated: "2026-11-24T10:24:09.843Z"
+stopped_at: Phase 142 context gathered; next /gsd-ui-phase 142 (UI hint yes, no 142-UI-SPEC.md)
+last_updated: "2026-11-24T12:16:12.190Z"
 last_activity: 2026-11-24
 last_activity_desc: Phase 141 complete, transitioned to Phase 142
-state_head: de3f8036ff129544ca6a7335999638dffffa604a
+state_head: e25355cc818057980515df266b996ba64756bd99
 progress:
   total_phases: 2
   completed_phases: 1
@@ -52,9 +52,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-11-24
-Stopped at: Phase 141 complete; Phase 142 not yet discussed (no 142-CONTEXT.md, no 142-UI-SPEC.md)
-Resume file: None
+Last session: 2026-11-24T12:16:12.154Z
+Stopped at: Phase 142 context gathered; next /gsd-ui-phase 142 (UI hint yes, no 142-UI-SPEC.md)
+Resume file: .planning/phases/142-tournament-top-performers/142-CONTEXT.md
 
 ## Operator Next Steps
 

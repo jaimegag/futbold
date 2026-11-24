@@ -93,6 +93,12 @@ export const queryKeys = {
      */
     match: (matchId: number) => ['match-stats', matchId] as const,
     seasons: () => ['stats-seasons'] as const,
+    /**
+     * 142 WR-01: prefix of every `aggregate` key (and so of the tournament page's manager Top
+     * Performers query). Invalidate this root wherever goals or assists change, so /stats and
+     * the tournament page refetch instead of waiting out the 60s staleTime.
+     */
+    aggregateAll: ['aggregate-stats'] as const,
     /** D-02: BOTH lists spread + sorted unconditionally — no tab-gating (unlike players.cardStats). */
     aggregate: (tab: Tab, tournamentIds: readonly string[], seasons: readonly string[]) =>
       ['aggregate-stats', tab, ...[...tournamentIds].sort(), ...[...seasons].sort()] as const,

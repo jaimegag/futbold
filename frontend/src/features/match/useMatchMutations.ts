@@ -81,6 +81,8 @@ export function useDeleteMatch() {
       queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.all });
       // D-128-02: the match's stats and squad rows feed the roster's activity fields.
       queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
+      // 142 WR-01: the deleted match's goals and assists leave the aggregate stats.
+      queryClient.invalidateQueries({ queryKey: queryKeys.stats.aggregateAll });
     },
   });
 }
@@ -106,6 +108,8 @@ export function useUpdateSquad() {
       // 128 WR-01: syncStatRowsToSquad adds/deletes this match's stat rows server-side; without
       // this a mounted stats table keeps a removed player's row and re-creates it on its next save.
       queryClient.invalidateQueries({ queryKey: queryKeys.stats.match(matchId) });
+      // 142 WR-01: the same stat-row sync adds or drops goals/assists rows in the aggregate stats.
+      queryClient.invalidateQueries({ queryKey: queryKeys.stats.aggregateAll });
       // D-128-02: squad rows feed Joined (joinedSeason), and the server-side stat-row sync on a
       // squad save changes Last appeared and Actual Positions.
       queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
@@ -147,6 +151,8 @@ export function useBulkReplaceEvents() {
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.events(matchId) });
       // 128 WR-01: bulkReplaceEvents recomputes event-derived goals/assists on the stat rows.
       queryClient.invalidateQueries({ queryKey: queryKeys.stats.match(matchId) });
+      // 142 WR-01: and those goals/assists feed the aggregate stats and Top Performers.
+      queryClient.invalidateQueries({ queryKey: queryKeys.stats.aggregateAll });
     },
   });
 }

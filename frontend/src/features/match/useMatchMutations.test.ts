@@ -194,4 +194,27 @@ describe('list refresh after match changes (126 WR-01, D-128-01, D-128-02)', () 
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.matches.events(12) });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.stats.match(12) });
   });
+
+  // 142 WR-01: no mutation used to invalidate aggregate-stats, so the manager's tournament Top
+  // Performers (and /stats) showed counts up to the 60s staleTime old after an event edit.
+  it('useBulkReplaceEvents marks the cached aggregate-stats entries stale', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
+    });
+    const topPerformersKey = queryKeys.stats.aggregate('by-tournament', ['7'], []);
+    const statsPageKey = queryKeys.stats.aggregate('by-tournament', ['7'], ['2025']);
+    queryClient.setQueryData(topPerformersKey, []);
+    queryClient.setQueryData(statsPageKey, []);
+    function wrapper({ children }: { children: ReactNode }) {
+      return createElement(QueryClientProvider, { client: queryClient }, children);
+    }
+    const { result } = renderHook(() => useBulkReplaceEvents(), { wrapper });
+
+    result.current.mutate({ matchId: 12, events: [] });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(queryClient.getQueryState(topPerformersKey)?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(statsPageKey)?.isInvalidated).toBe(true);
+  });
 });

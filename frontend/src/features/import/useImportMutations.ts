@@ -29,6 +29,8 @@ export function useConfirmImport() {
       // nothing — PlayerStatsTable queries queryKeys.stats.match(matchId), so the
       // import flow never actually refreshed match stats until this fix.
       queryClient.invalidateQueries({ queryKey: queryKeys.stats.match(data.matchId) });
+      // 142 WR-01: an import writes goals and assists, which feed the aggregate stats.
+      queryClient.invalidateQueries({ queryKey: queryKeys.stats.aggregateAll });
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.events(data.matchId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.squad(data.matchId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.imports.log() });

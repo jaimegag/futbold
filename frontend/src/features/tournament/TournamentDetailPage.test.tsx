@@ -677,4 +677,27 @@ describe('TournamentDetailPage Top Performers section (Phase 142)', () => {
       spy.mockRestore();
     }
   });
+
+  it('142 IN-02: an expired token shows the expired copy and does not also log a top performers failure', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      mockUser = null;
+      mockSearch = new URLSearchParams('token=abc123');
+      mockGetStats.mockRejectedValue(new ApiError(401, 'EXPIRED'));
+      mockGetTournamentDetail.mockRejectedValue(new ApiError(401, 'EXPIRED'));
+      mockGetTournamentMatches.mockRejectedValue(new ApiError(401, 'EXPIRED'));
+      mockGetTournamentTopPerformers.mockRejectedValue(new ApiError(401, 'EXPIRED'));
+      renderPage();
+
+      expect(
+        await screen.findByText('This link has expired. Ask your manager for a new one.'),
+      ).toBeTruthy();
+      await waitFor(() => expect(mockGetTournamentTopPerformers).toHaveBeenCalled());
+      // Let the rejected top performers request settle into query state and the effect run.
+      await new Promise(resolve => setTimeout(resolve, 50));
+      expect(spy).not.toHaveBeenCalledWith('Failed to load top performers:', expect.anything());
+    } finally {
+      spy.mockRestore();
+    }
+  });
 });

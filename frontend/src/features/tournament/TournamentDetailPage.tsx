@@ -77,11 +77,13 @@ export function TournamentDetailPage() {
   });
 
   // 142 D-09: rows are passed to the cards as they are, with no mapping layer. Manager mode reads
-  // full AggregateStat rows; its key and request equal /stats' By Tournament tab for this one id,
-  // so the cache entry is shared, never conflicting. Token mode (VIEW-19) reads the token endpoint's
-  // four-field rows. Branches on isManager, never on the raw ?token=, so the session wins (WR-01),
-  // as matchesQuery does. Deliberately NOT part of isLoading (UC-1): the section must not hold back
-  // the page.
+  // full AggregateStat rows; its request equals /stats' By Tournament tab for this one id, under a
+  // key no different /stats request can collide with. In practice /stats' key also carries the
+  // seeded season, so the two cache entries are separate; invalidate the shared
+  // queryKeys.stats.aggregateAll prefix to refresh both. Token mode (VIEW-19) reads the token
+  // endpoint's four-field rows. Branches on isManager, never on the raw ?token=, so the session
+  // wins (WR-01), as matchesQuery does. Deliberately NOT part of isLoading (UC-1): the section
+  // must not hold back the page.
   const topPerformersQuery = useQuery<TopPerformerRow[]>({
     queryKey: isManager
       ? queryKeys.stats.aggregate('by-tournament', [String(tournamentId)], [])
@@ -96,12 +98,21 @@ export function TournamentDetailPage() {
   // 142 D-05: a failed load is silent in the UI (the section stays hidden, and the empty copy is
   // never shown for a failure) but diagnosable. Same pattern as MatchEventTimeline.tsx's Phase 70
   // WR-02 effect. Above every early return (rules of hooks).
+  // 142 IN-02: an EXPIRED / INVALID_TOKEN link fails this request too, but the page already
+  // explains that with the token-error copy (step 3), so it is not logged a second time. The
+  // identity error covers the usual order; the error code on the request itself covers the case
+  // where this request fails before the identity one does.
   const topPerformersError = topPerformersQuery.error;
+  const identityError = identityQuery.error;
+  const topPerformersCode = topPerformersError instanceof ApiError ? topPerformersError.message : '';
+  const tokenAlreadyExplained =
+    !isManager &&
+    (!!identityError || topPerformersCode === 'EXPIRED' || topPerformersCode === 'INVALID_TOKEN');
   useEffect(() => {
-    if (topPerformersError) {
+    if (topPerformersError && !tokenAlreadyExplained) {
       console.error('Failed to load top performers:', topPerformersError);
     }
-  }, [topPerformersError]);
+  }, [topPerformersError, tokenAlreadyExplained]);
 
   const tournamentMatches = isManager
     ? (matchesQuery.data ?? []).filter(m => m.tournamentId === tournamentId)

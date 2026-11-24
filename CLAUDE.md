@@ -667,18 +667,20 @@ They therefore called `init.phase-op` with a blank phase, got `phase_found: fals
 lesson from that workaround still stands on its own: a multi-pattern `ls` glob aborts the whole
 command under zsh before `ls` runs, and `2>/dev/null` does not help — use `find`.)
 
-**Still broken on 1.22.0 — `milestone_name` read path (defect 2), twelfth version probed.**
-Re-probed 2026-11-21 on `main` right after the v6.3 close (no `REQUIREMENTS.md`, so the
+**Still broken on 1.23.0 — `milestone_name` read path (defect 2), thirteenth version probed.**
+Re-probed 2026-11-24 on `main` right after the v6.4 close (no `REQUIREMENTS.md`, so the
 between-milestones state): `query progress` returned `milestone_name: null` (with
-`milestone_version: v6.3` correct) while `.planning/STATE.md` carried
-`milestone_name: Top 5 Performers, Import Fit & Housekeeping`. The 1.21.0 probe (2026-11-15, after
-the v6.2 close) read the same. The previous probes (1.20.0, 2026-11-04,
+`milestone_version: v6.4` correct) while `.planning/STATE.md` carried
+`milestone_name: Mobile Stats Sort & Tournament Top Performers`. 1.23.0's ROADMAP heading fix
+(a heading that only mentions a version no longer becomes its milestone heading) is on the write
+side and does not touch this read path. The 1.22.0 probe (2026-11-21, after the v6.3 close) and the
+1.21.0 probe (2026-11-15, after the v6.2 close) read the same. The previous probes (1.20.0, 2026-11-04,
 tag `v6.1`; 1.18.0, 2026-10-30, tag `v6.0`) read the same. `getMilestoneInfo`
 (`gsd-core/bin/lib/roadmap-parser.cjs`) still reads only `milestone:` from STATE.md and scrapes
 `ROADMAP.md` for the name. Only wrong while no milestone is active, and it fails *quietly* — a
 workflow branching on it in that window gets `null`, not an error. A worktree at a
 between-milestones tag reproduces it at any time, not only at a milestone close.
-Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0, 1.16.0, 1.18.0, 1.20.0, 1.21.0 and now 1.22.0 — the **twelfth** version probed.
+Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0, 1.16.0, 1.18.0, 1.20.0, 1.21.0, 1.22.0 and now 1.23.0 — the **thirteenth** version probed.
 1.17.0 (installed by 2026-10-16) and 1.19.0 (skipped: 1.18.0 → 1.20.0 directly) were never probed for this defect.
 Tracked by the pending todo `.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`
 and re-probed at every gsd-core upgrade until upstream fixes it (Phase 133, D-10).
@@ -729,6 +731,9 @@ the installer printed no local-patches notice, the sweep passed 10/10, and the
 `gates.confirm_transition != false` guard is still in `transition.md`.
 **Re-checked on 1.22.0 (2026-11-21): 45 of 45 MATCH, 0 DIFFER, 0 MISSING**; `gsd-node-runner.sh`
 line 2 reads `# gsd-hook-version: 1.22.0`, no local-patches backup was written, the sweep passed
+10/10, and the `gates.confirm_transition != false` guard is still in `transition.md`.
+**Re-checked on 1.23.0 (2026-11-24): 45 of 45 MATCH, 0 DIFFER, 0 MISSING**; `gsd-node-runner.sh`
+line 2 reads `# gsd-hook-version: 1.23.0`, no local-patches backup was written, the sweep passed
 10/10, and the `gates.confirm_transition != false` guard is still in `transition.md`.
 
 ### Temp / scratch files — never in the repo root

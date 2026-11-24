@@ -40,6 +40,7 @@ created: "2026-11-24"
 | T-142-09 | Tampering | `local/142/142-topup.sql` target | medium | mitigate | The top-up raised unless `current_database()` was `futbold_demo` and ran with `ON_ERROR_STOP` (142-03-SUMMARY). `seed-demo.sh` and `seed-demo.sql` are unchanged from base (TEARDOWN-OK). | closed |
 | T-142-10 | Information disclosure | Stale `futbold_demo` / token after the check | low | mitigate | `dropdb futbold_demo` ran and `local/142` was removed. `:8080` was restarted with no futbold_demo binding, and TEARDOWN-OK passed. | closed |
 | T-142-SC | Tampering | npm / Maven installs | low | accept | See the Accepted Risks Log | closed |
+| T-142-11 | Elevation of privilege | `POST`/`GET /api/player/{id}/token`, existing since Phase 50 (code review CR-01) | high | mitigate | `SecurityConfig` now requires MANAGER on `/api/player/{playerId:\\d+}/token` ahead of the `/api/player/**` permitAll (325a454f). This reverses Phase 50's T-50-03 acceptance, with the user's approval on 2026-11-24. `ViewerAuthorizationTest` pins anonymous 401 and viewer 403, and checks that the UUID-token routes still reach the interceptor (red-checked). It is closed in the repo; the live Cloud Run deploy stays exposed until this commit is deployed. | closed |
 
 *Status: open · closed · open — below high threshold (non-blocking)*
 *Severity: critical > high > medium > low — only open threats at or above workflow.security_block_on count toward threats_open*
@@ -65,6 +66,7 @@ created: "2026-11-24"
 | Audit Date | Threats Total | Closed | Open | Run By |
 |------------|---------------|--------|------|--------|
 | 2026-11-24 | 11 | 11 | 0 | /gsd-secure-phase (orchestrator, ASVS L1 short-circuit: register authored at plan time, 0 open) |
+| 2026-11-24 | 12 | 12 | 0 | orchestrator: added T-142-11 from code review CR-01, fixed in 325a454f |
 
 ---
 

@@ -58,9 +58,13 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // Public endpoints — permitAll, evaluated before method/role matchers
                 .requestMatchers("/api/auth/login", "/api/auth/me", "/api/auth/logout").permitAll()
-                // /api/player/** is permitAll to keep the public POST /api/player/{id}/token
-                // (share-link generation) accessible without a session. This matcher MUST
-                // appear before the POST /api/** → MANAGER rule (D-03, T-50-03).
+                // Token management (numeric player id) reads or mints the credential for a
+                // player's data, so it is MANAGER-only for GET and POST. It MUST appear before
+                // the /api/player/** permitAll below (142 CR-01; supersedes T-50-03, which
+                // accepted the POST as public share-link generation).
+                .requestMatchers("/api/player/{playerId:\\d+}/token").hasRole("MANAGER")
+                // The rest of /api/player/** is the public UUID-token player view. It is
+                // permitAll and MUST appear before the POST /api/** → MANAGER rule (D-03).
                 .requestMatchers("/api/player/**").permitAll()
                 .requestMatchers("/api/files/**").permitAll()
                 // Import is MANAGER-only for all methods (D-02)

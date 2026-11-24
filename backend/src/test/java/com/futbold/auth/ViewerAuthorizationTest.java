@@ -255,4 +255,54 @@ class ViewerAuthorizationTest {
         mockMvc.perform(get("/api/players/1/view/tournaments"))
                 .andExpect(status().isUnauthorized());
     }
+
+    // ------------------------------------------------------------------ //
+    //  142 CR-01: numeric token-management routes are MANAGER-only; the   //
+    //  UUID-token player routes stay public. The Testcontainers ITs run   //
+    //  under permit-all TestSecurityConfig and cannot observe this.       //
+    // ------------------------------------------------------------------ //
+
+    @Test
+    @DisplayName("Unauthenticated POST and GET /api/player/{id}/token -> 401")
+    void unauthenticatedTokenManagement_returns401() throws Exception {
+        mockMvc.perform(post("/api/player/1/token"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/player/1/token"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(roles = "VIEWER")
+    @DisplayName("VIEWER POST and GET /api/player/{id}/token -> 403")
+    void viewerTokenManagement_returns403() throws Exception {
+        mockMvc.perform(post("/api/player/1/token"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/player/1/token"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "MANAGER")
+    @DisplayName("MANAGER POST and GET /api/player/{id}/token -> not 401/403")
+    void managerTokenManagement_passesSecurity() throws Exception {
+        // No PlayerViewController in the slice, so the request reaches the (absent)
+        // handler: 404 means security let it through.
+        mockMvc.perform(post("/api/player/1/token"))
+                .andExpect(status().is(not(anyOf(is(401), is(403)))));
+        mockMvc.perform(get("/api/player/1/token"))
+                .andExpect(status().is(not(anyOf(is(401), is(403)))));
+    }
+
+    @Test
+    @DisplayName("Unauthenticated UUID-token player routes stay public (reach the token interceptor)")
+    void unauthenticatedUuidTokenRoutes_stayPublic() throws Exception {
+        // The mocked token repository finds nothing, so PlayerViewInterceptor answers 401
+        // INVALID_TOKEN with a JSON body. Spring Security's own 401 has an empty body, so
+        // the error field proves the request got past the security layer.
+        String uuid = "123e4567-e89b-12d3-a456-426614174000";
+        mockMvc.perform(get("/api/player/" + uuid + "/stats"))
+                .andExpect(jsonPath("$.error").value("INVALID_TOKEN"));
+        mockMvc.perform(get("/api/player/" + uuid + "/tournaments/1/top-performers"))
+                .andExpect(jsonPath("$.error").value("INVALID_TOKEN"));
+    }
 }

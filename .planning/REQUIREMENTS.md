@@ -15,7 +15,7 @@ Milestone v6.4 Mobile Stats Sort & Tournament Top Performers. Each maps to one r
 
 ### Tournament — top performers
 
-- [ ] **TOUR-07**: A manager sees Top Scorers and Top Assisters cards on `/tournaments/:id`, scoped to that tournament, with the `/stats` ranking rules (5 places, ties share a place, players on 0 never ranked), placed below the standings (league) or bracket (cup) and above the matches list
+- [ ] **TOUR-07**: A manager sees Top Scorers and Top Assisters cards on `/tournaments/:id`, scoped to that tournament, with the `/stats` ranking rules (5 places, ties share a place, players on 0 never ranked), placed last on the page, after the existing sections (league: after the matches list; cup: after the bracket)
 - [ ] **TOUR-08**: A tournament with no goals or assists yet shows "No goals or assists recorded yet." in place of the rankings
 - [ ] **TOUR-09**: Deactivated players who scored or assisted in that tournament are still ranked on its leaderboard
 

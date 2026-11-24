@@ -377,8 +377,9 @@ the cards need.
 
 **Success Criteria** (what must be TRUE):
   1. A manager opening a tournament sees Top Scorers and Top Assisters cards counting only that
-     tournament's matches. On a league tournament they sit below the standings, on a cup tournament below
-     the bracket, and in both cases above the matches list (TOUR-07).
+     tournament's matches. They sit last on the page, after every existing section, which keeps its
+     current order: on a league tournament after the matches list, on a cup tournament after the
+     bracket (TOUR-07; placement amended by 142-CONTEXT D-01).
   2. The cards follow the `/stats` ranking rules: five places, players tied on a total share a place,
      players on 0 are never ranked, and a player who scored or assisted in that tournament and has since
      been deactivated is still ranked (TOUR-07, TOUR-09).

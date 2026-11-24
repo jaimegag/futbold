@@ -77,6 +77,23 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v6.5 Residuals & Publish Prep
+
+**Goal:** Close every carried-forward item that does not wait on something outside the repo. No new
+features.
+
+**Target features:**
+- `/stats` keeps the chosen sort when every tournament/season is cleared and then reselected
+  (141 WR-01).
+- The five tournament-detail token endpoints serve only tournaments where the token's player has a
+  squad row, 404 otherwise (AR-142-01; reverses 93-02 D-08 and 142 D-10).
+- The import scripts refuse, before the TRUNCATE, a dump written by a `pg_dump` newer than 16 or a
+  pre-V18 dump holding `player_positions` (R1); the CI version step asserts client major 16 (R2);
+  the db-migration test preflight checks the client major, not just presence (R3).
+- The podium "+N more" button's accessible name starts with its visible text (105; reverses D-04).
+- `backend/pom.xml` declares this project's `<url>`, `<scm>` and `<developers>` (make-public todo
+  step 6).
+
 ## Last Milestone: v6.4 Mobile Stats Sort & Tournament Top Performers — ✅ SHIPPED 2026-11-24
 
 **Goal (delivered):** Let the `/stats` player cards on a phone be sorted, and show each tournament's
@@ -1054,10 +1071,19 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-No active milestone. v6.4 shipped 2026-11-24 with every Active outcome moved to Validated above;
-the next milestone starts at Phase 143 with `/gsd-new-milestone`. Candidates are the three pending
-todos excluded below: making the repo public (blocked on the GitHub Support purge), the Postgres 18
-revisit (no trigger has fired) and the gsd-core monitor (re-probe at the next upgrade).
+v6.5 Residuals & Publish Prep (started 2026-11-25, Phases 143 onward). No new features; scope is the
+open carried-forward residuals, by operator call:
+
+- [ ] `/stats` sort survives an emptied-then-refilled tournament/season selection (141 WR-01)
+- [ ] Tournament-detail token endpoints scoped to the player's own tournaments (AR-142-01)
+- [ ] Imports refuse a too-new or pre-V18 dump before TRUNCATE; CI and the test preflight assert client major 16 (R1–R3)
+- [ ] Podium "+N more" accessible name contains its visible text (105 D-04 reversed)
+- [ ] POM project-info block names this project (make-public step 6)
+
+Excluded from v6.5 by operator call (2026-11-25): the owner/name scrub of 32 tracked planning files
+(the repo goes public under the same owner/name, so its own URL already carries the handle); the
+visibility flip, make-public steps 3–5 (blocked on the GitHub Support purge); the Postgres 18
+revisit (no trigger has fired); the gsd-core monitor todo. All three todos stay in `todos/pending/`.
 
 Excluded from v6.4 by operator call (2026-11-23): making the repo public (the GitHub Support purge
 has not happened), the Postgres 18 revisit (no trigger has fired) and the gsd-core monitor todo
@@ -1868,3 +1894,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-11-24 after Phase 141 (Mobile Stats Sort): STAT-25, STAT-26 and STAT-27 moved Active → Validated. UAT 3/3 (WR-01 fixed with keepPreviousData, judgment-tier prohibitions signed off, touch and rotation checked), verification passed, SECURITY threats_open 0, UI review 22/24. Next is Phase 142, not yet discussed.*
 *2026-11-24 after Phase 142 (Tournament Top Performers): TOUR-07, TOUR-08 and TOUR-09 moved Active → Validated. UAT 2/2 (three Plan 02 clauses accepted as superseded by recorded review fixes, as overrides in 142-VERIFICATION.md; judgment-tier prohibitions signed off), verification passed, SECURITY threats_open 0. Last phase of v6.4: next is the milestone audit.*
 *2026-11-24 after v6.4 milestone: shipped and archived v6.4 Mobile Stats Sort & Tournament Top Performers (Phases 141–142, 5 plans, 8/8 requirements; audit passed on its first run). Current Milestone moved to Last Milestone; VIEW-19 and VIEW-20 added to the Phase 142 Validated line; Active cleared, with the three pending todos as candidates; three v6.4 decisions added to Key Decisions. Closeout verified_closeout: 0 newly acknowledged, 3 carried forward. Next milestone starts at Phase 143; next migration V19.*
+*2026-11-25 at v6.5 start: Current Milestone set to v6.5 Residuals & Publish Prep; Active rewritten to its five outcomes. Operator calls: no new features; AR-142-01 scoped across all five tournament-detail token endpoints (reverses 93-02 D-08); R1–R3 all taken; 105 D-04 reversed; POM maintainer is the repo owner; owner/name scrub dropped (same public owner/name). Pending todos stay pending.*

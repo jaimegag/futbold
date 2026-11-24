@@ -5,6 +5,7 @@ import { TournamentDetailPage } from './TournamentDetailPage';
 import { ApiError } from '@/api/client';
 import type { Tournament, BracketResponse } from '@/types/tournament';
 import type { Match } from '@/types/match';
+import type { AggregateStat } from '@/types/stats';
 import * as useCanWriteModule from '@/hooks/useCanWrite';
 
 // --- Router mock: fixed tournament id in the path + configurable search params ----
@@ -89,10 +90,16 @@ vi.mock('@/api/playerView', () => ({
     getTournamentBracket: vi.fn(),
   },
 }));
+// 142: the factory default keeps every existing describe on a resolved empty list (Vitest 4's
+// mockReset restores the implementation passed to vi.fn(impl)).
+vi.mock('@/api/stats', () => ({
+  statsApi: { getAggregateStats: vi.fn(() => Promise.resolve([])) },
+}));
 
 import { tournamentsApi } from '@/api/tournaments';
 import { matchesApi } from '@/api/matches';
 import { playerViewApi } from '@/api/playerView';
+import { statsApi } from '@/api/stats';
 
 const mockGetById = tournamentsApi.getById as ReturnType<typeof vi.fn>;
 const mockGetBracket = tournamentsApi.getBracket as ReturnType<typeof vi.fn>;
@@ -101,6 +108,7 @@ const mockGetStats = playerViewApi.getStats as ReturnType<typeof vi.fn>;
 const mockGetTournamentDetail = playerViewApi.getTournamentDetail as ReturnType<typeof vi.fn>;
 const mockGetTournamentMatches = playerViewApi.getTournamentMatches as ReturnType<typeof vi.fn>;
 const mockGetTournamentBracket = playerViewApi.getTournamentBracket as ReturnType<typeof vi.fn>;
+const mockGetAggregateStats = statsApi.getAggregateStats as ReturnType<typeof vi.fn>;
 
 function makeTournament(format: 'LEAGUE' | 'CUP'): Tournament {
   return {
@@ -473,5 +481,72 @@ describe('TournamentDetailPage cross-site inert render (93-03 VIEW-09)', () => {
     expect(await screen.findByRole('heading', { name: 'Cup Bracket' })).toBeTruthy();
     expect(screen.getByText(WRITE_INVITE)).toBeTruthy();
     spy.mockRestore();
+  });
+});
+
+// --- 142: Top Performers section ----------------------------------------------------------
+function makeAggregateRow(
+  playerId: number,
+  playerName: string,
+  goals: number,
+  assists: number,
+): AggregateStat {
+  return {
+    playerId,
+    playerName,
+    appearances: 1,
+    goals,
+    assists,
+    minutesPlayed: 60,
+    minPerGame: 60,
+    pctMinutes: 100,
+  };
+}
+
+describe('TournamentDetailPage Top Performers section (Phase 142)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockUser = { username: 'manager' };
+    mockSearch = new URLSearchParams('');
+    mockGetById.mockResolvedValue(makeTournament('LEAGUE'));
+    mockGetAll.mockResolvedValue([]);
+    mockGetBracket.mockResolvedValue({ rounds: [] });
+  });
+
+  afterEach(() => {
+    // A per-test value must never leak into a later describe.
+    mockGetAggregateStats.mockReset();
+  });
+
+  async function topPerformersSection(): Promise<HTMLElement> {
+    const heading = await screen.findByRole('heading', { name: 'Top Performers' });
+    return heading.parentElement as HTMLElement;
+  }
+
+  it('TOUR-07/D-01: a manager sees Top Performers last on a league tournament, read from /api/stats scoped to it', async () => {
+    mockGetAggregateStats.mockResolvedValue([
+      makeAggregateRow(1, 'Abe', 3, 1),
+      makeAggregateRow(2, 'Bea', 0, 2),
+      makeAggregateRow(3, 'Cleo', 0, 0),
+    ]);
+    renderPage();
+
+    const section = await topPerformersSection();
+    const heading = screen.getByRole('heading', { name: 'Top Performers' });
+    const matches = screen.getByRole('heading', { name: 'Matches' });
+
+    expect(
+      matches.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(section.parentElement?.lastElementChild).toBe(section);
+    expect(heading.className).toBe('text-lg font-semibold');
+    expect(mockGetAggregateStats).toHaveBeenCalledWith({ tournamentIds: ['1'] });
+
+    expect(within(section).getByText('Top Scorers')).toBeTruthy();
+    expect(within(section).getByText('Top Assisters')).toBeTruthy();
+    expect(within(section).getAllByText('Abe')).toHaveLength(2);
+    expect(within(section).getAllByText('Bea')).toHaveLength(1);
+    expect(within(section).queryByText('Cleo')).toBeNull();
+    expect(section.querySelectorAll('a')).toHaveLength(0);
   });
 });

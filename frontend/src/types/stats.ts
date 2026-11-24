@@ -60,6 +60,10 @@ export interface AggregateStat {
   pctMinutes: number | null;
 }
 
+// 142 D-09: the one row type both tournament modes feed the Top Performers cards. Manager mode
+// passes full AggregateStat rows; the token endpoint returns exactly these four fields.
+export type TopPerformerRow = Pick<AggregateStat, 'playerId' | 'playerName' | 'goals' | 'assists'>;
+
 export interface PlayerPositionBreakdown {
   playerId: number;
   playerName: string;

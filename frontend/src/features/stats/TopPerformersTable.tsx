@@ -1,10 +1,17 @@
 import { Fragment, useEffect, useState } from 'react';
 import { avatarColorClass, initials } from '@/features/roster/PlayerAvatar';
 import { BRAND_ACCENT_TEXT_CLASS } from '@/components/ui/brand-table';
-import type { AggregateStat } from '@/types/stats';
+import type { TopPerformerRow } from '@/types/stats';
 
 interface TopPerformersTableProps {
-  data: AggregateStat[];
+  data: TopPerformerRow[];
+  /**
+   * 'stats' (default) is the /stats render: hidden on empty data (102 D-08), mt-6 wrapper and
+   * the small uppercase heading. 'section' is the 142 opt-in for a page section: it always
+   * renders (D-03, an empty box after a successful empty load) and uses the page's own sibling
+   * heading (D-06).
+   */
+  variant?: 'stats' | 'section';
 }
 
 // Locked verbatim by UI-SPEC §"Copywriting Contract" — do not reword.
@@ -18,7 +25,7 @@ const SECTION_HEADING_CLASS = 'text-sm font-bold text-muted-foreground uppercase
 export interface PerformerRank {
   ordinal: string;
   value: number;
-  players: AggregateStat[];
+  players: TopPerformerRow[];
 }
 
 // Co-located pure helper, exported only so the test can import it directly — mirrors
@@ -30,7 +37,7 @@ export interface PerformerRank {
 const RANK_ORDINALS = ['1st', '2nd', '3rd', '4th', '5th'] as const;
 const VISIBLE_NAMES_PER_RANK = 3;
 
-export function rankPlayers(data: AggregateStat[], stat: 'goals' | 'assists'): PerformerRank[] {
+export function rankPlayers(data: TopPerformerRow[], stat: 'goals' | 'assists'): PerformerRank[] {
   // Filter into a new array first — never sort `data` itself. StatsPage passes the same
   // array reference to AggregateStatsTable; an in-place sort would reorder that table too.
   const eligible = data.filter(d => d[stat] > 0);
@@ -53,7 +60,7 @@ function plural(word: string, count: number): string {
   return count === 1 ? word : `${word}s`;
 }
 
-export function TopPerformersTable({ data }: TopPerformersTableProps) {
+export function TopPerformersTable({ data, variant = 'stats' }: TopPerformersTableProps) {
   // Both hooks BEFORE the data.length===0 early return — a hook after an early return breaks
   // the rules of hooks, and `npm run lint` enforces that.
   const [expandedRanks, setExpandedRanks] = useState<Record<string, boolean>>({});
@@ -69,104 +76,118 @@ export function TopPerformersTable({ data }: TopPerformersTableProps) {
   }, [data]);
 
   // 102 D-08: unchanged empty-data guard — hidden entirely when there is no stats data at all.
-  if (data.length === 0) return null;
+  // 142 D-04: the section variant skips this and shows the empty box instead.
+  if (variant === 'stats' && data.length === 0) return null;
 
   const cards = [
     { title: 'Top Scorers', stat: 'goals' as const, noun: 'top scorer', unit: 'goal', ranks: rankPlayers(data, 'goals') },
     { title: 'Top Assisters', stat: 'assists' as const, noun: 'top assister', unit: 'assist', ranks: rankPlayers(data, 'assists') },
   ].filter(card => card.ranks.length > 0);
 
+  const cardsGrid = (
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3">
+      {cards.length === 0 ? (
+        <div className="bg-white border rounded-lg p-4 transition-shadow hover:shadow-sm">
+          <span className="text-sm text-muted-foreground">{TOP_PERFORMERS_EMPTY_COPY}</span>
+        </div>
+      ) : (
+        cards.map(card => (
+          <div
+            key={card.title}
+            className="bg-white border rounded-lg p-4 transition-shadow hover:shadow-sm"
+          >
+            <div className={`text-[11px] font-bold uppercase tracking-[0.06em] mb-2.5 ${BRAND_ACCENT_TEXT_CLASS}`}>
+              {card.title}
+            </div>
+            <div className="flex flex-col gap-2">
+              {card.ranks.map(rank => {
+                const rankKey = `${card.stat}:${rank.value}`;
+                const isExpanded = !!expandedRanks[rankKey];
+                const hiddenCount = rank.players.length - VISIBLE_NAMES_PER_RANK;
+                const visiblePlayers = isExpanded
+                  ? rank.players
+                  : rank.players.slice(0, VISIBLE_NAMES_PER_RANK);
+                // IN-02 (105-REVIEW.md): only build the label when a toggle actually renders
+                // (hiddenCount > 0) — otherwise a rank with fewer than VISIBLE_NAMES_PER_RANK
+                // players computes a nonsensical negative-count string that happens to go
+                // unused today, but would surface if a later edit read toggleLabel outside the
+                // hiddenCount > 0 guard below.
+                const tiedAt = `tied at ${rank.value} ${plural(card.unit, rank.value)}`;
+                const toggleLabel = hiddenCount <= 0
+                  ? undefined
+                  : isExpanded
+                    ? `Show less, ${plural(card.noun, rank.players.length)} ${tiedAt}`
+                    : `Show ${hiddenCount} more ${plural(card.noun, hiddenCount)} ${tiedAt}`;
+
+                return (
+                  <div
+                    key={rank.value}
+                    className="grid grid-cols-[2rem_2rem_1fr] items-center gap-x-2 gap-y-1"
+                  >
+                    {visiblePlayers.map((player, playerIndex) => (
+                      <Fragment key={player.playerId}>
+                        {playerIndex === 0 ? (
+                          <span className="text-sm text-muted-foreground">{rank.ordinal}</span>
+                        ) : (
+                          <span aria-hidden="true" />
+                        )}
+                        {playerIndex === 0 ? (
+                          <span className="text-lg font-bold tabular-nums">{rank.value}</span>
+                        ) : (
+                          <span aria-hidden="true" />
+                        )}
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span
+                            className={`shrink-0 inline-flex items-center justify-center size-6 rounded-full text-white text-[10px] font-bold ${avatarColorClass(player.playerId)}`}
+                          >
+                            {initials(player.playerName)}
+                          </span>
+                          <span className="truncate block min-w-0 text-sm">{player.playerName}</span>
+                        </span>
+                      </Fragment>
+                    ))}
+                    {hiddenCount > 0 && (
+                      // STAT-20: aria-label names the toggle for its card and rank value.
+                      // D-01 (collapsed) / D-03 (expanded) give the two label forms. D-04
+                      // knowingly accepts the WCAG 2.5.3 label-in-name gap — the label omits
+                      // the visible "+N more" text, so don't "fix" this by rewording it. No
+                      // ordinal goes in the label (D-02); the rank row above already
+                      // announces it.
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        aria-label={toggleLabel}
+                        onClick={() => toggleRank(rankKey)}
+                        className="col-start-3 justify-self-start text-xs text-muted-foreground hover:text-foreground"
+                      >
+                        {isExpanded ? 'Show less' : `+${hiddenCount} more`}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))
+      )}
+    </div>
+  );
+
+  if (variant === 'section') {
+    return (
+      <div className="space-y-3">
+        <h2 className="text-lg font-semibold">Top Performers</h2>
+        {cardsGrid}
+      </div>
+    );
+  }
+
   return (
     <div className="mt-6">
       <div className="mb-3">
         <h2 className={SECTION_HEADING_CLASS}>Top Performers</h2>
       </div>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3">
-        {cards.length === 0 ? (
-          <div className="bg-white border rounded-lg p-4 transition-shadow hover:shadow-sm">
-            <span className="text-sm text-muted-foreground">{TOP_PERFORMERS_EMPTY_COPY}</span>
-          </div>
-        ) : (
-          cards.map(card => (
-            <div
-              key={card.title}
-              className="bg-white border rounded-lg p-4 transition-shadow hover:shadow-sm"
-            >
-              <div className={`text-[11px] font-bold uppercase tracking-[0.06em] mb-2.5 ${BRAND_ACCENT_TEXT_CLASS}`}>
-                {card.title}
-              </div>
-              <div className="flex flex-col gap-2">
-                {card.ranks.map(rank => {
-                  const rankKey = `${card.stat}:${rank.value}`;
-                  const isExpanded = !!expandedRanks[rankKey];
-                  const hiddenCount = rank.players.length - VISIBLE_NAMES_PER_RANK;
-                  const visiblePlayers = isExpanded
-                    ? rank.players
-                    : rank.players.slice(0, VISIBLE_NAMES_PER_RANK);
-                  // IN-02 (105-REVIEW.md): only build the label when a toggle actually renders
-                  // (hiddenCount > 0) — otherwise a rank with fewer than VISIBLE_NAMES_PER_RANK
-                  // players computes a nonsensical negative-count string that happens to go
-                  // unused today, but would surface if a later edit read toggleLabel outside the
-                  // hiddenCount > 0 guard below.
-                  const tiedAt = `tied at ${rank.value} ${plural(card.unit, rank.value)}`;
-                  const toggleLabel = hiddenCount <= 0
-                    ? undefined
-                    : isExpanded
-                      ? `Show less, ${plural(card.noun, rank.players.length)} ${tiedAt}`
-                      : `Show ${hiddenCount} more ${plural(card.noun, hiddenCount)} ${tiedAt}`;
-
-                  return (
-                    <div
-                      key={rank.value}
-                      className="grid grid-cols-[2rem_2rem_1fr] items-center gap-x-2 gap-y-1"
-                    >
-                      {visiblePlayers.map((player, playerIndex) => (
-                        <Fragment key={player.playerId}>
-                          {playerIndex === 0 ? (
-                            <span className="text-sm text-muted-foreground">{rank.ordinal}</span>
-                          ) : (
-                            <span aria-hidden="true" />
-                          )}
-                          {playerIndex === 0 ? (
-                            <span className="text-lg font-bold tabular-nums">{rank.value}</span>
-                          ) : (
-                            <span aria-hidden="true" />
-                          )}
-                          <span className="flex items-center gap-2 min-w-0">
-                            <span
-                              className={`shrink-0 inline-flex items-center justify-center size-6 rounded-full text-white text-[10px] font-bold ${avatarColorClass(player.playerId)}`}
-                            >
-                              {initials(player.playerName)}
-                            </span>
-                            <span className="truncate block min-w-0 text-sm">{player.playerName}</span>
-                          </span>
-                        </Fragment>
-                      ))}
-                      {hiddenCount > 0 && (
-                        // STAT-20: aria-label names the toggle for its card and rank value.
-                        // D-01 (collapsed) / D-03 (expanded) give the two label forms. D-04
-                        // knowingly accepts the WCAG 2.5.3 label-in-name gap — the label omits
-                        // the visible "+N more" text, so don't "fix" this by rewording it. No
-                        // ordinal goes in the label (D-02); the rank row above already
-                        // announces it.
-                        <button
-                          type="button"
-                          aria-expanded={isExpanded}
-                          aria-label={toggleLabel}
-                          onClick={() => toggleRank(rankKey)}
-                          className="col-start-3 justify-self-start text-xs text-muted-foreground hover:text-foreground"
-                        >
-                          {isExpanded ? 'Show less' : `+${hiddenCount} more`}
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))
-        )}
-      </div>
+      {cardsGrid}
     </div>
   );
 }

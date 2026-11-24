@@ -5,6 +5,7 @@ import { MatchTable } from '@/features/match/MatchTable';
 import { useQuery } from '@tanstack/react-query';
 import { tournamentsApi } from '@/api/tournaments';
 import { matchesApi } from '@/api/matches';
+import { statsApi } from '@/api/stats';
 import { playerViewApi } from '@/api/playerView';
 import { ApiError } from '@/api/client';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +17,8 @@ import { PageShell, PAGE_TITLE_CLASS } from '@/components/layout/PageShell';
 import { AppNav } from '@/components/layout/AppNav';
 import { PlayerViewHeader } from '@/features/player-view/PlayerViewHeader';
 import { buildTokenHref } from '@/lib/playerViewLinks';
+import { TopPerformersTable } from '@/features/stats/TopPerformersTable';
+import type { TopPerformerRow } from '@/types/stats';
 
 export function TournamentDetailPage() {
   const canWrite = useCanWrite();
@@ -70,6 +73,16 @@ export function TournamentDetailPage() {
         ? matchesApi.getAll()
         : playerViewApi.getTournamentMatches(token!, tournamentId),
     enabled: !authLoading && (isManager || !!token) && !isNaN(tournamentId),
+  });
+
+  // 142 D-09: manager rows are full AggregateStat rows, passed to the cards as they are. The key
+  // and request equal /stats' By Tournament tab for this one id, so the cache entry is shared,
+  // never conflicting. Deliberately NOT part of isLoading (UC-1): the section must not hold back
+  // the page.
+  const topPerformersQuery = useQuery<TopPerformerRow[]>({
+    queryKey: queryKeys.stats.aggregate('by-tournament', [String(tournamentId)], []),
+    queryFn: () => statsApi.getAggregateStats({ tournamentIds: [String(tournamentId)] }),
+    enabled: !authLoading && isManager && !isNaN(tournamentId),
   });
 
   const tournamentMatches = isManager
@@ -250,6 +263,11 @@ export function TournamentDetailPage() {
               )}
               <CupBracketSection tournamentId={tournamentId} canWrite={canWrite} token={effectiveToken} disableNavigation={!isManager} />
             </div>
+          )}
+
+          {/* 142 D-01: Top Performers is last in both formats. D-05: nothing while loading or on error. */}
+          {topPerformersQuery.isSuccess && (
+            <TopPerformersTable data={topPerformersQuery.data} variant="section" />
           )}
         </div>
       </PageShell>

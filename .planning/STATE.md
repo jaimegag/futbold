@@ -2,39 +2,39 @@
 gsd_state_version: "1.0"
 milestone: v6.4
 milestone_name: Mobile Stats Sort & Tournament Top Performers
-current_phase: 141
-current_phase_name: Mobile Stats Sort
-status: verifying
-stopped_at: Completed 141-02-PLAN.md
-last_updated: "2026-11-23T22:40:17.196Z"
-last_activity: 2026-11-23
-last_activity_desc: Phase 141 execution started
-state_head: 9fb62320e83b04495b27f4bc93f3c459432f64ce
+current_phase: 142
+current_phase_name: Tournament Top Performers
+status: planning
+stopped_at: Phase 141 complete; Phase 142 not yet discussed (no 142-CONTEXT.md, no 142-UI-SPEC.md)
+last_updated: "2026-11-24T10:24:09.843Z"
+last_activity: 2026-11-24
+last_activity_desc: Phase 141 complete, transitioned to Phase 142
+state_head: de3f8036ff129544ca6a7335999638dffffa604a
 progress:
   total_phases: 2
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 2
   completed_plans: 2
-  percent: 0
+  percent: 50
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-23 at the v6.4 start)
+See: .planning/PROJECT.md (updated 2026-11-24 after Phase 141)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 141 — Mobile Stats Sort
+**Current focus:** Phase 142 — Tournament Top Performers
 
 ---
 
 ## Current Position
 
-Phase: 141 (Mobile Stats Sort) — EXECUTING
-Plan: 2 of 2
-Status: Phase complete — ready for verification
-Last activity: 2026-11-23 — Phase 141 execution started
+Phase: 142 — Tournament Top Performers
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-11-24 — Phase 141 complete, transitioned to Phase 142
 
 
 ## Accumulated Context
@@ -52,13 +52,13 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-11-23T22:40:17.170Z
-Stopped at: Completed 141-02-PLAN.md
+Last session: 2026-11-24
+Stopped at: Phase 141 complete; Phase 142 not yet discussed (no 142-CONTEXT.md, no 142-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
 
-- `/gsd-ui-phase 141` (UI hint: yes), then `/gsd-plan-phase 141`
+- `/gsd-discuss-phase 142` (no 142-CONTEXT.md yet), then `/gsd-ui-phase 142` (UI hint: yes), then `/gsd-plan-phase 142`
 
 
 ### Quick Tasks Completed
@@ -88,9 +88,6 @@ Resume file: None
 
 ## Decisions
 
-- [Phase 138]: Phone cards and table share one PlayerSelect/rowOptions over one resolvedOverrides entry; closed label truncates on an inner block span; MATCHED rows keep their matched player option after Skip/Guest (rule 2(b))
-- [Phase 139]: Omitted <distribution> from the pom licenses block (artifact never published to a Maven repository)
-- [Phase 139]: Hand-inserted the lockfile root license line instead of running npm, which would drop unrelated libc lines
 - [Phase 141]: D-05 reset shipped as a guarded setState during render (lint accepts it), not an effect
 - [Phase 141]: D-06 nulls-last via sortUndefined last on null-to-undefined accessors, no custom sortingFn
 - [Phase 141]: enableSortingRemoval and enableMultiSort set only on AggregateStatsTable's own useReactTable call

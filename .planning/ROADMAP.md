@@ -70,7 +70,7 @@ passing; Phase 142 also touches the backend, so its IT-backed behavior is proven
 tournament detail page and adds one token endpoint. Phase 142 holds both audiences (manager and token
 holder) because they render the same cards through the same page component and one shared row shape.
 
-- [ ] **Phase 141: Mobile Stats Sort** - A phone user sorts the `/stats` player cards by any table column and flips the direction, sharing one sort state with the desktop table
+- [x] **Phase 141: Mobile Stats Sort** - A phone user sorts the `/stats` player cards by any table column and flips the direction, sharing one sort state with the desktop table (completed 2026-11-24)
 - [ ] **Phase 142: Tournament Top Performers** - A manager, and a token holder through a new minimal token-scoped endpoint, sees Top Scorers and Top Assisters for one tournament on its page
 
 <details>
@@ -348,7 +348,7 @@ column headers drive, so the order never changes when the screen is resized or r
      column header on desktop, narrow below `md`, and the select, the toggle and the card order all
      show that sort (STAT-27).
 
-**Plans**: 2/2 plans executed
+**Plans**: 2/2 plans complete
 **UI hint**: yes
 
 Plans:
@@ -410,7 +410,7 @@ database at 390px and 360px, recording layout facts only (the names are minors')
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 141 — Mobile Stats Sort | 2/2 | In Progress | - |
+| 141 — Mobile Stats Sort | 2/2 | Complete    | 2026-11-24 |
 | 142 — Tournament Top Performers | 0/0 | Not started | - |
 
 Phases 1–140 (v0.1–v6.3): all complete — see `.planning/milestones/` for per-milestone detail.

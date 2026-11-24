@@ -1033,13 +1033,13 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ Every committed image, font and fixture checked against MIT (`139-ASSET-RIGHTS.md`, operator-confirmed 2026-11-19); the unused Vite `react.svg` removed; repo stays private — v6.3 Phase 139 (LIC-03)
 - ✓ The archived verification reports of phases 97, 100, 112, 124 and 136 re-verified by gsd-verifier against today's code and re-fingerprinted (`v4:sha256:`); all five read `passed` from a clean checkout — v6.3 Phase 140 (VER-01)
 - ✓ Postgres 16 → 18 assessed across all six places as one coordinated move (`140-PG18-ASSESSMENT.md`); decision NO-GO, nothing upgraded, revisit trigger in `2026-11-20-revisit-postgres-18-upgrade.md` — v6.3 Phase 140 (OPS-29)
+- ✓ Below `md` on `/stats`, a "Sort by" select (every column the table shows) and a direction button sort the player cards, sharing one sort state with the desktop headers (default Goals, descending), so the order survives crossing `md`; measured at 390 and 360px on synthetic `futbold_demo` data (`141-BROWSER-CHECK.md`) and touch- and rotation-checked in UAT — v6.4 Phase 141 (STAT-25, STAT-26, STAT-27)
 
 ### Active
 
 Milestone v6.4 Mobile Stats Sort & Tournament Top Performers (starts at Phase 141); the
 requirement IDs live in `.planning/REQUIREMENTS.md`.
 
-- [ ] Phone users can sort the `/stats` player cards by any table column, in either direction
 - [ ] Managers see a tournament's top scorers and assisters on `/tournaments/:id`
 - [ ] Token holders see the same tournament top performers through a token-scoped endpoint
 
@@ -1833,3 +1833,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-11-20 after Phase 140 (Verification Records & Postgres 18 Assessment): VER-01 and OPS-29 moved Active → Validated. UAT 1/1 (Cloud SQL unchanged), verification passed, SECURITY threats_open 0 (11/11 closed, 2 accepted), VALIDATION nyquist-compliant. Postgres 18: NO-GO. All four v6.3 phases complete; next is the milestone audit.*
 *2026-11-21 after v6.3 milestone: shipped and archived v6.3 Top 5 Performers, Import Fit & Housekeeping (Phases 137–140, 9 plans, 10/10 requirements; audit passed on its first run). Current Milestone moved to Last Milestone; Active cleared, with the make-public and Postgres 18 revisit todos as candidates; five v6.3 decisions added to Key Decisions. Closeout override_closeout from 1 acknowledged todo. The close's posture scan found libxml2 CVE-2026-86144, fixed in `frontend/Dockerfile`. Next milestone starts at Phase 141.*
 *2026-11-23 at v6.4 start: Current Milestone set to v6.4 Mobile Stats Sort & Tournament Top Performers; Active rewritten to its three target outcomes. Operator calls: a sort select plus direction toggle on phones, token holders see teammates' names in the tournament leaderboard, the cards sit below standings/bracket. All three pending todos excluded.*
+*2026-11-24 after Phase 141 (Mobile Stats Sort): STAT-25, STAT-26 and STAT-27 moved Active → Validated. UAT 3/3 (WR-01 fixed with keepPreviousData, judgment-tier prohibitions signed off, touch and rotation checked), verification passed, SECURITY threats_open 0, UI review 22/24. Next is Phase 142, not yet discussed.*

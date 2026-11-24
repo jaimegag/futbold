@@ -855,3 +855,10 @@ for the current authoritative status.
 
 No other blockers. (The Phase 94 UX-15 live-browser-proof blocker was resolved before the v5.0 close — UX-15 is `Complete` in `.planning/milestones/v5.0-REQUIREMENTS.md` and the milestone audit passed; line removed 2026-09-15.)
 
+## Pruned 2026-11-24 (phases 1-139, kept recent 3)
+
+### Decisions
+
+- [Phase 138]: Phone cards and table share one PlayerSelect/rowOptions over one resolvedOverrides entry; closed label truncates on an inner block span; MATCHED rows keep their matched player option after Skip/Guest (rule 2(b))
+- [Phase 139]: Omitted <distribution> from the pom licenses block (artifact never published to a Maven repository)
+- [Phase 139]: Hand-inserted the lockfile root license line instead of running npm, which would drop unrelated libc lines

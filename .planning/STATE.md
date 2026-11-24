@@ -5,17 +5,17 @@ milestone_name: Mobile Stats Sort & Tournament Top Performers
 current_phase: 142
 current_phase_name: Tournament Top Performers
 status: executing
-stopped_at: Phase 142 planned (3 plans, 2 waves); ready to execute Phase 142
-last_updated: "2026-11-24T15:00:18.570Z"
+stopped_at: Completed 142-01-PLAN.md
+last_updated: "2026-11-24T15:11:42.823Z"
 last_activity: 2026-11-24
-last_activity_desc: Phase 141 complete, transitioned to Phase 142
-state_head: b1bca7d6838b1d859a8fc7318d5c7e00163fd67f
+last_activity_desc: Phase 142 execution started
+state_head: b484e7de81f71154658ae0fb4d5cbe139efeab84
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 5
-  completed_plans: 2
-  percent: 40
+  completed_plans: 3
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-11-24 after Phase 141)
 
 ## Current Position
 
-Phase: 142 (Tournament Top Performers) — READY TO EXECUTE
-Plan: Not started
+Phase: 142 (Tournament Top Performers) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-11-24 — Phase 141 complete, transitioned to Phase 142
+Last activity: 2026-11-24 — Phase 142 execution started
 
 
 ## Accumulated Context
@@ -52,9 +52,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-11-24T14:23:31.418Z
-Stopped at: Phase 142 planned (3 plans, 2 waves); ready to execute Phase 142
-Resume file: .planning/phases/142-tournament-top-performers/142-UI-SPEC.md
+Last session: 2026-11-24T15:11:42.789Z
+Stopped at: Completed 142-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -85,12 +85,14 @@ Resume file: .planning/phases/142-tournament-top-performers/142-UI-SPEC.md
 | Phase 139 P02 | n/a (continuation) | 2 tasks | 2 files |
 | Phase 141 P01 | 6 min | 3 tasks | 2 files |
 | Phase 141 P02 | interactive | 2 tasks | 1 files |
+| Phase 142 P01 | 4 min | 2 tasks | 5 files |
 
 ## Decisions
 
 - [Phase 141]: D-05 reset shipped as a guarded setState during render (lint accepts it), not an effect
 - [Phase 141]: D-06 nulls-last via sortUndefined last on null-to-undefined accessors, no custom sortingFn
 - [Phase 141]: enableSortingRemoval and enableMultiSort set only on AggregateStatsTable's own useReactTable call
+- [Phase 142]: 142-01: token top-performers rows reuse getAggregateStats (no active filter, no query edit) so token and manager modes count identically; deactivated scorers pinned by two red-checked ITs
 
 ## Deferred Items — Acknowledged at Milestone Close
 

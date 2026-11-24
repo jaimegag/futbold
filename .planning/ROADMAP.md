@@ -393,8 +393,16 @@ the cards need.
      tournament the holder can open returns only player id, name, goals and assists, for players with at
      least one goal or assist, and no minutes, games or positions (VIEW-20).
 
-**Plans**: TBD
+**Plans**: 3 plans
 **UI hint**: yes
+
+Plans:
+**Wave 1**
+- [ ] 142-01-PLAN.md — Token endpoint `GET /api/player/{token}/tournaments/{tournamentId}/top-performers` (VIEW-20, TOUR-09, D-08, D-10, D-11). Tracer: one real request through the interceptor, handler, service (reusing getAggregateStats, filtered to non-zero rows, four fields) and Postgres, red first; then the 404/401/empty edges, the deactivated pin on both the token and the manager side (red-checked against a temporary active filter) and the full `mvn -B verify`
+- [ ] 142-02-PLAN.md — Top Performers as the tournament page's last section in both modes (TOUR-07, TOUR-08, TOUR-09, VIEW-19, D-01 to D-07, D-09). Tracer: a manager sees it from `/api/stats?tournamentIds=<id>` through the narrow `TopPerformerRow` type and an opt-in `variant="section"`; then the token branch with session-wins; then the D-05 console.error, the cup/empty/loading/error coverage, the /stats non-regression pins and the full frontend gate
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 142-03-PLAN.md — Real-browser check on synthetic futbold_demo. Tracer: futbold_demo seeded, migrated through a backend bound to it, topped up in `local/142` (long name, 4-way inactive tie, fixture-less tournament), token endpoint proven by curl, harness written; then the interactive session measures both modes at 390 and 360px plus 1024px (checkpoint), records layout facts only and drops futbold_demo
 
 _The manager side can reuse `TopPerformersTable` and `rankPlayers` with the existing `/api/stats` endpoint
 filtered by `tournamentIds`; confirm it includes deactivated players and pin that with a test (TOUR-09).

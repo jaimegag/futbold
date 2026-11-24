@@ -78,8 +78,10 @@ both formats [D-01, D-02].
 
 - **No `mt-6` on the tournament page.** `TopPerformersTable`'s root today carries `className="mt-6"`
   and a `mb-3` heading wrapper because `/stats` has no `space-y` parent. The page's `space-y-6` already
-  supplies the 24px gap above the section; an extra `mt-6` would render a 48px gap that no sibling
-  section has. The `/stats` render keeps its `mt-6` and its heading wrapper byte-for-byte.
+  supplies the 24px gap above the section. An extra `mt-6` would be redundant: the block `space-y-6`
+  wrapper's sibling margins collapse, so the gap would still read 24px, and the computed
+  `margin-top` of 0px is what proves it is absent. The `/stats` render keeps its `mt-6` and its
+  heading wrapper byte-for-byte.
 - **No outer card, border or background around the section.** The page ground (`#f8fafc`) shows
   through between the cards, exactly as the standings and matches sections sit on it.
 

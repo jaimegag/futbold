@@ -5,16 +5,16 @@ milestone_name: Mobile Stats Sort & Tournament Top Performers
 current_phase: 142
 current_phase_name: Tournament Top Performers
 status: executing
-stopped_at: Completed 142-01-PLAN.md
-last_updated: "2026-11-24T15:11:42.823Z"
+stopped_at: Completed 142-02-PLAN.md
+last_updated: "2026-11-24T15:16:23.686Z"
 last_activity: 2026-11-24
 last_activity_desc: Phase 142 execution started
-state_head: b484e7de81f71154658ae0fb4d5cbe139efeab84
+state_head: 3311a6d12d36e980c5be3c4cd0c17e30b42da90a
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 5
-  completed_plans: 3
+  completed_plans: 4
   percent: 50
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-11-24 after Phase 141)
 ## Current Position
 
 Phase: 142 (Tournament Top Performers) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-11-24 — Phase 142 execution started
 
@@ -52,8 +52,8 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-11-24T15:11:42.789Z
-Stopped at: Completed 142-01-PLAN.md
+Last session: 2026-11-24T15:16:23.651Z
+Stopped at: Completed 142-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -86,6 +86,7 @@ Resume file: None
 | Phase 141 P01 | 6 min | 3 tasks | 2 files |
 | Phase 141 P02 | interactive | 2 tasks | 1 files |
 | Phase 142 P01 | 4 min | 2 tasks | 5 files |
+| Phase 142 P02 | 4 min | 3 tasks | 7 files |
 
 ## Decisions
 
@@ -93,6 +94,7 @@ Resume file: None
 - [Phase 141]: D-06 nulls-last via sortUndefined last on null-to-undefined accessors, no custom sortingFn
 - [Phase 141]: enableSortingRemoval and enableMultiSort set only on AggregateStatsTable's own useReactTable call
 - [Phase 142]: 142-01: token top-performers rows reuse getAggregateStats (no active filter, no query edit) so token and manager modes count identically; deactivated scorers pinned by two red-checked ITs
+- [Phase 142]: 142-02: both tournament modes feed TopPerformersTable one TopPerformerRow shape through rankPlayers; manager reuses the /stats By Tournament query key; the section variant renders nothing while pending or failed and logs console.error on failure
 
 ## Deferred Items — Acknowledged at Milestone Close
 

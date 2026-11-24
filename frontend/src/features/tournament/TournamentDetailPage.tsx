@@ -75,14 +75,21 @@ export function TournamentDetailPage() {
     enabled: !authLoading && (isManager || !!token) && !isNaN(tournamentId),
   });
 
-  // 142 D-09: manager rows are full AggregateStat rows, passed to the cards as they are. The key
-  // and request equal /stats' By Tournament tab for this one id, so the cache entry is shared,
-  // never conflicting. Deliberately NOT part of isLoading (UC-1): the section must not hold back
+  // 142 D-09: rows are passed to the cards as they are, with no mapping layer. Manager mode reads
+  // full AggregateStat rows; its key and request equal /stats' By Tournament tab for this one id,
+  // so the cache entry is shared, never conflicting. Token mode (VIEW-19) reads the token endpoint's
+  // four-field rows. Branches on isManager, never on the raw ?token=, so the session wins (WR-01),
+  // as matchesQuery does. Deliberately NOT part of isLoading (UC-1): the section must not hold back
   // the page.
   const topPerformersQuery = useQuery<TopPerformerRow[]>({
-    queryKey: queryKeys.stats.aggregate('by-tournament', [String(tournamentId)], []),
-    queryFn: () => statsApi.getAggregateStats({ tournamentIds: [String(tournamentId)] }),
-    enabled: !authLoading && isManager && !isNaN(tournamentId),
+    queryKey: isManager
+      ? queryKeys.stats.aggregate('by-tournament', [String(tournamentId)], [])
+      : queryKeys.tournaments.viewTopPerformers(tournamentId, token!),
+    queryFn: () =>
+      isManager
+        ? statsApi.getAggregateStats({ tournamentIds: [String(tournamentId)] })
+        : playerViewApi.getTournamentTopPerformers(token!, tournamentId),
+    enabled: !authLoading && (isManager || !!token) && !isNaN(tournamentId),
   });
 
   const tournamentMatches = isManager

@@ -88,6 +88,7 @@ vi.mock('@/api/playerView', () => ({
     getTournamentDetail: vi.fn(),
     getTournamentMatches: vi.fn(),
     getTournamentBracket: vi.fn(),
+    getTournamentTopPerformers: vi.fn(() => Promise.resolve([])),
   },
 }));
 // 142: the factory default keeps every existing describe on a resolved empty list (Vitest 4's
@@ -108,6 +109,7 @@ const mockGetStats = playerViewApi.getStats as ReturnType<typeof vi.fn>;
 const mockGetTournamentDetail = playerViewApi.getTournamentDetail as ReturnType<typeof vi.fn>;
 const mockGetTournamentMatches = playerViewApi.getTournamentMatches as ReturnType<typeof vi.fn>;
 const mockGetTournamentBracket = playerViewApi.getTournamentBracket as ReturnType<typeof vi.fn>;
+const mockGetTournamentTopPerformers = playerViewApi.getTournamentTopPerformers as ReturnType<typeof vi.fn>;
 const mockGetAggregateStats = statsApi.getAggregateStats as ReturnType<typeof vi.fn>;
 
 function makeTournament(format: 'LEAGUE' | 'CUP'): Tournament {
@@ -516,6 +518,7 @@ describe('TournamentDetailPage Top Performers section (Phase 142)', () => {
   afterEach(() => {
     // A per-test value must never leak into a later describe.
     mockGetAggregateStats.mockReset();
+    mockGetTournamentTopPerformers.mockReset();
   });
 
   async function topPerformersSection(): Promise<HTMLElement> {
@@ -548,5 +551,39 @@ describe('TournamentDetailPage Top Performers section (Phase 142)', () => {
     expect(within(section).getAllByText('Bea')).toHaveLength(1);
     expect(within(section).queryByText('Cleo')).toBeNull();
     expect(section.querySelectorAll('a')).toHaveLength(0);
+  });
+
+  it('VIEW-19/D-02: a token holder sees the same section last, read from the token endpoint', async () => {
+    mockUser = null;
+    mockSearch = new URLSearchParams('token=abc123');
+    mockGetStats.mockResolvedValue(makeIdentity());
+    mockGetTournamentDetail.mockResolvedValue(makeTournament('LEAGUE'));
+    mockGetTournamentMatches.mockResolvedValue([]);
+    mockGetTournamentTopPerformers.mockResolvedValue([
+      { playerId: 1, playerName: 'Abe', goals: 2, assists: 0 },
+      { playerId: 2, playerName: 'Bea', goals: 0, assists: 1 },
+    ]);
+    renderPage();
+
+    const section = await topPerformersSection();
+    expect(section.parentElement?.lastElementChild).toBe(section);
+    expect(mockGetTournamentTopPerformers).toHaveBeenCalledWith('abc123', 1);
+    expect(mockGetAggregateStats).not.toHaveBeenCalled();
+    expect(within(section).getByText('Top Scorers')).toBeTruthy();
+    expect(within(section).getByText('Top Assisters')).toBeTruthy();
+    expect(section.querySelectorAll('a')).toHaveLength(0);
+    expect(screen.getByTestId('player-view-header-stub')).toBeTruthy();
+  });
+
+  it('WR-01: a manager with a stray ?token= reads /api/stats, never the token endpoint', async () => {
+    mockUser = { username: 'manager' };
+    mockSearch = new URLSearchParams('token=stray-token-abc');
+    mockGetAggregateStats.mockResolvedValue([makeAggregateRow(1, 'Abe', 2, 0)]);
+    renderPage();
+
+    const section = await topPerformersSection();
+    expect(within(section).getByText('Top Scorers')).toBeTruthy();
+    expect(mockGetAggregateStats).toHaveBeenCalledWith({ tournamentIds: ['1'] });
+    expect(mockGetTournamentTopPerformers).not.toHaveBeenCalled();
   });
 });

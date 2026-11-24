@@ -80,6 +80,8 @@ export const queryKeys = {
       ['player-view', 'tournament-bracket', tournamentId, token] as const,
     viewMatches: (tournamentId: number, token: string) =>
       ['player-view', 'tournament-matches', tournamentId, token] as const,
+    viewTopPerformers: (tournamentId: number, token: string) =>
+      ['player-view', 'tournament-top-performers', tournamentId, token] as const,
   },
   stats: {
     /**

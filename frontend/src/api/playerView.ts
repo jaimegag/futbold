@@ -2,6 +2,7 @@ import { API_BASE } from './config';
 import { handleResponse } from './client';
 import type { Tournament, StandingsResponse, BracketResponse } from '@/types/tournament';
 import type { Match } from '@/types/match';
+import type { TopPerformerRow } from '@/types/stats';
 
 const BASE = `${API_BASE}/api/player`;
 
@@ -49,6 +50,11 @@ export const playerViewApi = {
   getTournamentMatches: (token: string, tournamentId: number): Promise<Match[]> =>
     fetch(`${BASE}/${token}/tournaments/${tournamentId}/matches`, { credentials: 'include' }).then(r =>
       handleResponse<Match[]>(r)
+    ),
+  // 142 D-08: the token row is only playerId, playerName, goals and assists (TopPerformerRow).
+  getTournamentTopPerformers: (token: string, tournamentId: number): Promise<TopPerformerRow[]> =>
+    fetch(`${BASE}/${token}/tournaments/${tournamentId}/top-performers`, { credentials: 'include' }).then(r =>
+      handleResponse<TopPerformerRow[]>(r)
     ),
   generateToken: (playerId: number) =>
     fetch(`${API_BASE}/api/player/${playerId}/token`, { method: 'POST', credentials: 'include' }).then(r =>

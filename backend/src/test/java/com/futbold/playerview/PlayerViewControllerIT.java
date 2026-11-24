@@ -755,6 +755,32 @@ class PlayerViewControllerIT {
     }
 
     @Test
+    void getTournamentTopPerformers_invalidToken_returns401() {
+        String randomToken = UUID.randomUUID().toString();
+
+        var response = restTemplate.getForEntity(tournamentTopPerformersUrl(randomToken, 1L), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(response.getBody()).containsEntry("error", "INVALID_TOKEN");
+    }
+
+    @Test
+    void getTournamentTopPerformers_expiredToken_returns401WithExpiredCode() {
+        restTemplate.postForEntity(playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+
+        var storedToken = tokenRepository.findByPlayerId(playerId).orElseThrow();
+        storedToken.setExpiresAt(LocalDateTime.now().minusDays(1));
+        tokenRepository.save(storedToken);
+        String expiredTokenStr = storedToken.getToken().toString();
+
+        var response = restTemplate.getForEntity(
+                tournamentTopPerformersUrl(expiredTokenStr, 1L), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(response.getBody()).containsEntry("error", "EXPIRED");
+    }
+
+    @Test
     void getTournamentDetailAndMatches_playerHasNoSquadRow_stillReturns200WithAllMatches() {
         // 93-02 D-08/D-09: the detail read is NOT scoped to the resolved player, and the matches
         // read returns every match of the tournament, not only the ones the player was on the
@@ -800,7 +826,8 @@ class PlayerViewControllerIT {
     // not-found case was uncovered on all four endpoints, and it is the one a token holder can
     // actually reach by accident (a stale or shared /tournaments/{id}?token=... link). Pinning
     // all four together is what makes the IN-01 consistency fix a property rather than a
-    // one-endpoint patch.
+    // one-endpoint patch. The fifth token tournament endpoint (Phase 142, top-performers) answers
+    // the same way.
     private static final long MISSING_TOURNAMENT_ID = 99_999_999L;
 
     private String freshToken() {
@@ -900,5 +927,49 @@ class PlayerViewControllerIT {
                 .filter(r -> "Assist Maker".equals(r.get("playerName"))).findFirst().orElseThrow();
         assertThat(((Number) assister.get("goals")).longValue()).isEqualTo(0L);
         assertThat(((Number) assister.get("assists")).longValue()).isEqualTo(1L);
+    }
+
+    @Test
+    void getTournamentTopPerformers_includesDeactivatedPlayer() {
+        // 142 TOUR-09 / D-10 / D-11: a deactivated scorer is still counted, and the token holder
+        // (no squad row, no stat row in this tournament) still gets the full list.
+        Tournament t = tournamentRepository.save(Tournament.builder()
+                .name("Retired Scorer Cup")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+        Player retired = savePlayer("Retired Scorer", 23, false);
+        assertThat(playerRepository.findById(retired.getId()).orElseThrow().isActive()).isFalse();
+        saveStat(saveCompletedMatch(t, "Rival C"), retired, 1, 0);
+
+        var response = getTopPerformers(freshToken(), t.getId());
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> row = response.getBody().stream()
+                .filter(r -> "Retired Scorer".equals(r.get("playerName")))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Deactivated scorer missing from top performers"));
+        assertThat(((Number) row.get("goals")).longValue()).isEqualTo(1L);
+    }
+
+    @Test
+    void getTournamentTopPerformers_validTokenUnknownTournament_returns404() {
+        var response = restTemplate.getForEntity(
+                tournamentTopPerformersUrl(freshToken(), MISSING_TOURNAMENT_ID), Map.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void getTournamentTopPerformers_validTokenRealTournamentWithNoMatches_returns200AndEmptyList() {
+        Tournament empty = tournamentRepository.save(Tournament.builder()
+                .name("Fixture-less Top Performers")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+
+        var response = getTopPerformers(freshToken(), empty.getId());
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isEmpty();
     }
 }

@@ -257,6 +257,27 @@ class AggregateStatsControllerIT {
     }
 
     @Test
+    void singleTournament_includesDeactivatedPlayer() {
+        // 142 D-11 / TOUR-09: findAggregateStats has no active-player filter, so a deactivated
+        // player's goals and assists stay in the tournament's rows. This pins that property.
+        Player playerB = playerRepository.findById(playerBId).orElseThrow();
+        playerB.setActive(false);
+        playerRepository.save(playerB);
+        assertThat(playerRepository.findById(playerBId).orElseThrow().isActive()).isFalse();
+
+        ResponseEntity<StatsDto.AggregateStatResponse[]> resp = restTemplate.getForEntity(
+                statsUrl("tournamentIds=" + t1Id), StatsDto.AggregateStatResponse[].class);
+
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        StatsDto.AggregateStatResponse rowB = List.of(resp.getBody()).stream()
+                .filter(r -> r.playerId().equals(playerBId))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Deactivated Player B missing from /api/stats"));
+        assertThat(rowB.assists()).isEqualTo(2);
+        assertThat(rowB.goals()).isEqualTo(0);
+    }
+
+    @Test
     void seasonFilter_returnsCombinedTotalsForSeason() {
         String url = statsUrl("seasons=2024");
         ResponseEntity<StatsDto.AggregateStatResponse[]> resp =

@@ -1,8 +1,8 @@
 import { render, screen, within, fireEvent } from '@testing-library/react';
-import { TopPerformersTable, rankPlayers } from './TopPerformersTable';
+import { TopPerformersTable, rankPlayers, TOP_PERFORMERS_EMPTY_COPY } from './TopPerformersTable';
 import { avatarColorClass } from '@/features/roster/PlayerAvatar';
 import { BRAND_ACCENT_TEXT_CLASS } from '@/components/ui/brand-table';
-import type { AggregateStat } from '@/types/stats';
+import type { AggregateStat, TopPerformerRow } from '@/types/stats';
 
 function makeStat(overrides: Partial<AggregateStat> & { playerId: number; playerName: string }): AggregateStat {
   return {
@@ -596,5 +596,71 @@ describe('TopPerformersTable "+N more" expansion', () => {
     expect(scorerGroups.map(g => g.firstElementChild?.textContent)).toEqual(['1st', '2nd']);
     expect(within(scorerCard).queryByText('3rd')).toBeNull();
     expect(within(scorerCard).queryByRole('button')).toBeNull();
+  });
+});
+
+describe('TopPerformersTable variant="section" (Phase 142)', () => {
+  it('D-03/D-06: the section variant renders the page heading and the empty box for []', () => {
+    render(<TopPerformersTable data={[]} variant="section" />);
+
+    const heading = screen.getByRole('heading', { name: 'Top Performers' });
+    expect(heading.className).toBe('text-lg font-semibold');
+    expect(screen.getByText(TOP_PERFORMERS_EMPTY_COPY)).toBeTruthy();
+  });
+
+  it('D-03: the section variant shows the empty box for narrow rows that are all zero', () => {
+    const rows: TopPerformerRow[] = [
+      { playerId: 1, playerName: 'Abe', goals: 0, assists: 0 },
+      { playerId: 2, playerName: 'Bea', goals: 0, assists: 0 },
+    ];
+    render(<TopPerformersTable data={rows} variant="section" />);
+
+    expect(screen.getByText(TOP_PERFORMERS_EMPTY_COPY)).toBeTruthy();
+    expect(screen.queryByText('Top Scorers')).toBeNull();
+    expect(screen.queryByText('Top Assisters')).toBeNull();
+  });
+
+  it('D-06: the section variant root is space-y-3 with the heading as its direct child and no mt-6', () => {
+    const { container } = render(
+      <TopPerformersTable data={[makeStat({ playerId: 1, playerName: 'Abe', goals: 2 })]} variant="section" />,
+    );
+
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.className).toBe('space-y-3');
+    expect(screen.getByRole('heading', { name: 'Top Performers' }).parentElement).toBe(root);
+    expect(container.querySelector('.mt-6')).toBeNull();
+  });
+
+  it('TOUR-07: the section variant ranks narrow rows like /stats', () => {
+    const rows: TopPerformerRow[] = [
+      { playerId: 1, playerName: 'Abe', goals: 3, assists: 0 },
+      { playerId: 2, playerName: 'Bea', goals: 3, assists: 1 },
+      { playerId: 3, playerName: 'Cleo', goals: 1, assists: 0 },
+      { playerId: 4, playerName: 'Dov', goals: 0, assists: 0 },
+    ];
+    render(<TopPerformersTable data={rows} variant="section" />);
+
+    const scorers = screen.getByText('Top Scorers');
+    const assisters = screen.getByText('Top Assisters');
+    expect(scorers.compareDocumentPosition(assisters) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    const groups = rankGroupsIn(cardFor('Top Scorers'));
+    expect(groups).toHaveLength(2);
+    expect(groups.map(g => g.firstElementChild?.textContent)).toEqual(['1st', '2nd']);
+    expect(within(groups[0]).getByText('Abe')).toBeTruthy();
+    expect(within(groups[0]).getByText('Bea')).toBeTruthy();
+    expect(within(groups[1]).getByText('Cleo')).toBeTruthy();
+    expect(screen.queryByText('Dov')).toBeNull();
+  });
+
+  it('D-04/D-06: the default variant keeps the /stats DOM', () => {
+    const { container } = render(
+      <TopPerformersTable data={[makeStat({ playerId: 1, playerName: 'Abe', goals: 2 })]} />,
+    );
+
+    const heading = screen.getByRole('heading', { name: 'Top Performers' });
+    expect((container.firstElementChild as HTMLElement).className).toBe('mt-6');
+    expect((heading.parentElement as HTMLElement).className).toBe('mb-3');
+    expect(heading.className).toBe('text-sm font-bold text-muted-foreground uppercase tracking-wide');
   });
 });

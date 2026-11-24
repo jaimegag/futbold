@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { render, screen, within, fireEvent } from '@testing-library/react';
+import { render, screen, within, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TournamentDetailPage } from './TournamentDetailPage';
 import { ApiError } from '@/api/client';
@@ -7,6 +7,7 @@ import type { Tournament, BracketResponse } from '@/types/tournament';
 import type { Match } from '@/types/match';
 import type { AggregateStat } from '@/types/stats';
 import * as useCanWriteModule from '@/hooks/useCanWrite';
+import { TOP_PERFORMERS_EMPTY_COPY } from '@/features/stats/TopPerformersTable';
 
 // --- Router mock: fixed tournament id in the path + configurable search params ----
 // useLocation is required because this page renders the real MatchTable (UX-10),
@@ -585,5 +586,95 @@ describe('TournamentDetailPage Top Performers section (Phase 142)', () => {
     expect(within(section).getByText('Top Scorers')).toBeTruthy();
     expect(mockGetAggregateStats).toHaveBeenCalledWith({ tournamentIds: ['1'] });
     expect(mockGetTournamentTopPerformers).not.toHaveBeenCalled();
+  });
+
+  it('D-01: on a cup tournament the section follows the Cup Bracket and is last', async () => {
+    mockGetById.mockResolvedValue(makeTournament('CUP'));
+    mockGetAggregateStats.mockResolvedValue([makeAggregateRow(1, 'Abe', 2, 0)]);
+    renderPage();
+
+    const section = await topPerformersSection();
+    const bracket = screen.getByRole('heading', { name: 'Cup Bracket' });
+    const heading = screen.getByRole('heading', { name: 'Top Performers' });
+
+    expect(
+      bracket.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(section.parentElement?.lastElementChild).toBe(section);
+  });
+
+  it('TOUR-08/D-03: manager rows that are all zero show the heading and the empty copy, with no cards', async () => {
+    mockGetAggregateStats.mockResolvedValue([
+      makeAggregateRow(1, 'Abe', 0, 0),
+      makeAggregateRow(2, 'Bea', 0, 0),
+    ]);
+    renderPage();
+
+    const section = await topPerformersSection();
+    expect(within(section).getByText(TOP_PERFORMERS_EMPTY_COPY)).toBeTruthy();
+    expect(within(section).queryByText('Top Scorers')).toBeNull();
+    expect(within(section).queryByText('Top Assisters')).toBeNull();
+  });
+
+  it('TOUR-08/VIEW-19: a token holder on a tournament with no goals or assists sees the empty copy', async () => {
+    mockUser = null;
+    mockSearch = new URLSearchParams('token=abc123');
+    mockGetStats.mockResolvedValue(makeIdentity());
+    mockGetTournamentDetail.mockResolvedValue(makeTournament('LEAGUE'));
+    mockGetTournamentMatches.mockResolvedValue([]);
+    mockGetTournamentTopPerformers.mockResolvedValue([]);
+    renderPage();
+
+    const section = await topPerformersSection();
+    expect(within(section).getByText(TOP_PERFORMERS_EMPTY_COPY)).toBeTruthy();
+    expect(within(section).queryByText('Top Scorers')).toBeNull();
+  });
+
+  it('D-05/UC-1: while the query is pending nothing renders, and the page is not held back', async () => {
+    mockGetAggregateStats.mockReturnValue(new Promise(() => {}));
+    renderPage();
+
+    expect(await screen.findByRole('heading', { name: 'Matches' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Top Performers' })).toBeNull();
+    expect(screen.queryByText(TOP_PERFORMERS_EMPTY_COPY)).toBeNull();
+  });
+
+  it('D-05/UC-2: a failed manager request renders nothing and logs console.error', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      mockGetAggregateStats.mockRejectedValue(new Error('boom'));
+      renderPage();
+
+      expect(await screen.findByRole('heading', { name: 'Matches' })).toBeTruthy();
+      await waitFor(() =>
+        expect(spy).toHaveBeenCalledWith('Failed to load top performers:', expect.any(Error)),
+      );
+      expect(screen.queryByRole('heading', { name: 'Top Performers' })).toBeNull();
+      expect(screen.queryByText(TOP_PERFORMERS_EMPTY_COPY)).toBeNull();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('D-05/UC-2: a failed token request renders nothing and logs console.error', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      mockUser = null;
+      mockSearch = new URLSearchParams('token=abc123');
+      mockGetStats.mockResolvedValue(makeIdentity());
+      mockGetTournamentDetail.mockResolvedValue(makeTournament('LEAGUE'));
+      mockGetTournamentMatches.mockResolvedValue([]);
+      mockGetTournamentTopPerformers.mockRejectedValue(new ApiError(404, 'Tournament not found'));
+      renderPage();
+
+      expect(await screen.findByRole('heading', { name: 'Matches' })).toBeTruthy();
+      await waitFor(() =>
+        expect(spy).toHaveBeenCalledWith('Failed to load top performers:', expect.any(ApiError)),
+      );
+      expect(screen.queryByRole('heading', { name: 'Top Performers' })).toBeNull();
+      expect(screen.queryByText(TOP_PERFORMERS_EMPTY_COPY)).toBeNull();
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

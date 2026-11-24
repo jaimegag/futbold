@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useParams, useSearchParams, Navigate, Link } from 'react-router-dom';
 import { LeagueStandingsTable } from './LeagueStandingsTable';
 import { CupBracketSection } from './CupBracketSection';
@@ -91,6 +92,16 @@ export function TournamentDetailPage() {
         : playerViewApi.getTournamentTopPerformers(token!, tournamentId),
     enabled: !authLoading && (isManager || !!token) && !isNaN(tournamentId),
   });
+
+  // 142 D-05: a failed load is silent in the UI (the section stays hidden, and the empty copy is
+  // never shown for a failure) but diagnosable. Same pattern as MatchEventTimeline.tsx's Phase 70
+  // WR-02 effect. Above every early return (rules of hooks).
+  const topPerformersError = topPerformersQuery.error;
+  useEffect(() => {
+    if (topPerformersError) {
+      console.error('Failed to load top performers:', topPerformersError);
+    }
+  }, [topPerformersError]);
 
   const tournamentMatches = isManager
     ? (matchesQuery.data ?? []).filter(m => m.tournamentId === tournamentId)

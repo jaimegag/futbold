@@ -3,6 +3,7 @@ package com.futbold.playerview;
 import com.futbold.match.MatchDto;
 import com.futbold.match.MatchService;
 import com.futbold.player.Player;
+import com.futbold.stats.StatsDto;
 import com.futbold.stats.StatsService;
 import com.futbold.tournament.TournamentDto;
 import com.futbold.tournament.TournamentService;
@@ -173,5 +174,18 @@ public class PlayerViewController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
         }
         return matchService.findByTournamentId(tournamentId);
+    }
+
+    // 142 D-08/D-10 (VIEW-20): the tournament page's Top Scorers / Top Assisters rows. Like the
+    // handlers above, any token holder may read any existing tournament (93-02 D-08), and the
+    // response carries only the four card fields: playerId, playerName, goals, assists.
+    @GetMapping("/api/player/{token}/tournaments/{tournamentId}/top-performers")
+    public List<StatsDto.TopPerformerResponse> getTournamentTopPerformers(
+            @PathVariable String token, @PathVariable Long tournamentId, HttpServletRequest request) {
+        Player player = (Player) request.getAttribute("resolvedPlayer");
+        if (player == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
+        }
+        return statsService.getTournamentTopPerformers(tournamentId);
     }
 }

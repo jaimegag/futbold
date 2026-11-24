@@ -10,6 +10,8 @@ import com.futbold.match.MatchStatus;
 import com.futbold.player.Player;
 import com.futbold.player.PlayerDto;
 import com.futbold.player.PlayerRepository;
+import com.futbold.stats.PlayerMatchStat;
+import com.futbold.stats.PlayerMatchStatRepository;
 import com.futbold.tournament.Tournament;
 import com.futbold.tournament.TournamentFormat;
 import com.futbold.tournament.TournamentRepository;
@@ -18,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -27,7 +30,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -70,6 +75,9 @@ class PlayerViewControllerIT {
 
     @Autowired
     MatchSquadRepository matchSquadRepository;
+
+    @Autowired
+    PlayerMatchStatRepository statRepository;
 
     @LocalServerPort
     int port;
@@ -117,9 +125,16 @@ class PlayerViewControllerIT {
         return "http://localhost:" + port + "/api/player/" + token + "/tournaments/" + tournamentId + "/matches";
     }
 
+    private String tournamentTopPerformersUrl(String token, Long tournamentId) {
+        return "http://localhost:" + port + "/api/player/" + token + "/tournaments/" + tournamentId + "/top-performers";
+    }
+
     @BeforeEach
     void setUp() {
         tokenRepository.deleteAll();
+        // player_match_stats references players without ON DELETE CASCADE (V1), so its rows
+        // must go before the players are deleted.
+        statRepository.deleteAll();
         // Child rows first — match_squads references both matches and players.
         matchSquadRepository.deleteAll();
         matchRepository.deleteAll();
@@ -154,6 +169,43 @@ class PlayerViewControllerIT {
                 .player(playerRef)
                 .build();
         matchSquadRepository.save(squad);
+    }
+
+    private Player savePlayer(String name, int jerseyNumber, boolean active) {
+        return playerRepository.save(Player.builder()
+                .name(name)
+                .jerseyNumber(jerseyNumber)
+                .active(active)
+                .build());
+    }
+
+    private Match saveCompletedMatch(Tournament tournament, String opponent) {
+        return matchRepository.save(Match.builder()
+                .tournament(tournament)
+                .matchDate(LocalDate.now())
+                .opponent(opponent)
+                .homeAway(HomeAway.HOME)
+                .status(MatchStatus.COMPLETED)
+                .build());
+    }
+
+    private void saveStat(Match match, Player player, int goals, int assists) {
+        statRepository.save(PlayerMatchStat.builder()
+                .match(match)
+                .player(player)
+                .minutesPlayed(60)
+                .goals(goals)
+                .assists(assists)
+                .source("MANUAL")
+                .build());
+    }
+
+    private ResponseEntity<List<Map<String, Object>>> getTopPerformers(String token, Long tournamentId) {
+        return restTemplate.exchange(
+                tournamentTopPerformersUrl(token, tournamentId),
+                HttpMethod.GET,
+                null,
+                new ParameterizedTypeReference<List<Map<String, Object>>>() {});
     }
 
     @Test
@@ -801,5 +853,52 @@ class PlayerViewControllerIT {
                 tournamentMatchesUrl(freshToken(), empty.getId()), java.util.List.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isEmpty();
+    }
+
+    // --- 142 VIEW-20: tournament top performers for a token holder ---------------------------
+
+    @Test
+    void getTournamentTopPerformers_validToken_returnsOnlyScorersAndAssistersWithFourFields() {
+        Tournament t = tournamentRepository.save(Tournament.builder()
+                .name("Top Performers League")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+        Tournament other = tournamentRepository.save(Tournament.builder()
+                .name("Other Tournament")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+        Match matchT = saveCompletedMatch(t, "Rival A");
+        Match matchO = saveCompletedMatch(other, "Rival B");
+
+        Player testPlayer = playerRepository.findById(playerId).orElseThrow();
+        Player assistMaker = savePlayer("Assist Maker", 20, true);
+        Player zeroRow = savePlayer("Zero Row", 21, true);
+        Player elsewhere = savePlayer("Elsewhere Scorer", 22, true);
+
+        saveStat(matchT, testPlayer, 2, 0);
+        saveStat(matchT, assistMaker, 0, 1);
+        saveStat(matchT, zeroRow, 0, 0);
+        saveStat(matchO, testPlayer, 5, 0);
+        saveStat(matchO, elsewhere, 3, 0);
+
+        var response = getTopPerformers(freshToken(), t.getId());
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        List<Map<String, Object>> rows = response.getBody();
+        assertThat(rows).hasSize(2);
+        for (Map<String, Object> row : rows) {
+            assertThat(row.keySet()).isEqualTo(Set.of("playerId", "playerName", "goals", "assists"));
+        }
+        Map<String, Object> scorer = rows.stream()
+                .filter(r -> "Test Player".equals(r.get("playerName"))).findFirst().orElseThrow();
+        assertThat(((Number) scorer.get("playerId")).longValue()).isEqualTo(playerId);
+        assertThat(((Number) scorer.get("goals")).longValue()).isEqualTo(2L);
+        assertThat(((Number) scorer.get("assists")).longValue()).isEqualTo(0L);
+        Map<String, Object> assister = rows.stream()
+                .filter(r -> "Assist Maker".equals(r.get("playerName"))).findFirst().orElseThrow();
+        assertThat(((Number) assister.get("goals")).longValue()).isEqualTo(0L);
+        assertThat(((Number) assister.get("assists")).longValue()).isEqualTo(1L);
     }
 }

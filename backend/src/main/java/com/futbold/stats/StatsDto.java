@@ -38,6 +38,11 @@ public class StatsDto {
             Double minPerGame,
             Double pctMinutes) {}
 
+    // 142 D-08/VIEW-20: the token row for the tournament Top Performers cards. The field names
+    // equal AggregateStatResponse's, so the frontend row type is a subset of AggregateStat.
+    // Never add minutes, games or positions: a token holder sees minors' names, goals and assists only.
+    public record TopPerformerResponse(Long playerId, String playerName, long goals, long assists) {}
+
     public record PlayerPositionMinutesResponse(
             Long playerId,
             String playerName,

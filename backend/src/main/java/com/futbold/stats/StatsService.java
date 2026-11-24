@@ -258,6 +258,23 @@ public class StatsService {
                 .collect(Collectors.toList());
     }
 
+    // 142 D-09/D-11: reuses getAggregateStats, the same counting query as the manager's
+    // /api/stats?tournamentIds=, which has no active-player filter, so deactivated players are
+    // counted and the two modes cannot disagree. Ranking stays client-side (rankPlayers).
+    // 404 for an unknown tournament mirrors MatchService.findByTournamentId (93 review IN-01).
+    @Transactional(readOnly = true)
+    public List<StatsDto.TopPerformerResponse> getTournamentTopPerformers(Long tournamentId) {
+        if (!tournamentRepository.existsById(tournamentId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Tournament not found");
+        }
+        // null seasons, never an empty list (an empty IN list makes Hibernate throw).
+        return getAggregateStats(List.of(tournamentId), null).stream()
+                .filter(r -> r.goals() > 0 || r.assists() > 0)
+                .map(r -> new StatsDto.TopPerformerResponse(
+                        r.playerId(), r.playerName(), r.goals(), r.assists()))
+                .collect(Collectors.toList());
+    }
+
     @Transactional(readOnly = true)
     public List<StatsDto.PlayerPositionMinutesResponse> getPositionBreakdown(List<Long> tournamentIds, List<String> seasons) {
         // Convert empty lists to null: JPQL handles null via "IS NULL OR ... IN :param"

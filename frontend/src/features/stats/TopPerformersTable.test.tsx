@@ -228,6 +228,12 @@ describe('TopPerformersTable', () => {
 
     // Only then, class presence — as confirmation, never as the sole assertion.
     expect(nameEl.classList.contains('truncate')).toBe(true);
+
+    // 142 UI-REVIEW: the full name is recoverable on hover, and the avatar initials beside it are
+    // hidden from assistive tech so the name is not read twice.
+    expect(nameEl.getAttribute('title')).toBe(longName);
+    const avatar = flexRow.firstElementChild!;
+    expect(avatar.getAttribute('aria-hidden')).toBe('true');
   });
 
   // Test 9 (D-02/WR-01): loop across all five ranks of one card — not just one tied group.
@@ -606,6 +612,9 @@ describe('TopPerformersTable variant="section" (Phase 142)', () => {
     const heading = screen.getByRole('heading', { name: 'Top Performers' });
     expect(heading.className).toBe('text-lg font-semibold');
     expect(screen.getByText(TOP_PERFORMERS_EMPTY_COPY)).toBeTruthy();
+    // 142 UI-REVIEW: the empty box is inert, so it carries no hover shadow.
+    const emptyBox = screen.getByText(TOP_PERFORMERS_EMPTY_COPY).parentElement!;
+    expect(emptyBox.className).not.toContain('hover:shadow-sm');
   });
 
   it('D-03: the section variant shows the empty box for narrow rows that are all zero', () => {

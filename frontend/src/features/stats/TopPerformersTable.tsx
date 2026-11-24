@@ -87,7 +87,7 @@ export function TopPerformersTable({ data, variant = 'stats' }: TopPerformersTab
   const cardsGrid = (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3">
       {cards.length === 0 ? (
-        <div className="bg-white border rounded-lg p-4 transition-shadow hover:shadow-sm">
+        <div className="bg-white border rounded-lg p-4">
           <span className="text-sm text-muted-foreground">{TOP_PERFORMERS_EMPTY_COPY}</span>
         </div>
       ) : (
@@ -138,11 +138,14 @@ export function TopPerformersTable({ data, variant = 'stats' }: TopPerformersTab
                         )}
                         <span className="flex items-center gap-2 min-w-0">
                           <span
+                            aria-hidden="true"
                             className={`shrink-0 inline-flex items-center justify-center size-6 rounded-full text-white text-[10px] font-bold ${avatarColorClass(player.playerId)}`}
                           >
                             {initials(player.playerName)}
                           </span>
-                          <span className="truncate block min-w-0 text-sm">{player.playerName}</span>
+                          <span className="truncate block min-w-0 text-sm" title={player.playerName}>
+                            {player.playerName}
+                          </span>
                         </span>
                       </Fragment>
                     ))}

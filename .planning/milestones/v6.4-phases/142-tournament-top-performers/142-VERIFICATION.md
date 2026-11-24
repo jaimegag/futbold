@@ -3,8 +3,39 @@ phase: 142-tournament-top-performers
 verified: 2026-11-24T15:54:06Z
 status: passed
 score: 42/45 must-haves verified (5/5 roadmap success criteria; 3 plan-02 clauses superseded by recorded review fixes, override decision requested)
-covered_files: [".planning/phases/142-tournament-top-performers/142-01-PLAN.md", ".planning/phases/142-tournament-top-performers/142-01-SUMMARY.md", ".planning/phases/142-tournament-top-performers/142-02-PLAN.md", ".planning/phases/142-tournament-top-performers/142-02-SUMMARY.md", ".planning/phases/142-tournament-top-performers/142-03-PLAN.md", ".planning/phases/142-tournament-top-performers/142-03-SUMMARY.md", ".planning/phases/142-tournament-top-performers/142-BROWSER-CHECK.md", ".planning/phases/142-tournament-top-performers/142-REVIEW-DISPOSITION.md", ".planning/phases/142-tournament-top-performers/142-SECURITY.md", "backend/src/main/java/com/futbold/config/SecurityConfig.java", "backend/src/main/java/com/futbold/playerview/PlayerViewController.java", "backend/src/main/java/com/futbold/playerview/PlayerViewInterceptor.java", "backend/src/main/java/com/futbold/stats/PlayerMatchStatRepository.java", "backend/src/main/java/com/futbold/stats/StatsDto.java", "backend/src/main/java/com/futbold/stats/StatsService.java", "backend/src/test/java/com/futbold/auth/ViewerAuthorizationTest.java", "backend/src/test/java/com/futbold/playerview/PlayerViewControllerIT.java", "backend/src/test/java/com/futbold/stats/AggregateStatsControllerIT.java", "frontend/src/api/playerView.ts", "frontend/src/features/import/useImportMutations.ts", "frontend/src/features/match/useMatchMutations.test.ts", "frontend/src/features/match/useMatchMutations.ts", "frontend/src/features/match/useStatsMutations.ts", "frontend/src/features/stats/StatsPage.tsx", "frontend/src/features/stats/TopPerformersTable.test.tsx", "frontend/src/features/stats/TopPerformersTable.tsx", "frontend/src/features/tournament/TournamentDetailPage.test.tsx", "frontend/src/features/tournament/TournamentDetailPage.tsx", "frontend/src/lib/queryKeys.ts", "frontend/src/types/stats.ts"]
-covered_digest: "v4:sha256:a2663bf2b754372561d2bdc5d838f433d2558c38c5db6229deac2ea4407f2dab"
+covered_files:
+  - ".planning/milestones/v6.4-phases/142-tournament-top-performers/142-01-PLAN.md"
+  - ".planning/milestones/v6.4-phases/142-tournament-top-performers/142-01-SUMMARY.md"
+  - ".planning/milestones/v6.4-phases/142-tournament-top-performers/142-02-PLAN.md"
+  - ".planning/milestones/v6.4-phases/142-tournament-top-performers/142-02-SUMMARY.md"
+  - ".planning/milestones/v6.4-phases/142-tournament-top-performers/142-03-PLAN.md"
+  - ".planning/milestones/v6.4-phases/142-tournament-top-performers/142-03-SUMMARY.md"
+  - ".planning/milestones/v6.4-phases/142-tournament-top-performers/142-BROWSER-CHECK.md"
+  - ".planning/milestones/v6.4-phases/142-tournament-top-performers/142-REVIEW-DISPOSITION.md"
+  - ".planning/milestones/v6.4-phases/142-tournament-top-performers/142-SECURITY.md"
+  - "backend/src/main/java/com/futbold/config/SecurityConfig.java"
+  - "backend/src/main/java/com/futbold/playerview/PlayerViewController.java"
+  - "backend/src/main/java/com/futbold/playerview/PlayerViewInterceptor.java"
+  - "backend/src/main/java/com/futbold/stats/PlayerMatchStatRepository.java"
+  - "backend/src/main/java/com/futbold/stats/StatsDto.java"
+  - "backend/src/main/java/com/futbold/stats/StatsService.java"
+  - "backend/src/test/java/com/futbold/auth/ViewerAuthorizationTest.java"
+  - "backend/src/test/java/com/futbold/playerview/PlayerViewControllerIT.java"
+  - "backend/src/test/java/com/futbold/stats/AggregateStatsControllerIT.java"
+  - "frontend/src/api/playerView.ts"
+  - "frontend/src/features/import/useImportMutations.ts"
+  - "frontend/src/features/match/useMatchMutations.test.ts"
+  - "frontend/src/features/match/useMatchMutations.ts"
+  - "frontend/src/features/match/useStatsMutations.ts"
+  - "frontend/src/features/stats/StatsPage.tsx"
+  - "frontend/src/features/stats/TopPerformersTable.test.tsx"
+  - "frontend/src/features/stats/TopPerformersTable.tsx"
+  - "frontend/src/features/tournament/TournamentDetailPage.test.tsx"
+  - "frontend/src/features/tournament/TournamentDetailPage.tsx"
+  - "frontend/src/lib/queryKeys.ts"
+  - "frontend/src/types/stats.ts"
+covered_digest: "v4:sha256:6425212a0887bf76db888794a1bb1c6774e248bfe44dfee031623a82947c65aa"
+covered_files_note: "Paths repointed after the v6.4 archive move (.planning/phases/ to .planning/milestones/v6.4-phases/) and re-fingerprinted at the close; every covered file was byte-identical to its blob at the commit that wrote the previous digest (1176363f)."
 behavior_unverified: 0
 overrides_applied: 3
 overrides:

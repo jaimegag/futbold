@@ -1,5 +1,46 @@
 # Milestones
 
+## v6.4 Mobile Stats Sort & Tournament Top Performers (Shipped: 2026-11-24)
+
+**Phases completed:** 2 phases (141–142), 5 plans, 10 tasks
+
+**Goal:** Let the `/stats` player cards on a phone be sorted, and show each tournament's top scorers
+and assisters on its page to managers and token holders alike.
+
+**Stats:** 70 commits before the close commits; milestone started 2026-11-23, shipped 2026-11-24.
+62 files +8,400 / −169 overall, most of it `.planning/`; backend and `frontend/src`: 22 files
++1,373 / −128 (`AggregateStatsTable`, `StatsPage`, `TopPerformersTable`, `TournamentDetailPage`, the
+token endpoint in `PlayerViewController` and its service and repository code, the mutation hooks'
+invalidations, and their tests). No Flyway migration, so **V19** is still next. Git range: tag
+`v6.3` → tag `v6.4`.
+
+**Security posture:** trivy 0.76.1, DB 2026-11-24 — 0 fixable HIGH/CRITICAL; 3 accepted not-affected (.trivyignore.yaml); 0 unfixed HIGH/CRITICAL (all three ignore entries re-reviewed and kept: the two spring-webmvc entries matched live findings whose only OSS fix is Spring Framework 7 / Boot 4, outside the current major; CVE-2023-54404 matched nothing on this DB, and the nested dev-only zod 3.25.76 is still in the lockfile, so the entry stays)
+
+**Requirements:** 8/8 satisfied: STAT-25, STAT-26, STAT-27 (Phase 141); TOUR-07, TOUR-08, TOUR-09,
+VIEW-19, VIEW-20 (Phase 142). The audit returned **`passed`** on its first run (8/8 requirements,
+2/2 phases, 9/9 integration, 4/4 flows, both phases Nyquist-compliant), with no tech debt.
+
+**Closeout:** `verified_closeout`. Both phases read `passed` in `init.manager`, and the open-artifact
+audit found nothing new. Known verification overrides: 0 newly acknowledged, 3 carried forward from
+a prior close (see STATE.md Deferred Items). Phase 142's verification records three Plan 02
+must-have clauses as superseded by recorded review fixes, accepted at UAT. After the archive move,
+141 and 142 had their `covered_files` repointed and re-fingerprinted (byte-identical to the digest
+commits).
+
+**Known gaps (non-blocking):** none against requirements. 141-REVIEW WR-01's second part (an empty
+tournament selection resets the sort) is a named residual with its reason in
+`141-REVIEW-DISPOSITION.md`. The repo stays private: the GitHub Support purge requested 2026-11-13 is
+still pending.
+
+**Key accomplishments:**
+- Phone "Sort by" select and direction button on /stats driving the same TanStack sort as the desktop headers: never empty, one column, D-03 first directions, a Min/Game or % Min fourth tile, nulls-last, and a derived reset when the sorted column vanishes
+- Real-browser proof on synthetic futbold_demo data that the /stats phone sort control fits on one line at 390 and 360, reorders and flips the cards, and keeps one sort across the md breakpoint both ways, with no source change needed
+- Token-scoped `GET /api/player/{token}/tournaments/{id}/top-performers` returning only `{playerId, playerName, goals, assists}` for players with a goal or assist, built on the manager's own aggregate query so deactivated scorers are counted on both sides
+- The existing Top Scorers and Top Assisters cards now close `/tournaments/:id` for managers (from `/api/stats` scoped to the tournament) and for token holders (from Plan 01's endpoint), through one narrow `TopPerformerRow` type and an opt-in `variant="section"` that leaves `/stats` byte-identical
+- Top Performers proven in a real browser on synthetic data: last section, no overflow, stacked cards, an ellipsised 40-character name and a working 4-way tie toggle at 390px and 360px in manager and token mode, side by side at 1024px, plus the token endpoint proven through the running backend
+
+---
+
 ## v6.3 Top 5 Performers, Import Fit & Housekeeping (Shipped: 2026-11-21)
 
 **Phases completed:** 4 phases (137–140), 9 plans

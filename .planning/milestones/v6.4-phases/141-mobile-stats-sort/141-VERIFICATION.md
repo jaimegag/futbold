@@ -4,19 +4,19 @@ verified: 2026-11-23T23:16:14Z
 status: passed
 score: 36/36 must-haves verified
 covered_files:
-  - ".planning/phases/141-mobile-stats-sort/141-01-PLAN.md"
-  - ".planning/phases/141-mobile-stats-sort/141-01-SUMMARY.md"
-  - ".planning/phases/141-mobile-stats-sort/141-02-PLAN.md"
-  - ".planning/phases/141-mobile-stats-sort/141-02-SUMMARY.md"
-  - ".planning/phases/141-mobile-stats-sort/141-BROWSER-CHECK.md"
-  - ".planning/phases/141-mobile-stats-sort/141-CONTEXT.md"
-  - ".planning/phases/141-mobile-stats-sort/141-REVIEW.md"
+  - ".planning/milestones/v6.4-phases/141-mobile-stats-sort/141-01-PLAN.md"
+  - ".planning/milestones/v6.4-phases/141-mobile-stats-sort/141-01-SUMMARY.md"
+  - ".planning/milestones/v6.4-phases/141-mobile-stats-sort/141-02-PLAN.md"
+  - ".planning/milestones/v6.4-phases/141-mobile-stats-sort/141-02-SUMMARY.md"
+  - ".planning/milestones/v6.4-phases/141-mobile-stats-sort/141-BROWSER-CHECK.md"
+  - ".planning/milestones/v6.4-phases/141-mobile-stats-sort/141-CONTEXT.md"
+  - ".planning/milestones/v6.4-phases/141-mobile-stats-sort/141-REVIEW.md"
   - "frontend/src/features/stats/AggregateStatsTable.test.tsx"
   - "frontend/src/features/stats/AggregateStatsTable.tsx"
   - "frontend/src/features/stats/StatsPage.test.tsx"
   - "frontend/src/features/stats/StatsPage.tsx"
-covered_digest: "v4:sha256:a5f952320b12c0e3be4b73a86b8471fd6d88216570527c1f9fcca3c290de9079"
-covered_files_note: "141-REVIEW-DISPOSITION.md and 141-UAT.md are left out on purpose, so recording dispositions or UAT results does not stale this report. Same file set as the previous pass; the digest is recomputed because c0c489e6 changed StatsPage.tsx and StatsPage.test.tsx, and f6c3571f added a test to StatsPage.test.tsx."
+covered_digest: "v4:sha256:9384cbc96f62cf9edcc5a0d5dca947191f57a55ceb833fb4ecef9e94300fb682"
+covered_files_note: "141-REVIEW-DISPOSITION.md and 141-UAT.md are left out on purpose, so recording dispositions or UAT results does not stale this report. Same file set as the previous pass; the digest is recomputed because c0c489e6 changed StatsPage.tsx and StatsPage.test.tsx, and f6c3571f added a test to StatsPage.test.tsx. Paths repointed after the v6.4 archive move (.planning/phases/ to .planning/milestones/v6.4-phases/) and re-fingerprinted at the close; every covered file was byte-identical to its blob at the commit that wrote the previous digest (37e8e992)."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:

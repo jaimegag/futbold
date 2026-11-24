@@ -4,9 +4,11 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v6.3 shipped 2026-11-21):** 140 phases complete across milestones v0.1–v6.3. **The Top Scorers and Top Assisters cards on `/stats` list five places**, tie-sharing kept. **The CSV import dialog fits a phone**: the name-matching step is a card per row below `md`, and the `/import` history table scrolls in its own box. **The repo carries an MIT license** and a recorded asset-rights check, but stays private until the GitHub Support purge completes. v6.2 removed the real player and team names and 10 GCP identity values from all of git history; v6.1 put a trivy `security-scan` job in front of every deploy. Postgres stays on 16 (v6.3 NO-GO, with a dated revisit trigger). Next Flyway migration is still **V19**.
+**Current state (v6.4 shipped 2026-11-24):** 142 phases complete across milestones v0.1–v6.4. **The `/stats` player cards sort on a phone**: below `md` a "Sort by" select and a direction button drive the same sort as the desktop column headers, so the order survives crossing `md`. **Each tournament page ends with its own Top Scorers and Top Assisters**, for managers from `/api/stats` scoped to the tournament and for token holders from a new token endpoint that returns only id, name, goals and assists. Deactivated scorers stay ranked. No migration, so the next Flyway migration is still **V19**. The repo stays private until the GitHub Support purge completes, and Postgres stays on 16.
 
-**Prior state (v6.0 shipped 2026-10-23):** 128 phases complete across milestones v0.1–v6.0. **Preferred positions are gone.** Players carry name, jersey and photo only, and Flyway V18 dropped `player_positions` after an export. **`/roster` is built around actual positions**: group-coloured badges scored on each player's own last season played, labeled action pills under a centred header, sortable Last appeared and Joined columns, and a deactivated name with no keyboard route. **Railway is off**: torn down by runbook and documented as paused, so Cloud Run is the only live deploy. **Squad size is locked once a tournament has matches.** The v5.9, v5.10 and v6.0 review residuals are closed. Frontend suite: **673 tests**. Next Flyway migration is **V19**. (Earlier: v5.9 made recorded positions match the roles the team plays (V16) and stored a 9v9 import's formation (V17).)
+**Prior state (v6.3 shipped 2026-11-21):** 140 phases complete across milestones v0.1–v6.3. **The Top Scorers and Top Assisters cards on `/stats` list five places**, tie-sharing kept. **The CSV import dialog fits a phone**: the name-matching step is a card per row below `md`, and the `/import` history table scrolls in its own box. **The repo carries an MIT license** and a recorded asset-rights check, but stays private until the GitHub Support purge completes. v6.2 removed the real player and team names and 10 GCP identity values from all of git history; v6.1 put a trivy `security-scan` job in front of every deploy. Postgres stays on 16 (v6.3 NO-GO, with a dated revisit trigger). Next Flyway migration is still **V19**.
+
+**Earlier state (v6.0 shipped 2026-10-23):** 128 phases complete across milestones v0.1–v6.0. **Preferred positions are gone.** Players carry name, jersey and photo only, and Flyway V18 dropped `player_positions` after an export. **`/roster` is built around actual positions**: group-coloured badges scored on each player's own last season played, labeled action pills under a centred header, sortable Last appeared and Joined columns, and a deactivated name with no keyboard route. **Railway is off**: torn down by runbook and documented as paused, so Cloud Run is the only live deploy. **Squad size is locked once a tournament has matches.** The v5.9, v5.10 and v6.0 review residuals are closed. Frontend suite: **673 tests**. Next Flyway migration is **V19**. (Earlier: v5.9 made recorded positions match the roles the team plays (V16) and stored a 9v9 import's formation (V17).)
 
 <details>
 <summary>Prior state (v5.4 shipped 2026-09-26)</summary>
@@ -75,23 +77,37 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v6.4 Mobile Stats Sort & Tournament Top Performers
+## Last Milestone: v6.4 Mobile Stats Sort & Tournament Top Performers — ✅ SHIPPED 2026-11-24
 
-**Goal:** Let the `/stats` player cards on a phone be sorted, and show each tournament's top scorers
-and assisters on its page to managers and token holders alike.
+**Goal (delivered):** Let the `/stats` player cards on a phone be sorted, and show each tournament's
+top scorers and assisters on its page to managers and token holders alike.
 
-**Target features:**
-- **Mobile sort on `/stats`.** Below `md`, a "Sort by" select (all seven table columns) and an
-  ascending/descending toggle above the player cards, sharing the table's sort state so the order
-  matches desktop (default Goals, descending).
-- **Tournament top performers.** `/tournaments/:id` shows Top Scorers and Top Assisters scoped to
-  that tournament, with the `/stats` ranking rules (5 places, ties share a place, players on 0 never
-  ranked), below the standings (league) or bracket (cup) and above the matches list.
-- **Token access to it.** Token holders see the same cards through a new token-scoped endpoint that
-  returns only those leaderboard rows. Teammates' names are shown (operator call); a name is not a
-  link for a token holder.
+**Delivered:** 2 phases (141–142), 5 plans, 10 tasks, 8/8 requirements, 70 commits before the close
+(started 2026-11-23, shipped 2026-11-24). Backend and `frontend/src`: 22 files +1373/−128. No
+migration, so **V19** is still next. The audit returned **passed** on its first run (8/8
+requirements, 2/2 phases, 9/9 integration, 4/4 flows). The closeout was **verified**: nothing newly
+acknowledged, 3 todos acknowledged at earlier closes still suppressed.
 
-## Last Milestone: v6.3 Top 5 Performers, Import Fit & Housekeeping — ✅ SHIPPED 2026-11-21
+- **Mobile sort on `/stats` (STAT-25..27).** Below `md`, a "Sort by" select listing every column the
+  table shows and a direction button sit above the cards. Both drive the one TanStack `SortingState`
+  the desktop headers use, so the sort is never empty and survives crossing `md` both ways. Default
+  is Goals, descending; nulls sort last; a sorted column that disappears resets in the same render.
+  Measured at 390 and 360px on synthetic data. Phase 141
+- **Tournament top performers (TOUR-07..09).** `/tournaments/:id` ends with Top Scorers and Top
+  Assisters for that tournament, ranked by the `/stats` rules, with "No goals or assists recorded
+  yet." when empty and deactivated scorers still ranked. The section sits last on the page, after the
+  matches list or bracket (D-01 amended the planned placement). Phase 142
+- **Token access (VIEW-19, VIEW-20).** `GET /api/player/{token}/tournaments/{id}/top-performers`
+  returns only `{playerId, playerName, goals, assists}` for players with a goal or assist, refusing
+  tokens like its siblings. Both modes feed one narrow `TopPerformerRow` type into the same cards;
+  `/stats` is unchanged. Phase 142
+
+**What this milestone paid for.** *Share state, don't sync it.* The phone control and the desktop
+headers read and write one `SortingState`, so there is no second copy that could drift. *Narrow the
+token response to what the cards render.* The token endpoint reuses the manager's aggregate query
+and drops every field the cards don't use, so no ranking logic is duplicated on the server.
+
+## Previous Milestone: v6.3 Top 5 Performers, Import Fit & Housekeeping — ✅ SHIPPED 2026-11-21
 
 **Goal (delivered):** Extend the Top Scorers and Top Assisters cards from 3 places to 5, make the
 CSV import dialog fit a phone, and prepare the repo for going public (a license, clean archived
@@ -122,7 +138,7 @@ could not. *Re-verify, don't re-fingerprint.* A stale report was checked against
 its digest was regenerated. *Assess before upgrading.* Writing the Postgres move down as one
 coordinated six-place change made the no-go cheap and the revisit trigger concrete.
 
-## Previous Milestone: v6.2 Minors' Data & Identity History Scrub — ✅ SHIPPED 2026-11-15
+### v6.2 Minors' Data & Identity History Scrub — ✅ SHIPPED 2026-11-15
 
 **Goal (delivered):** Take every real player's name (they are minors), the real team name and the 10
 project-specific GCP identity values out of HEAD and out of every reachable git object and commit
@@ -1034,14 +1050,14 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ The archived verification reports of phases 97, 100, 112, 124 and 136 re-verified by gsd-verifier against today's code and re-fingerprinted (`v4:sha256:`); all five read `passed` from a clean checkout — v6.3 Phase 140 (VER-01)
 - ✓ Postgres 16 → 18 assessed across all six places as one coordinated move (`140-PG18-ASSESSMENT.md`); decision NO-GO, nothing upgraded, revisit trigger in `2026-11-20-revisit-postgres-18-upgrade.md` — v6.3 Phase 140 (OPS-29)
 - ✓ Below `md` on `/stats`, a "Sort by" select (every column the table shows) and a direction button sort the player cards, sharing one sort state with the desktop headers (default Goals, descending), so the order survives crossing `md`; measured at 390 and 360px on synthetic `futbold_demo` data (`141-BROWSER-CHECK.md`) and touch- and rotation-checked in UAT — v6.4 Phase 141 (STAT-25, STAT-26, STAT-27)
-- ✓ `/tournaments/:id` ends with Top Scorers and Top Assisters cards scoped to that tournament, ranked by the `/stats` rules (5 places, ties share a place, players on 0 never ranked), with "No goals or assists recorded yet." when empty, and deactivated players still ranked; a token holder sees the same cards through a new token-scoped `/top-performers` endpoint returning only id, name, goals and assists — v6.4 Phase 142 (TOUR-07, TOUR-08, TOUR-09)
+- ✓ `/tournaments/:id` ends with Top Scorers and Top Assisters cards scoped to that tournament, ranked by the `/stats` rules (5 places, ties share a place, players on 0 never ranked), with "No goals or assists recorded yet." when empty, and deactivated players still ranked; a token holder sees the same cards through a new token-scoped `/top-performers` endpoint returning only id, name, goals and assists — v6.4 Phase 142 (TOUR-07, TOUR-08, TOUR-09, VIEW-19, VIEW-20)
 
 ### Active
 
-Milestone v6.4 Mobile Stats Sort & Tournament Top Performers (starts at Phase 141); the
-requirement IDs live in `.planning/REQUIREMENTS.md`.
-
-All v6.4 Active outcomes shipped (Phases 141 and 142); see Validated above.
+No active milestone. v6.4 shipped 2026-11-24 with every Active outcome moved to Validated above;
+the next milestone starts at Phase 143 with `/gsd-new-milestone`. Candidates are the three pending
+todos excluded below: making the repo public (blocked on the GitHub Support purge), the Postgres 18
+revisit (no trigger has fired) and the gsd-core monitor (re-probe at the next upgrade).
 
 Excluded from v6.4 by operator call (2026-11-23): making the repo public (the GitHub Support purge
 has not happened), the Postgres 18 revisit (no trigger has fired) and the gsd-core monitor todo
@@ -1368,8 +1384,24 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | License is **MIT**, declared in four places, `"private": true` kept | Simplest permissive license for a personal app; visibility stays a separate, purge-gated decision | ✓ Good — v6.3 (LIC-01..02, D-139-01..04) |
 | Stale archived reports are **re-verified against today's code**, never just re-fingerprinted | A digest regenerated without a check would launder real regressions into `passed` | ✓ Good — v6.3 (VER-01, D-140-01..04) |
 | Postgres 16 → 18: **NO-GO**, revisit on a dated or support trigger | Nothing the app needs today outweighs downtime and a six-place coordinated change; 16 is supported on Cloud SQL until 2029 | — Pending — v6.3 (OPS-29); revisit by 2028-03-01 |
+| The phone sort control and the desktop headers share **one `SortingState`**, and the sort is never empty | A second copy synced on resize could drift; with one state, crossing `md` cannot change the order, and disabling sort removal removes the unsorted case on both views | ✓ Good — v6.4 (STAT-25..27, D-141-01/02) |
+| Tournament leaderboard: manager reads **`/api/stats` scoped by `tournamentIds`**, token holder reads a **four-field token endpoint**; the client keeps the only ranking | Reuses the existing aggregate query on both sides, so deactivated scorers count with no query change; server-side top-5 would have duplicated `rankPlayers` | ✓ Good — v6.4 (TOUR-09, VIEW-20, D-142-08/09/11) |
+| Top Performers sits **last** on the tournament page in both formats and both modes | Keeps every existing section's order; amended the roadmap's "above the matches list" at discuss | ✓ Good — v6.4 (TOUR-07, VIEW-19, D-142-01/02) |
 
-## Current State: v6.3 complete (shipped 2026-11-21)
+## Current State: v6.4 complete (shipped 2026-11-24)
+
+**142 phases complete across v0.1–v6.4.**
+
+- v6.4 (Phases 141–142): the `/stats` player cards sort on a phone through a "Sort by" select and a
+  direction button sharing the desktop table's sort; each tournament page ends with its own Top
+  Scorers and Top Assisters for managers and, through a new four-field token endpoint, for token
+  holders. STAT-25..27, TOUR-07..09, VIEW-19, VIEW-20
+- **Security posture at close:** trivy 0.76.1, DB 2026-11-24 — 0 fixable HIGH/CRITICAL; 3 accepted
+  not-affected (.trivyignore.yaml); 0 unfixed HIGH/CRITICAL
+- **The closeout was verified**: nothing newly acknowledged; 3 todos acknowledged at earlier closes
+  are still suppressed.
+
+### Previous state: v6.3 complete (shipped 2026-11-21)
 
 **140 phases complete across v0.1–v6.3.**
 
@@ -1835,3 +1867,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-11-23 at v6.4 start: Current Milestone set to v6.4 Mobile Stats Sort & Tournament Top Performers; Active rewritten to its three target outcomes. Operator calls: a sort select plus direction toggle on phones, token holders see teammates' names in the tournament leaderboard, the cards sit below standings/bracket. All three pending todos excluded.*
 *2026-11-24 after Phase 141 (Mobile Stats Sort): STAT-25, STAT-26 and STAT-27 moved Active → Validated. UAT 3/3 (WR-01 fixed with keepPreviousData, judgment-tier prohibitions signed off, touch and rotation checked), verification passed, SECURITY threats_open 0, UI review 22/24. Next is Phase 142, not yet discussed.*
 *2026-11-24 after Phase 142 (Tournament Top Performers): TOUR-07, TOUR-08 and TOUR-09 moved Active → Validated. UAT 2/2 (three Plan 02 clauses accepted as superseded by recorded review fixes, as overrides in 142-VERIFICATION.md; judgment-tier prohibitions signed off), verification passed, SECURITY threats_open 0. Last phase of v6.4: next is the milestone audit.*
+*2026-11-24 after v6.4 milestone: shipped and archived v6.4 Mobile Stats Sort & Tournament Top Performers (Phases 141–142, 5 plans, 8/8 requirements; audit passed on its first run). Current Milestone moved to Last Milestone; VIEW-19 and VIEW-20 added to the Phase 142 Validated line; Active cleared, with the three pending todos as candidates; three v6.4 decisions added to Key Decisions. Closeout verified_closeout: 0 newly acknowledged, 3 carried forward. Next milestone starts at Phase 143; next migration V19.*

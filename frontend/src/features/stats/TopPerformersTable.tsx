@@ -117,7 +117,7 @@ export function TopPerformersTable({ data, variant = 'stats' }: TopPerformersTab
                   ? undefined
                   : isExpanded
                     ? `Show less, ${plural(card.noun, rank.players.length)} ${tiedAt}`
-                    : `Show ${hiddenCount} more ${plural(card.noun, hiddenCount)} ${tiedAt}`;
+                    : `+${hiddenCount} more ${plural(card.noun, hiddenCount)} ${tiedAt}`;
 
                 return (
                   <div
@@ -151,11 +151,11 @@ export function TopPerformersTable({ data, variant = 'stats' }: TopPerformersTab
                     ))}
                     {hiddenCount > 0 && (
                       // STAT-20: aria-label names the toggle for its card and rank value.
-                      // D-01 (collapsed) / D-03 (expanded) give the two label forms. D-04
-                      // knowingly accepts the WCAG 2.5.3 label-in-name gap — the label omits
-                      // the visible "+N more" text, so don't "fix" this by rewording it. No
-                      // ordinal goes in the label (D-02); the rank row above already
-                      // announces it.
+                      // STAT-29 (reverses 105 D-04): the label starts with the button's visible
+                      // text, "+N more" collapsed and "Show less" expanded, so voice control
+                      // ("click plus 4 more") and WCAG 2.5.3 label-in-name both hold. Keep that
+                      // prefix if the label is ever reworded. No ordinal goes in the label
+                      // (105 D-02); the rank row above already announces it.
                       <button
                         type="button"
                         aria-expanded={isExpanded}

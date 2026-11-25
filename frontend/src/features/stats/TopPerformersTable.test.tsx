@@ -386,7 +386,7 @@ describe('TopPerformersTable "+N more" expansion', () => {
     );
     rerender(<TopPerformersTable data={fourTied} />);
     card = cardFor('Top Scorers');
-    expect(within(card).getByRole('button', { name: 'Show 1 more top scorer tied at 5 goals' })).toBeDefined();
+    expect(within(card).getByRole('button', { name: '+1 more top scorer tied at 5 goals' })).toBeDefined();
     expect(card.querySelectorAll('span.truncate')).toHaveLength(3);
   });
 
@@ -405,7 +405,7 @@ describe('TopPerformersTable "+N more" expansion', () => {
     expect(names).toEqual(['Vic', 'Wade', 'Xena']);
     expect(within(card).queryByText('Yara')).toBeNull();
     expect(within(card).queryByText('Zoe')).toBeNull();
-    expect(within(card).getByRole('button', { name: 'Show 2 more top scorers tied at 5 goals' })).toBeDefined();
+    expect(within(card).getByRole('button', { name: '+2 more top scorers tied at 5 goals' })).toBeDefined();
   });
 
   // Behavior Test 3 (expand and collapse, D-10)
@@ -419,7 +419,7 @@ describe('TopPerformersTable "+N more" expansion', () => {
     ];
     render(<TopPerformersTable data={data} />);
     const card = cardFor('Top Scorers');
-    const toggle = within(card).getByRole('button', { name: 'Show 2 more top scorers tied at 5 goals' });
+    const toggle = within(card).getByRole('button', { name: '+2 more top scorers tied at 5 goals' });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
 
     fireEvent.click(toggle);
@@ -431,7 +431,7 @@ describe('TopPerformersTable "+N more" expansion', () => {
     fireEvent.click(collapseButton);
     const collapsedNames = Array.from(card.querySelectorAll('span.truncate')).map(el => el.textContent);
     expect(collapsedNames).toEqual(['Vic', 'Wade', 'Xena']);
-    const reopenButton = within(card).getByRole('button', { name: 'Show 2 more top scorers tied at 5 goals' });
+    const reopenButton = within(card).getByRole('button', { name: '+2 more top scorers tied at 5 goals' });
     expect(reopenButton.getAttribute('aria-expanded')).toBe('false');
   });
 
@@ -453,11 +453,11 @@ describe('TopPerformersTable "+N more" expansion', () => {
     // rank, in DOM order.
     const scorerToggles = within(scorerCard).getAllByRole('button');
     expect(scorerToggles.map(t => t.getAttribute('aria-label'))).toEqual([
-      'Show 1 more top scorer tied at 3 goals',
-      'Show 1 more top scorer tied at 1 goal',
+      '+1 more top scorer tied at 3 goals',
+      '+1 more top scorer tied at 1 goal',
     ]);
     const assisterToggle = within(assisterCard).getByRole('button', {
-      name: 'Show 1 more top assister tied at 3 assists',
+      name: '+1 more top assister tied at 3 assists',
     });
 
     // Adjacency edge: every toggle rendered on the podium has a unique accessible name.
@@ -475,7 +475,7 @@ describe('TopPerformersTable "+N more" expansion', () => {
     ).toBeDefined();
     expect(
       within(scorerCard)
-        .getByRole('button', { name: 'Show 1 more top scorer tied at 1 goal' })
+        .getByRole('button', { name: '+1 more top scorer tied at 1 goal' })
         .getAttribute('aria-expanded')
     ).toBe('false');
     expect(assisterToggle.getAttribute('aria-expanded')).toBe('false');
@@ -492,7 +492,7 @@ describe('TopPerformersTable "+N more" expansion', () => {
     ];
     const { rerender } = render(<TopPerformersTable data={initial} />);
     let card = cardFor('Top Scorers');
-    fireEvent.click(within(card).getByRole('button', { name: 'Show 2 more top scorers tied at 5 goals' }));
+    fireEvent.click(within(card).getByRole('button', { name: '+2 more top scorers tied at 5 goals' }));
     expect(within(card).getByRole('button', { name: 'Show less, top scorers tied at 5 goals' })).toBeDefined();
 
     const withSixthPlayer: AggregateStat[] = [
@@ -503,7 +503,7 @@ describe('TopPerformersTable "+N more" expansion', () => {
     card = cardFor('Top Scorers');
     const names = Array.from(card.querySelectorAll('span.truncate')).map(el => el.textContent);
     expect(names).toEqual(['Uma', 'Vic', 'Wade']);
-    expect(within(card).getByRole('button', { name: 'Show 3 more top scorers tied at 5 goals' })).toBeDefined();
+    expect(within(card).getByRole('button', { name: '+3 more top scorers tied at 5 goals' })).toBeDefined();
     expect(within(card).queryByRole('button', { name: 'Show less, top scorers tied at 5 goals' })).toBeNull();
   });
 
@@ -514,7 +514,7 @@ describe('TopPerformersTable "+N more" expansion', () => {
     );
     render(<TopPerformersTable data={data} />);
     const card = cardFor('Top Scorers');
-    const toggle = within(card).getByRole('button', { name: 'Show 1 more top scorer tied at 5 goals' });
+    const toggle = within(card).getByRole('button', { name: '+1 more top scorer tied at 5 goals' });
 
     expect(toggle.tagName).toBe('BUTTON');
     expect(toggle.getAttribute('type')).toBe('button');
@@ -538,13 +538,13 @@ describe('TopPerformersTable "+N more" expansion', () => {
     const assisterCard = cardFor('Top Assisters');
 
     const scorerToggle = within(scorerCard).getByRole('button', {
-      name: 'Show 4 more top scorers tied at 5 goals',
+      name: '+4 more top scorers tied at 5 goals',
     });
     expect(scorerToggle.textContent).toBe('+4 more');
     expect(scorerToggle.getAttribute('aria-expanded')).toBe('false');
 
     const assisterToggle = within(assisterCard).getByRole('button', {
-      name: 'Show 2 more top assisters tied at 3 assists',
+      name: '+2 more top assisters tied at 3 assists',
     });
     expect(assisterToggle.textContent).toBe('+2 more');
     expect(assisterToggle.getAttribute('aria-expanded')).toBe('false');
@@ -556,6 +556,55 @@ describe('TopPerformersTable "+N more" expansion', () => {
     expect(collapseToggle.textContent).toBe('Show less');
     expect(collapseToggle.getAttribute('aria-expanded')).toBe('true');
   });
+
+  // STAT-29 (Phase 143, reverses 105 D-04): WCAG 2.5.3 label-in-name. Voice control says "click
+  // plus 4 more", so the accessible name must start with the visible text, on both variants.
+  it.each(['stats', 'section'] as const)(
+    "STAT-29: the collapsed toggle's accessible name starts with its visible text (%s variant)",
+    variant => {
+      const names = ['Ada', 'Ben', 'Cleo', 'Dev', 'Esme', 'Finn', 'Gia'];
+      const data: AggregateStat[] = names.map((name, i) =>
+        makeStat({ playerId: i + 1, playerName: name, goals: 5, assists: i < 5 ? 3 : 0 })
+      );
+      render(<TopPerformersTable data={data} variant={variant} />);
+      const scorerCard = cardFor('Top Scorers');
+      const assisterCard = cardFor('Top Assisters');
+
+      const scorerToggle = within(scorerCard).getByRole('button', {
+        name: '+4 more top scorers tied at 5 goals',
+      });
+      expect(scorerToggle.textContent).toBe('+4 more');
+      const assisterToggle = within(assisterCard).getByRole('button', {
+        name: '+2 more top assisters tied at 3 assists',
+      });
+      expect(assisterToggle.textContent).toBe('+2 more');
+
+      // Every collapsed toggle on the grid: the label starts with the exact visible text,
+      // compared case-sensitively.
+      const toggles = screen.getAllByRole('button');
+      expect(toggles).toHaveLength(2);
+      for (const toggle of toggles) {
+        const visible = toggle.textContent ?? '';
+        expect(visible).toMatch(/^\+\d+ more$/);
+        expect((toggle.getAttribute('aria-label') ?? '').startsWith(visible)).toBe(true);
+      }
+
+      // Idempotency: expand, the expanded form keeps the prefix rule; collapse restores the name.
+      fireEvent.click(scorerToggle);
+      const expanded = within(scorerCard).getByRole('button', {
+        name: 'Show less, top scorers tied at 5 goals',
+      });
+      expect(expanded.textContent).toBe('Show less');
+      expect(expanded.getAttribute('aria-expanded')).toBe('true');
+      expect((expanded.getAttribute('aria-label') ?? '').startsWith('Show less')).toBe(true);
+
+      fireEvent.click(expanded);
+      const collapsed = within(scorerCard).getByRole('button', {
+        name: '+4 more top scorers tied at 5 goals',
+      });
+      expect(collapsed.getAttribute('aria-expanded')).toBe('false');
+    }
+  );
 
   // STAT-23 regression (Phase 137): the assister card ranks five places on its own, and a tie
   // below 3rd gets the same "+N more" toggle and in-place expansion as a tie at 1st-3rd. The
@@ -585,7 +634,7 @@ describe('TopPerformersTable "+N more" expansion', () => {
     expect(within(assisterCard).queryByText('Hal')).toBeNull();
     expect(within(assisterCard).getAllByRole('button')).toHaveLength(1);
 
-    const toggle = within(groups[3]).getByRole('button', { name: 'Show 1 more top assister tied at 2 assists' });
+    const toggle = within(groups[3]).getByRole('button', { name: '+1 more top assister tied at 2 assists' });
     expect(toggle.textContent).toBe('+1 more');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
 

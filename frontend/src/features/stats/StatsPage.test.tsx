@@ -298,4 +298,75 @@ describe('StatsPage remembers the chosen sort across an emptied selection (STAT-
     expect(controls.getByRole('status').textContent).toBe('Sorted by Assists, ascending');
     expect(cardOrder()).toEqual(tableOrder());
   });
+  it('STAT-28: a sort chosen on By Season survives clearing every season and reselecting one', async () => {
+    renderStatsPage([SPRING_LEAGUE], ['2025'], STAT28_ROWS);
+
+    fireEvent.click(screen.getByRole('button', { name: 'By Season' }));
+    const gamesHeader = await screen.findByRole('columnheader', { name: /^Games/ });
+    fireEvent.click(within(gamesHeader).getByRole('button'));
+    fireEvent.click(within(screen.getByRole('columnheader', { name: /^Games/ })).getByRole('button'));
+    expect(screen.getByRole('columnheader', { name: /^Games/ }).getAttribute('aria-sort')).toBe('ascending');
+    expect(tableOrder()).toEqual(['Dov', 'Abe', 'Eve', 'Cleo', 'Bea']);
+
+    await clearFilter(/^Season\s/);
+    expect(screen.queryByRole('table')).toBeNull();
+
+    await reselectFilter(/^Season\s/, '2025');
+
+    const header = await screen.findByRole('columnheader', { name: /^Games/ });
+    expect(header.getAttribute('aria-sort')).toBe('ascending');
+    expect(tableOrder()).toEqual(['Dov', 'Abe', 'Eve', 'Cleo', 'Bea']);
+    const controls = within(screen.getByTestId('stats-sort-controls'));
+    expect(controls.getByRole('combobox', { name: 'Sort by Games' })).toBeTruthy();
+    expect(controls.getByRole('button', { name: 'Sorted ascending. Switch to descending' })).toBeTruthy();
+    expect(controls.getByRole('status').textContent).toBe('Sorted by Games, ascending');
+    expect(cardOrder()).toEqual(tableOrder());
+  });
+
+  it('D-02: a sort on a column the new tab lacks resets to Goals descending and is not remembered, even when the tab changed while the selection was empty', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      renderStatsPage([SPRING_LEAGUE], ['2025'], STAT28_ROWS);
+
+      // By Season starts empty: clear its seeded season first.
+      fireEvent.click(screen.getByRole('button', { name: 'By Season' }));
+      await clearFilter(/^Season\s/);
+
+      // % Min exists only on By Tournament.
+      fireEvent.click(screen.getByRole('button', { name: 'By Tournament' }));
+      const pctHeader = await screen.findByRole('columnheader', { name: /^% Min/ });
+      fireEvent.click(within(pctHeader).getByRole('button'));
+      expect(screen.getByRole('columnheader', { name: /^% Min/ }).getAttribute('aria-sort')).toBe('descending');
+      await clearFilter(/^Tournament\s/);
+
+      // The tab changes while the selection is empty: nothing resets yet, because no table is shown.
+      fireEvent.click(screen.getByRole('button', { name: 'By Season' }));
+      await screen.findByText('No filter selected');
+      await reselectFilter(/^Season\s/, '2025');
+
+      const goalsHeader = await screen.findByRole('columnheader', { name: /^Goals/ });
+      expect(goalsHeader.getAttribute('aria-sort')).toBe('descending');
+      expect(tableOrder()[0]).toBe('Cleo');
+      expect(screen.queryByRole('columnheader', { name: /^% Min/ })).toBeNull();
+      expect(
+        within(screen.getByTestId('stats-sort-controls')).getByRole('combobox', { name: 'Sort by Goals' }),
+      ).toBeTruthy();
+
+      // Back on By Tournament, the old % Min sort is not restored.
+      fireEvent.click(screen.getByRole('button', { name: 'By Tournament' }));
+      await screen.findByText('No filter selected');
+      await reselectFilter(/^Tournament\s/, 'Spring League');
+
+      const goalsBack = await screen.findByRole('columnheader', { name: /^Goals/ });
+      expect(goalsBack.getAttribute('aria-sort')).toBe('descending');
+      expect(tableOrder()[0]).toBe('Cleo');
+      expect(screen.getByRole('columnheader', { name: /^% Min/ }).getAttribute('aria-sort')).toBe('none');
+
+      const logged = consoleError.mock.calls.map(call => call.join(' ')).join('\n');
+      expect(logged).not.toContain('Cannot update a component');
+      expect(logged).not.toContain('does not exist');
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
 });

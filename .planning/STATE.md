@@ -2,9 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v6.5
 milestone_name: Residuals & Publish Prep
+current_phase: 143
+current_phase_name: Frontend Residuals
 status: planning
-last_updated: "2026-11-24T23:54:27.000Z"
+stopped_at: Phase 143 context gathered
+last_updated: "2026-11-25T10:15:26.520Z"
 last_activity: 2026-11-25
+last_activity_desc: Roadmap created for v6.5 (Phases 143–145, 9/9 requirements mapped)
+state_head: 71f94f3d8209a05b8e9b46d953ff4ae60c8a524b
 progress:
   total_phases: 3
   completed_phases: 0
@@ -46,9 +51,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-11-24T15:23:24.608Z
-Stopped at: Roadmap written 2026-11-25 (Phases 143–145); Phase 143 not yet discussed (no 143-CONTEXT.md, no 143-UI-SPEC.md)
-Resume file: None
+Last session: 2026-11-25T10:15:26.499Z
+Stopped at: Phase 143 context gathered
+Resume file: .planning/phases/143-frontend-residuals/143-CONTEXT.md
 
 ## Operator Next Steps
 

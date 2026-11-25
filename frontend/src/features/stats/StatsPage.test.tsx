@@ -104,7 +104,7 @@ describe('defaultTournamentSelection (STAT-15)', () => {
 // renders its tab bar from STATS_FILTER_OPTIONS. A zero-tournament team lands
 // on All Time (the one deliberate user-visible change this phase makes).
 // ---------------------------------------------------------------------------
-function renderStatsPage(tournaments: Tournament[], seasons: string[]) {
+function renderStatsPage(tournaments: Tournament[], seasons: string[], aggregateRows: unknown[] = []) {
   // staleTime: Infinity — no unmocked background refetch can flip the page into
   // an error branch; the seeded cache stays authoritative for the whole test.
   const client = new QueryClient({
@@ -112,7 +112,7 @@ function renderStatsPage(tournaments: Tournament[], seasons: string[]) {
   });
   client.setQueryData(queryKeys.stats.seasons(), seasons);
   client.setQueryData(queryKeys.tournaments.all, tournaments);
-  mockStatsApi.getAggregateStats.mockResolvedValue([]);
+  mockStatsApi.getAggregateStats.mockResolvedValue(aggregateRows);
   mockStatsApi.getPositionBreakdown.mockResolvedValue([]);
 
   return render(
@@ -227,5 +227,75 @@ describe('StatsPage keeps the chosen sort across an uncached tab change (141 WR-
     });
     expect(screen.getByText('Gus')).toBeTruthy();
     expect(screen.getByTestId('stats-results').getAttribute('aria-busy')).toBe('true');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// STAT-28 (Phase 143): StatsPage owns the sort, so it survives "No filter selected", which
+// unmounts the table. Fabricated names only; the order each sort gives is worked out by hand.
+// ---------------------------------------------------------------------------
+const STAT28_ROWS = [
+  { playerId: 1, playerName: 'Abe', appearances: 2, goals: 3, assists: 1, minutesPlayed: 100, minPerGame: 50, pctMinutes: 61.3 },
+  { playerId: 2, playerName: 'Bea', appearances: 5, goals: 0, assists: 4, minutesPlayed: 250, minPerGame: 50, pctMinutes: 83.3 },
+  { playerId: 3, playerName: 'Cleo', appearances: 4, goals: 6, assists: 2, minutesPlayed: 180, minPerGame: 45, pctMinutes: 40 },
+  { playerId: 4, playerName: 'Dov', appearances: 1, goals: 2, assists: 0, minutesPlayed: 30, minPerGame: null, pctMinutes: null },
+  { playerId: 5, playerName: 'Eve', appearances: 3, goals: 1, assists: 3, minutesPlayed: 90, minPerGame: 30, pctMinutes: 8.7 },
+];
+
+const SPRING_LEAGUE = makeTournament({ id: 1, name: 'Spring League' });
+
+function tableOrder(): (string | null | undefined)[] {
+  return Array.from(screen.getByRole('table').querySelectorAll('tbody tr')).map(
+    tr => tr.querySelector('td')?.textContent,
+  );
+}
+
+function cardOrder(): (string | null)[] {
+  return Array.from(screen.getByTestId('stats-cards').querySelectorAll('[role="button"] span.truncate')).map(
+    span => span.textContent,
+  );
+}
+
+function closeDropdown() {
+  fireEvent.keyDown(document.body, { key: 'Escape' });
+}
+
+async function clearFilter(fieldLabel: RegExp) {
+  fireEvent.click(await screen.findByRole('button', { name: fieldLabel }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Clear' }));
+  await screen.findByText('No filter selected');
+  closeDropdown();
+}
+
+async function reselectFilter(fieldLabel: RegExp, optionName: string) {
+  fireEvent.click(await screen.findByRole('button', { name: fieldLabel }));
+  fireEvent.click(await screen.findByRole('option', { name: optionName }));
+  closeDropdown();
+}
+
+describe('StatsPage remembers the chosen sort across an emptied selection (STAT-28)', () => {
+  it('STAT-28: a sort chosen on By Tournament survives clearing every tournament and reselecting one', async () => {
+    renderStatsPage([SPRING_LEAGUE], ['2025'], STAT28_ROWS);
+
+    const assistsHeader = await screen.findByRole('columnheader', { name: /^Assists/ });
+    fireEvent.click(within(assistsHeader).getByRole('button'));
+    fireEvent.click(within(screen.getByRole('columnheader', { name: /^Assists/ })).getByRole('button'));
+    expect(screen.getByRole('columnheader', { name: /^Assists/ }).getAttribute('aria-sort')).toBe('ascending');
+    expect(tableOrder()).toEqual(['Dov', 'Abe', 'Cleo', 'Eve', 'Bea']);
+
+    await clearFilter(/^Tournament\s/);
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.queryByTestId('stats-sort-controls')).toBeNull();
+
+    await reselectFilter(/^Tournament\s/, 'Spring League');
+
+    const header = await screen.findByRole('columnheader', { name: /^Assists/ });
+    expect(header.getAttribute('aria-sort')).toBe('ascending');
+    expect(tableOrder()).toEqual(['Dov', 'Abe', 'Cleo', 'Eve', 'Bea']);
+    const controls = within(screen.getByTestId('stats-sort-controls'));
+    expect(controls.getByRole('combobox', { name: 'Sort by Assists' })).toBeTruthy();
+    expect(controls.getByRole('button', { name: 'Sorted ascending. Switch to descending' })).toBeTruthy();
+    expect(controls.getByRole('status').textContent).toBe('Sorted by Assists, ascending');
+    expect(cardOrder()).toEqual(tableOrder());
   });
 });

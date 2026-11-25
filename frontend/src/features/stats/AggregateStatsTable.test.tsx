@@ -1,7 +1,18 @@
 import { render, screen, fireEvent, within, createEvent, waitFor } from '@testing-library/react';
+import { useState, type ComponentProps } from 'react';
+import type { SortingState } from '@tanstack/react-table';
 import { vi, beforeEach } from 'vitest';
 import { AggregateStatsTable } from './AggregateStatsTable';
+import { DEFAULT_SORTING } from './statsSorting';
 import type { AggregateStat } from '@/types/stats';
+
+// STAT-28 (D-01): the sort is owned by StatsPage, so the table takes it as controlled props. This
+// harness holds it in React state the way StatsPage does, so each test below renders the table
+// with a live sort and keeps its state across rerenders, as the uncontrolled table did.
+function ControlledStatsTable(props: Omit<ComponentProps<typeof AggregateStatsTable>, 'sorting' | 'onSortingChange'>) {
+  const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING);
+  return <AggregateStatsTable {...props} sorting={sorting} onSortingChange={setSorting} />;
+}
 
 function makeStat(overrides: Partial<AggregateStat> & { playerId: number; playerName: string }): AggregateStat {
   return {
@@ -22,21 +33,21 @@ const data: AggregateStat[] = [
 
 describe('AggregateStatsTable', () => {
   it('renders sortable headers as keyboard-operable buttons (A11Y-01)', () => {
-    render(<AggregateStatsTable data={data} onRowClick={vi.fn()} />);
+    render(<ControlledStatsTable data={data} onRowClick={vi.fn()} />);
     const headers = screen.getAllByRole('columnheader');
     const goalsHeader = headers.find(h => h.textContent?.includes('Goals'));
     expect(goalsHeader?.querySelector('button')).toBeTruthy();
   });
 
   it('exposes aria-sort reflecting the current sort state (default goals desc)', () => {
-    render(<AggregateStatsTable data={data} onRowClick={vi.fn()} />);
+    render(<ControlledStatsTable data={data} onRowClick={vi.fn()} />);
     const headers = screen.getAllByRole('columnheader');
     const goalsHeader = headers.find(h => h.textContent?.includes('Goals'));
     expect(goalsHeader?.getAttribute('aria-sort')).toBe('descending');
   });
 
   it('toggles aria-sort when a header button is activated', () => {
-    render(<AggregateStatsTable data={data} onRowClick={vi.fn()} />);
+    render(<ControlledStatsTable data={data} onRowClick={vi.fn()} />);
     const playerHeader = () =>
       screen.getAllByRole('columnheader').find(h => h.textContent?.includes('Player'));
     expect(playerHeader()?.getAttribute('aria-sort')).toBe('none');
@@ -51,7 +62,7 @@ describe('AggregateStatsTable', () => {
   it('card-stack player name truncates on an inner SPAN, never the flex row or a button (D-12)', () => {
     const longName = 'A'.repeat(40);
     const oneStat: AggregateStat[] = [makeStat({ playerId: 9, playerName: longName })];
-    render(<AggregateStatsTable data={oneStat} onRowClick={vi.fn()} />);
+    render(<ControlledStatsTable data={oneStat} onRowClick={vi.fn()} />);
 
     const cardStack = screen.getByTestId('stats-cards');
     const truncEl = within(cardStack).getByText(longName);
@@ -78,7 +89,7 @@ describe('AggregateStatsTable', () => {
   // WR-02: the mobile card is a keyboard-reachable activation target, not just a pointer target.
   describe('mobile card keyboard activation (WR-02)', () => {
     it('is focusable and exposes a button role', () => {
-      render(<AggregateStatsTable data={data} onRowClick={vi.fn()} />);
+      render(<ControlledStatsTable data={data} onRowClick={vi.fn()} />);
       const cardStack = screen.getByTestId('stats-cards');
       const cards = within(cardStack).getAllByRole('button');
       expect(cards.length).toBe(data.length);
@@ -87,7 +98,7 @@ describe('AggregateStatsTable', () => {
 
     it('invokes the row-click callback with the player id and name on Enter', () => {
       const onRowClick = vi.fn();
-      render(<AggregateStatsTable data={data} onRowClick={onRowClick} />);
+      render(<ControlledStatsTable data={data} onRowClick={onRowClick} />);
       const cardStack = screen.getByTestId('stats-cards');
       const card = within(cardStack).getAllByRole('button')[0];
       fireEvent.keyDown(card, { key: 'Enter' });
@@ -96,7 +107,7 @@ describe('AggregateStatsTable', () => {
 
     it('invokes the row-click callback on Space and suppresses the default page-scroll behaviour', () => {
       const onRowClick = vi.fn();
-      render(<AggregateStatsTable data={data} onRowClick={onRowClick} />);
+      render(<ControlledStatsTable data={data} onRowClick={onRowClick} />);
       const cardStack = screen.getByTestId('stats-cards');
       const card = within(cardStack).getAllByRole('button')[0];
       const spaceEvent = createEvent.keyDown(card, { key: ' ' });
@@ -108,7 +119,7 @@ describe('AggregateStatsTable', () => {
 
     it('ignores an unrelated key such as Tab', () => {
       const onRowClick = vi.fn();
-      render(<AggregateStatsTable data={data} onRowClick={onRowClick} />);
+      render(<ControlledStatsTable data={data} onRowClick={onRowClick} />);
       const cardStack = screen.getByTestId('stats-cards');
       const card = within(cardStack).getAllByRole('button')[0];
       fireEvent.keyDown(card, { key: 'Tab' });
@@ -121,7 +132,7 @@ describe('AggregateStatsTable', () => {
       makeStat({ playerId: 3, playerName: 'Carol', minPerGame: null, pctMinutes: null }),
     ];
     render(
-      <AggregateStatsTable data={oneStat} onRowClick={vi.fn()} showMinPerGame showPctMinutes />
+      <ControlledStatsTable data={oneStat} onRowClick={vi.fn()} showMinPerGame showPctMinutes />
     );
 
     const emDashes = screen.getAllByText('—');
@@ -129,7 +140,7 @@ describe('AggregateStatsTable', () => {
   });
 
   it('shows the empty-state copy inside data-testid="stats-cards" when data is empty (E5 empty)', () => {
-    render(<AggregateStatsTable data={[]} onRowClick={vi.fn()} />);
+    render(<ControlledStatsTable data={[]} onRowClick={vi.fn()} />);
 
     const cardStack = screen.getByTestId('stats-cards');
     expect(cardStack.textContent).toBe('No stats available for this filter.');
@@ -187,7 +198,7 @@ describe('mobile sort control (Phase 141)', () => {
     screen.getAllByRole('columnheader').map(h => stripArrow(h.textContent));
 
   it('STAT-27: defaults to Goals descending in both views, with ties kept in input order', async () => {
-    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    render(<ControlledStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
     await sortTrigger('Sort by Goals');
     expect(cardOrder()).toEqual(['Cleo', 'Eve', 'Abe', 'Dov', 'Bea']);
     expect(tableOrder()).toEqual(cardOrder());
@@ -195,7 +206,7 @@ describe('mobile sort control (Phase 141)', () => {
   });
 
   it('STAT-25: lists exactly the five visible desktop headers, in header order, when Min/Game and % Min are hidden', async () => {
-    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    render(<ControlledStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
     // Captured before opening the select: Radix aria-hides the page while it is open.
     const labels = headerLabels();
     expect(labels).toEqual(['Player', 'Games', 'Goals', 'Assists', 'Minutes']);
@@ -206,7 +217,7 @@ describe('mobile sort control (Phase 141)', () => {
   });
 
   it('STAT-25: lists all seven desktop headers, Min/Game and % Min last, when both are shown', async () => {
-    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} showMinPerGame showPctMinutes />);
+    render(<ControlledStatsTable data={SORT_DATA} onRowClick={vi.fn()} showMinPerGame showPctMinutes />);
     const labels = headerLabels();
     expect(labels).toEqual(['Player', 'Games', 'Goals', 'Assists', 'Minutes', 'Min/Game', '% Min']);
     await sortTrigger('Sort by Goals');
@@ -216,7 +227,7 @@ describe('mobile sort control (Phase 141)', () => {
   });
 
   it('STAT-25/STAT-27: choosing Assists sorts both views by assists descending, then choosing Player sorts them ascending (D-02, D-03)', async () => {
-    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    render(<ControlledStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
     await sortTrigger('Sort by Goals');
 
     await chooseSort('Assists');
@@ -235,7 +246,7 @@ describe('mobile sort control (Phase 141)', () => {
   });
 
   it('STAT-27: a desktop header click drives the phone select (D-02)', async () => {
-    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    render(<ControlledStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
     fireEvent.click(headerFor('Minutes').querySelector('button')!);
     await sortTrigger('Sort by Minutes');
     expect(cardOrder()).toEqual(['Bea', 'Cleo', 'Abe', 'Eve', 'Dov']);
@@ -243,7 +254,7 @@ describe('mobile sort control (Phase 141)', () => {
   });
 
   it('D-01: clicking the sorted desktop header flips its direction and never clears the sort', async () => {
-    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    render(<ControlledStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
     fireEvent.click(headerFor('Goals').querySelector('button')!);
     expect(headerFor('Goals').getAttribute('aria-sort')).toBe('ascending');
     fireEvent.click(headerFor('Goals').querySelector('button')!);
@@ -252,7 +263,7 @@ describe('mobile sort control (Phase 141)', () => {
   });
 
   it('a shift-click on a second desktop header replaces the sort instead of adding a key', async () => {
-    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    render(<ControlledStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
     fireEvent.click(headerFor('Assists').querySelector('button')!, { shiftKey: true });
     expect(headerFor('Goals').getAttribute('aria-sort')).toBe('none');
     expect(headerFor('Assists').getAttribute('aria-sort')).toBe('descending');
@@ -260,19 +271,19 @@ describe('mobile sort control (Phase 141)', () => {
   });
 
   it('the control row sits directly above and outside the card stack, is md:hidden, and is absent with zero rows until rows arrive', async () => {
-    const { rerender } = render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    const { rerender } = render(<ControlledStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
     const cards = screen.getByTestId('stats-cards');
     // Identity first, class last (the D-12 rule in this file).
     expect(cards.contains(sortControls())).toBe(false);
     expect(sortControls().nextElementSibling).toBe(cards);
     expect(sortControls().classList.contains('md:hidden')).toBe(true);
 
-    rerender(<AggregateStatsTable data={[]} onRowClick={vi.fn()} />);
+    rerender(<ControlledStatsTable data={[]} onRowClick={vi.fn()} />);
     expect(screen.queryByTestId('stats-sort-controls')).toBeNull();
     expect(screen.getByTestId('stats-cards').textContent).toBe('No stats available for this filter.');
     expect(headerFor('Goals').getAttribute('aria-sort')).toBe('descending');
 
-    rerender(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    rerender(<ControlledStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
     await sortTrigger('Sort by Goals');
   });
 
@@ -283,7 +294,7 @@ describe('mobile sort control (Phase 141)', () => {
   const statusText = () => within(sortControls()).getByRole('status').textContent;
 
   it('STAT-26: the direction button flips the order, its icon, its label, the status line and the desktop aria-sort, and tied rows keep input order', async () => {
-    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    render(<ControlledStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
     await sortTrigger('Sort by Goals');
 
     let button = directionButton(DESC_LABEL);
@@ -313,7 +324,7 @@ describe('mobile sort control (Phase 141)', () => {
   // This pins the user-visible outcome, which comes from Radix: the controlled Select never calls
   // onValueChange with the value already selected, so the component needs no guard of its own.
   it('D-03: re-selecting the current column changes nothing', async () => {
-    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
+    render(<ControlledStatsTable data={SORT_DATA} onRowClick={vi.fn()} />);
     await chooseSort('Assists');
     await sortTrigger('Sort by Assists');
     fireEvent.click(directionButton(DESC_LABEL));
@@ -326,7 +337,7 @@ describe('mobile sort control (Phase 141)', () => {
   });
 
   it('STAT-26: with one row the control renders and the direction button still flips', async () => {
-    render(<AggregateStatsTable data={[SORT_DATA[3]]} onRowClick={vi.fn()} />);
+    render(<ControlledStatsTable data={[SORT_DATA[3]]} onRowClick={vi.fn()} />);
     await sortTrigger('Sort by Goals');
     fireEvent.click(directionButton(DESC_LABEL));
     expect(directionButton(ASC_LABEL)).toBeTruthy();
@@ -352,7 +363,7 @@ describe('mobile sort control (Phase 141)', () => {
   };
 
   it('D-04: the 4th tile shows Min/Game or % Min with the desktop formatting while that column is sorted, and Mins otherwise', async () => {
-    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} showMinPerGame showPctMinutes />);
+    render(<ControlledStatsTable data={SORT_DATA} onRowClick={vi.fn()} showMinPerGame showPctMinutes />);
 
     await chooseSort('Min/Game');
     await sortTrigger('Sort by Min/Game');
@@ -378,7 +389,7 @@ describe('mobile sort control (Phase 141)', () => {
   });
 
   it('D-06: null Min/Game and % Min sort last in both directions, and values compare as numbers', async () => {
-    render(<AggregateStatsTable data={SORT_DATA} onRowClick={vi.fn()} showMinPerGame showPctMinutes />);
+    render(<ControlledStatsTable data={SORT_DATA} onRowClick={vi.fn()} showMinPerGame showPctMinutes />);
 
     await chooseSort('Min/Game');
     expect(cardOrder()).toEqual(['Abe', 'Cleo', 'Bea', 'Eve', 'Dov']);
@@ -402,7 +413,7 @@ describe('mobile sort control (Phase 141)', () => {
       ...SORT_DATA,
       makeStat({ playerId: 6, playerName: 'Fay', appearances: 2, goals: 1, assists: 1, minutesPlayed: 60, minPerGame: null, pctMinutes: null }),
     ];
-    render(<AggregateStatsTable data={twoNulls} onRowClick={vi.fn()} showMinPerGame showPctMinutes />);
+    render(<ControlledStatsTable data={twoNulls} onRowClick={vi.fn()} showMinPerGame showPctMinutes />);
 
     await chooseSort('Min/Game');
     expect(cardOrder()).toEqual(['Abe', 'Cleo', 'Bea', 'Eve', 'Dov', 'Fay']);
@@ -417,7 +428,7 @@ describe('mobile sort control (Phase 141)', () => {
     try {
       const onRowClick = vi.fn();
       const { rerender } = render(
-        <AggregateStatsTable data={SORT_DATA} onRowClick={onRowClick} showMinPerGame showPctMinutes />
+        <ControlledStatsTable data={SORT_DATA} onRowClick={onRowClick} showMinPerGame showPctMinutes />
       );
       await chooseSort('Min/Game');
       await sortTrigger('Sort by Min/Game');
@@ -425,7 +436,7 @@ describe('mobile sort control (Phase 141)', () => {
       consoleError.mockClear();
       // A fresh data array with the flags off models StatsPage's tab switch, which swaps both.
       // Without new data TanStack keeps its cached sort and never reads the stale column id.
-      rerender(<AggregateStatsTable data={[...SORT_DATA]} onRowClick={onRowClick} />);
+      rerender(<ControlledStatsTable data={[...SORT_DATA]} onRowClick={onRowClick} />);
       // Synchronous, straight after the rerender: no render shows a missing column's sort.
       expect(within(sortControls()).getByRole('combobox', { name: 'Sort by Goals' })).toBeTruthy();
       expect(statusText()).toBe('Sorted by Goals, descending');
@@ -436,7 +447,7 @@ describe('mobile sort control (Phase 141)', () => {
       expect(headerLabels()).not.toContain('Min/Game');
       expect(consoleError.mock.calls.some(call => call.join(' ').includes('does not exist'))).toBe(false);
 
-      rerender(<AggregateStatsTable data={SORT_DATA} onRowClick={onRowClick} showMinPerGame showPctMinutes />);
+      rerender(<ControlledStatsTable data={SORT_DATA} onRowClick={onRowClick} showMinPerGame showPctMinutes />);
       await sortTrigger('Sort by Goals');
       expect(headerFor('Min/Game').getAttribute('aria-sort')).toBe('none');
     } finally {
@@ -447,12 +458,12 @@ describe('mobile sort control (Phase 141)', () => {
   it('D-05: a sort on a column that still exists survives the tab change', async () => {
     const onRowClick = vi.fn();
     const { rerender } = render(
-      <AggregateStatsTable data={SORT_DATA} onRowClick={onRowClick} showMinPerGame showPctMinutes />
+      <ControlledStatsTable data={SORT_DATA} onRowClick={onRowClick} showMinPerGame showPctMinutes />
     );
     await chooseSort('Assists');
     await sortTrigger('Sort by Assists');
 
-    rerender(<AggregateStatsTable data={SORT_DATA} onRowClick={onRowClick} />);
+    rerender(<ControlledStatsTable data={SORT_DATA} onRowClick={onRowClick} />);
     await sortTrigger('Sort by Assists');
     expect(cardOrder()).toEqual(['Bea', 'Eve', 'Dov', 'Abe', 'Cleo']);
   });

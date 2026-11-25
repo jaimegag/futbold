@@ -1,10 +1,11 @@
 import { ArrowDown, ArrowUp } from 'lucide-react';
-import { useId, useMemo, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useMemo, type KeyboardEvent } from 'react';
 import {
   useReactTable,
   getCoreRowModel,
   getSortedRowModel,
   createColumnHelper,
+  type OnChangeFn,
   type SortingState,
 } from '@tanstack/react-table';
 import { BrandTable } from '@/components/ui/brand-table';
@@ -12,9 +13,14 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PlayerAvatar } from '@/features/roster/PlayerAvatar';
 import type { AggregateStat } from '@/types/stats';
+import { DEFAULT_SORTING } from './statsSorting';
 
 interface AggregateStatsTableProps {
   data: AggregateStat[];
+  // STAT-28 (D-01): the sort is owned by StatsPage, which stays mounted while "No filter selected"
+  // replaces this table, so the manager's chosen sort survives an emptied selection.
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
   onRowClick: (playerId: number, playerName: string) => void;
   showMinPerGame?: boolean;
   showPctMinutes?: boolean;
@@ -69,9 +75,6 @@ function fourthTile(stat: AggregateStat, sortColumnId: string): { value: string;
   }
   return { value: String(stat.minutesPlayed), label: 'Mins' };
 }
-
-// The stats table is sorted at all times, so the default is a constant the state starts from.
-const DEFAULT_SORTING: SortingState = [{ id: 'goals', desc: true }];
 
 // Every column names its id and its first sort direction explicitly (D-03). TanStack's own
 // pick for a missing sortDescFirst keys off the first row's value, so it would depend on data.
@@ -144,8 +147,14 @@ function getSortOptions(columns: ReadonlyArray<{ id?: string; header?: unknown }
   );
 }
 
-export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctMinutes }: AggregateStatsTableProps) {
-  const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING);
+export function AggregateStatsTable({
+  data,
+  sorting,
+  onSortingChange,
+  onRowClick,
+  showMinPerGame,
+  showPctMinutes,
+}: AggregateStatsTableProps) {
   const prefixId = useId();
   const valueId = useId();
 
@@ -154,15 +163,17 @@ export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctM
 
   // D-05: when the sorted column stops existing (Min/Game or % Min on leaving by-tournament),
   // the table must never see its id. The table, select, button and tiles read the derived
-  // effectiveSorting, so no render shows a missing column. The stored sort is reset in the
-  // same pass (React's adjust-state-while-rendering pattern), so returning to by-tournament
-  // does not bring the old sort back.
+  // effectiveSorting, so no render shows a missing column. The setter now belongs to StatsPage,
+  // and calling it during this render would make React warn, so the reset runs in an effect after
+  // commit: it stops a later return to by-tournament from restoring a column that was gone (D-02).
   const validIds = new Set(columns.map(column => column.id));
   const sortValid = sorting.length > 0 && sorting.every(entry => validIds.has(entry.id));
   const effectiveSorting = sortValid ? sorting : DEFAULT_SORTING;
-  if (!sortValid) {
-    setSorting(DEFAULT_SORTING);
-  }
+  useEffect(() => {
+    if (!sortValid) {
+      onSortingChange(DEFAULT_SORTING);
+    }
+  }, [sortValid, onSortingChange]);
 
   const table = useReactTable({
     data,
@@ -174,7 +185,7 @@ export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctM
     // One sort column only, so the phone select can always name it.
     enableMultiSort: false,
     state: { sorting: effectiveSorting },
-    onSortingChange: setSorting,
+    onSortingChange,
   });
 
   const current = effectiveSorting[0];
@@ -183,12 +194,12 @@ export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctM
   // same direction a first desktop header click gives. Choosing the current column does nothing:
   // the controlled Radix Select never calls onValueChange with the value already selected.
   function handleSortColumnChange(id: string) {
-    setSorting([{ id, desc: table.getColumn(id)?.getFirstSortDir() === 'desc' }]);
+    onSortingChange([{ id, desc: table.getColumn(id)?.getFirstSortDir() === 'desc' }]);
   }
 
   // The direction button only moves the current column between descending and ascending.
   function handleSortDirectionToggle() {
-    setSorting([{ id: current.id, desc: !current.desc }]);
+    onSortingChange([{ id: current.id, desc: !current.desc }]);
   }
 
   const currentLabel = sortOptions.find(option => option.id === current.id)?.label;

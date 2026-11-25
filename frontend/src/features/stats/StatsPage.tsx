@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import type { SortingState } from '@tanstack/react-table';
 import { statsApi } from '@/api/stats';
 import { tournamentsApi } from '@/api/tournaments';
 import { queryKeys } from '@/lib/queryKeys';
@@ -8,6 +9,7 @@ import { AggregateStatsTable } from './AggregateStatsTable';
 import { PlayerMatchBreakdownDialog } from './PlayerMatchBreakdownDialog';
 import { PositionBreakdownTable } from './PositionBreakdownTable';
 import { TopPerformersTable } from './TopPerformersTable';
+import { DEFAULT_SORTING } from './statsSorting';
 import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
 import { STATS_FILTER_OPTIONS, useStatsFilterDefaults } from '@/lib/statsFilterOptions';
 
@@ -15,6 +17,9 @@ export function StatsPage() {
   const [breakdownPlayer, setBreakdownPlayer] = useState<{ id: number; name: string } | null>(
     null
   );
+  // The sort lives here, not in the table, so it survives "No filter selected" (STAT-28, D-01).
+  // It is kept only for the life of this page: nothing writes it to the URL or to storage.
+  const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING);
 
   const { data: seasons = [] } = useQuery({
     queryKey: queryKeys.stats.seasons(),
@@ -155,6 +160,8 @@ export function StatsPage() {
         >
           <AggregateStatsTable
             data={aggregateStats}
+            sorting={sorting}
+            onSortingChange={setSorting}
             onRowClick={(id, name) => setBreakdownPlayer({ id, name })}
             showMinPerGame={tab === 'by-tournament'}
             showPctMinutes={tab === 'by-tournament'}

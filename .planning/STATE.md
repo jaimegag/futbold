@@ -5,16 +5,16 @@ milestone_name: Residuals & Publish Prep
 current_phase: 143
 current_phase_name: Frontend Residuals
 status: executing
-stopped_at: Phase 143 planned (2 plans, wave 1); ready to execute
-last_updated: "2026-11-25T22:37:22.177Z"
-last_activity: 2026-11-25
-last_activity_desc: Roadmap created for v6.5 (Phases 143–145, 9/9 requirements mapped)
-state_head: e61b1648865b4bbb7e307ba6afcafd879f871abf
+stopped_at: Completed 143-02-PLAN.md
+last_updated: "2026-11-25T23:06:23.619Z"
+last_activity: 2026-11-26
+last_activity_desc: Phase 143 execution started
+state_head: 890bbff3882f2654fa026d741ebcc1337e11cfde
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 2
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-25 at the v6.5 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v6.5 Residuals & Publish Prep: roadmap written (Phases 143–145); Phase 143 is next (next Flyway migration V19)
+**Current focus:** Phase 143 — Frontend Residuals
 
 ---
 
 ## Current Position
 
-Phase: 143 (Frontend Residuals) — READY TO EXECUTE
-Plan: —
+Phase: 143 (Frontend Residuals) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-11-25 — Roadmap created for v6.5 (Phases 143–145, 9/9 requirements mapped)
+Last activity: 2026-11-26 — Phase 143 execution started
 
 ## Accumulated Context
 
@@ -51,9 +51,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-11-25T22:37:22.153Z
-Stopped at: Phase 143 planned (2 plans, wave 1); ready to execute
-Resume file: .planning/phases/143-frontend-residuals/143-01-PLAN.md
+Last session: 2026-11-25T23:06:23.593Z
+Stopped at: Completed 143-02-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -87,6 +87,7 @@ Resume file: .planning/phases/143-frontend-residuals/143-01-PLAN.md
 | Phase 142 P01 | 4 min | 2 tasks | 5 files |
 | Phase 142 P02 | 4 min | 3 tasks | 7 files |
 | Phase 142 P03 | interactive checkpoint | 2 tasks | 1 files |
+| Phase 143 P02 | 6 min | 2 tasks | 3 files |
 
 ## Decisions
 
@@ -95,6 +96,7 @@ Resume file: .planning/phases/143-frontend-residuals/143-01-PLAN.md
 - [Phase 141]: enableSortingRemoval and enableMultiSort set only on AggregateStatsTable's own useReactTable call
 - [Phase 142]: 142-01: token top-performers rows reuse getAggregateStats (no active filter, no query edit) so token and manager modes count identically; deactivated scorers pinned by two red-checked ITs
 - [Phase 142]: 142-02: both tournament modes feed TopPerformersTable one TopPerformerRow shape through rankPlayers; manager reuses the /stats By Tournament query key; the section variant renders nothing while pending or failed and logs console.error on failure
+- [Phase 143]: 143-02: collapsed +N more toggle aria-label starts with its visible text (STAT-29, reverses 105 D-04); expanded form unchanged
 
 ## Deferred Items — Acknowledged at Milestone Close
 

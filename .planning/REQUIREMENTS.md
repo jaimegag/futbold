@@ -11,7 +11,7 @@ item named in brackets.
 ### Stats
 
 - [ ] **STAT-28**: On `/stats`, a manager who clears every tournament or season and then reselects gets the sort column and direction they had before clearing, on both the phone cards and the desktop table (141 WR-01 residual)
-- [ ] **STAT-29**: The Top Scorers / Top Assisters "+N more" toggle's accessible name starts with its visible text, so a voice-control user can say "click plus 4 more", on `/stats` and on `/tournaments/:id` (105 D-04 reversed)
+- [x] **STAT-29**: The Top Scorers / Top Assisters "+N more" toggle's accessible name starts with its visible text, so a voice-control user can say "click plus 4 more", on `/stats` and on `/tournaments/:id` (105 D-04 reversed)
 
 ### Player View
 
@@ -57,7 +57,7 @@ TEST-30 all read, so the Postgres 18 revisit changes it once.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | STAT-28 | Phase 143 | Pending |
-| STAT-29 | Phase 143 | Pending |
+| STAT-29 | Phase 143 | Complete |
 | VIEW-21 | Phase 144 | Pending |
 | OPS-30 | Phase 145 | Pending |
 | OPS-31 | Phase 145 | Pending |

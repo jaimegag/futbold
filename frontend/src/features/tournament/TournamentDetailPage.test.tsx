@@ -700,4 +700,51 @@ describe('TournamentDetailPage Top Performers section (Phase 142)', () => {
       spy.mockRestore();
     }
   });
+
+  it('STAT-29: on /tournaments/:id both "+N more" toggles are named from their visible text and still expand and collapse (D-07)', async () => {
+    mockGetAggregateStats.mockResolvedValue([
+      makeAggregateRow(1, 'Abe', 2, 1),
+      makeAggregateRow(2, 'Bea', 2, 1),
+      makeAggregateRow(3, 'Cleo', 2, 1),
+      makeAggregateRow(4, 'Dov', 2, 1),
+    ]);
+    renderPage();
+
+    const section = await topPerformersSection();
+    const scorerCard = within(section).getByText('Top Scorers').parentElement as HTMLElement;
+    const assisterCard = within(section).getByText('Top Assisters').parentElement as HTMLElement;
+
+    const cases = [
+      {
+        card: scorerCard,
+        collapsedName: '+1 more top scorer tied at 2 goals',
+        expandedName: 'Show less, top scorers tied at 2 goals',
+      },
+      {
+        card: assisterCard,
+        collapsedName: '+1 more top assister tied at 1 assist',
+        expandedName: 'Show less, top assisters tied at 1 assist',
+      },
+    ];
+
+    for (const { card, collapsedName, expandedName } of cases) {
+      // Abe, Bea and Cleo show; Dov is the hidden fourth name in both cards.
+      expect(within(card).queryByText('Dov')).toBeNull();
+      const toggle = within(card).getByRole('button', { name: collapsedName });
+      expect(toggle.textContent).toBe('+1 more');
+      expect(toggle.getAttribute('aria-label')?.startsWith(toggle.textContent ?? '')).toBe(true);
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+      fireEvent.click(toggle);
+      expect(within(card).getByText('Dov')).toBeTruthy();
+      const collapse = within(card).getByRole('button', { name: expandedName });
+      expect(collapse.textContent).toBe('Show less');
+      expect(collapse.getAttribute('aria-expanded')).toBe('true');
+
+      fireEvent.click(collapse);
+      expect(within(card).queryByText('Dov')).toBeNull();
+      const reopened = within(card).getByRole('button', { name: collapsedName });
+      expect(reopened.getAttribute('aria-expanded')).toBe('false');
+    }
+  });
 });

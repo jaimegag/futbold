@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-11-24
+**Updated:** 2026-11-25
 
 ---
 
@@ -52,6 +52,7 @@
 - ✅ **v6.2 Minors' Data & Identity History Scrub** — Phases 134–136 (shipped 2026-11-15)
 - ✅ **v6.3 Top 5 Performers, Import Fit & Housekeeping** — Phases 137–140 (shipped 2026-11-21)
 - ✅ **v6.4 Mobile Stats Sort & Tournament Top Performers** — Phases 141–142 (shipped 2026-11-24)
+- 🚧 **v6.5 Residuals & Publish Prep** — Phases 143–145 (in progress)
 
 ---
 
@@ -60,8 +61,23 @@
 _All phases 1–142 (v0.1–v6.4) are complete and archived — per-milestone detail lives in
 `.planning/milestones/`, e.g. `v6.4-ROADMAP.md` for the phases 141–142 breakdown._
 
-**No active milestone.** The next one starts at **Phase 143**; the next Flyway migration is still
-**V19** (v6.4 added none). Start with `/gsd-new-milestone`.
+### 🚧 v6.5 Residuals & Publish Prep (Phases 143–145)
+
+**Active milestone: v6.5** (Phases 143–145, started 2026-11-25). No new features: every phase closes a
+carried-forward residual by operator call. No phase adds a Flyway migration, so **V19** stays the next
+free one. The three phases are independent and may run in any order; each closes against its own gate.
+Phase 143 changes a screen, so it needs a real-browser pass at 390px and 360px (jsdom cannot observe
+layout) and closes only on `cd frontend && npm run lint && npm run test && npm run build` passing.
+Phase 144 is backend work whose both-direction behavior is IT-backed, so it is proven with
+`cd backend && mvn -B verify` (Docker). Phase 145 touches operator scripts, both deploy workflows and
+`docs/DB-MIGRATION.md`, so it is proven with the `scripts/__tests__/` suites it touches, including
+`bash scripts/__tests__/db-migration.integration.test.sh` (Docker; host `psql`/`pg_dump` major 16).
+The calibration rules apply: the new checks are the CI step, the preflight and the ITs themselves, not
+new guard suites.
+
+- [ ] **Phase 143: Frontend Residuals** - The `/stats` sort survives clearing and reselecting every tournament or season, and the Top Scorers / Top Assisters "+N more" button has an accessible name that starts with its visible text
+- [ ] **Phase 144: Token Tournament Scope & POM Project Info** - A token holder reads a tournament's five detail endpoints only where their player has a squad row, and `backend/pom.xml` names this project and its maintainer instead of Spring Boot's
+- [ ] **Phase 145: Import Refusals & Client-Major Checks** - The three import scripts refuse a too-new or pre-V18 dump before the TRUNCATE, and CI and the local migration test both fail on a Postgres client that is not major 16, all reading one named major
 
 <details>
 <summary>✅ v6.4 Mobile Stats Sort & Tournament Top Performers (Phases 141–142) — SHIPPED 2026-11-24</summary>
@@ -324,11 +340,128 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
+## Phase Details
+
+### Phase 143: Frontend Residuals
+
+**Goal**: A manager's chosen `/stats` sort stays put when they clear every tournament or season and
+reselect one, and the Top Scorers / Top Assisters "+N more" button can be triggered by speaking the
+text printed on it.
+
+**Depends on**: Nothing (first phase of v6.5; independent of Phases 144 and 145)
+
+**Requirements**: STAT-28, STAT-29
+
+**Success Criteria** (what must be TRUE):
+  1. On desktop `/stats`, pick a sort that is not the default (for example Assists ascending), clear
+     every tournament selection, reselect one, and the table is sorted by the same column and direction
+     as before the clear. The same holds when the season selection is cleared and reselected
+     (STAT-28).
+  2. At 390px and 360px the "Sort by" select and the direction button read the chosen sort after the
+     same clear-and-reselect, the cards keep that order, and nothing scrolls horizontally (STAT-28).
+  3. On `/stats`, the "+N more" toggle under Top Scorers and under Top Assisters has an accessible name
+     that starts with the text it shows (a button showing "+4 more" is named "+4 more ..."), so a
+     voice-control user can say "click plus 4 more" (STAT-29).
+  4. On `/tournaments/:id` the same two toggles carry the same label-in-name property, and each still
+     expands and collapses its list (STAT-29).
+
+**Plans**: TBD
+**UI hint**: yes
+
+_Both items finish earlier decisions: 141 WR-01's second part (the emptied selection resets the sort,
+a named residual in `141-REVIEW-DISPOSITION.md`) and 105 D-04 (which kept the toggle's current name).
+141 D-05, the same-render reset when a sorted column genuinely disappears, still stands; discuss-phase
+decides how an emptied selection is told apart from it. Phone widths are 390px and 360px only. Verify
+in a real browser on the throwaway synthetic demo database, record layout facts only, and never put
+real player names in a screenshot or note: the names are minors'._
+
+### Phase 144: Token Tournament Scope & POM Project Info
+
+**Goal**: A token holder can read a tournament's detail, standings, bracket, matches and top performers
+only for tournaments their player has a squad row in, and the backend POM credits this project and its
+maintainer instead of Spring Boot.
+
+**Depends on**: Nothing (independent of Phases 143 and 145)
+
+**Requirements**: VIEW-21, LIC-4
+
+**Success Criteria** (what must be TRUE):
+  1. For a tournament where the token's player has no squad row, each of the five token tournament
+     endpoints (`/api/player/{token}/tournaments/{id}`, `/standings`, `/bracket`, `/matches` and
+     `/top-performers`) answers 404 (VIEW-21).
+  2. For a tournament where the token's player has a squad row, all five answer 200 as before, and
+     `/matches` still returns every match of that tournament, including ones the player did not play
+     (D-09 kept). Both this and criterion 1 are pinned in `PlayerViewControllerIT` (VIEW-21).
+  3. Manager endpoints are unchanged: a manager session still reads any tournament's detail,
+     standings, bracket, matches and top performers, whether or not a given player has a squad row in
+     it (VIEW-21).
+  4. `mvn -B help:effective-pom` from `backend/` shows this project's own `<url>`, `<scm>` and
+     `<developers>`, with Jaime Gonzalez Aguilar as the maintainer and none of the Spring Boot parent's
+     entries left in those three blocks (LIC-4).
+  5. `bash scripts/__tests__/failsafe-binding.test.sh` stays green on the edited POM, and step 6 of
+     `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md` is marked done, with steps
+     3 to 5 left open (LIC-4).
+
+**Plans**: TBD
+**UI hint**: no
+
+_VIEW-21 reverses 93-02 D-08 and 142 D-10 and closes AR-142-01; AR-142-02, AR-142-03 and AR-142-04 stay
+accepted in `142-SECURITY.md`. No migration: V19 stays free. LIC-4 sits here because it is the only
+other `backend/` change: one `mvn -B verify` run covers both, and it is metadata only. The visibility
+flip (make-public steps 3 to 5) stays blocked on the GitHub Support purge._
+
+### Phase 145: Import Refusals & Client-Major Checks
+
+**Goal**: A dump the target cannot load (written by a `pg_dump` newer than 16, or a pre-V18 export) is
+refused before the TRUNCATE can empty the database, and both CI and the local migration test go red on
+a `psql` or `pg_dump` that is not major 16, all of them reading one named expected major.
+
+**Depends on**: Nothing (independent of Phases 143 and 144)
+
+**Requirements**: OPS-30, OPS-31, DOC-35, TEST-29, TEST-30
+
+**Success Criteria** (what must be TRUE):
+  1. Given a dump written by a `pg_dump` newer than 16, each of `db-import-cloudsql.sh`,
+     `db-import-railway.sh` and `db-import-local.sh` exits non-zero before the TRUNCATE with a message
+     naming the dump's version and 16, and the target's rows are unchanged (OPS-30).
+  2. Given a pre-V18 dump holding a `COPY public.player_positions` block, each of the three scripts
+     refuses before the TRUNCATE, points to the strip step in `docs/DB-MIGRATION.md`, and leaves the
+     target unchanged; a major-16 dump without that block still imports as before (OPS-31).
+  3. `docs/DB-MIGRATION.md`'s troubleshooting entries for a too-new dump and a pre-V18 dump say the
+     import now refuses them up front, not that the TRUNCATE has run and the target is left empty
+     (DOC-35).
+  4. In both deploy workflows the `test-scripts` version step fails when `psql` or `pg_dump` is not
+     major 16, and the preflight of `scripts/__tests__/db-migration.integration.test.sh` fails, naming
+     the found and the expected major, when the client is not 16 (it already fails when the client is
+     absent) (TEST-29, TEST-30).
+  5. The expected client major (16) is written in one place that the import refusals, the CI step and
+     the test preflight all read, so the Postgres 18 revisit changes one value.
+
+**Plans**: TBD
+**UI hint**: no
+
+_The real scripts run against an ephemeral `postgres:16` on host port 55432 in
+`db-migration.integration.test.sh`: Docker required, it prints a `SKIPPED` banner locally without
+Docker and hard-fails under `CI=true`, so a local green is not the CI leg. Both workflows' `test-scripts`
+jobs are pinned by `failsafe-binding.test.sh` and `ci-wiring.test.sh`: keep both green when editing the
+version step. Run `bash scripts/__tests__/doc-links.test.sh` after the docs edit. Where the shared major
+lives is a discuss-phase call; the CI step runs after checkout, so it can read a repo file. No new guard
+suite (calibration rules 1 and 5): the CI step and the preflight fail loudly on their own._
+
+---
+
 ## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 143 — Frontend Residuals | 0/0 | Not started | - |
+| 144 — Token Tournament Scope & POM Project Info | 0/0 | Not started | - |
+| 145 — Import Refusals & Client-Major Checks | 0/0 | Not started | - |
 
 Phases 1–142 (v0.1–v6.4): all complete — see `.planning/milestones/` for per-milestone detail.
 
-**No active milestone.** Next phase number: 143. Next Flyway migration: V19.
+**Active milestone: v6.5** (started 2026-11-25). The three phases are independent and may run in any
+order. No migration is planned, so V19 stays the next free one.
 
 ---
 
@@ -409,3 +542,4 @@ _(empty)_
 - v6.3 archived: 2026-11-21
 - v6.4 started: 2026-11-23
 - v6.4 archived: 2026-11-24
+- v6.5 started: 2026-11-25

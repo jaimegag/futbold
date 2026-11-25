@@ -56,21 +56,21 @@ TEST-30 all read, so the Postgres 18 revisit changes it once.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| STAT-28 | TBD | Pending |
-| STAT-29 | TBD | Pending |
-| VIEW-21 | TBD | Pending |
-| OPS-30 | TBD | Pending |
-| OPS-31 | TBD | Pending |
-| DOC-35 | TBD | Pending |
-| TEST-29 | TBD | Pending |
-| TEST-30 | TBD | Pending |
-| LIC-4 | TBD | Pending |
+| STAT-28 | Phase 143 | Pending |
+| STAT-29 | Phase 143 | Pending |
+| VIEW-21 | Phase 144 | Pending |
+| OPS-30 | Phase 145 | Pending |
+| OPS-31 | Phase 145 | Pending |
+| DOC-35 | Phase 145 | Pending |
+| TEST-29 | Phase 145 | Pending |
+| TEST-30 | Phase 145 | Pending |
+| LIC-4 | Phase 144 | Pending |
 
 **Coverage:**
 - v6.5 requirements: 9 total
-- Mapped to phases: 0 (roadmap pending)
-- Unmapped: 9
+- Mapped to phases: 9 (Phase 143: 2, Phase 144: 2, Phase 145: 5)
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-11-25*
-*Last updated: 2026-11-25 after initial definition*
+*Last updated: 2026-11-25 after roadmap creation (traceability mapped to Phases 143–145)*

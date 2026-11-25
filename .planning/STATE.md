@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v6.5
 milestone_name: Residuals & Publish Prep
 status: planning
-last_updated: "2026-11-24T23:37:01.255Z"
+last_updated: "2026-11-24T23:54:27.000Z"
 last_activity: 2026-11-25
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,16 +20,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-25 at the v6.5 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v6.5 Residuals & Publish Prep: defining requirements (starts at Phase 143; next Flyway migration V19)
+**Current focus:** v6.5 Residuals & Publish Prep: roadmap written (Phases 143–145); Phase 143 is next (next Flyway migration V19)
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 143 of 145 (Frontend Residuals), not started
 Plan: —
-Status: Defining requirements
-Last activity: 2026-11-25 — Milestone v6.5 started
+Status: Planning
+Last activity: 2026-11-25 — Roadmap created for v6.5 (Phases 143–145, 9/9 requirements mapped)
 
 ## Accumulated Context
 
@@ -47,12 +47,12 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-11-24T15:23:24.608Z
-Stopped at: Milestone v6.5 started 2026-11-25; requirements and roadmap not yet written
+Stopped at: Roadmap written 2026-11-25 (Phases 143–145); Phase 143 not yet discussed (no 143-CONTEXT.md, no 143-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
 
-- Finish `/gsd-new-milestone` for v6.5: requirements, then the roadmap (Phase 143 onward)
+- `/gsd-discuss-phase 143`: Phase 143 has no CONTEXT.md and no UI-SPEC.md, and its `**UI hint**` is yes, so `/gsd-ui-phase 143` sits between discuss and plan
 
 
 ### Quick Tasks Completed

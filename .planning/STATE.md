@@ -4,16 +4,16 @@ milestone: v6.5
 milestone_name: Residuals & Publish Prep
 current_phase: 143
 current_phase_name: Frontend Residuals
-status: planning
-stopped_at: Phase 143 UI-SPEC approved
-last_updated: "2026-11-25T11:00:42.936Z"
+status: executing
+stopped_at: Phase 143 planned (2 plans, wave 1); ready to execute
+last_updated: "2026-11-25T22:37:22.177Z"
 last_activity: 2026-11-25
 last_activity_desc: Roadmap created for v6.5 (Phases 143–145, 9/9 requirements mapped)
-state_head: fab164c164fbd6490ebbe179f5fcf28ea47308c0
+state_head: e61b1648865b4bbb7e307ba6afcafd879f871abf
 progress:
   total_phases: 3
   completed_phases: 0
-  total_plans: 0
+  total_plans: 2
   completed_plans: 0
   percent: 0
 ---
@@ -31,9 +31,9 @@ See: .planning/PROJECT.md (updated 2026-11-25 at the v6.5 start)
 
 ## Current Position
 
-Phase: 143 of 145 (Frontend Residuals), not started
+Phase: 143 (Frontend Residuals) — READY TO EXECUTE
 Plan: —
-Status: Planning
+Status: Ready to execute
 Last activity: 2026-11-25 — Roadmap created for v6.5 (Phases 143–145, 9/9 requirements mapped)
 
 ## Accumulated Context
@@ -51,9 +51,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-11-25T11:00:42.915Z
-Stopped at: Phase 143 UI-SPEC approved
-Resume file: .planning/phases/143-frontend-residuals/143-UI-SPEC.md
+Last session: 2026-11-25T22:37:22.153Z
+Stopped at: Phase 143 planned (2 plans, wave 1); ready to execute
+Resume file: .planning/phases/143-frontend-residuals/143-01-PLAN.md
 
 ## Operator Next Steps
 

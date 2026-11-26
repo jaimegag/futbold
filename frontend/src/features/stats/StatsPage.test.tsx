@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { defaultTournamentSelection } from '@/lib/statsFilterOptions';
 import { queryKeys } from '@/lib/queryKeys';
+import type { AggregateStat } from '@/types/stats';
 import type { Tournament } from '@/types/tournament';
 
 vi.mock('@/api/stats', () => ({
@@ -104,7 +105,7 @@ describe('defaultTournamentSelection (STAT-15)', () => {
 // renders its tab bar from STATS_FILTER_OPTIONS. A zero-tournament team lands
 // on All Time (the one deliberate user-visible change this phase makes).
 // ---------------------------------------------------------------------------
-function renderStatsPage(tournaments: Tournament[], seasons: string[], aggregateRows: unknown[] = []) {
+function renderStatsPage(tournaments: Tournament[], seasons: string[], aggregateRows: AggregateStat[] = []) {
   // staleTime: Infinity — no unmocked background refetch can flip the page into
   // an error branch; the seeded cache stays authoritative for the whole test.
   const client = new QueryClient({
@@ -235,7 +236,7 @@ describe('StatsPage keeps the previous rows on screen across an uncached tab cha
 // STAT-28 (Phase 143): StatsPage owns the sort, so it survives "No filter selected", which
 // unmounts the table. Fabricated names only; the order each sort gives is worked out by hand.
 // ---------------------------------------------------------------------------
-const STAT28_ROWS = [
+const STAT28_ROWS: AggregateStat[] = [
   { playerId: 1, playerName: 'Abe', appearances: 2, goals: 3, assists: 1, minutesPlayed: 100, minPerGame: 50, pctMinutes: 61.3 },
   { playerId: 2, playerName: 'Bea', appearances: 5, goals: 0, assists: 4, minutesPlayed: 250, minPerGame: 50, pctMinutes: 83.3 },
   { playerId: 3, playerName: 'Cleo', appearances: 4, goals: 6, assists: 2, minutesPlayed: 180, minPerGame: 45, pctMinutes: 40 },

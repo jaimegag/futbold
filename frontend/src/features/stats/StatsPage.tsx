@@ -50,8 +50,9 @@ export function StatsPage() {
     (tab === 'by-tournament' && selectedTournamentIds.length === 0) ||
     (tab === 'by-season' && selectedSeasons.length === 0);
 
-  // WR-01 (Phase 141): keep the previous rows on screen while a new tab or filter loads. The
-  // loading line would otherwise unmount AggregateStatsTable and drop the manager's chosen sort.
+  // WR-01 (Phase 141): keep the previous rows on screen while a new tab or filter loads, so the
+  // table stays visible (dimmed, aria-busy) instead of being replaced by the loading line. Since
+  // STAT-28 the chosen sort lives in this component and survives an unmount either way.
   const {
     data: aggregateStats = [],
     isLoading,

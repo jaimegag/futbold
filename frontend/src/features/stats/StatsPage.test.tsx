@@ -164,10 +164,11 @@ describe('StatsPage filter defaults (D-04, SC-2)', () => {
 
 // ---------------------------------------------------------------------------
 // WR-01 (Phase 141): a tab or filter change to data that is not cached yet keeps the
-// previous rows on screen while it loads. AggregateStatsTable therefore stays mounted,
-// and the manager's chosen sort survives instead of falling back to Goals.
+// previous rows on screen, dimmed and aria-busy, while it loads, instead of the loading
+// line. The chosen sort is also still applied afterwards; since STAT-28 (Phase 143) that
+// holds because StatsPage owns the sort, not because the table stays mounted.
 // ---------------------------------------------------------------------------
-describe('StatsPage keeps the chosen sort across an uncached tab change (141 WR-01)', () => {
+describe('StatsPage keeps the previous rows on screen across an uncached tab change (141 WR-01)', () => {
   it('a sort chosen on All Time is still applied after By Season finishes loading, with the old rows dimmed meanwhile', async () => {
     const stat = (playerId: number, playerName: string, goals: number, assists: number) => ({
       playerId, playerName, appearances: 1, goals, assists, minutesPlayed: 90, minPerGame: 90, pctMinutes: 100,

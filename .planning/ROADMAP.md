@@ -365,11 +365,11 @@ text printed on it.
   4. On `/tournaments/:id` the same two toggles carry the same label-in-name property, and each still
      expands and collapses its list (STAT-29).
 
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans executed
 **UI hint**: yes
 
 Plans:
-- [ ] 143-01-PLAN.md — STAT-28: the `/stats` SortingState moves from `AggregateStatsTable` up to `StatsPage`, so a sort survives clearing and reselecting every tournament or season (D-01); a column the new tab lacks still resets to Goals descending and is not remembered (D-02); nothing else about the 141 sort changes (D-03). Tracer: tournament clear-and-reselect, red then green; then the season path and the D-02 worked case, red-checked, with the full frontend gate; then a real-browser check on synthetic futbold_demo at 1024, 390 and 360px (checkpoint), layout facts only
+- [x] 143-01-PLAN.md — STAT-28: the `/stats` SortingState moves from `AggregateStatsTable` up to `StatsPage`, so a sort survives clearing and reselecting every tournament or season (D-01); a column the new tab lacks still resets to Goals descending and is not remembered (D-02); nothing else about the 141 sort changes (D-03). Tracer: tournament clear-and-reselect, red then green; then the season path and the D-02 worked case, red-checked, with the full frontend gate; then a real-browser check on synthetic futbold_demo at 1024, 390 and 360px (checkpoint), layout facts only
 - [x] 143-02-PLAN.md — STAT-29: the collapsed "+N more" toggle is named "+N more {noun} tied at {value} {unit}", so its accessible name starts with its visible text (D-04); the expanded form is unchanged (D-05), the comment states the new rule (D-06), and a `/tournaments/:id` test proves the same property there (D-07). Tracer: TopPerformersTable on both variants, red then green; then the tournament-page test and the full frontend gate
 
 _Both items finish earlier decisions: 141 WR-01's second part (the emptied selection resets the sort,
@@ -458,7 +458,7 @@ suite (calibration rules 1 and 5): the CI step and the preflight fail loudly on 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 143 — Frontend Residuals | 1/2 | In Progress | - |
+| 143 — Frontend Residuals | 2/2 | In Progress | - |
 | 144 — Token Tournament Scope & POM Project Info | 0/0 | Not started | - |
 | 145 — Import Refusals & Client-Major Checks | 0/0 | Not started | - |
 

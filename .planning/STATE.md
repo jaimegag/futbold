@@ -4,17 +4,17 @@ milestone: v6.5
 milestone_name: Residuals & Publish Prep
 current_phase: 143
 current_phase_name: Frontend Residuals
-status: executing
-stopped_at: Completed 143-02-PLAN.md
-last_updated: "2026-11-25T23:06:23.619Z"
+status: verifying
+stopped_at: Completed 143-01-PLAN.md; both plans done, Phase 143 awaiting verification
+last_updated: "2026-11-26T07:53:01.744Z"
 last_activity: 2026-11-26
-last_activity_desc: Phase 143 execution started
-state_head: 890bbff3882f2654fa026d741ebcc1337e11cfde
+last_activity_desc: Plan 143-01 complete
+state_head: 416f8f59f64f91f724d6df839b541eca64428c02
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 2
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-11-25 at the v6.5 start)
 
 ## Current Position
 
-Phase: 143 (Frontend Residuals) — EXECUTING
-Plan: 2 of 2
-Status: Ready to execute
-Last activity: 2026-11-26 — Phase 143 execution started
+Phase: 143 (Frontend Residuals) — EXECUTED, awaiting verification
+Plan: 2 of 2 complete (143-01 STAT-28, 143-02 STAT-29)
+Status: Phase complete — ready for verification
+Last activity: 2026-11-26 — Plan 143-01 complete (browser check PASS)
 
 ## Accumulated Context
 
@@ -51,13 +51,13 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-11-25T23:06:23.593Z
-Stopped at: Completed 143-02-PLAN.md
+Last session: 2026-11-26T07:53:01.718Z
+Stopped at: Completed 143-01-PLAN.md; both plans done, Phase 143 awaiting verification
 Resume file: None
 
 ## Operator Next Steps
 
-- `/gsd-discuss-phase 143`: Phase 143 has no CONTEXT.md and no UI-SPEC.md, and its `**UI hint**` is yes, so `/gsd-ui-phase 143` sits between discuss and plan
+- Phase 143 is executed (both plans have SUMMARYs; ROADMAP checkbox still `[ ]` until verification passes). Next is phase goal verification, then `/gsd-verify-work 143`. Phase 144 has no CONTEXT.md yet, so after the 143 close the next command is `/gsd-discuss-phase 144`, not plan
 
 
 ### Quick Tasks Completed
@@ -88,6 +88,7 @@ Resume file: None
 | Phase 142 P02 | 4 min | 3 tasks | 7 files |
 | Phase 142 P03 | interactive checkpoint | 2 tasks | 1 files |
 | Phase 143 P02 | 6 min | 2 tasks | 3 files |
+| Phase 143 P01 | interactive checkpoint + 2 sessions | 3 tasks | 6 files |
 
 ## Decisions
 
@@ -97,6 +98,7 @@ Resume file: None
 - [Phase 142]: 142-01: token top-performers rows reuse getAggregateStats (no active filter, no query edit) so token and manager modes count identically; deactivated scorers pinned by two red-checked ITs
 - [Phase 142]: 142-02: both tournament modes feed TopPerformersTable one TopPerformerRow shape through rankPlayers; manager reuses the /stats By Tournament query key; the section variant renders nothing while pending or failed and logs console.error on failure
 - [Phase 143]: 143-02: collapsed +N more toggle aria-label starts with its visible text (STAT-29, reverses 105 D-04); expanded form unchanged
+- [Phase 143]: STAT-28 (D-01..D-03): StatsPage owns the /stats SortingState (page-life only, no URL or storage); AggregateStatsTable is controlled, derives effectiveSorting at render and resets a gone column via an effect
 
 ## Deferred Items — Acknowledged at Milestone Close
 

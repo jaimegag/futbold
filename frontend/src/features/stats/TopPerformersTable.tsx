@@ -112,12 +112,20 @@ export function TopPerformersTable({ data, variant = 'stats' }: TopPerformersTab
                 // players computes a nonsensical negative-count string that happens to go
                 // unused today, but would surface if a later edit read toggleLabel outside the
                 // hiddenCount > 0 guard below.
+                // STAT-29 (Phase 143 IN-01): the visible text and the accessible label are built
+                // from one toggleText value, so the label starts with what the button shows by
+                // construction (WCAG 2.5.3 label-in-name), not by two literals kept in step.
                 const tiedAt = `tied at ${rank.value} ${plural(card.unit, rank.value)}`;
-                const toggleLabel = hiddenCount <= 0
+                const toggleText = hiddenCount <= 0
                   ? undefined
                   : isExpanded
-                    ? `Show less, ${plural(card.noun, rank.players.length)} ${tiedAt}`
-                    : `+${hiddenCount} more ${plural(card.noun, hiddenCount)} ${tiedAt}`;
+                    ? 'Show less'
+                    : `+${hiddenCount} more`;
+                const toggleLabel = toggleText === undefined
+                  ? undefined
+                  : isExpanded
+                    ? `${toggleText}, ${plural(card.noun, rank.players.length)} ${tiedAt}`
+                    : `${toggleText} ${plural(card.noun, hiddenCount)} ${tiedAt}`;
 
                 return (
                   <div
@@ -153,8 +161,8 @@ export function TopPerformersTable({ data, variant = 'stats' }: TopPerformersTab
                       // STAT-20: aria-label names the toggle for its card and rank value.
                       // STAT-29 (reverses 105 D-04): the label starts with the button's visible
                       // text, "+N more" collapsed and "Show less" expanded, so voice control
-                      // ("click plus 4 more") and WCAG 2.5.3 label-in-name both hold. Keep that
-                      // prefix if the label is ever reworded. No ordinal goes in the label
+                      // ("click plus 4 more") and WCAG 2.5.3 label-in-name both hold. Both come
+                      // from toggleText above. No ordinal goes in the label
                       // (105 D-02); the rank row above already announces it.
                       <button
                         type="button"
@@ -163,7 +171,7 @@ export function TopPerformersTable({ data, variant = 'stats' }: TopPerformersTab
                         onClick={() => toggleRank(rankKey)}
                         className="col-start-3 justify-self-start text-xs text-muted-foreground hover:text-foreground"
                       >
-                        {isExpanded ? 'Show less' : `+${hiddenCount} more`}
+                        {toggleText}
                       </button>
                     )}
                   </div>

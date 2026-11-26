@@ -701,7 +701,7 @@ describe('TournamentDetailPage Top Performers section (Phase 142)', () => {
     }
   });
 
-  it('STAT-29: on /tournaments/:id both "+N more" toggles are named from their visible text and still expand and collapse (D-07)', async () => {
+  it('STAT-29 / G-143-2: on /tournaments/:id both "+N more" toggles are named exactly by their visible text, described by card and rank, and still expand and collapse (D-07)', async () => {
     mockGetAggregateStats.mockResolvedValue([
       makeAggregateRow(1, 'Abe', 2, 1),
       makeAggregateRow(2, 'Bea', 2, 1),
@@ -717,33 +717,33 @@ describe('TournamentDetailPage Top Performers section (Phase 142)', () => {
     const cases = [
       {
         card: scorerCard,
-        collapsedName: '+1 more top scorer tied at 2 goals',
-        expandedName: 'Show less, top scorers tied at 2 goals',
+        collapsedDescription: 'top scorer tied at 2 goals',
+        expandedDescription: 'top scorers tied at 2 goals',
       },
       {
         card: assisterCard,
-        collapsedName: '+1 more top assister tied at 1 assist',
-        expandedName: 'Show less, top assisters tied at 1 assist',
+        collapsedDescription: 'top assister tied at 1 assist',
+        expandedDescription: 'top assisters tied at 1 assist',
       },
     ];
 
-    for (const { card, collapsedName, expandedName } of cases) {
+    for (const { card, collapsedDescription, expandedDescription } of cases) {
       // Abe, Bea and Cleo show; Dov is the hidden fourth name in both cards.
       expect(within(card).queryByText('Dov')).toBeNull();
-      const toggle = within(card).getByRole('button', { name: collapsedName });
+      const toggle = within(card).getByRole('button', { name: '+1 more', description: collapsedDescription });
       expect(toggle.textContent).toBe('+1 more');
-      expect(toggle.getAttribute('aria-label')?.startsWith(toggle.textContent ?? '')).toBe(true);
+      expect(within(card).getAllByRole('button', { name: toggle.textContent ?? '' })).toContain(toggle);
       expect(toggle.getAttribute('aria-expanded')).toBe('false');
 
       fireEvent.click(toggle);
       expect(within(card).getByText('Dov')).toBeTruthy();
-      const collapse = within(card).getByRole('button', { name: expandedName });
+      const collapse = within(card).getByRole('button', { name: 'Show less', description: expandedDescription });
       expect(collapse.textContent).toBe('Show less');
       expect(collapse.getAttribute('aria-expanded')).toBe('true');
 
       fireEvent.click(collapse);
       expect(within(card).queryByText('Dov')).toBeNull();
-      const reopened = within(card).getByRole('button', { name: collapsedName });
+      const reopened = within(card).getByRole('button', { name: '+1 more', description: collapsedDescription });
       expect(reopened.getAttribute('aria-expanded')).toBe('false');
     }
   });

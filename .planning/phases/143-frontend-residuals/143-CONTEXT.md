@@ -52,6 +52,13 @@ Two finishing fixes on existing screens, no new capability:
 - **D-07:** One component change covers both pages: `/tournaments/:id` renders the same
   `TopPerformersTable` (`variant="section"`), so no separate tournament-page change is needed beyond
   its tests/verification proving the property there too (ROADMAP criterion 4).
+- **G-143-2 amendment (operator, 2026-11-26).** The toggle's accessible name now equals its visible
+  text exactly, `+{N} more` collapsed and `Show less` expanded. The card and rank context that D-04
+  and D-05 put in the name moves, word for word, to an accessible description through
+  `aria-describedby`. This supersedes D-04 and D-05 for the name only: the visible text, the context
+  wording and pluralisation, 105 D-02 and 105 D-05 still hold. D-06's comment is rewritten again by
+  plan 143-03. The reason is that macOS Voice Control in Chrome matches the whole accessible name
+  (143-UAT.md, G-143-2).
 
 ### Claude's Discretion
 - Where exactly the lifted sort state lives (plain `useState` in `StatsPage` passed as controlled

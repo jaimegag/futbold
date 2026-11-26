@@ -121,25 +121,30 @@ Phone control states (unchanged markup, `md:hidden`, `data-testid="stats-sort-co
 
 Browser verification: 390px and 360px only (never 320px); no horizontal scroll; layout facts only, synthetic demo DB (`scripts/seed-demo.sh`), no real player names.
 
-### B. "+N more" toggle accessible name (STAT-29)
+### B. "+N more" toggle accessible name and description (STAT-29, G-143-2)
+
+Amended by UAT gap G-143-2 (operator, 2026-11-26): macOS Voice Control in Chrome matches a spoken
+"click ..." against the whole accessible name, so the earlier form (visible text followed by the card and
+rank context, e.g. `+4 more top scorers tied at 5 goals`) failed "click plus 4 more" and "click show less".
+The name is now the visible text only; the context moved to the accessible description.
 
 Consumers: `/stats` and `/tournaments/:id` both render `TopPerformersTable` (`variant="section"` on the tournament page). One component change covers both.
 
-| State | Visible text (unchanged) | Accessible name (`aria-label`) |
-|-------|--------------------------|--------------------------------|
-| Collapsed | `+{N} more` | `+{N} more {card noun, pluralised on N} tied at {value} {unit, pluralised on value}` |
-| Expanded | `Show less` | `Show less, {card noun, pluralised on rank player count} tied at {value} {unit}` (unchanged, D-05) |
+| State | Visible text = accessible name | Accessible description (`aria-describedby`) |
+|-------|--------------------------------|---------------------------------------------|
+| Collapsed | `+{N} more` | `{card noun, pluralised on N} tied at {value} {unit, pluralised on value}` |
+| Expanded | `Show less` | `{card noun, pluralised on rank player count} tied at {value} {unit}` |
 
-Rule: the accessible name begins with the exact visible text, case-sensitive, so voice control "click plus 4 more" matches. The leading `Show ` of the old collapsed label is dropped; nothing else in the form changes.
+Rule: the accessible name is exactly the visible text, compared case-sensitively, with nothing after it, because Voice Control matches the whole name. The card and rank context is the description, carried by a `hidden` span rendered right after the button and outside it (its id is unique per toggle and unchanged by expand and collapse), so a screen reader still announces which list the toggle opens and the layout does not change. No `aria-label` on the button.
 
-Locked collapsed examples (use verbatim in tests):
-- `+4 more top scorers tied at 5 goals`
-- `+1 more top scorer tied at 1 goal`
-- `+2 more top assisters tied at 3 assists`
+Locked examples as name / description pairs (use verbatim in tests):
+- `+4 more` / `top scorers tied at 5 goals`
+- `+1 more` / `top scorer tied at 1 goal`
+- `+2 more` / `top assisters tied at 3 assists`
 
-Unchanged: `aria-expanded={isExpanded}` stays; no ordinal in the label (105 D-02); no `aria-controls` (105 D-05); the label is built only when `hiddenCount > 0` (105 IN-02); click still toggles expand/collapse of that rank's list.
+Unchanged: `aria-expanded={isExpanded}` stays; no ordinal in the description (105 D-02); no `aria-controls` (105 D-05); the description is built only when `hiddenCount > 0` (105 IN-02); click still toggles expand/collapse of that rank's list.
 
-Code comment (D-06): the comment above the button is rewritten to state the new rule: the label starts with the visible text (STAT-29, reverses 105 D-04); drop the "knowingly accepts the WCAG 2.5.3 gap … don't fix this" text. `105-CONTEXT.md` is archived history and is not edited.
+Code comment (D-06): plan 143-03 rewrites the comment for G-143-2: the name is the visible text only, the context is the description, no `aria-label` on this button. `105-CONTEXT.md` is archived history and is not edited.
 
 ---
 
@@ -149,8 +154,8 @@ Code comment (D-06): the comment above the button is rewritten to state the new 
 |---------|------|
 | Primary CTA | none in this phase (the toggle is a disclosure, not a CTA) |
 | Collapsed toggle visible text | `+{N} more` (unchanged) |
-| Collapsed toggle accessible name | `+{N} more {noun} tied at {value} {unit}` (see locked examples above) |
-| Expanded toggle visible text / name | `Show less` / `Show less, {noun} tied at {value} {unit}` (unchanged) |
+| Collapsed toggle accessible name / description | `+{N} more` / `{noun} tied at {value} {unit}` (see locked examples above) |
+| Expanded toggle visible text = name / description | `Show less` / `{noun} tied at {value} {unit}` |
 | Empty state (no filter) | existing "No filter selected" block in `StatsPage`, unchanged |
 | Empty state (no rows) | existing `EMPTY_MESSAGE` in `AggregateStatsTable`, unchanged |
 | Error state | existing stats query error handling, unchanged |
@@ -170,13 +175,13 @@ Copy for the empty and error states stays in the Copywriting Contract and is not
 |---|---------|----------|--------|------------|
 | 1 | E1, E2, E3 | empty → populated | resolved (explicit) | After the tournament or season selection goes empty and one is reselected, the sort column and direction are the ones chosen before the clear: desktop header indicator, phone select value, direction icon, `role="status"` text and card order (SC-1, SC-2). The one exception is the column-gone reset in the state table above. |
 | 2 | E2, E3 | overflow | resolved (explicit) | At 390px and 360px the phone sort row and the cards cause no horizontal scroll after the clear and reselect (SC-2). |
-| 3 | E4, E5 | zero-one-many | resolved (explicit) | The collapsed name pluralises the noun on N and the unit on the value: `+1 more top scorer tied at 1 goal`, `+4 more top scorers tied at 5 goals`, `+2 more top assisters tied at 3 assists`. |
-| 4 | E4, E5 | populated (expanded / collapsed) | resolved (explicit) | On `/stats` and on `/tournaments/:id` a click on the toggle expands the rank's list and a second click collapses it. `aria-expanded` tracks the state, and the collapsed name starts with the visible `+{N} more` (SC-3, SC-4). |
+| 3 | E4, E5 | zero-one-many | resolved (explicit) | The collapsed description pluralises the noun on N and the unit on the value: `top scorer tied at 1 goal`, `top scorers tied at 5 goals`, `top assisters tied at 3 assists` (the name stays `+{N} more`). |
+| 4 | E4, E5 | populated (expanded / collapsed) | resolved (explicit) | On `/stats` and on `/tournaments/:id` a click on the toggle expands the rank's list and a second click collapses it. `aria-expanded` tracks the state, and the accessible name is exactly the visible `+{N} more` / `Show less` (SC-3, SC-4, G-143-2). |
 | 5 | E2 | long-text | resolved (backstop) | `{ statement: "The longest column label in the phone Sort-by select fits the trigger at 360px without clipping the direction button", verification: backstop }` |
 
 Dismissed (19): loading, error and empty on E2–E5; partial and overflow on E3–E4; long-text on E3–E5;
 populated and zero-one-many on E3. Reason: inherited unchanged. The phase changes only which component owns
-the sort state and one `aria-label`, and those states are rendered by code this phase does not edit.
+the sort state and one toggle name (now name plus description, G-143-2), and those states are rendered by code this phase does not edit.
 
 ---
 

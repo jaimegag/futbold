@@ -380,13 +380,15 @@ describe('TopPerformersTable "+N more" expansion', () => {
     let card = cardFor('Top Scorers');
     expect(within(card).queryByRole('button')).toBeNull();
     expect(card.querySelectorAll('span.truncate')).toHaveLength(3);
+    // 105 IN-02: no toggle, so no description element either.
+    expect(card.querySelector('[hidden]')).toBeNull();
 
     const fourTied: AggregateStat[] = ['Alice', 'Bob', 'Carol', 'Dan'].map((name, i) =>
       makeStat({ playerId: i + 1, playerName: name, goals: 5 })
     );
     rerender(<TopPerformersTable data={fourTied} />);
     card = cardFor('Top Scorers');
-    expect(within(card).getByRole('button', { name: '+1 more top scorer tied at 5 goals' })).toBeDefined();
+    expect(within(card).getByRole('button', { name: '+1 more', description: 'top scorer tied at 5 goals' })).toBeDefined();
     expect(card.querySelectorAll('span.truncate')).toHaveLength(3);
   });
 
@@ -405,7 +407,7 @@ describe('TopPerformersTable "+N more" expansion', () => {
     expect(names).toEqual(['Vic', 'Wade', 'Xena']);
     expect(within(card).queryByText('Yara')).toBeNull();
     expect(within(card).queryByText('Zoe')).toBeNull();
-    expect(within(card).getByRole('button', { name: '+2 more top scorers tied at 5 goals' })).toBeDefined();
+    expect(within(card).getByRole('button', { name: '+2 more', description: 'top scorers tied at 5 goals' })).toBeDefined();
   });
 
   // Behavior Test 3 (expand and collapse, D-10)
@@ -419,19 +421,19 @@ describe('TopPerformersTable "+N more" expansion', () => {
     ];
     render(<TopPerformersTable data={data} />);
     const card = cardFor('Top Scorers');
-    const toggle = within(card).getByRole('button', { name: '+2 more top scorers tied at 5 goals' });
+    const toggle = within(card).getByRole('button', { name: '+2 more', description: 'top scorers tied at 5 goals' });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
 
     fireEvent.click(toggle);
     const expandedNames = Array.from(card.querySelectorAll('span.truncate')).map(el => el.textContent);
     expect(expandedNames).toEqual(['Vic', 'Wade', 'Xena', 'Yara', 'Zoe']);
-    const collapseButton = within(card).getByRole('button', { name: 'Show less, top scorers tied at 5 goals' });
+    const collapseButton = within(card).getByRole('button', { name: 'Show less', description: 'top scorers tied at 5 goals' });
     expect(collapseButton.getAttribute('aria-expanded')).toBe('true');
 
     fireEvent.click(collapseButton);
     const collapsedNames = Array.from(card.querySelectorAll('span.truncate')).map(el => el.textContent);
     expect(collapsedNames).toEqual(['Vic', 'Wade', 'Xena']);
-    const reopenButton = within(card).getByRole('button', { name: '+2 more top scorers tied at 5 goals' });
+    const reopenButton = within(card).getByRole('button', { name: '+2 more', description: 'top scorers tied at 5 goals' });
     expect(reopenButton.getAttribute('aria-expanded')).toBe('false');
   });
 
@@ -449,33 +451,49 @@ describe('TopPerformersTable "+N more" expansion', () => {
     const scorerCard = cardFor('Top Scorers');
     const assisterCard = cardFor('Top Assisters');
 
-    // Ordering edge: the two overflowing scorer ranks (3 goals, 1 goal) are named for their own
-    // rank, in DOM order.
+    // Ordering edge: the two overflowing scorer ranks (3 goals, 1 goal) are described for their
+    // own rank, in DOM order. The name is the same '+1 more' on both (G-143-2), so the
+    // description tells them apart.
     const scorerToggles = within(scorerCard).getAllByRole('button');
-    expect(scorerToggles.map(t => t.getAttribute('aria-label'))).toEqual([
-      '+1 more top scorer tied at 3 goals',
-      '+1 more top scorer tied at 1 goal',
-    ]);
+    expect(scorerToggles).toHaveLength(2);
+    expect(scorerToggles[0]).toBe(
+      within(scorerCard).getByRole('button', { name: '+1 more', description: 'top scorer tied at 3 goals' })
+    );
+    expect(scorerToggles[1]).toBe(
+      within(scorerCard).getByRole('button', { name: '+1 more', description: 'top scorer tied at 1 goal' })
+    );
     const assisterToggle = within(assisterCard).getByRole('button', {
-      name: '+1 more top assister tied at 3 assists',
+      name: '+1 more',
+      description: 'top assister tied at 3 assists',
     });
 
-    // Adjacency edge: every toggle rendered on the podium has a unique accessible name.
+    // Adjacency edge: every toggle rendered on the podium has its own description element.
     // IN-01 (105-REVIEW.md): pin the count independently of the uniqueness check, so a
-    // regression rendering a 4th toggle that duplicates an existing label can't hide behind a
-    // set size that still happens to equal 3.
-    const allToggleLabels = screen.getAllByRole('button').map(t => t.getAttribute('aria-label'));
-    expect(allToggleLabels).toHaveLength(3);
-    expect(new Set(allToggleLabels).size).toBe(allToggleLabels.length);
+    // regression rendering a 4th toggle that reuses an id can't hide behind a set size that
+    // still happens to equal 3.
+    const allToggles = screen.getAllByRole('button');
+    expect(allToggles).toHaveLength(3);
+    const describedBy = allToggles.map(t => t.getAttribute('aria-describedby'));
+    expect(describedBy.every(id => id !== null && id !== '')).toBe(true);
+    expect(new Set(describedBy).size).toBe(3);
+    // Each name-and-description pair resolves to exactly one button page-wide (getByRole throws
+    // on a duplicate).
+    for (const description of [
+      'top scorer tied at 3 goals',
+      'top scorer tied at 1 goal',
+      'top assister tied at 3 assists',
+    ]) {
+      expect(screen.getByRole('button', { name: '+1 more', description })).toBeDefined();
+    }
 
     fireEvent.click(scorerToggles[0]);
 
     expect(
-      within(scorerCard).getByRole('button', { name: 'Show less, top scorers tied at 3 goals' })
+      within(scorerCard).getByRole('button', { name: 'Show less', description: 'top scorers tied at 3 goals' })
     ).toBeDefined();
     expect(
       within(scorerCard)
-        .getByRole('button', { name: '+1 more top scorer tied at 1 goal' })
+        .getByRole('button', { name: '+1 more', description: 'top scorer tied at 1 goal' })
         .getAttribute('aria-expanded')
     ).toBe('false');
     expect(assisterToggle.getAttribute('aria-expanded')).toBe('false');
@@ -492,8 +510,8 @@ describe('TopPerformersTable "+N more" expansion', () => {
     ];
     const { rerender } = render(<TopPerformersTable data={initial} />);
     let card = cardFor('Top Scorers');
-    fireEvent.click(within(card).getByRole('button', { name: '+2 more top scorers tied at 5 goals' }));
-    expect(within(card).getByRole('button', { name: 'Show less, top scorers tied at 5 goals' })).toBeDefined();
+    fireEvent.click(within(card).getByRole('button', { name: '+2 more', description: 'top scorers tied at 5 goals' }));
+    expect(within(card).getByRole('button', { name: 'Show less', description: 'top scorers tied at 5 goals' })).toBeDefined();
 
     const withSixthPlayer: AggregateStat[] = [
       ...initial,
@@ -503,8 +521,8 @@ describe('TopPerformersTable "+N more" expansion', () => {
     card = cardFor('Top Scorers');
     const names = Array.from(card.querySelectorAll('span.truncate')).map(el => el.textContent);
     expect(names).toEqual(['Uma', 'Vic', 'Wade']);
-    expect(within(card).getByRole('button', { name: '+3 more top scorers tied at 5 goals' })).toBeDefined();
-    expect(within(card).queryByRole('button', { name: 'Show less, top scorers tied at 5 goals' })).toBeNull();
+    expect(within(card).getByRole('button', { name: '+3 more', description: 'top scorers tied at 5 goals' })).toBeDefined();
+    expect(within(card).queryByRole('button', { name: 'Show less' })).toBeNull();
   });
 
   // Behavior Test 6 (button identity, D-13)
@@ -514,7 +532,7 @@ describe('TopPerformersTable "+N more" expansion', () => {
     );
     render(<TopPerformersTable data={data} />);
     const card = cardFor('Top Scorers');
-    const toggle = within(card).getByRole('button', { name: '+1 more top scorer tied at 5 goals' });
+    const toggle = within(card).getByRole('button', { name: '+1 more', description: 'top scorer tied at 5 goals' });
 
     expect(toggle.tagName).toBe('BUTTON');
     expect(toggle.getAttribute('type')).toBe('button');
@@ -528,7 +546,7 @@ describe('TopPerformersTable "+N more" expansion', () => {
     }
   });
 
-  it('STAT-20: names each toggle for its card and rank value (D-01, D-03) while the visible text stays +N more / Show less', () => {
+  it('STAT-20: describes each toggle by its card and rank value (D-01, D-03) while its name stays the visible +N more / Show less', () => {
     const names = ['Ada', 'Ben', 'Cleo', 'Dev', 'Esme', 'Finn', 'Gia'];
     const data: AggregateStat[] = names.map((name, i) =>
       makeStat({ playerId: i + 1, playerName: name, goals: 5, assists: i < 5 ? 3 : 0 })
@@ -538,29 +556,32 @@ describe('TopPerformersTable "+N more" expansion', () => {
     const assisterCard = cardFor('Top Assisters');
 
     const scorerToggle = within(scorerCard).getByRole('button', {
-      name: '+4 more top scorers tied at 5 goals',
+      name: '+4 more',
+      description: 'top scorers tied at 5 goals',
     });
     expect(scorerToggle.textContent).toBe('+4 more');
     expect(scorerToggle.getAttribute('aria-expanded')).toBe('false');
 
     const assisterToggle = within(assisterCard).getByRole('button', {
-      name: '+2 more top assisters tied at 3 assists',
+      name: '+2 more',
+      description: 'top assisters tied at 3 assists',
     });
     expect(assisterToggle.textContent).toBe('+2 more');
     expect(assisterToggle.getAttribute('aria-expanded')).toBe('false');
 
     fireEvent.click(scorerToggle);
     const collapseToggle = within(scorerCard).getByRole('button', {
-      name: 'Show less, top scorers tied at 5 goals',
+      name: 'Show less',
+      description: 'top scorers tied at 5 goals',
     });
     expect(collapseToggle.textContent).toBe('Show less');
     expect(collapseToggle.getAttribute('aria-expanded')).toBe('true');
   });
 
-  // STAT-29 (Phase 143, reverses 105 D-04): WCAG 2.5.3 label-in-name. Voice control says "click
-  // plus 4 more", so the accessible name must start with the visible text, on both variants.
+  // STAT-29 / G-143-2: Voice Control in Chrome matches a spoken "click ..." against the whole
+  // accessible name, so the name carries the visible text only and the context is the description.
   it.each(['stats', 'section'] as const)(
-    "STAT-29: the collapsed toggle's accessible name starts with its visible text (%s variant)",
+    "STAT-29 / G-143-2: the toggle's accessible name is exactly its visible text and its description carries the card and rank context (%s variant)",
     variant => {
       const names = ['Ada', 'Ben', 'Cleo', 'Dev', 'Esme', 'Finn', 'Gia'];
       const data: AggregateStat[] = names.map((name, i) =>
@@ -571,40 +592,78 @@ describe('TopPerformersTable "+N more" expansion', () => {
       const assisterCard = cardFor('Top Assisters');
 
       const scorerToggle = within(scorerCard).getByRole('button', {
-        name: '+4 more top scorers tied at 5 goals',
+        name: '+4 more',
+        description: 'top scorers tied at 5 goals',
       });
       expect(scorerToggle.textContent).toBe('+4 more');
       const assisterToggle = within(assisterCard).getByRole('button', {
-        name: '+2 more top assisters tied at 3 assists',
+        name: '+2 more',
+        description: 'top assisters tied at 3 assists',
       });
       expect(assisterToggle.textContent).toBe('+2 more');
 
-      // Every collapsed toggle on the grid: the label starts with the exact visible text,
-      // compared case-sensitively.
+      // The description element: it exists, carries the hidden attribute (so it takes no grid
+      // cell and a screen reader's browse mode does not read it twice) and sits outside the
+      // button, so it never joins the name.
+      const describedById = (toggle: HTMLElement) => {
+        const id = toggle.getAttribute('aria-describedby') ?? '';
+        const el = document.getElementById(id);
+        expect(id).not.toBe('');
+        expect(el).not.toBeNull();
+        expect(el?.hasAttribute('hidden')).toBe(true);
+        expect(toggle.contains(el)).toBe(false);
+        return id;
+      };
+      const scorerId = describedById(scorerToggle);
+      expect(describedById(assisterToggle)).not.toBe(scorerId);
+
+      // Every collapsed toggle on the grid: the name is exactly the visible text, compared
+      // case-sensitively, with nothing after it.
       const toggles = screen.getAllByRole('button');
       expect(toggles).toHaveLength(2);
       for (const toggle of toggles) {
         const visible = toggle.textContent ?? '';
         expect(visible).toMatch(/^\+\d+ more$/);
-        expect((toggle.getAttribute('aria-label') ?? '').startsWith(visible)).toBe(true);
+        expect(screen.getAllByRole('button', { name: visible })).toContain(toggle);
       }
 
-      // Idempotency: expand, the expanded form keeps the prefix rule; collapse restores the name.
+      // Idempotency: expand, the name is "Show less" and the description and id are unchanged;
+      // collapse restores the name.
       fireEvent.click(scorerToggle);
       const expanded = within(scorerCard).getByRole('button', {
-        name: 'Show less, top scorers tied at 5 goals',
+        name: 'Show less',
+        description: 'top scorers tied at 5 goals',
       });
       expect(expanded.textContent).toBe('Show less');
       expect(expanded.getAttribute('aria-expanded')).toBe('true');
-      expect((expanded.getAttribute('aria-label') ?? '').startsWith('Show less')).toBe(true);
+      expect(expanded.getAttribute('aria-describedby')).toBe(scorerId);
+      expect(screen.getAllByRole('button', { name: 'Show less' })).toContain(expanded);
 
       fireEvent.click(expanded);
       const collapsed = within(scorerCard).getByRole('button', {
-        name: '+4 more top scorers tied at 5 goals',
+        name: '+4 more',
+        description: 'top scorers tied at 5 goals',
       });
       expect(collapsed.getAttribute('aria-expanded')).toBe('false');
+      expect(collapsed.getAttribute('aria-describedby')).toBe(scorerId);
     }
   );
+
+  // Zero-one-many: pluralisation is unchanged, now in the description.
+  it('G-143-2: the description pluralises noun and unit on their own counts (N = 1, value 1; N = 1, value 3)', () => {
+    const data: AggregateStat[] = [
+      ...['A', 'B', 'C', 'D'].map((name, i) =>
+        makeStat({ playerId: i + 1, playerName: name, goals: 1, assists: 3 })
+      ),
+    ];
+    render(<TopPerformersTable data={data} />);
+    expect(
+      within(cardFor('Top Scorers')).getByRole('button', { name: '+1 more', description: 'top scorer tied at 1 goal' })
+    ).toBeDefined();
+    expect(
+      within(cardFor('Top Assisters')).getByRole('button', { name: '+1 more', description: 'top assister tied at 3 assists' })
+    ).toBeDefined();
+  });
 
   // STAT-23 regression (Phase 137): the assister card ranks five places on its own, and a tie
   // below 3rd gets the same "+N more" toggle and in-place expansion as a tie at 1st-3rd. The
@@ -634,12 +693,12 @@ describe('TopPerformersTable "+N more" expansion', () => {
     expect(within(assisterCard).queryByText('Hal')).toBeNull();
     expect(within(assisterCard).getAllByRole('button')).toHaveLength(1);
 
-    const toggle = within(groups[3]).getByRole('button', { name: '+1 more top assister tied at 2 assists' });
+    const toggle = within(groups[3]).getByRole('button', { name: '+1 more', description: 'top assister tied at 2 assists' });
     expect(toggle.textContent).toBe('+1 more');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
 
     fireEvent.click(toggle);
-    const collapse = within(assisterCard).getByRole('button', { name: 'Show less, top assisters tied at 2 assists' });
+    const collapse = within(assisterCard).getByRole('button', { name: 'Show less', description: 'top assisters tied at 2 assists' });
     expect(collapse.getAttribute('aria-expanded')).toBe('true');
     const expandedGroups = rankGroupsIn(assisterCard);
     expect(namesIn(expandedGroups[3])).toEqual(['Eli', 'Fay', 'Gil', 'Hal']);

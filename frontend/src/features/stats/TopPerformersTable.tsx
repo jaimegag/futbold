@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useId, useState } from 'react';
 import { avatarColorClass, initials } from '@/features/roster/PlayerAvatar';
 import { BRAND_ACCENT_TEXT_CLASS } from '@/components/ui/brand-table';
 import type { TopPerformerRow } from '@/types/stats';
@@ -61,8 +61,9 @@ function plural(word: string, count: number): string {
 }
 
 export function TopPerformersTable({ data, variant = 'stats' }: TopPerformersTableProps) {
-  // Both hooks BEFORE the data.length===0 early return — a hook after an early return breaks
+  // Every hook sits BEFORE the data.length===0 early return — a hook after an early return breaks
   // the rules of hooks, and `npm run lint` enforces that.
+  const toggleIdBase = useId();
   const [expandedRanks, setExpandedRanks] = useState<Record<string, boolean>>({});
   const toggleRank = (rankKey: string) =>
     setExpandedRanks(prev => ({ ...prev, [rankKey]: !prev[rankKey] }));
@@ -107,25 +108,33 @@ export function TopPerformersTable({ data, variant = 'stats' }: TopPerformersTab
                 const visiblePlayers = isExpanded
                   ? rank.players
                   : rank.players.slice(0, VISIBLE_NAMES_PER_RANK);
-                // IN-02 (105-REVIEW.md): only build the label when a toggle actually renders
-                // (hiddenCount > 0) — otherwise a rank with fewer than VISIBLE_NAMES_PER_RANK
-                // players computes a nonsensical negative-count string that happens to go
-                // unused today, but would surface if a later edit read toggleLabel outside the
-                // hiddenCount > 0 guard below.
-                // STAT-29 (Phase 143 IN-01): the visible text and the accessible label are built
-                // from one toggleText value, so the label starts with what the button shows by
-                // construction (WCAG 2.5.3 label-in-name), not by two literals kept in step.
+                // IN-02 (105-REVIEW.md): only build the text and the context when a toggle
+                // actually renders (hiddenCount > 0) — otherwise a rank with fewer than
+                // VISIBLE_NAMES_PER_RANK players computes a nonsensical negative-count string that
+                // happens to go unused today, but would surface if a later edit read
+                // toggleContext outside the hiddenCount > 0 guard below.
+                // G-143-2: the button's accessible name is its visible text and nothing else
+                // ("+N more" collapsed, "Show less" expanded), because macOS Voice Control in
+                // Chrome matches a spoken "click ..." against the whole accessible name. That is
+                // the operator decision of 2026-11-26, superseding 143 D-04/D-05's context in the
+                // name (which had itself reversed 105 D-04). Do not put an aria-label on this
+                // button.
                 const tiedAt = `tied at ${rank.value} ${plural(card.unit, rank.value)}`;
                 const toggleText = hiddenCount <= 0
                   ? undefined
                   : isExpanded
                     ? 'Show less'
                     : `+${hiddenCount} more`;
-                const toggleLabel = toggleText === undefined
+                // The card and rank context is the accessible description (aria-describedby to the
+                // hidden span below), so a screen reader still hears which list the toggle opens.
+                const toggleContext = toggleText === undefined
                   ? undefined
                   : isExpanded
-                    ? `${toggleText}, ${plural(card.noun, rank.players.length)} ${tiedAt}`
-                    : `${toggleText} ${plural(card.noun, hiddenCount)} ${tiedAt}`;
+                    ? `${plural(card.noun, rank.players.length)} ${tiedAt}`
+                    : `${plural(card.noun, hiddenCount)} ${tiedAt}`;
+                // Unique per card and rank within this instance, distinct across instances
+                // through useId, and unchanged by expand and collapse.
+                const toggleContextId = [toggleIdBase, card.stat, rank.value].join('-');
 
                 return (
                   <div
@@ -158,21 +167,25 @@ export function TopPerformersTable({ data, variant = 'stats' }: TopPerformersTab
                       </Fragment>
                     ))}
                     {hiddenCount > 0 && (
-                      // STAT-20: aria-label names the toggle for its card and rank value.
-                      // STAT-29 (reverses 105 D-04): the label starts with the button's visible
-                      // text, "+N more" collapsed and "Show less" expanded, so voice control
-                      // ("click plus 4 more") and WCAG 2.5.3 label-in-name both hold. Both come
-                      // from toggleText above. No ordinal goes in the label
-                      // (105 D-02); the rank row above already announces it.
-                      <button
-                        type="button"
-                        aria-expanded={isExpanded}
-                        aria-label={toggleLabel}
-                        onClick={() => toggleRank(rankKey)}
-                        className="col-start-3 justify-self-start text-xs text-muted-foreground hover:text-foreground"
-                      >
-                        {toggleText}
-                      </button>
+                      // STAT-20 / G-143-2: the name is the visible text only; the card and rank
+                      // context is the description. The span is `hidden` (not sr-only) so browse
+                      // mode does not read it twice and it takes no grid cell, and it sits
+                      // outside the button so it never joins the name. No ordinal goes in the
+                      // context (105 D-02); the rank row above already announces it.
+                      <Fragment>
+                        <button
+                          type="button"
+                          aria-expanded={isExpanded}
+                          aria-describedby={toggleContextId}
+                          onClick={() => toggleRank(rankKey)}
+                          className="col-start-3 justify-self-start text-xs text-muted-foreground hover:text-foreground"
+                        >
+                          {toggleText}
+                        </button>
+                        <span id={toggleContextId} hidden>
+                          {toggleContext}
+                        </span>
+                      </Fragment>
                     )}
                   </div>
                 );

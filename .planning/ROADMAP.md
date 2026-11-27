@@ -366,7 +366,7 @@ text printed on it.
   4. On `/tournaments/:id` the same two toggles carry the same label-in-name property, and each still
      expands and collapses its list (STAT-29).
 
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 **UI hint**: yes
 
 Plans:
@@ -374,7 +374,7 @@ Plans:
 - [x] 143-02-PLAN.md — STAT-29: the collapsed "+N more" toggle is named "+N more {noun} tied at {value} {unit}", so its accessible name starts with its visible text (D-04); the expanded form is unchanged (D-05), the comment states the new rule (D-06), and a `/tournaments/:id` test proves the same property there (D-07). Tracer: TopPerformersTable on both variants, red then green; then the tournament-page test and the full frontend gate
 
 **Wave 2** *(gap closure, G-143-2)*
-- [ ] 143-03-PLAN.md — Voice Control fix (UAT gap G-143-2). The toggle's accessible name becomes exactly its visible text ('+N more' / 'Show less'), and the card and rank context moves to an accessible description through aria-describedby to a hidden span with a useId-derived id. This supersedes D-04/D-05 for the name only. Tracer: TopPerformersTable on both variants and on `/tournaments/:id`, red then green, with 143-CONTEXT.md and 143-UI-SPEC.md amended and the full frontend gate; then the operator re-runs the Voice Control check on synthetic futbold_demo (checkpoint); then the demo servers stop, futbold_demo is dropped and local/143 is removed
+- [x] 143-03-PLAN.md — Voice Control fix (UAT gap G-143-2). The toggle's accessible name becomes exactly its visible text ('+N more' / 'Show less'), and the card and rank context moves to an accessible description through aria-describedby to a hidden span with a useId-derived id. This supersedes D-04/D-05 for the name only. Tracer: TopPerformersTable on both variants and on `/tournaments/:id`, red then green, with 143-CONTEXT.md and 143-UI-SPEC.md amended and the full frontend gate; then the operator re-runs the Voice Control check on synthetic futbold_demo (checkpoint); then the demo servers stop, futbold_demo is dropped and local/143 is removed
 
 _Both items finish earlier decisions: 141 WR-01's second part (the emptied selection resets the sort,
 a named residual in `141-REVIEW-DISPOSITION.md`) and 105 D-04 (which kept the toggle's current name).
@@ -462,7 +462,7 @@ suite (calibration rules 1 and 5): the CI step and the preflight fail loudly on 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 143 — Frontend Residuals | 2/2 | In Progress | - |
+| 143 — Frontend Residuals | 3/3 | In Progress | - |
 | 144 — Token Tournament Scope & POM Project Info | 0/0 | Not started | - |
 | 145 — Import Refusals & Client-Major Checks | 0/0 | Not started | - |
 

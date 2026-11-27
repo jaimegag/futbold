@@ -862,3 +862,11 @@ No other blockers. (The Phase 94 UX-15 live-browser-proof blocker was resolved b
 - [Phase 138]: Phone cards and table share one PlayerSelect/rowOptions over one resolvedOverrides entry; closed label truncates on an inner block span; MATCHED rows keep their matched player option after Skip/Guest (rule 2(b))
 - [Phase 139]: Omitted <distribution> from the pom licenses block (artifact never published to a Maven repository)
 - [Phase 139]: Hand-inserted the lockfile root license line instead of running npm, which would drop unrelated libc lines
+
+## Pruned 2026-11-27 (phases 1-141, kept recent 3)
+
+### Decisions
+
+- [Phase 141]: D-05 reset shipped as a guarded setState during render (lint accepts it), not an effect
+- [Phase 141]: D-06 nulls-last via sortUndefined last on null-to-undefined accessors, no custom sortingFn
+- [Phase 141]: enableSortingRemoval and enableMultiSort set only on AggregateStatsTable's own useReactTable call

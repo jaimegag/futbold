@@ -1068,16 +1068,16 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ Postgres 16 → 18 assessed across all six places as one coordinated move (`140-PG18-ASSESSMENT.md`); decision NO-GO, nothing upgraded, revisit trigger in `2026-11-20-revisit-postgres-18-upgrade.md` — v6.3 Phase 140 (OPS-29)
 - ✓ Below `md` on `/stats`, a "Sort by" select (every column the table shows) and a direction button sort the player cards, sharing one sort state with the desktop headers (default Goals, descending), so the order survives crossing `md`; measured at 390 and 360px on synthetic `futbold_demo` data (`141-BROWSER-CHECK.md`) and touch- and rotation-checked in UAT — v6.4 Phase 141 (STAT-25, STAT-26, STAT-27)
 - ✓ `/tournaments/:id` ends with Top Scorers and Top Assisters cards scoped to that tournament, ranked by the `/stats` rules (5 places, ties share a place, players on 0 never ranked), with "No goals or assists recorded yet." when empty, and deactivated players still ranked; a token holder sees the same cards through a new token-scoped `/top-performers` endpoint returning only id, name, goals and assists — v6.4 Phase 142 (TOUR-07, TOUR-08, TOUR-09, VIEW-19, VIEW-20)
+- ✓ On `/stats`, clearing every tournament or season and reselecting keeps the sort column and direction, on the phone cards and the desktop table; a column the new tab lacks still resets to Goals descending — v6.5 Phase 143 (STAT-28)
+- ✓ The Top Scorers / Top Assisters "+N more" toggle's accessible name is exactly its visible text ("+N more" / "Show less"), with the card and rank context as its `aria-describedby` description, so macOS Voice Control's "click plus N more" / "click show less" work on `/stats` and `/tournaments/:id` (UAT gap G-143-2) — v6.5 Phase 143 (STAT-29)
 
 ### Active
 
 v6.5 Residuals & Publish Prep (started 2026-11-25, Phases 143 onward). No new features; scope is the
 open carried-forward residuals, by operator call:
 
-- [ ] `/stats` sort survives an emptied-then-refilled tournament/season selection (141 WR-01)
 - [ ] Tournament-detail token endpoints scoped to the player's own tournaments (AR-142-01)
 - [ ] Imports refuse a too-new or pre-V18 dump before TRUNCATE; CI and the test preflight assert client major 16 (R1–R3)
-- [ ] Podium "+N more" accessible name contains its visible text (105 D-04 reversed)
 - [ ] POM project-info block names this project (make-public step 6)
 
 Excluded from v6.5 by operator call (2026-11-25): the owner/name scrub of 32 tracked planning files

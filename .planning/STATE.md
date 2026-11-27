@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v6.5
 milestone_name: Residuals & Publish Prep
-current_phase: 143
-current_phase_name: Frontend Residuals
-status: executing
-stopped_at: Completed 143-01-PLAN.md; both plans done, Phase 143 awaiting verification
-last_updated: "2026-11-26T16:41:51.482Z"
-last_activity: 2026-11-26
-last_activity_desc: Phase 143 execution started
-state_head: 76579a3631fb2e97b8ac52326a5dbfedef8ad93f
+current_phase: 144
+current_phase_name: Token Tournament Scope & POM Project Info
+status: planning
+stopped_at: Phase 143 complete; Phase 144 not yet discussed (no 144-CONTEXT.md)
+last_updated: "2026-11-27T15:17:47.422Z"
+last_activity: 2026-11-27
+last_activity_desc: Phase 143 complete, transitioned to Phase 144
+state_head: 310fbd15c496394b9dbc648256d72ef482fe19ca
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 2
-  percent: 0
+  completed_plans: 3
+  percent: 33
 ---
 
 # Project State: Futbold
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-25 at the v6.5 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 143 — Frontend Residuals
+**Current focus:** Phase 144 — Token Tournament Scope & POM Project Info
 
 ---
 
 ## Current Position
 
-Phase: 143 (Frontend Residuals) — EXECUTING
-Plan: 3 of 3
-Status: Executing Phase 143
-Last activity: 2026-11-26 — Phase 143 execution started
+Phase: 144 — Token Tournament Scope & POM Project Info
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-11-27 — Phase 143 complete, transitioned to Phase 144
 
 ## Accumulated Context
 
@@ -52,7 +52,7 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-11-26T07:53:01.718Z
-Stopped at: Completed 143-01-PLAN.md; both plans done, Phase 143 awaiting verification
+Stopped at: Phase 143 complete; Phase 144 not yet discussed (no 144-CONTEXT.md)
 Resume file: None
 
 ## Operator Next Steps
@@ -92,9 +92,6 @@ Resume file: None
 
 ## Decisions
 
-- [Phase 141]: D-05 reset shipped as a guarded setState during render (lint accepts it), not an effect
-- [Phase 141]: D-06 nulls-last via sortUndefined last on null-to-undefined accessors, no custom sortingFn
-- [Phase 141]: enableSortingRemoval and enableMultiSort set only on AggregateStatsTable's own useReactTable call
 - [Phase 142]: 142-01: token top-performers rows reuse getAggregateStats (no active filter, no query edit) so token and manager modes count identically; deactivated scorers pinned by two red-checked ITs
 - [Phase 142]: 142-02: both tournament modes feed TopPerformersTable one TopPerformerRow shape through rankPlayers; manager reuses the /stats By Tournament query key; the section variant renders nothing while pending or failed and logs console.error on failure
 - [Phase 143]: 143-02: collapsed +N more toggle aria-label starts with its visible text (STAT-29, reverses 105 D-04); expanded form unchanged

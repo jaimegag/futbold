@@ -5,11 +5,11 @@ milestone_name: Residuals & Publish Prep
 current_phase: 144
 current_phase_name: Token Tournament Scope & POM Project Info
 status: planning
-stopped_at: Phase 143 complete; Phase 144 not yet discussed (no 144-CONTEXT.md)
-last_updated: "2026-11-27T15:17:47.422Z"
+stopped_at: Phase 144 context gathered; next /gsd-plan-phase 144 (UI hint no)
+last_updated: "2026-11-27T23:18:28.970Z"
 last_activity: 2026-11-27
 last_activity_desc: Phase 143 complete, transitioned to Phase 144
-state_head: 310fbd15c496394b9dbc648256d72ef482fe19ca
+state_head: 0faae77b53ad04a7bfbe39709e46931b29cc1a6e
 progress:
   total_phases: 3
   completed_phases: 1
@@ -51,9 +51,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-11-26T07:53:01.718Z
-Stopped at: Phase 143 complete; Phase 144 not yet discussed (no 144-CONTEXT.md)
-Resume file: None
+Last session: 2026-11-27T23:18:28.932Z
+Stopped at: Phase 144 context gathered; next /gsd-plan-phase 144 (UI hint no)
+Resume file: .planning/phases/144-token-tournament-scope-pom-project-info/144-CONTEXT.md
 
 ## Operator Next Steps
 

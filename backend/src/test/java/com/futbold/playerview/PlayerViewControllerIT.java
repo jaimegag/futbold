@@ -576,6 +576,7 @@ class PlayerViewControllerIT {
                 .format(TournamentFormat.LEAGUE)
                 .season("2026")
                 .build());
+        seedSquadRow(tournament, playerId);
 
         var tokenResponse = restTemplate.postForEntity(
                 playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
@@ -781,12 +782,12 @@ class PlayerViewControllerIT {
     }
 
     @Test
-    void getTournamentDetailAndMatches_playerHasNoSquadRow_stillReturns200WithAllMatches() {
-        // 93-02 D-08/D-09: the detail read is NOT scoped to the resolved player, and the matches
-        // read returns every match of the tournament, not only the ones the player was on the
-        // team sheet for.
+    void getTournamentDetailAndMatches_ownTournament_returns200WithEveryMatchIncludingOnesThePlayerMissed() {
+        // VIEW-21 scopes these reads to the player's own tournaments; inside one, /matches still
+        // returns every match of the tournament, including the ones the player was not on the
+        // team sheet for (93-02 D-09 kept).
         Tournament tournament = tournamentRepository.save(Tournament.builder()
-                .name("Not My Tournament")
+                .name("My Tournament")
                 .format(TournamentFormat.LEAGUE)
                 .season("2026")
                 .build());
@@ -805,20 +806,31 @@ class PlayerViewControllerIT {
                 .homeAway(HomeAway.AWAY)
                 .status(MatchStatus.SCHEDULED)
                 .build());
+        // Squad rows in two further matches of this tournament: membership is at-least-one row,
+        // not exactly one (the list query's DISTINCT).
+        seedSquadRow(tournament, playerId);
+        seedSquadRow(tournament, playerId);
 
-        var tokenResponse = restTemplate.postForEntity(
-                playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
-        String token = tokenResponse.getBody().token();
+        String token = freshToken();
 
         var detailResponse = restTemplate.getForEntity(
                 tournamentDetailUrl(token, tournament.getId()), Map.class);
         assertThat(detailResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(detailResponse.getBody().get("name")).isEqualTo("Not My Tournament");
+        assertThat(detailResponse.getBody().get("name")).isEqualTo("My Tournament");
 
         var matchesResponse = restTemplate.getForEntity(
                 tournamentMatchesUrl(token, tournament.getId()), java.util.List.class);
         assertThat(matchesResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(matchesResponse.getBody()).hasSize(2);
+        assertThat(matchesResponse.getBody()).hasSize(4);
+        java.util.Set<Object> opponents = new java.util.HashSet<>();
+        for (Object row : matchesResponse.getBody()) {
+            opponents.add(((Map<?, ?>) row).get("opponent"));
+        }
+        assertThat(opponents).contains("Rival A", "Rival B");
+
+        var listResponse = restTemplate.getForEntity(playerTournamentsUrl(token), java.util.List.class);
+        assertThat(listResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(tournamentListContains(listResponse, tournament.getId())).isTrue();
     }
 
     // --- VIEW-08 edge: unknown tournament id on the four token endpoints -------------------
@@ -834,6 +846,18 @@ class PlayerViewControllerIT {
         var tokenResponse = restTemplate.postForEntity(
                 playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
         return tokenResponse.getBody().token();
+    }
+
+    // VIEW-21 / D-01: the refusal for a tournament the player is not in is the unknown-id 404
+    // exactly: same status, same {"error": "Tournament not found"} body.
+    private void assertTournamentNotFound(ResponseEntity<Map> response) {
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getBody()).isEqualTo(Map.of("error", "Tournament not found"));
+    }
+
+    private boolean tournamentListContains(ResponseEntity<java.util.List> listResponse, Long tournamentId) {
+        return extractIds(listResponse.getBody()).stream()
+                .anyMatch(id -> ((Number) id).longValue() == tournamentId);
     }
 
     @Test
@@ -864,6 +888,38 @@ class PlayerViewControllerIT {
         var response = restTemplate.getForEntity(
                 tournamentMatchesUrl(freshToken(), MISSING_TOURNAMENT_ID), Map.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void tokenTournamentReads_playerHasNoSquadRow_return404LikeAnUnknownId() {
+        // VIEW-21 (reverses 93-02 D-08): a tournament the token's player has no match_squads row in
+        // answers the unknown-id 404 (D-01). The fixture is a LEAGUE, so a /bracket 400 would
+        // surface if the membership check ever moved after the service's format check.
+        Tournament tournament = tournamentRepository.save(Tournament.builder()
+                .name("Not My Tournament")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+        Match rivalA = saveCompletedMatch(tournament, "Rival A");
+        saveCompletedMatch(tournament, "Rival B");
+        // A stat row for the token's player does NOT count as membership (D-02) ...
+        Player testPlayer = playerRepository.findById(playerId).orElseThrow();
+        saveStat(rivalA, testPlayer, 1, 0);
+        // ... and neither does a teammate's squad row in the same tournament.
+        Player teammate = savePlayer("Teammate", 30, true);
+        seedSquadRow(tournament, teammate.getId());
+
+        String token = freshToken();
+
+        assertTournamentNotFound(restTemplate.getForEntity(
+                tournamentDetailUrl(token, tournament.getId()), Map.class));
+        assertTournamentNotFound(restTemplate.getForEntity(
+                tournamentDetailUrl(token, MISSING_TOURNAMENT_ID), Map.class));
+
+        // List and detail agree (D-02).
+        var listResponse = restTemplate.getForEntity(playerTournamentsUrl(token), java.util.List.class);
+        assertThat(listResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(tournamentListContains(listResponse, tournament.getId())).isFalse();
     }
 
     @Test

@@ -26,6 +26,8 @@ public class TournamentService {
     private final ExternalMatchRepository externalMatchRepository;
     private final MatchRepository matchRepository;
 
+    private static final String TOURNAMENT_NOT_FOUND = "Tournament not found";
+
     // Keep byte-identical to the lock note in frontend/src/features/tournament/TournamentForm.tsx (D-128-10).
     private static final String SQUAD_SIZE_FIXED_MESSAGE =
         "Squad size is fixed once matches exist — delete the matches to change it.";
@@ -48,6 +50,16 @@ public class TournamentService {
 
     public TournamentDto.TournamentResponse findById(Long id) {
         return toResponse(findOrThrow(id));
+    }
+
+    // VIEW-21 (Phase 144): the token tournament reads answer only for tournaments the player has a
+    // match_squads row in (D-02: the same rule as findByPlayerId). Anything else, existing or not,
+    // gets the unknown-id 404 exactly (D-01), so one exists check covers both cases and a token
+    // cannot probe which ids exist.
+    public void requirePlayerInTournament(Long playerId, Long tournamentId) {
+        if (!tournamentRepository.existsPlayerSquadMembership(playerId, tournamentId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, TOURNAMENT_NOT_FOUND);
+        }
     }
 
     @Transactional
@@ -439,7 +451,7 @@ public class TournamentService {
 
     private Tournament findOrThrow(Long id) {
         return tournamentRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tournament not found"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, TOURNAMENT_NOT_FOUND));
     }
 
     private TournamentFormat parseFormat(String format) {

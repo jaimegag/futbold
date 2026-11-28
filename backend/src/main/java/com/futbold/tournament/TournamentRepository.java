@@ -27,4 +27,16 @@ public interface TournamentRepository extends JpaRepository<Tournament, Long> {
             ORDER BY t.createdAt DESC
             """)
     List<Tournament> findByPlayerSquadMembership(@Param("playerId") Long playerId);
+
+    // VIEW-21 (Phase 144): membership test for the five token tournament reads. Same Tournament ->
+    // Match -> MatchSquad join and the same rule as the list query above, so the list and the
+    // detail reads never disagree about which tournaments a player can open (D-02). match_squads
+    // is the only source, never player_match_stats. One row is enough: no DISTINCT needed here.
+    @Query("""
+            SELECT CASE WHEN COUNT(ms) > 0 THEN true ELSE false END FROM Tournament t
+            JOIN Match m ON m.tournament = t
+            JOIN MatchSquad ms ON ms.match = m
+            WHERE ms.player.id = :playerId AND t.id = :tournamentId
+            """)
+    boolean existsPlayerSquadMembership(@Param("playerId") Long playerId, @Param("tournamentId") Long tournamentId);
 }

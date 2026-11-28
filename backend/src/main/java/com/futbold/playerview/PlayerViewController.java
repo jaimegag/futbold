@@ -140,6 +140,7 @@ public class PlayerViewController {
         if (player == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
         }
+        tournamentService.requirePlayerInTournament(player.getId(), tournamentId);
         return tournamentService.findById(tournamentId);
     }
 

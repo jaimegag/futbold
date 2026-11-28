@@ -410,8 +410,14 @@ maintainer instead of Spring Boot.
      `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md` is marked done, with steps
      3 to 5 left open (LIC-4).
 
-**Plans**: TBD
+**Plans**: 2 plans
 **UI hint**: no
+
+Plans:
+- [ ] 144-01-PLAN.md — VIEW-21: a `TournamentRepository` exists query over the list query's join (D-02), one `TournamentService.requirePlayerInTournament` helper that throws the unknown-id 404 (D-01), called first in all five token tournament handlers, with the 93-02 D-08 and 142 D-10 comments rewritten; manager routes and the frontend unchanged (D-03). Tracer: the detail read end to end, red then green in `PlayerViewControllerIT`; then the other four endpoints, the empty, adjacency and check-order edges and a manager-side contrast test, red then green (42 to 44 tests)
+
+**Wave 2** *(shares `backend/target` and Docker with 144-01)*
+- [ ] 144-02-PLAN.md — LIC-4: `backend/pom.xml` declares its own `<url>`, one `<developer>` (id and name only) and `<scm>` (D-04 to D-06), proven verbatim in `mvn -B help:effective-pom` with no Spring entry left (D-07); `failsafe-binding.test.sh` green; make-public step 6 marked done with steps 3 to 5 open. Ends with the phase's one full `mvn -B verify` covering both requirements
 
 _VIEW-21 reverses 93-02 D-08 and 142 D-10 and closes AR-142-01; AR-142-02, AR-142-03 and AR-142-04 stay
 accepted in `142-SECURITY.md`. No migration: V19 stays free. LIC-4 sits here because it is the only

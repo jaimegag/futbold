@@ -4,16 +4,16 @@ milestone: v6.5
 milestone_name: Residuals & Publish Prep
 current_phase: 144
 current_phase_name: Token Tournament Scope & POM Project Info
-status: planning
-stopped_at: Phase 144 context gathered; next /gsd-plan-phase 144 (UI hint no)
-last_updated: "2026-11-27T23:18:28.970Z"
-last_activity: 2026-11-27
-last_activity_desc: Phase 143 complete, transitioned to Phase 144
-state_head: 0faae77b53ad04a7bfbe39709e46931b29cc1a6e
+status: executing
+stopped_at: Phase 144 planned (2 plans, 2 waves, checker passed); next /gsd-execute-phase 144
+last_updated: "2026-11-28T01:12:43.629Z"
+last_activity: 2026-11-28
+last_activity_desc: Phase 144 planned (144-01 VIEW-21, 144-02 LIC-4)
+state_head: e5d6ac7deff39799b1b86631455631dc1e4cc41f
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 3
+  total_plans: 5
   completed_plans: 3
   percent: 33
 ---
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-11-25 at the v6.5 start)
 
 ## Current Position
 
-Phase: 144 — Token Tournament Scope & POM Project Info
+Phase: 144 (Token Tournament Scope & POM Project Info) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
-Last activity: 2026-11-27 — Phase 143 complete, transitioned to Phase 144
+Status: Ready to execute
+Last activity: 2026-11-28 — Phase 144 planned (144-01 VIEW-21, 144-02 LIC-4)
 
 ## Accumulated Context
 
@@ -52,7 +52,7 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-11-27T23:18:28.932Z
-Stopped at: Phase 144 context gathered; next /gsd-plan-phase 144 (UI hint no)
+Stopped at: Phase 144 planned (2 plans, 2 waves, checker passed); next /gsd-execute-phase 144
 Resume file: .planning/phases/144-token-tournament-scope-pom-project-info/144-CONTEXT.md
 
 ## Operator Next Steps

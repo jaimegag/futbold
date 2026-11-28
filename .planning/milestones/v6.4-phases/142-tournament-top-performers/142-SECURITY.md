@@ -52,7 +52,7 @@ created: "2026-11-24"
 
 | Risk ID | Threat Ref | Rationale | Accepted By | Date |
 |---------|------------|-----------|-------------|------|
-| AR-142-01 | T-142-03 | Any valid token holder can read any existing tournament's top performers by id, the same as the four sibling token endpoints (93-02 D-08, locked again by 142 D-10). The database holds one team, the holder already sees that tournament's matches and standings, and teammates' goals and assists are the feature (VIEW-19). | plan 142-01 (planning decision D-10) | 2026-11-24 |
+| AR-142-01 | T-142-03 | Any valid token holder can read any existing tournament's top performers by id, the same as the four sibling token endpoints (93-02 D-08, locked again by 142 D-10). The database holds one team, the holder already sees that tournament's matches and standings, and teammates' goals and assists are the feature (VIEW-19). **CLOSED 2026-11-28 by Phase 144 (VIEW-21):** all five token tournament endpoints, this one included, now 404 a tournament the token's player has no `match_squads` row in; see T-144-01 in `.planning/phases/144-token-tournament-scope-pom-project-info/144-SECURITY.md`. | plan 142-01 (planning decision D-10) | 2026-11-24 |
 | AR-142-02 | T-142-04 | Spring's `Long` conversion rejects a non-numeric id before the handler, the JPQL binds the id as a parameter, and the endpoint writes nothing. | plan 142-01 | 2026-11-24 |
 | AR-142-03 | T-142-07 | The logged ApiError's URL holds the token, which is already in the same tab's address bar. The console is local to the viewer, which matches the existing WR-02 logging. | plan 142-02 | 2026-11-24 |
 | AR-142-04 | T-142-SC | No install task and no new dependency in any plan. | plans 142-01..03 | 2026-11-24 |

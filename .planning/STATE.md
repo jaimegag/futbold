@@ -5,16 +5,16 @@ milestone_name: Residuals & Publish Prep
 current_phase: 144
 current_phase_name: Token Tournament Scope & POM Project Info
 status: executing
-stopped_at: Phase 144 planned (2 plans, 2 waves, checker passed); next /gsd-execute-phase 144
-last_updated: "2026-11-28T01:12:43.629Z"
+stopped_at: Completed 144-01-PLAN.md
+last_updated: "2026-11-28T13:19:34.322Z"
 last_activity: 2026-11-28
-last_activity_desc: Phase 144 planned (144-01 VIEW-21, 144-02 LIC-4)
-state_head: e5d6ac7deff39799b1b86631455631dc1e4cc41f
+last_activity_desc: Phase 144 execution started
+state_head: d6a92bfb04cf290ea954c93b5eb711102aa02c3c
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 5
-  completed_plans: 3
+  completed_plans: 4
   percent: 33
 ---
 
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-11-25 at the v6.5 start)
 
 ## Current Position
 
-Phase: 144 (Token Tournament Scope & POM Project Info) — READY TO EXECUTE
-Plan: Not started
+Phase: 144 (Token Tournament Scope & POM Project Info) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-11-28 — Phase 144 planned (144-01 VIEW-21, 144-02 LIC-4)
+Last activity: 2026-11-28 — Phase 144 execution started
 
 ## Accumulated Context
 
@@ -51,9 +51,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-11-27T23:18:28.932Z
-Stopped at: Phase 144 planned (2 plans, 2 waves, checker passed); next /gsd-execute-phase 144
-Resume file: .planning/phases/144-token-tournament-scope-pom-project-info/144-CONTEXT.md
+Last session: 2026-11-28T13:19:34.284Z
+Stopped at: Completed 144-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -89,6 +89,7 @@ Resume file: .planning/phases/144-token-tournament-scope-pom-project-info/144-CO
 | Phase 142 P03 | interactive checkpoint | 2 tasks | 1 files |
 | Phase 143 P02 | 6 min | 2 tasks | 3 files |
 | Phase 143 P01 | interactive checkpoint + 2 sessions | 3 tasks | 6 files |
+| Phase 144 P01 | 6min | 2 tasks | 4 files |
 
 ## Decisions
 
@@ -96,6 +97,7 @@ Resume file: .planning/phases/144-token-tournament-scope-pom-project-info/144-CO
 - [Phase 142]: 142-02: both tournament modes feed TopPerformersTable one TopPerformerRow shape through rankPlayers; manager reuses the /stats By Tournament query key; the section variant renders nothing while pending or failed and logs console.error on failure
 - [Phase 143]: 143-02: collapsed +N more toggle aria-label starts with its visible text (STAT-29, reverses 105 D-04); expanded form unchanged
 - [Phase 143]: STAT-28 (D-01..D-03): StatsPage owns the /stats SortingState (page-life only, no URL or storage); AggregateStatsTable is controlled, derives effectiveSorting at render and resets a gone column via an effect
+- [Phase 144]: 144-01: one exists check (match_squads only) covers both unknown and not-yours tournaments, so both give the identical 404 (D-01/D-02)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

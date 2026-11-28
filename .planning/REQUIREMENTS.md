@@ -15,7 +15,7 @@ item named in brackets.
 
 ### Player View
 
-- [ ] **VIEW-21**: A token holder requesting a tournament's detail, standings, bracket, matches or top performers for a tournament where their player has no squad row gets 404; for their own tournaments every endpoint answers as before, including all of that tournament's matches (D-09 kept); manager endpoints are unchanged (AR-142-01; reverses 93-02 D-08 and 142 D-10)
+- [x] **VIEW-21**: A token holder requesting a tournament's detail, standings, bracket, matches or top performers for a tournament where their player has no squad row gets 404; for their own tournaments every endpoint answers as before, including all of that tournament's matches (D-09 kept); manager endpoints are unchanged (AR-142-01; reverses 93-02 D-08 and 142 D-10)
 
 ### Operations
 
@@ -58,7 +58,7 @@ TEST-30 all read, so the Postgres 18 revisit changes it once.
 |-------------|-------|--------|
 | STAT-28 | Phase 143 | Complete |
 | STAT-29 | Phase 143 | Complete |
-| VIEW-21 | Phase 144 | Pending |
+| VIEW-21 | Phase 144 | Complete |
 | OPS-30 | Phase 145 | Pending |
 | OPS-31 | Phase 145 | Pending |
 | DOC-35 | Phase 145 | Pending |

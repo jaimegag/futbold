@@ -14,7 +14,7 @@ Operator decision 2026-11-05, made while scoping v6.2: going public is **yes, in
 milestone**, not v6.2. v6.2 only makes the repo *safe* to publish (names, team name and GCP
 identity values scrubbed from HEAD and history). This todo is the flip itself.
 
-Status: steps 1 and 2 are done in Phase 139. Steps 3 to 5 stay open, blocked on the GitHub Support purge.
+Status: steps 1 and 2 are done in Phase 139, and step 6 in Phase 144. Steps 3 to 5 stay open, blocked on the GitHub Support purge.
 
 ## Shape of the work
 
@@ -50,6 +50,11 @@ Status: steps 1 and 2 are done in Phase 139. Steps 3 to 5 stay open, blocked on 
    maintainer; who that is stays an operator call at that step. Check the result with
    `mvn -B help:effective-pom` from `backend/`, and keep `scripts/__tests__/failsafe-binding.test.sh`
    green. Do it no later than the visibility flip in step 4.
+   **Done in Phase 144 (v6.5):** `backend/pom.xml` declares `<url>` and `<scm>` for
+   https://github.com/jaimegag/futbold and one `<developer>`, id `jaimegag` and name Jaime Gonzalez
+   Aguilar, with no email (the "who that is" operator call in this step is settled by 144-CONTEXT
+   D-05). `mvn -B help:effective-pom` from `backend/` shows these values and no Spring entry in the
+   three blocks, and `scripts/__tests__/failsafe-binding.test.sh` stays green.
 
 ## Depends on
 

@@ -4,17 +4,17 @@ milestone: v6.5
 milestone_name: Residuals & Publish Prep
 current_phase: 144
 current_phase_name: Token Tournament Scope & POM Project Info
-status: executing
-stopped_at: Completed 144-01-PLAN.md
-last_updated: "2026-11-28T13:19:34.322Z"
+status: verifying
+stopped_at: Completed 144-02-PLAN.md
+last_updated: "2026-11-28T13:22:53.642Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 144 execution started
-state_head: d6a92bfb04cf290ea954c93b5eb711102aa02c3c
+state_head: f4308dc07831093d3cc5cef334532ef0b21362b0
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 5
-  completed_plans: 4
+  completed_plans: 5
   percent: 33
 ---
 
@@ -33,7 +33,7 @@ See: .planning/PROJECT.md (updated 2026-11-25 at the v6.5 start)
 
 Phase: 144 (Token Tournament Scope & POM Project Info) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-28 — Phase 144 execution started
 
 ## Accumulated Context
@@ -51,8 +51,8 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-11-28T13:19:34.284Z
-Stopped at: Completed 144-01-PLAN.md
+Last session: 2026-11-28T13:22:53.603Z
+Stopped at: Completed 144-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -90,6 +90,7 @@ Resume file: None
 | Phase 143 P02 | 6 min | 2 tasks | 3 files |
 | Phase 143 P01 | interactive checkpoint + 2 sessions | 3 tasks | 6 files |
 | Phase 144 P01 | 6min | 2 tasks | 4 files |
+| Phase 144 P02 | 10min | 2 tasks | 2 files |
 
 ## Decisions
 

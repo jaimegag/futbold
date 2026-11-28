@@ -33,7 +33,7 @@ item named in brackets.
 
 ### License
 
-- [ ] **LIC-4**: `mvn -B help:effective-pom` from `backend/` shows this project's own `<url>`, `<scm>` and `<developers>` (maintainer Jaime Gonzalez Aguilar), not the ones inherited from `spring-boot-starter-parent`; `failsafe-binding.test.sh` stays green, and the make-public todo's step 6 is marked done (make-public step 6)
+- [x] **LIC-4**: `mvn -B help:effective-pom` from `backend/` shows this project's own `<url>`, `<scm>` and `<developers>` (maintainer Jaime Gonzalez Aguilar), not the ones inherited from `spring-boot-starter-parent`; `failsafe-binding.test.sh` stays green, and the make-public todo's step 6 is marked done (make-public step 6)
 
 **Constraint:** the expected client major (16) is named in one place that OPS-30, TEST-29 and
 TEST-30 all read, so the Postgres 18 revisit changes it once.
@@ -64,7 +64,7 @@ TEST-30 all read, so the Postgres 18 revisit changes it once.
 | DOC-35 | Phase 145 | Pending |
 | TEST-29 | Phase 145 | Pending |
 | TEST-30 | Phase 145 | Pending |
-| LIC-4 | Phase 144 | Pending |
+| LIC-4 | Phase 144 | Complete |
 
 **Coverage:**
 - v6.5 requirements: 9 total

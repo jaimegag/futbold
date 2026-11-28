@@ -567,7 +567,7 @@ class PlayerViewControllerIT {
         assertThat(response.getBody()).contains("2027-28");
     }
 
-    // --- 93-02 D-06/D-10: the four nested tournament-detail token GETs ---
+    // --- 93-02 D-06/D-10: the five nested tournament-detail token GETs ---
 
     @Test
     void getTournamentDetail_validToken_returns200() {
@@ -835,13 +835,13 @@ class PlayerViewControllerIT {
         assertThat(tournamentListContains(listResponse, tournament.getId())).isTrue();
     }
 
-    // --- VIEW-08 edge: unknown tournament id on the four token endpoints -------------------
-    // Added at phase-93 close. The edge space for VIEW-08 was valid/invalid/expired only; the
-    // not-found case was uncovered on all four endpoints, and it is the one a token holder can
-    // actually reach by accident (a stale or shared /tournaments/{id}?token=... link). Pinning
-    // all four together is what makes the IN-01 consistency fix a property rather than a
-    // one-endpoint patch. The fifth token tournament endpoint (Phase 142, top-performers) answers
-    // the same way.
+    // --- VIEW-08 edge: unknown tournament id on the five token endpoints -------------------
+    // Added at phase-93 close (the fifth endpoint, top-performers, in Phase 142). A stale or shared
+    // /tournaments/{id}?token=... link is the not-found case a token holder can reach by accident.
+    // Since VIEW-21 (Phase 144) all five return the D-01 404 through
+    // TournamentService.requirePlayerInTournament; the consolidated status-and-body check is
+    // tokenTournamentReads_playerHasNoSquadRow_return404LikeAnUnknownId. The per-endpoint tests
+    // below are kept as named, one-line regressions.
     private static final long MISSING_TOURNAMENT_ID = 99_999_999L;
 
     private String freshToken() {
@@ -902,8 +902,7 @@ class PlayerViewControllerIT {
 
     @Test
     void getTournamentMatches_validTokenUnknownTournament_returns404() {
-        // IN-01: this endpoint previously returned 200 + [] here, making "no matches" and "no
-        // such tournament" indistinguishable on the one endpoint of the four that differed.
+        // IN-01 (93): this endpoint once returned 200 + [] here; VIEW-21 now 404s it before the read.
         var response = restTemplate.getForEntity(
                 tournamentMatchesUrl(freshToken(), MISSING_TOURNAMENT_ID), Map.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
@@ -1061,7 +1060,7 @@ class PlayerViewControllerIT {
 
     @Test
     void getTournamentTopPerformers_includesDeactivatedPlayer() {
-        // 142 TOUR-09 / D-10 / D-11: a deactivated scorer is still counted, and the token holder
+        // 142 TOUR-09 / D-11: a deactivated scorer is still counted, and the token holder
         // (a squad row but no stat row in this tournament) still gets the full list (VIEW-21 keeps
         // 142 D-11; the scope rule now needs the squad row).
         Tournament t = tournamentRepository.save(Tournament.builder()
@@ -1094,14 +1093,14 @@ class PlayerViewControllerIT {
     @Test
     void getTournamentTopPerformers_ownTournamentWithNoGoalsOrAssists_returns200AndEmptyList() {
         // The empty list is for a tournament the player is in; the seeded match carries no stats.
-        Tournament empty = tournamentRepository.save(Tournament.builder()
-                .name("Fixture-less Top Performers")
+        Tournament goalless = tournamentRepository.save(Tournament.builder()
+                .name("Goalless Top Performers")
                 .format(TournamentFormat.LEAGUE)
                 .season("2026")
                 .build());
-        seedSquadRow(empty, playerId);
+        seedSquadRow(goalless, playerId);
 
-        var response = getTopPerformers(freshToken(), empty.getId());
+        var response = getTopPerformers(freshToken(), goalless.getId());
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isEmpty();

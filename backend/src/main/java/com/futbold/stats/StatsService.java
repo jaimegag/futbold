@@ -261,7 +261,9 @@ public class StatsService {
     // 142 D-09/D-11: reuses getAggregateStats, the same counting query as the manager's
     // /api/stats?tournamentIds=, which has no active-player filter, so deactivated players are
     // counted and the two modes cannot disagree. Ranking stays client-side (rankPlayers).
-    // 404 for an unknown tournament mirrors MatchService.findByTournamentId (93 review IN-01).
+    // The token route's 404 comes from TournamentService.requirePlayerInTournament (VIEW-21), which
+    // runs first; this guard, like MatchService.findByTournamentId's, only covers a tournament
+    // deleted between that check and this read.
     @Transactional(readOnly = true)
     public List<StatsDto.TopPerformerResponse> getTournamentTopPerformers(Long tournamentId) {
         if (!tournamentRepository.existsById(tournamentId)) {

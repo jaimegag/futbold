@@ -38,10 +38,10 @@ public class MatchService {
     // player's own squad rows. First caller of findAllByTournamentIdWithTournament, which already
     // orders by matchDate DESC, identical to findAllWithTournament().
     public List<MatchDto.MatchResponse> findByTournamentId(Long tournamentId) {
-        // IN-01 (93 code review): 404 on an unknown tournament rather than an empty list, matching
-        // the three sibling token endpoints (detail/standings/bracket all route through
-        // TournamentService.findOrThrow). Without this, "tournament has no matches" and "tournament
-        // does not exist" are the same response on this endpoint alone.
+        // IN-01 (93 code review), narrowed by VIEW-21 (Phase 144): the token route's 404 now comes
+        // from TournamentService.requirePlayerInTournament, which runs first. This guard only covers
+        // a tournament deleted between that check and this read, so the answer is the D-01 404,
+        // not 200 [].
         if (!tournamentRepository.existsById(tournamentId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Tournament not found");
         }

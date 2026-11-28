@@ -623,6 +623,7 @@ class PlayerViewControllerIT {
                 .format(TournamentFormat.LEAGUE)
                 .season("2026")
                 .build());
+        seedSquadRow(tournament, playerId);
 
         var tokenResponse = restTemplate.postForEntity(
                 playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
@@ -669,6 +670,7 @@ class PlayerViewControllerIT {
                 .format(TournamentFormat.CUP)
                 .season("2026")
                 .build());
+        seedSquadRow(tournament, playerId);
 
         var tokenResponse = restTemplate.postForEntity(
                 playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
@@ -855,6 +857,23 @@ class PlayerViewControllerIT {
         assertThat(response.getBody()).isEqualTo(Map.of("error", "Tournament not found"));
     }
 
+    private void assertAllFiveTokenReadsNotFound(String token, Long tournamentId) {
+        // Map.class for all five: a 404 body is a JSON object, which the List-typed
+        // getTopPerformers helper cannot read.
+        String[] urls = {
+                tournamentDetailUrl(token, tournamentId),
+                tournamentStandingsUrl(token, tournamentId),
+                tournamentBracketUrl(token, tournamentId),
+                tournamentMatchesUrl(token, tournamentId),
+                tournamentTopPerformersUrl(token, tournamentId)
+        };
+        for (String url : urls) {
+            var response = restTemplate.getForEntity(url, Map.class);
+            assertThat(response.getStatusCode()).as(url).isEqualTo(HttpStatus.NOT_FOUND);
+            assertTournamentNotFound(response);
+        }
+    }
+
     private boolean tournamentListContains(ResponseEntity<java.util.List> listResponse, Long tournamentId) {
         return extractIds(listResponse.getBody()).stream()
                 .anyMatch(id -> ((Number) id).longValue() == tournamentId);
@@ -911,10 +930,9 @@ class PlayerViewControllerIT {
 
         String token = freshToken();
 
-        assertTournamentNotFound(restTemplate.getForEntity(
-                tournamentDetailUrl(token, tournament.getId()), Map.class));
-        assertTournamentNotFound(restTemplate.getForEntity(
-                tournamentDetailUrl(token, MISSING_TOURNAMENT_ID), Map.class));
+        // All five endpoints, identical status and body for the out-of-scope and the missing id.
+        assertAllFiveTokenReadsNotFound(token, tournament.getId());
+        assertAllFiveTokenReadsNotFound(token, MISSING_TOURNAMENT_ID);
 
         // List and detail agree (D-02).
         var listResponse = restTemplate.getForEntity(playerTournamentsUrl(token), java.util.List.class);
@@ -923,19 +941,72 @@ class PlayerViewControllerIT {
     }
 
     @Test
-    void getTournamentMatches_validTokenRealTournamentWithNoMatches_returns200AndEmptyList() {
-        // The other half of IN-01: an EXISTING tournament with zero matches must still be 200 + [],
-        // so the 404 above cannot pass by making the endpoint reject everything.
+    void tokenTournamentReads_tournamentWithNoMatches_return404OnAllFive() {
+        // VIEW-21 empty edge: a tournament with no matches can hold no squad row, so no token
+        // holder can open it. CUP format, so a /standings 400 would surface if the membership
+        // check ever ran after the service's format check. The IN-01 "not a blanket reject" half
+        // now lives in the own-tournament 200 tests.
         Tournament empty = tournamentRepository.save(Tournament.builder()
-                .name("Fixture-less Tournament")
-                .format(TournamentFormat.LEAGUE)
+                .name("Fixture-less Cup")
+                .format(TournamentFormat.CUP)
                 .season("2026")
                 .build());
 
-        var response = restTemplate.getForEntity(
-                tournamentMatchesUrl(freshToken(), empty.getId()), java.util.List.class);
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isEmpty();
+        assertAllFiveTokenReadsNotFound(freshToken(), empty.getId());
+    }
+
+    @Test
+    void managerTournamentReads_playerHasNoSquadRow_stillReturn200() {
+        // Success criterion 3: manager reads are untouched by the token scope. The it profile's
+        // TestSecurityConfig is permit-all, so this proves the manager handlers apply no squad
+        // scoping; their session gate is the unchanged SecurityConfig. This is the one
+        // manager-side test this phase adds, not a new suite.
+        Tournament league = tournamentRepository.save(Tournament.builder()
+                .name("Manager Sees All League")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+        Tournament cup = tournamentRepository.save(Tournament.builder()
+                .name("Manager Sees All Cup")
+                .format(TournamentFormat.CUP)
+                .season("2026")
+                .build());
+        Match match = saveCompletedMatch(league, "Rival M");
+        Player scorer = savePlayer("Manager View Scorer", 31, true);
+        saveStat(match, scorer, 1, 0);
+
+        // The contrast: no squad row for the token's player, so the token read refuses ...
+        assertTournamentNotFound(restTemplate.getForEntity(
+                tournamentDetailUrl(freshToken(), league.getId()), Map.class));
+
+        // ... while every manager read of the same tournaments still answers 200.
+        String base = "http://localhost:" + port;
+        var detail = restTemplate.getForEntity(base + "/api/tournaments/" + league.getId(), Map.class);
+        assertThat(detail.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(detail.getBody().get("name")).isEqualTo("Manager Sees All League");
+
+        var standings = restTemplate.getForEntity(
+                base + "/api/tournaments/" + league.getId() + "/standings", Map.class);
+        assertThat(standings.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(standings.getBody()).containsKey("rows");
+
+        var bracket = restTemplate.getForEntity(
+                base + "/api/tournaments/" + cup.getId() + "/bracket", Map.class);
+        assertThat(bracket.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(bracket.getBody()).containsKey("rounds");
+
+        var matches = restTemplate.getForEntity(base + "/api/matches", java.util.List.class);
+        assertThat(matches.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(matches.getBody().stream().anyMatch(
+                row -> ((Number) ((Map<?, ?>) row).get("tournamentId")).longValue() == league.getId()))
+                .isTrue();
+
+        var stats = restTemplate.getForEntity(
+                base + "/api/stats?tournamentIds=" + league.getId(), java.util.List.class);
+        assertThat(stats.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(stats.getBody().stream().anyMatch(
+                row -> "Manager View Scorer".equals(((Map<?, ?>) row).get("playerName"))))
+                .isTrue();
     }
 
     // --- 142 VIEW-20: tournament top performers for a token holder ---------------------------
@@ -954,6 +1025,9 @@ class PlayerViewControllerIT {
                 .build());
         Match matchT = saveCompletedMatch(t, "Rival A");
         Match matchO = saveCompletedMatch(other, "Rival B");
+        // VIEW-21: the token holder must be in this tournament to read it. The seeded match
+        // carries no stats, so the two-row expectation below is unchanged.
+        seedSquadRow(t, playerId);
 
         Player testPlayer = playerRepository.findById(playerId).orElseThrow();
         Player assistMaker = savePlayer("Assist Maker", 20, true);
@@ -988,12 +1062,14 @@ class PlayerViewControllerIT {
     @Test
     void getTournamentTopPerformers_includesDeactivatedPlayer() {
         // 142 TOUR-09 / D-10 / D-11: a deactivated scorer is still counted, and the token holder
-        // (no squad row, no stat row in this tournament) still gets the full list.
+        // (a squad row but no stat row in this tournament) still gets the full list (VIEW-21 keeps
+        // 142 D-11; the scope rule now needs the squad row).
         Tournament t = tournamentRepository.save(Tournament.builder()
                 .name("Retired Scorer Cup")
                 .format(TournamentFormat.LEAGUE)
                 .season("2026")
                 .build());
+        seedSquadRow(t, playerId);
         Player retired = savePlayer("Retired Scorer", 23, false);
         assertThat(playerRepository.findById(retired.getId()).orElseThrow().isActive()).isFalse();
         saveStat(saveCompletedMatch(t, "Rival C"), retired, 1, 0);
@@ -1016,12 +1092,14 @@ class PlayerViewControllerIT {
     }
 
     @Test
-    void getTournamentTopPerformers_validTokenRealTournamentWithNoMatches_returns200AndEmptyList() {
+    void getTournamentTopPerformers_ownTournamentWithNoGoalsOrAssists_returns200AndEmptyList() {
+        // The empty list is for a tournament the player is in; the seeded match carries no stats.
         Tournament empty = tournamentRepository.save(Tournament.builder()
                 .name("Fixture-less Top Performers")
                 .format(TournamentFormat.LEAGUE)
                 .season("2026")
                 .build());
+        seedSquadRow(empty, playerId);
 
         var response = getTopPerformers(freshToken(), empty.getId());
 

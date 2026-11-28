@@ -127,11 +127,14 @@ public class PlayerViewController {
     }
 
     // --- 93-02 D-06: tournament detail surface for a token holder ---
-    // The detail read is deliberately NOT scoped to the resolved player (D-08) — any token holder
-    // may open any tournament by id. Scoping the list above is a relevance choice, not a secrecy
-    // boundary; two teammates swapping a URL should not hit a confusing failure. Every handler in
-    // this group still repeats the resolvedPlayer defense-in-depth check (WR-02 pattern), and the
-    // match list below is the tournament's full fixture list, not the player's own squad rows (D-09).
+    // VIEW-21 (Phase 144, reverses 93-02 D-08 and 142 D-10, closes AR-142-01): every handler in this
+    // group answers only for a tournament the resolved player has a match_squads row in, the same
+    // membership rule as the list above (93-01 D-01/D-02). Any other id, existing or not, gets the
+    // identical 404 "Tournament not found" (D-01), so a token cannot probe which ids exist. The check
+    // runs before the service call, so a format mismatch never answers 400 for a tournament the
+    // player is not in. Every handler in this group still repeats the resolvedPlayer
+    // defense-in-depth check (WR-02 pattern), and the match list below is the tournament's full
+    // fixture list, not the player's own squad rows (D-09).
 
     @GetMapping("/api/player/{token}/tournaments/{tournamentId}")
     public TournamentDto.TournamentResponse getTournamentDetail(
@@ -151,6 +154,7 @@ public class PlayerViewController {
         if (player == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
         }
+        tournamentService.requirePlayerInTournament(player.getId(), tournamentId);
         return tournamentService.getStandings(tournamentId);
     }
 
@@ -161,6 +165,7 @@ public class PlayerViewController {
         if (player == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
         }
+        tournamentService.requirePlayerInTournament(player.getId(), tournamentId);
         return tournamentService.getBracket(tournamentId);
     }
 
@@ -174,12 +179,13 @@ public class PlayerViewController {
         if (player == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
         }
+        tournamentService.requirePlayerInTournament(player.getId(), tournamentId);
         return matchService.findByTournamentId(tournamentId);
     }
 
-    // 142 D-08/D-10 (VIEW-20): the tournament page's Top Scorers / Top Assisters rows. Like the
-    // handlers above, any token holder may read any existing tournament (93-02 D-08), and the
-    // response carries only the four card fields: playerId, playerName, goals, assists.
+    // 142 D-08 (VIEW-20): the tournament page's Top Scorers / Top Assisters rows. Scoped like the
+    // handlers above (VIEW-21 replaces 142 D-10), and the response carries only the four card
+    // fields: playerId, playerName, goals, assists.
     @GetMapping("/api/player/{token}/tournaments/{tournamentId}/top-performers")
     public List<StatsDto.TopPerformerResponse> getTournamentTopPerformers(
             @PathVariable String token, @PathVariable Long tournamentId, HttpServletRequest request) {
@@ -187,6 +193,7 @@ public class PlayerViewController {
         if (player == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
         }
+        tournamentService.requirePlayerInTournament(player.getId(), tournamentId);
         return statsService.getTournamentTopPerformers(tournamentId);
     }
 }

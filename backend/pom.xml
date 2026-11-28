@@ -18,6 +18,7 @@
   <version>0.0.1-SNAPSHOT</version>
   <name>futbold</name>
   <description>Soccer team management application</description>
+  <url>https://github.com/jaimegag/futbold</url>
 
   <licenses>
     <license>
@@ -25,6 +26,19 @@
       <url>https://opensource.org/licenses/MIT</url>
     </license>
   </licenses>
+
+  <developers>
+    <developer>
+      <id>jaimegag</id>
+      <name>Jaime Gonzalez Aguilar</name>
+    </developer>
+  </developers>
+
+  <scm>
+    <url>https://github.com/jaimegag/futbold</url>
+    <connection>scm:git:https://github.com/jaimegag/futbold.git</connection>
+    <developerConnection>scm:git:git@github.com:jaimegag/futbold.git</developerConnection>
+  </scm>
 
   <properties>
     <java.version>21</java.version>

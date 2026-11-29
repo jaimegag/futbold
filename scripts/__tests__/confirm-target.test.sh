@@ -41,6 +41,9 @@ unset RAILWAY_DATABASE_URL CLOUDSQL_DATABASE_URL PGHOST PGPORT PGDATABASE PGUSER
 # sourcing error.
 assert_file_exists "scripts/lib/confirm-target.sh exists (D-12: both importers source it)" "${SUBJECT_LIB}"
 source "${SUBJECT_LIB}"
+# PG_EXPECTED_MAJOR only (OPS-30): derives the too-new fixture version and the asserted messages.
+# Under set -e a missing file aborts the suite loudly.
+source "${REPO_ROOT}/scripts/lib/pg-major.sh"
 
 # ── Synthetic constants ──────────────────────────────────────────────────────────
 # No real credential or host may ever appear in this file. Hosts used throughout:
@@ -474,7 +477,7 @@ assert_eq "sentinel unset after subshell-wrapped call, even on a MATCHING typed 
 
 # ── db-import-cloudsql.sh pre-proxy validation (Task 3 / D-07 part 2) ───────────
 # D-06: this block places no fake cloud-sql-proxy and no fake psql on PATH. Every case below
-# rejects at db-import-cloudsql.sh lines 10-13 — strictly before the proxy start at line 17 — so
+# rejects in db-import-cloudsql.sh's input validation — strictly before the proxy start — so
 # the script never reaches a network call. D-05: the guard is deliberately NOT reordered ahead
 # of the proxy to widen this coverage; the typed-name comparison is proven at library level (the
 # matrix above), not through this script end-to-end.
@@ -550,8 +553,7 @@ assert_contains "4: nonexistent SQL file: error message" \
 CASE4_OUT="${RUN_OUT}"
 
 # 5. Negative control: prove all four cases above genuinely stopped before the proxy — none of
-# them ever reach the cloud-sql-proxy start (line 17) or the DESTRUCTIVE WARNING banner
-# (line 41), which would mean a live network call or a truncation prompt was one step away.
+# them ever reach the proxy start or the DESTRUCTIVE WARNING banner, which would mean a live network call or a truncation prompt was one step away.
 assert_not_contains "1: unset CLOUDSQL_DATABASE_URL: never reaches proxy start" \
   "cloud-sql-proxy failed to start" "${CASE1_OUT}"
 assert_not_contains "1: unset CLOUDSQL_DATABASE_URL: never reaches DESTRUCTIVE WARNING" \
@@ -568,6 +570,58 @@ assert_not_contains "4: nonexistent SQL file: never reaches proxy start" \
   "cloud-sql-proxy failed to start" "${CASE4_OUT}"
 assert_not_contains "4: nonexistent SQL file: never reaches DESTRUCTIVE WARNING" \
   "DESTRUCTIVE WARNING" "${CASE4_OUT}"
+
+# ── db-import-cloudsql.sh dump refusals (OPS-30, OPS-31, Phase 145 D-10), DB-free, no stubs ──
+# SQL_INSTANCE_CONN is set so the script passes its last input check; the dump refusal must then
+# fire BEFORE the proxy start. The value is deliberately not in project:region:instance form, so a
+# regression that reached the proxy start could still reach no instance: the installed
+# cloud-sql-proxy rejects the name at once, and on a CI runner the binary is absent.
+SYN_INSTANCE_CONN="SYNTHETIC_INSTANCE_CONN"
+
+CT_TOO_NEW_VERSION="$((PG_EXPECTED_MAJOR + 2)).1"
+CT_TOO_NEW_SQL="${CT_TMPDIR}/too-new.sql"
+printf '%s\n' '--' '-- PostgreSQL database dump' '--' '' \
+  "-- Dumped from database version ${CT_TOO_NEW_VERSION}" \
+  "-- Dumped by pg_dump version ${CT_TOO_NEW_VERSION}" '' \
+  'SET transaction_timeout = 0;' > "${CT_TOO_NEW_SQL}"
+
+# A pre-V18 dump whose player_positions block holds zero rows: only the COPY line and the
+# terminator. The marker is the COPY line, not its rows.
+CT_PRE_V18_SQL="${CT_TMPDIR}/pre-v18-zero-rows.sql"
+printf '%s\n' '--' '-- PostgreSQL database dump' '--' '' \
+  "-- Dumped from database version ${PG_EXPECTED_MAJOR}.13" \
+  "-- Dumped by pg_dump version ${PG_EXPECTED_MAJOR}.13" '' \
+  'COPY public.player_positions (player_id, "position") FROM stdin;' '\.' > "${CT_PRE_V18_SQL}"
+
+# run_cloudsql_refusal <sql-file> — the real script, with the instance connection name set.
+run_cloudsql_refusal() {
+  RUN_OUT="$(env CLOUDSQL_DATABASE_URL="${SYN_CLOUDSQL_URL}" SQL_INSTANCE_CONN="${SYN_INSTANCE_CONN}" \
+    bash "${SUBJECT_CLOUDSQL}" "$1" 2>&1)" && RUN_RC=0 || RUN_RC=$?
+}
+
+echo ""
+echo "=== db-import-cloudsql.sh dump refusals, DB-free, no stubs (OPS-30, OPS-31) ==="
+
+run_cloudsql_refusal "${CT_TOO_NEW_SQL}"
+assert_eq "too-new dump: exits 1" "1" "${RUN_RC}"
+assert_contains "too-new dump: names the dump version and the expected major" \
+  "written by pg_dump ${CT_TOO_NEW_VERSION}, newer than the expected major ${PG_EXPECTED_MAJOR}" "${RUN_OUT}"
+assert_not_contains "too-new dump: never reaches proxy start" "cloud-sql-proxy failed to start" "${RUN_OUT}"
+
+run_cloudsql_refusal "${CT_PRE_V18_SQL}"
+assert_eq "zero-row pre-V18 dump: exits 1" "1" "${RUN_RC}"
+assert_contains "zero-row pre-V18 dump: names the player_positions block" \
+  "holds a COPY public.player_positions block" "${RUN_OUT}"
+assert_contains "zero-row pre-V18 dump: points to the sed strip in the docs" \
+  "Strip the block with the sed command in docs/DB-MIGRATION.md" "${RUN_OUT}"
+assert_not_contains "zero-row pre-V18 dump: never reaches proxy start" "cloud-sql-proxy failed to start" "${RUN_OUT}"
+
+# Zero-byte dump (VALID_SQL_FILE is the empty file touched above): no header to check (D-07).
+run_cloudsql_refusal "${VALID_SQL_FILE}"
+assert_eq "zero-byte dump: exits 1" "1" "${RUN_RC}"
+assert_contains "zero-byte dump: names the missing header and the expected major" \
+  "header in its first 20 lines, so it cannot be checked against the expected major ${PG_EXPECTED_MAJOR}" "${RUN_OUT}"
+assert_not_contains "zero-byte dump: never reaches proxy start" "cloud-sql-proxy failed to start" "${RUN_OUT}"
 
 # ── [D-09] structural: anti-re-inlining assertions ───────────────────────────────
 # Replaces the wave-1 [PROV] provenance block (which only checked that the sed literals
@@ -883,6 +937,13 @@ for f in "${SUBJECT_RAILWAY}" "${SUBJECT_CLOUDSQL}"; do
   d="$(first_line "$f" 'derive_target_db')"; p="$(first_line "$f" 'psql ')"
   assert_eq "$(basename "$f"): derive_target_db precedes first psql call" "1" "$([[ "$d" -lt "$p" ]] && echo 1 || echo 0)"
 done
+
+# OPS-30, OPS-31, D-04: in db-import-cloudsql.sh the dump refusal call precedes the proxy start
+# (comment-excluded). The first value is guarded non-empty, so a deleted call cannot pass as
+# line 0 in bash's arithmetic test.
+r="$(first_line "${SUBJECT_CLOUDSQL}" 'pg_refuse_unloadable_dump')"; p="$(first_line "${SUBJECT_CLOUDSQL}" 'cloud-sql-proxy "')"
+assert_eq "db-import-cloudsql.sh: dump refusal call precedes the cloud-sql-proxy start" "1" \
+  "$([[ -n "$r" && -n "$p" && "$r" -lt "$p" ]] && echo 1 || echo 0)"
 
 echo ""
 echo "==================================================="

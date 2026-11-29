@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# D-12: resolve the shared guard library relative to this script's own location, and fail
+# D-12: resolve the shared libraries relative to this script's own location, and fail
 # loudly — under set -euo pipefail a missing library aborts here, before cloud-sql-proxy starts.
+# pg-major.sh comes after confirm-target.sh: a lone copy of this script without lib/ must still
+# abort naming confirm-target.sh.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/lib/confirm-target.sh"
+source "${SCRIPT_DIR}/lib/pg-major.sh"
 
 # ── Variables ──────────────────────────────────────────────────────────────────
 # SQL_INSTANCE_CONN resolved from required configuration below (OPS-15/D-02) — an
@@ -24,8 +27,15 @@ SQL_FILE="${1:?Error: pass the path to the exported .sql file as the first argum
 # CLOUDSQL_DATABASE_URL and SQL_FILE checks above. scripts/__tests__/confirm-target.test.sh
 # pins the exact abort messages of those two checks by invoking this script without
 # SQL_INSTANCE_CONN set — moving this preflight earlier would make it fire first and
-# repoint those pinned assertions. Keep this the last check before the proxy starts.
+# repoint those pinned assertions. Keep this the last input check: the file-only dump checks
+# below it run before the proxy starts.
 : "${SQL_INSTANCE_CONN:?Error: SQL_INSTANCE_CONN is not set. Export it before running.}"
+
+# OPS-30, OPS-31, D-04: refuse a dump this server cannot load (written by a pg_dump newer than the
+# expected major, or a pre-V18 export that still holds a player_positions block). A file-only check:
+# it runs before the proxy start, the table listing and both prompts, so a refused import never
+# opens a connection or asks the operator to type a database name.
+pg_refuse_unloadable_dump "${SQL_FILE}" || exit 1
 
 # ── 2. Start Cloud SQL Proxy ───────────────────────────────────────────────────
 # Authenticates via Application Default Credentials (gcloud auth login) — no key file needed.

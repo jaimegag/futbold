@@ -1072,13 +1072,15 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ The Top Scorers / Top Assisters "+N more" toggle's accessible name is exactly its visible text ("+N more" / "Show less"), with the card and rank context as its `aria-describedby` description, so macOS Voice Control's "click plus N more" / "click show less" work on `/stats` and `/tournaments/:id` (UAT gap G-143-2) — v6.5 Phase 143 (STAT-29)
 - ✓ The five token tournament reads (detail, standings, bracket, matches, top performers) answer only for a tournament the token's player has a `match_squads` row in; any other id, existing or not, gets the same `404 {"error":"Tournament not found"}`, checked before the LEAGUE/CUP format 400s; the player's own tournaments still list every match, and manager reads are unchanged (closes AR-142-01) — v6.5 Phase 144 (VIEW-21)
 - ✓ `backend/pom.xml` declares its own `<url>`, one `<developer>` (id `jaimegag` and name only) and a three-child `<scm>`, so the effective POM no longer credits Spring Boot; `failsafe-binding.test.sh` green; make-public step 6 marked done — v6.5 Phase 144 (LIC-4)
+- ✓ `db-import-cloudsql.sh`, `db-import-railway.sh` and `db-import-local.sh` refuse, before any database contact and so before the TRUNCATE, a dump written by a `pg_dump` newer than major 16 (naming both versions), a header-less dump, and a pre-V18 dump holding a `COPY public.player_positions` block (pointing to the `sed` strip in `docs/DB-MIGRATION.md`); all read `PG_EXPECTED_MAJOR=16` from `scripts/lib/pg-major.sh` — v6.5 Phase 145 (OPS-30, OPS-31)
+- ✓ The `test-scripts` version step in both deploy workflows and the `db-migration.integration.test.sh` preflight fail, naming the binary, the found major and the expected major, on a `psql` or `pg_dump` that is not major 16 (live-green on Cloud Run CI/CD run 46276714197); `docs/DB-MIGRATION.md` says the imports refuse such dumps up front — v6.5 Phase 145 (TEST-29, TEST-30, DOC-35)
 
 ### Active
 
 v6.5 Residuals & Publish Prep (started 2026-11-25, Phases 143 onward). No new features; scope is the
 open carried-forward residuals, by operator call:
 
-- [ ] Imports refuse a too-new or pre-V18 dump before TRUNCATE; CI and the test preflight assert client major 16 (R1–R3)
+All v6.5 Active items are validated (Phase 145 closed 2026-11-29); next is the milestone audit.
 
 Excluded from v6.5 by operator call (2026-11-25): the owner/name scrub of 32 tracked planning files
 (the repo goes public under the same owner/name, so its own URL already carries the handle); the
@@ -1897,3 +1899,5 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-11-24 after v6.4 milestone: shipped and archived v6.4 Mobile Stats Sort & Tournament Top Performers (Phases 141–142, 5 plans, 8/8 requirements; audit passed on its first run). Current Milestone moved to Last Milestone; VIEW-19 and VIEW-20 added to the Phase 142 Validated line; Active cleared, with the three pending todos as candidates; three v6.4 decisions added to Key Decisions. Closeout verified_closeout: 0 newly acknowledged, 3 carried forward. Next milestone starts at Phase 143; next migration V19.*
 *2026-11-25 at v6.5 start: Current Milestone set to v6.5 Residuals & Publish Prep; Active rewritten to its five outcomes. Operator calls: no new features; AR-142-01 scoped across all five tournament-detail token endpoints (reverses 93-02 D-08); R1–R3 all taken; 105 D-04 reversed; POM maintainer is the repo owner; owner/name scrub dropped (same public owner/name). Pending todos stay pending.*
 *2026-11-29 after Phase 144 (Token Tournament Scope & POM Project Info): VIEW-21 and LIC-4 moved Active → Validated (AR-142-01 closed). UAT 4/4, verification passed, SECURITY threats_open 0, Nyquist-compliant. Next is Phase 145, not yet discussed.*
+
+*2026-11-29 after Phase 145 (Import Refusals & Client-Major Checks): OPS-30, OPS-31, DOC-35, TEST-29 and TEST-30 moved Active → Validated. UAT 2/2 (live CI run 46276714197 green, deploy included), verification passed, SECURITY threats_open 0, Nyquist-compliant. Last phase of v6.5; next is /gsd-audit-milestone.*

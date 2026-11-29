@@ -4,18 +4,18 @@ milestone: v6.5
 milestone_name: Residuals & Publish Prep
 current_phase: 145
 current_phase_name: Import Refusals & Client-Major Checks
-status: verifying
-stopped_at: Completed 145-02-PLAN.md
-last_updated: "2026-11-29T14:24:07.874Z"
+status: completed
+stopped_at: Phase 145 complete (last v6.5 phase); next is /gsd-audit-milestone, then /gsd-complete-milestone
+last_updated: "2026-11-29T15:36:38.042Z"
 last_activity: 2026-11-29
-last_activity_desc: Phase 145 execution started
-state_head: 6a9508d56288b4e0bed1a2f4fefef634912ebb8e
+last_activity_desc: Phase 145 complete
+state_head: 2de6fbaccb394dea162ea3f8d93b2540b5d8805c
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 7
   completed_plans: 7
-  percent: 67
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-11-29 after Phase 144)
 
 ## Current Position
 
-Phase: 145 (Import Refusals & Client-Major Checks) — EXECUTING
+Phase: 145 (Import Refusals & Client-Major Checks) — COMPLETE
 Plan: 2 of 2
-Status: Phase complete — ready for verification
-Last activity: 2026-11-29 — Phase 145 execution started
+Status: All phases complete
+Last activity: 2026-11-29 — Phase 145 complete
 
 ## Accumulated Context
 
@@ -52,12 +52,12 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-11-29T14:24:07.834Z
-Stopped at: Completed 145-02-PLAN.md
+Stopped at: Phase 145 complete (last v6.5 phase); next is /gsd-audit-milestone, then /gsd-complete-milestone
 Resume file: None
 
 ## Operator Next Steps
 
-- Phases 143 and 144 are complete (UAT passed, verification passed, SECURITY threats_open 0). Phase 145 context is gathered (145-CONTEXT.md); UI hint is no, so the next command is `/gsd-plan-phase 145`.
+- Phases 143, 144 and 145 are complete (UAT passed, verification passed, SECURITY threats_open 0, Nyquist-compliant). Phase 145 was the last v6.5 phase: next is `/gsd-audit-milestone`, then `/gsd-complete-milestone`. `main` was pushed mid-milestone on 2026-11-29 for Phase 145's live-CI UAT item, and Cloud Run CI/CD run 46276714197 deployed `c8c50c32` to production.
 
 
 ### Quick Tasks Completed

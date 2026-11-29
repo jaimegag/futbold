@@ -77,7 +77,7 @@ new guard suites.
 
 - [x] **Phase 143: Frontend Residuals** - The `/stats` sort survives clearing and reselecting every tournament or season, and the Top Scorers / Top Assisters "+N more" button has an accessible name that starts with its visible text (completed 2026-11-27)
 - [x] **Phase 144: Token Tournament Scope & POM Project Info** - A token holder reads a tournament's five detail endpoints only where their player has a squad row, and `backend/pom.xml` names this project and its maintainer instead of Spring Boot's (completed 2026-11-29)
-- [ ] **Phase 145: Import Refusals & Client-Major Checks** - The three import scripts refuse a too-new or pre-V18 dump before the TRUNCATE, and CI and the local migration test both fail on a Postgres client that is not major 16, all reading one named major
+- [x] **Phase 145: Import Refusals & Client-Major Checks** - The three import scripts refuse a too-new or pre-V18 dump before the TRUNCATE, and CI and the local migration test both fail on a Postgres client that is not major 16, all reading one named major (completed 2026-11-29)
 
 <details>
 <summary>✅ v6.4 Mobile Stats Sort & Tournament Top Performers (Phases 141–142) — SHIPPED 2026-11-24</summary>
@@ -451,7 +451,7 @@ a `psql` or `pg_dump` that is not major 16, all of them reading one named expect
   5. The expected client major (16) is written in one place that the import refusals, the CI step and
      the test preflight all read, so the Postgres 18 revisit changes one value.
 
-**Plans**: 2/2 plans executed
+**Plans**: 2/2 plans complete
 **UI hint**: no
 
 Plans:
@@ -476,7 +476,7 @@ suite (calibration rules 1 and 5): the CI step and the preflight fail loudly on 
 |-------|----------------|--------|-----------|
 | 143 — Frontend Residuals | 3/3 | Complete    | 2026-11-27 |
 | 144 — Token Tournament Scope & POM Project Info | 2/2 | Complete    | 2026-11-29 |
-| 145 — Import Refusals & Client-Major Checks | 2/2 | In Progress | - |
+| 145 — Import Refusals & Client-Major Checks | 2/2 | Complete    | 2026-11-29 |
 
 Phases 1–142 (v0.1–v6.4): all complete — see `.planning/milestones/` for per-milestone detail.
 

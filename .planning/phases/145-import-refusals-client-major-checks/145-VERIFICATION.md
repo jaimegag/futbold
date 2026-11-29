@@ -1,7 +1,7 @@
 ---
 phase: 145-import-refusals-client-major-checks
 verified: 2026-11-29T16:30:00Z
-status: human_needed
+status: passed
 score: 15/15 must-haves verified
 covered_files:
   - ".github/workflows/ci-cloudrun.yml"

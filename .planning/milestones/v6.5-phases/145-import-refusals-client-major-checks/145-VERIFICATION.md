@@ -6,10 +6,10 @@ score: 15/15 must-haves verified
 covered_files:
   - ".github/workflows/ci-cloudrun.yml"
   - ".github/workflows/ci-railway.yml"
-  - ".planning/phases/145-import-refusals-client-major-checks/145-01-PLAN.md"
-  - ".planning/phases/145-import-refusals-client-major-checks/145-01-SUMMARY.md"
-  - ".planning/phases/145-import-refusals-client-major-checks/145-02-PLAN.md"
-  - ".planning/phases/145-import-refusals-client-major-checks/145-02-SUMMARY.md"
+  - ".planning/milestones/v6.5-phases/145-import-refusals-client-major-checks/145-01-PLAN.md"
+  - ".planning/milestones/v6.5-phases/145-import-refusals-client-major-checks/145-01-SUMMARY.md"
+  - ".planning/milestones/v6.5-phases/145-import-refusals-client-major-checks/145-02-PLAN.md"
+  - ".planning/milestones/v6.5-phases/145-import-refusals-client-major-checks/145-02-SUMMARY.md"
   - "docs/DB-MIGRATION.md"
   - "scripts/__tests__/README.md"
   - "scripts/__tests__/confirm-target.test.sh"
@@ -19,8 +19,8 @@ covered_files:
   - "scripts/db-import-local.sh"
   - "scripts/db-import-railway.sh"
   - "scripts/lib/pg-major.sh"
-covered_digest: "v4:sha256:dd31d7410eef1acf1eab7a261787e40690e91f4e6d10716020662cdaaf197d41"
-covered_files_note: "CLAUDE.md and .planning/todos/pending/2026-11-20-revisit-postgres-18-upgrade.md were edited by this phase (DOC-35) but are left out of the digest on purpose. Both are edited by most later phases, so listing them would make this report stale with no change to this phase's code. The report body records the evidence for them. REQUIREMENTS.md, ROADMAP.md and STATE.md are excluded per CLAUDE.md § Verification fingerprints."
+covered_digest: "v4:sha256:c8c63c1d97f9a67afac3b48ed0a9432e21702fc44cf884458f2028acc0086e15"
+covered_files_note: "CLAUDE.md and .planning/todos/pending/2026-11-20-revisit-postgres-18-upgrade.md were edited by this phase (DOC-35) but are left out of the digest on purpose. Both are edited by most later phases, so listing them would make this report stale with no change to this phase's code. The report body records the evidence for them. REQUIREMENTS.md, ROADMAP.md and STATE.md are excluded per CLAUDE.md \u00a7 Verification fingerprints. After the v6.5 milestone archive (2026-11-29) these paths were repointed from .planning/phases/ to .planning/milestones/v6.5-phases/ and re-fingerprinted; every covered file is byte-identical to its blob at the commit that wrote the previous digest (141e4812)."
 behavior_unverified: 0
 overrides_applied: 0
 human_verification:

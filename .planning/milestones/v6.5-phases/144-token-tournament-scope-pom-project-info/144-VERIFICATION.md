@@ -4,10 +4,10 @@ verified: 2026-11-28T13:33:00Z
 status: passed
 score: 20/21 must-haves verified
 covered_files:
-  - .planning/phases/144-token-tournament-scope-pom-project-info/144-01-PLAN.md
-  - .planning/phases/144-token-tournament-scope-pom-project-info/144-01-SUMMARY.md
-  - .planning/phases/144-token-tournament-scope-pom-project-info/144-02-PLAN.md
-  - .planning/phases/144-token-tournament-scope-pom-project-info/144-02-SUMMARY.md
+  - .planning/milestones/v6.5-phases/144-token-tournament-scope-pom-project-info/144-01-PLAN.md
+  - .planning/milestones/v6.5-phases/144-token-tournament-scope-pom-project-info/144-01-SUMMARY.md
+  - .planning/milestones/v6.5-phases/144-token-tournament-scope-pom-project-info/144-02-PLAN.md
+  - .planning/milestones/v6.5-phases/144-token-tournament-scope-pom-project-info/144-02-SUMMARY.md
   - backend/pom.xml
   - backend/src/main/java/com/futbold/match/MatchService.java
   - backend/src/main/java/com/futbold/playerview/PlayerViewController.java
@@ -15,8 +15,8 @@ covered_files:
   - backend/src/main/java/com/futbold/tournament/TournamentRepository.java
   - backend/src/main/java/com/futbold/tournament/TournamentService.java
   - backend/src/test/java/com/futbold/playerview/PlayerViewControllerIT.java
-covered_digest: "v4:sha256:3ec62399a8623824f8f16c2a47370f1ea7f73c6694b3fb38e488086db1515898"
-covered_files_note: "The make-public todo (.planning/todos/pending/2026-11-05-make-repo-public-with-license.md), which plan 144-02 edited, is deliberately left out of the digest: later work (steps 3 to 5, and re-acknowledging it at the v6.5 close) edits it, which would stale this report with no change to this phase's code. Its step 6 state is evidenced in the report body. REQUIREMENTS.md, ROADMAP.md and STATE.md are excluded per CLAUDE.md."
+covered_digest: "v4:sha256:b2890ac412ba010ed94fec0c399243fdc10bfb66658d0bf1bcd9d2979271fca6"
+covered_files_note: "The make-public todo (.planning/todos/pending/2026-11-05-make-repo-public-with-license.md), which plan 144-02 edited, is deliberately left out of the digest: later work (steps 3 to 5, and re-acknowledging it at the v6.5 close) edits it, which would stale this report with no change to this phase's code. Its step 6 state is evidenced in the report body. REQUIREMENTS.md, ROADMAP.md and STATE.md are excluded per CLAUDE.md. After the v6.5 milestone archive (2026-11-29) these paths were repointed from .planning/phases/ to .planning/milestones/v6.5-phases/ and re-fingerprinted; every covered file is byte-identical to its blob at the commit that wrote the previous digest (094be9c3)."
 behavior_unverified: 0
 overrides_applied: 0
 human_verification:

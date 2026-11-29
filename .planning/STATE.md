@@ -2,39 +2,39 @@
 gsd_state_version: "1.0"
 milestone: v6.5
 milestone_name: Residuals & Publish Prep
-current_phase: 145
-current_phase_name: Import Refusals & Client-Major Checks
-status: completed
-stopped_at: Phase 145 complete (last v6.5 phase); next is /gsd-audit-milestone, then /gsd-complete-milestone
-last_updated: "2026-11-29T15:36:38.042Z"
+status: Awaiting next milestone
+stopped_at: Milestone v6.5 shipped and archived 2026-11-29; next milestone not started (Phase 146)
+last_updated: "2026-11-29T22:23:22.994Z"
 last_activity: 2026-11-29
-last_activity_desc: Phase 145 complete
-state_head: 2de6fbaccb394dea162ea3f8d93b2540b5d8805c
+last_activity_desc: Milestone v6.5 completed and archived
+state_head: 9df9d1c4aa035b4d82e5f77912214a568bccc77b
 progress:
   total_phases: 3
   completed_phases: 3
   total_plans: 7
   completed_plans: 7
   percent: 100
+current_phase: 145
+current_phase_name: Import Refusals & Client-Major Checks
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-29 after Phase 144)
+See: .planning/PROJECT.md (updated 2026-11-29 after the v6.5 milestone)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 145 — Import Refusals & Client-Major Checks
+**Current focus:** Planning the next milestone (starts at Phase 146; next Flyway migration V19)
 
 ---
 
 ## Current Position
 
-Phase: 145 (Import Refusals & Client-Major Checks) — COMPLETE
-Plan: 2 of 2
-Status: All phases complete
-Last activity: 2026-11-29 — Phase 145 complete
+Phase: Milestone v6.5 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-11-29 — Milestone v6.5 completed and archived
 
 ## Accumulated Context
 
@@ -52,12 +52,13 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-11-29T14:24:07.834Z
-Stopped at: Phase 145 complete (last v6.5 phase); next is /gsd-audit-milestone, then /gsd-complete-milestone
+Stopped at: Milestone v6.5 shipped and archived 2026-11-29; next milestone not started (Phase 146)
 Resume file: None
 
 ## Operator Next Steps
 
-- Phases 143, 144 and 145 are complete (UAT passed, verification passed, SECURITY threats_open 0, Nyquist-compliant). Phase 145 was the last v6.5 phase: next is `/gsd-audit-milestone`, then `/gsd-complete-milestone`. `main` was pushed mid-milestone on 2026-11-29 for Phase 145's live-CI UAT item, and Cloud Run CI/CD run 46276714197 deployed `c8c50c32` to production.
+- Start the next milestone with `/gsd-new-milestone`. Carried-forward candidates: the three pending todos above and the named residual R-143-01 (`.planning/milestones/v6.5-MILESTONE-AUDIT.md`).
+- Push `main` and the `v6.5` tag.
 
 
 ### Quick Tasks Completed

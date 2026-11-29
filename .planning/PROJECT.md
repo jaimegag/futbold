@@ -4,11 +4,13 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v6.4 shipped 2026-11-24):** 142 phases complete across milestones v0.1–v6.4. **The `/stats` player cards sort on a phone**: below `md` a "Sort by" select and a direction button drive the same sort as the desktop column headers, so the order survives crossing `md`. **Each tournament page ends with its own Top Scorers and Top Assisters**, for managers from `/api/stats` scoped to the tournament and for token holders from a new token endpoint that returns only id, name, goals and assists. Deactivated scorers stay ranked. No migration, so the next Flyway migration is still **V19**. The repo stays private until the GitHub Support purge completes, and Postgres stays on 16.
+**Current state (v6.5 shipped 2026-11-29):** 145 phases complete across milestones v0.1–v6.5. **v6.5 closed the carried-forward residuals with no new features.** The `/stats` sort survives clearing and reselecting every tournament or season, and the "+N more" toggle is named by its visible text, so Voice Control can click it. **A token holder reads a tournament's detail, standings, bracket, matches and top performers only where their player has a squad row**; anything else is the same 404 as an unknown id. `backend/pom.xml` credits this project and its maintainer. **The three import scripts refuse a too-new, header-less or pre-V18 dump before any database contact**, and CI and the migration test fail on a `psql`/`pg_dump` that is not major 16, all reading `PG_EXPECTED_MAJOR` from `scripts/lib/pg-major.sh`. No migration, so the next Flyway migration is still **V19**. The repo stays private until the GitHub Support purge completes, and Postgres stays on 16.
 
-**Prior state (v6.3 shipped 2026-11-21):** 140 phases complete across milestones v0.1–v6.3. **The Top Scorers and Top Assisters cards on `/stats` list five places**, tie-sharing kept. **The CSV import dialog fits a phone**: the name-matching step is a card per row below `md`, and the `/import` history table scrolls in its own box. **The repo carries an MIT license** and a recorded asset-rights check, but stays private until the GitHub Support purge completes. v6.2 removed the real player and team names and 10 GCP identity values from all of git history; v6.1 put a trivy `security-scan` job in front of every deploy. Postgres stays on 16 (v6.3 NO-GO, with a dated revisit trigger). Next Flyway migration is still **V19**.
+**Prior state (v6.4 shipped 2026-11-24):** 142 phases complete across milestones v0.1–v6.4. **The `/stats` player cards sort on a phone**: below `md` a "Sort by" select and a direction button drive the same sort as the desktop column headers, so the order survives crossing `md`. **Each tournament page ends with its own Top Scorers and Top Assisters**, for managers from `/api/stats` scoped to the tournament and for token holders from a new token endpoint that returns only id, name, goals and assists. Deactivated scorers stay ranked. No migration, so the next Flyway migration is still **V19**. The repo stays private until the GitHub Support purge completes, and Postgres stays on 16.
 
-**Earlier state (v6.0 shipped 2026-10-23):** 128 phases complete across milestones v0.1–v6.0. **Preferred positions are gone.** Players carry name, jersey and photo only, and Flyway V18 dropped `player_positions` after an export. **`/roster` is built around actual positions**: group-coloured badges scored on each player's own last season played, labeled action pills under a centred header, sortable Last appeared and Joined columns, and a deactivated name with no keyboard route. **Railway is off**: torn down by runbook and documented as paused, so Cloud Run is the only live deploy. **Squad size is locked once a tournament has matches.** The v5.9, v5.10 and v6.0 review residuals are closed. Frontend suite: **673 tests**. Next Flyway migration is **V19**. (Earlier: v5.9 made recorded positions match the roles the team plays (V16) and stored a 9v9 import's formation (V17).)
+**Earlier state (v6.3 shipped 2026-11-21):** 140 phases complete across milestones v0.1–v6.3. **The Top Scorers and Top Assisters cards on `/stats` list five places**, tie-sharing kept. **The CSV import dialog fits a phone**: the name-matching step is a card per row below `md`, and the `/import` history table scrolls in its own box. **The repo carries an MIT license** and a recorded asset-rights check, but stays private until the GitHub Support purge completes. v6.2 removed the real player and team names and 10 GCP identity values from all of git history; v6.1 put a trivy `security-scan` job in front of every deploy. Postgres stays on 16 (v6.3 NO-GO, with a dated revisit trigger). Next Flyway migration is still **V19**.
+
+**Older state (v6.0 shipped 2026-10-23):** 128 phases complete across milestones v0.1–v6.0. **Preferred positions are gone.** Players carry name, jersey and photo only, and Flyway V18 dropped `player_positions` after an export. **`/roster` is built around actual positions**: group-coloured badges scored on each player's own last season played, labeled action pills under a centred header, sortable Last appeared and Joined columns, and a deactivated name with no keyboard route. **Railway is off**: torn down by runbook and documented as paused, so Cloud Run is the only live deploy. **Squad size is locked once a tournament has matches.** The v5.9, v5.10 and v6.0 review residuals are closed. Frontend suite: **673 tests**. Next Flyway migration is **V19**. (Earlier: v5.9 made recorded positions match the roles the team plays (V16) and stored a 9v9 import's formation (V17).)
 
 <details>
 <summary>Prior state (v5.4 shipped 2026-09-26)</summary>
@@ -77,24 +79,42 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v6.5 Residuals & Publish Prep
+## Last Milestone: v6.5 Residuals & Publish Prep — ✅ SHIPPED 2026-11-29
 
-**Goal:** Close every carried-forward item that does not wait on something outside the repo. No new
-features.
+**Goal (delivered):** Close every carried-forward item that does not wait on something outside the
+repo. No new features.
 
-**Target features:**
-- `/stats` keeps the chosen sort when every tournament/season is cleared and then reselected
-  (141 WR-01).
-- The five tournament-detail token endpoints serve only tournaments where the token's player has a
-  squad row, 404 otherwise (AR-142-01; reverses 93-02 D-08 and 142 D-10).
-- The import scripts refuse, before the TRUNCATE, a dump written by a `pg_dump` newer than 16 or a
-  pre-V18 dump holding `player_positions` (R1); the CI version step asserts client major 16 (R2);
-  the db-migration test preflight checks the client major, not just presence (R3).
-- The podium "+N more" button's accessible name starts with its visible text (105; reverses D-04).
-- `backend/pom.xml` declares this project's `<url>`, `<scm>` and `<developers>` (make-public todo
-  step 6).
+**Delivered:** 3 phases (143–145), 7 plans, 25 tasks, 9/9 requirements, 82 commits before the close
+(started 2026-11-25, shipped 2026-11-29). Outside `.planning/`: 27 files +1154/−203. No migration,
+so **V19** is still next. The audit returned **passed** on its first run (9/9 requirements, 3/3
+phases, 3/3 integration, 3/3 flows, all three phases Nyquist-compliant). The closeout was
+**verified**: nothing newly acknowledged, 3 todos acknowledged at earlier closes still suppressed.
 
-## Last Milestone: v6.4 Mobile Stats Sort & Tournament Top Performers — ✅ SHIPPED 2026-11-24
+- **`/stats` residuals (STAT-28, STAT-29).** The one `SortingState` moved up into `StatsPage`, which
+  stays mounted while "No filter selected" replaces the table, so clearing every tournament or season
+  and reselecting keeps the sort; a column the new tab lacks still resets to Goals descending. The
+  "+N more" / "Show less" toggle's accessible name is exactly its visible text, with the card and rank
+  context as its `aria-describedby` description (UAT gap G-143-2, fixed by 143-03). Phase 143
+- **Token tournament scope (VIEW-21).** One exists check over the list query's `match_squads` join
+  runs first in all five token tournament reads; a tournament the player has no squad row in gets the
+  identical `404 {"error":"Tournament not found"}`. Closes AR-142-01; manager reads unchanged.
+  Phase 144
+- **POM project info (LIC-4).** `backend/pom.xml` declares its own `<url>`, `<scm>` and one
+  `<developer>` (id and name only), so the effective POM no longer credits Spring Boot. Make-public
+  step 6 is done; steps 3–5 stay blocked on the purge. Phase 144
+- **Import refusals and client-major checks (OPS-30, OPS-31, DOC-35, TEST-29, TEST-30).** All three
+  importers refuse a dump newer than major 16, a header-less dump and a pre-V18 `player_positions`
+  export before any database contact; both workflows' `test-scripts` version step and the integration
+  test's preflight fail on a client that is not major 16. One value, `PG_EXPECTED_MAJOR=16` in
+  `scripts/lib/pg-major.sh`, feeds all of them, so the Postgres 18 revisit changes one line. Phase 145
+
+**What this milestone paid for.** *State that must outlive a child belongs to the parent that stays
+mounted.* Lifting the sort fixed the reset without any sync code. *A voice-control name must equal
+the visible text*; a name that only starts with it (143-02) still failed a real Voice Control check,
+which is why UAT on a real assistive tool was worth running. *Refuse before the destructive step.*
+Every refusal reads only the dump file, so a bad dump can no longer empty the target.
+
+## Previous Milestone: v6.4 Mobile Stats Sort & Tournament Top Performers — ✅ SHIPPED 2026-11-24
 
 **Goal (delivered):** Let the `/stats` player cards on a phone be sorted, and show each tournament's
 top scorers and assisters on its page to managers and token holders alike.
@@ -124,7 +144,7 @@ headers read and write one `SortingState`, so there is no second copy that could
 token response to what the cards render.* The token endpoint reuses the manager's aggregate query
 and drops every field the cards don't use, so no ranking logic is duplicated on the server.
 
-## Previous Milestone: v6.3 Top 5 Performers, Import Fit & Housekeeping — ✅ SHIPPED 2026-11-21
+### v6.3 Top 5 Performers, Import Fit & Housekeeping — ✅ SHIPPED 2026-11-21
 
 **Goal (delivered):** Extend the Top Scorers and Top Assisters cards from 3 places to 5, make the
 CSV import dialog fit a phone, and prepare the repo for going public (a license, clean archived
@@ -1077,10 +1097,11 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-v6.5 Residuals & Publish Prep (started 2026-11-25, Phases 143 onward). No new features; scope is the
-open carried-forward residuals, by operator call:
-
-All v6.5 Active items are validated (Phase 145 closed 2026-11-29); next is the milestone audit.
+No active milestone. v6.5 shipped 2026-11-29 with every Active outcome moved to Validated above;
+the next milestone starts at Phase 146 with `/gsd-new-milestone`. Candidates: the three pending todos
+(making the repo public, blocked on the GitHub Support purge; the Postgres 18 revisit, no trigger has
+fired; the gsd-core monitor, re-probe at the next upgrade) and the named residual R-143-01 (the "+N
+more" toggle's tap area is its text box; see `v6.5-MILESTONE-AUDIT.md`).
 
 Excluded from v6.5 by operator call (2026-11-25): the owner/name scrub of 32 tracked planning files
 (the repo goes public under the same owner/name, so its own URL already carries the handle); the
@@ -1416,8 +1437,25 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | Tournament leaderboard: manager reads **`/api/stats` scoped by `tournamentIds`**, token holder reads a **four-field token endpoint**; the client keeps the only ranking | Reuses the existing aggregate query on both sides, so deactivated scorers count with no query change; server-side top-5 would have duplicated `rankPlayers` | ✓ Good — v6.4 (TOUR-09, VIEW-20, D-142-08/09/11) |
 | Top Performers sits **last** on the tournament page in both formats and both modes | Keeps every existing section's order; amended the roadmap's "above the matches list" at discuss | ✓ Good — v6.4 (TOUR-07, VIEW-19, D-142-01/02) |
 | Token tournament scope: **one exists check over the list query's `match_squads` join**, run before any format check, answering the unknown-id 404 for "not yours" too | One rule for list and detail cannot disagree, and an identical 404 checked first gives no existence oracle; reverses 93-02 D-08 and 142 D-10 | ✓ Good — v6.5 (VIEW-21, D-144-01/02) |
+| The `/stats` sort is **owned by `StatsPage`**, the always-mounted parent; a missing column is reset at render and cleared in an effect | The table unmounts on an empty selection, so state kept there was lost; deriving at render means no frame shows a missing column | ✓ Good — v6.5 (STAT-28, D-143-01/02) |
+| Toggle **name = visible text**, card and rank context as `aria-describedby` | A name that only *starts* with the visible text (143-02) still failed macOS Voice Control in UAT; supersedes D-143-04/05 for the name | ✓ Good — v6.5 (STAT-29, G-143-2) |
+| POM metadata is **url, scm and one developer with id and name only** | Credits the project without publishing an email or roles; no `inherit.append.path` tricks | ✓ Good — v6.5 (LIC-4, D-144-04..07) |
+| Postgres client major is **written once** (`PG_EXPECTED_MAJOR=16` in `scripts/lib/pg-major.sh`); the client check is exact, the dump check refuses only a newer major | One value for the importers, CI and the test preflight, so the 18 revisit edits one line; a 15 dump still loads into 16 | ✓ Good — v6.5 (OPS-30, TEST-29, TEST-30, D-145-01/03) |
 
-## Current State: v6.4 complete (shipped 2026-11-24)
+## Current State: v6.5 complete (shipped 2026-11-29)
+
+**145 phases complete across v0.1–v6.5.**
+
+- v6.5 (Phases 143–145): the `/stats` sort survives an emptied selection, the "+N more" toggle is
+  named by its visible text, token tournament reads are scoped to the player's own tournaments,
+  `backend/pom.xml` credits this project, and the importers, CI and the migration test all refuse a
+  Postgres major other than the one in `scripts/lib/pg-major.sh`. STAT-28, STAT-29, VIEW-21, LIC-4,
+  OPS-30, OPS-31, DOC-35, TEST-29, TEST-30
+- **Security posture at close:** trivy 0.76.1, DB 2026-11-29 — 0 fixable HIGH/CRITICAL; 3 accepted not-affected (.trivyignore.yaml); 0 unfixed HIGH/CRITICAL
+- **The closeout was verified**: nothing newly acknowledged; 3 todos acknowledged at earlier closes
+  are still suppressed. Named residual carried: R-143-01.
+
+### Previous state: v6.4 complete (shipped 2026-11-24)
 
 **142 phases complete across v0.1–v6.4.**
 
@@ -1901,3 +1939,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-11-29 after Phase 144 (Token Tournament Scope & POM Project Info): VIEW-21 and LIC-4 moved Active → Validated (AR-142-01 closed). UAT 4/4, verification passed, SECURITY threats_open 0, Nyquist-compliant. Next is Phase 145, not yet discussed.*
 
 *2026-11-29 after Phase 145 (Import Refusals & Client-Major Checks): OPS-30, OPS-31, DOC-35, TEST-29 and TEST-30 moved Active → Validated. UAT 2/2 (live CI run 46276714197 green, deploy included), verification passed, SECURITY threats_open 0, Nyquist-compliant. Last phase of v6.5; next is /gsd-audit-milestone.*
+*2026-11-29 after v6.5 milestone: shipped and archived v6.5 Residuals & Publish Prep (Phases 143–145, 7 plans, 9/9 requirements; audit passed on its first run). Current Milestone moved to Last Milestone; Active cleared, with the three pending todos and R-143-01 as candidates; four v6.5 decisions added to Key Decisions. Closeout verified_closeout: 0 newly acknowledged, 3 carried forward. Next milestone starts at Phase 146; next migration V19.*

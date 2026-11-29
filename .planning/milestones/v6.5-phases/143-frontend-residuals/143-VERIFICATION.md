@@ -4,16 +4,16 @@ verified: 2026-11-27T08:09:51Z
 status: passed
 score: 22/22 must-haves verified (4/4 roadmap success criteria)
 covered_files:
-  - .planning/phases/143-frontend-residuals/143-01-PLAN.md
-  - .planning/phases/143-frontend-residuals/143-01-SUMMARY.md
-  - .planning/phases/143-frontend-residuals/143-02-PLAN.md
-  - .planning/phases/143-frontend-residuals/143-02-SUMMARY.md
-  - .planning/phases/143-frontend-residuals/143-03-PLAN.md
-  - .planning/phases/143-frontend-residuals/143-03-SUMMARY.md
-  - .planning/phases/143-frontend-residuals/143-BROWSER-CHECK.md
-  - .planning/phases/143-frontend-residuals/143-CONTEXT.md
-  - .planning/phases/143-frontend-residuals/143-UI-SPEC.md
-  - .planning/phases/143-frontend-residuals/COVERAGE.md
+  - .planning/milestones/v6.5-phases/143-frontend-residuals/143-01-PLAN.md
+  - .planning/milestones/v6.5-phases/143-frontend-residuals/143-01-SUMMARY.md
+  - .planning/milestones/v6.5-phases/143-frontend-residuals/143-02-PLAN.md
+  - .planning/milestones/v6.5-phases/143-frontend-residuals/143-02-SUMMARY.md
+  - .planning/milestones/v6.5-phases/143-frontend-residuals/143-03-PLAN.md
+  - .planning/milestones/v6.5-phases/143-frontend-residuals/143-03-SUMMARY.md
+  - .planning/milestones/v6.5-phases/143-frontend-residuals/143-BROWSER-CHECK.md
+  - .planning/milestones/v6.5-phases/143-frontend-residuals/143-CONTEXT.md
+  - .planning/milestones/v6.5-phases/143-frontend-residuals/143-UI-SPEC.md
+  - .planning/milestones/v6.5-phases/143-frontend-residuals/COVERAGE.md
   - frontend/src/features/stats/AggregateStatsTable.test.tsx
   - frontend/src/features/stats/AggregateStatsTable.tsx
   - frontend/src/features/stats/StatsPage.test.tsx
@@ -23,7 +23,8 @@ covered_files:
   - frontend/src/features/stats/statsSorting.ts
   - frontend/src/features/tournament/TournamentDetailPage.test.tsx
   - frontend/src/features/tournament/TournamentDetailPage.tsx
-covered_digest: "v4:sha256:3d7a8e81e869f2a6f51259bba0abef6aa080e077c4e9ee4977fbb499c1d4fd4e"
+covered_digest: "v4:sha256:46943bc55316995a2a80d96e6440588688eebf4f600177fa6bda267a44a2c05b"
+covered_files_note: "After the v6.5 milestone archive (2026-11-29) these paths were repointed from .planning/phases/ to .planning/milestones/v6.5-phases/ and re-fingerprinted; every covered file is byte-identical to its blob at the commit that wrote the previous digest (121895ed)."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:

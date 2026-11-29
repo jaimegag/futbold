@@ -1,5 +1,45 @@
 # Milestones
 
+## v6.5 Residuals & Publish Prep (Shipped: 2026-11-29)
+
+**Phases completed:** 3 phases (143–145), 7 plans, 25 tasks
+
+**Goal:** Close every carried-forward item that does not wait on something outside the repo. No new
+features.
+
+**Stats:** 82 commits before the close commits; milestone started 2026-11-25, shipped 2026-11-29.
+79 files +8,411 / −241 overall, most of it `.planning/`; outside `.planning/`, 27 files +1,154 / −203
+(`StatsPage`, `AggregateStatsTable`, `TopPerformersTable` and their tests; the token tournament reads
+in `PlayerViewController`, `TournamentService`/`TournamentRepository` and `PlayerViewControllerIT`;
+`backend/pom.xml`; the three import scripts, the new `scripts/lib/pg-major.sh`, both deploy workflows,
+four `scripts/__tests__/` files, `docs/DB-MIGRATION.md` and CLAUDE.md). No Flyway migration, so
+**V19** is still next. Git range: tag `v6.4` → tag `v6.5`.
+
+**Security posture:** trivy 0.76.1, DB 2026-11-29 — 0 fixable HIGH/CRITICAL; 3 accepted not-affected (.trivyignore.yaml); 0 unfixed HIGH/CRITICAL (all three ignore entries re-reviewed and kept: the two spring-webmvc entries matched live findings whose only OSS fix is Spring Framework 7 / Boot 4, and `backend/src` still uses none of the vulnerable classes; CVE-2023-54404 matched nothing on this DB, and the nested dev-only zod 3.25.76 is still in the lockfile, so the entry stays. The first close scan was COULD NOT RUN, a Docker Desktop 500 while booting buildkit; re-run once Docker could pull again, PASSED)
+
+**Requirements:** 9/9 satisfied: STAT-28, STAT-29 (Phase 143); VIEW-21, LIC-4 (Phase 144); OPS-30,
+OPS-31, DOC-35, TEST-29, TEST-30 (Phase 145). The audit returned **`passed`** on its first run (9/9
+requirements, 3/3 phases, 3/3 integration, 3/3 flows, all three phases Nyquist-compliant).
+
+**Closeout:** `verified_closeout`. All three phases read `passed` in `init.manager`, and the
+open-artifact audit found nothing new. Known verification overrides: 0 newly acknowledged, 3 carried
+forward from a prior close (see STATE.md Deferred Items). After the archive move, 143, 144 and 145
+had their `covered_files` repointed and re-fingerprinted (byte-identical to the digest commits).
+
+**Known gaps (non-blocking):** none against requirements. R-143-01 (the "+N more" toggle's tap area
+is its text box) is a named residual with its reason in `v6.5-MILESTONE-AUDIT.md`. The repo stays
+private: the GitHub Support purge requested 2026-11-13 is still pending; make-public step 6 is done,
+steps 3–5 stay blocked.
+
+**Key accomplishments:**
+- The five token tournament reads now answer only for tournaments the token's player has a `match_squads` row in; every other id, existing or not, gets the identical `404 {"error":"Tournament not found"}` (VIEW-21, closes AR-142-01).
+- `backend/pom.xml` now declares its own `<url>`, a single `<developer>` (id and name only) and a three-child `<scm>`, so the effective POM credits this project instead of Spring Boot (LIC-4).
+- `db-import-local.sh`, `db-import-railway.sh` and `db-import-cloudsql.sh` now refuse a dump from a pg_dump newer than major 16, a header-less dump, and a pre-V18 export holding a `COPY public.player_positions` block, all before any database or proxy contact, using one library that is the only place the expected major is written.
+- The `test-scripts` version step in both deploy workflows and the integration test's preflight now fail, naming the binary, the major found and the expected major, on a `psql` or `pg_dump` that is not the major written once in `scripts/lib/pg-major.sh`; the runbook, CLAUDE.md and the Postgres 18 todo agree with the shipped refusals, and a clean-checkout `doc-links.test.sh` red is fixed.
+- The `/stats` sort now lives in `StatsPage`, so clearing every tournament or season and reselecting keeps it (STAT-28); the "+N more" / "Show less" toggle is named by its visible text, with the card and rank context as its accessible description, so macOS Voice Control can click it (STAT-29, G-143-2)
+
+---
+
 ## v6.4 Mobile Stats Sort & Tournament Top Performers (Shipped: 2026-11-24)
 
 **Phases completed:** 2 phases (141–142), 5 plans, 10 tasks

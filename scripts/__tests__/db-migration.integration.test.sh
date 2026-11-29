@@ -26,6 +26,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
 source "${SCRIPT_DIR}/_helpers.sh"
+# PG_EXPECTED_MAJOR (OPS-30): derives the too-new fixture version and the asserted message.
+source "${REPO_ROOT}/scripts/lib/pg-major.sh"
 
 # ── Constants — isolation properties legible on inspection ──────────────────────
 readonly HOST_PORT=55432
@@ -536,6 +538,68 @@ DEVNULL_RC=0
 env LOCAL_DATABASE_URL="${SOURCE_URL}" bash "${SUBJECT_IMPORT_LOCAL}" "${DUMP_FILE}" </dev/null >/dev/null 2>&1 \
   || DEVNULL_RC=$?
 assert_nonzero_exit "[SC-2] db-import-local.sh with stdin from /dev/null exits non-zero (never hangs)" "${DEVNULL_RC}"
+
+echo ""
+echo "[OPS-30/OPS-31] Import refusals: a too-new dump and a pre-V18 dump must be refused before any listing or prompt..."
+
+# Fixtures are derived from the real dump at test time and never committed (D-11); no pg_dump 18 is
+# needed. Both are written with awk and plain redirection (BSD and GNU sed -i differ).
+#  - TOO_NEW_DUMP: the header names a major two above the expected one, and a
+#    `SET transaction_timeout = 0;` line (a pg_dump 17+ line a 16 server rejects) follows the
+#    idle_in_transaction_session_timeout SET, as in a real newer dump.
+#  - PRE_V18_DUMP: a player_positions COPY block with one row, inserted directly BEFORE the first
+#    `COPY public.` line (D-11 says append; before the first COPY is deliberate). If an import is
+#    NOT refused, the reload then fails right after the TRUNCATE and leaves the target empty, so the
+#    unchanged-signature assertion can fail. A block at the end would fail only after every table and
+#    sequence had reloaded identically, and the signature would still match.
+TOO_NEW_VERSION="$((PG_EXPECTED_MAJOR + 2)).1"
+TOO_NEW_DUMP="${WORKDIR}/too-new-dump.sql"
+awk -v v="${TOO_NEW_VERSION}" '
+  /^-- Dumped by pg_dump version / { print "-- Dumped by pg_dump version " v; next }
+  { print }
+  /^SET idle_in_transaction_session_timeout = 0;/ { print "SET transaction_timeout = 0;" }
+' "${DUMP_FILE}" > "${TOO_NEW_DUMP}"
+
+PRE_V18_DUMP="${WORKDIR}/pre-v18-dump.sql"
+awk '
+  /^COPY public\./ && !done {
+    print "COPY public.player_positions (player_id, \"position\") FROM stdin;"
+    printf "1\tST\n"
+    print "\\."
+    print ""
+    done = 1
+  }
+  { print }
+' "${DUMP_FILE}" > "${PRE_V18_DUMP}"
+
+# assert_refused_import label target_url env_assignment stdin_text subject dump needle
+# Runs the real importer against a throwaway database and asserts the refusal: non-zero exit, the
+# needle in the output, no "Will TRUNCATE and reload" line (D-04: no table listing, no prompt), and
+# an unchanged state signature. stdin carries a full yes answer on purpose, so an import that was
+# NOT refused would really run.
+assert_refused_import() {
+  local label="$1" url="$2" env_assignment="$3" stdin_text="$4" subject="$5" dump="$6" needle="$7"
+  local log="${WORKDIR}/refusal-$(basename "${subject}" .sh)-$(basename "${dump}" .sql).log"
+  local sig_before sig_after rc=0
+  assert_ephemeral_target "${url}"
+  sig_before="$(state_signature "${url}")"
+  printf '%b' "${stdin_text}" | env "${env_assignment}" bash "${subject}" "${dump}" >"${log}" 2>&1 || rc=$?
+  sig_after="$(state_signature "${url}")"
+  assert_nonzero_exit "${label}: exits non-zero" "${rc}"
+  assert_grep "${label}: output carries the refusal" "${needle}" "${log}"
+  assert_not_grep "${label}: no table listing or prompt was reached" "Will TRUNCATE and reload" "${log}"
+  assert_eq "${label}: target state signature unchanged" "${sig_before}" "${sig_after}"
+}
+
+TOO_NEW_NEEDLE="written by pg_dump ${TOO_NEW_VERSION}, newer than the expected major ${PG_EXPECTED_MAJOR}"
+PRE_V18_NEEDLE="Strip the block with the sed command in docs/DB-MIGRATION.md"
+
+assert_refused_import "[OPS-30] db-import-local.sh refuses a too-new dump" \
+  "${SOURCE_URL}" "LOCAL_DATABASE_URL=${SOURCE_URL}" 'y\n' \
+  "${SUBJECT_IMPORT_LOCAL}" "${TOO_NEW_DUMP}" "${TOO_NEW_NEEDLE}"
+assert_refused_import "[OPS-31] db-import-local.sh refuses a pre-V18 dump" \
+  "${SOURCE_URL}" "LOCAL_DATABASE_URL=${SOURCE_URL}" 'y\n' \
+  "${SUBJECT_IMPORT_LOCAL}" "${PRE_V18_DUMP}" "${PRE_V18_NEEDLE}"
 
 print_results
 verify_own_assertion_count "db-migration.integration.test.sh"

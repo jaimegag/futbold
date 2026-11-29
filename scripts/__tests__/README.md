@@ -137,7 +137,9 @@ shell out to `cloud-sql-proxy`, which cannot run in CI; that pair's guard body i
 covered indirectly (it is structurally identical to the Railway pair, enforced
 by `confirm-target.test.sh`'s anti-re-inlining check), and the proxy lifecycle
 itself is verified manually only — see `docs/DB-MIGRATION.md` § Test Coverage.
-**56 assertions.** Run: `bash scripts/__tests__/db-migration.integration.test.sh`
+It also proves that `db-import-local.sh` and `db-import-railway.sh` refuse a too-new or a
+pre-V18 dump before any table listing or prompt, with the target's state signature
+unchanged (OPS-30, OPS-31). **64 assertions.** Run: `bash scripts/__tests__/db-migration.integration.test.sh`
 
 ### `deploy-cloudrun-resolution.test.sh`
 

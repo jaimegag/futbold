@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Resolve the shared libraries relative to this script's own location; under set -euo pipefail a
+# missing library aborts here, before any psql runs.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/lib/pg-major.sh"
+
 # ── 1. Validate Inputs ─────────────────────────────────────────────────────────
 # Default to the standard local futbold DB — override LOCAL_DATABASE_URL if yours differs.
 LOCAL_DATABASE_URL="${LOCAL_DATABASE_URL:-postgresql://futbold:futbold@localhost:5432/futbold}"
@@ -8,6 +13,11 @@ LOCAL_DATABASE_URL="${LOCAL_DATABASE_URL:-postgresql://futbold:futbold@localhost
 SQL_FILE="${1:?Error: pass the path to the exported .sql file as the first argument.}"
 
 [[ -f "${SQL_FILE}" ]] || { echo "Error: file not found: ${SQL_FILE}"; exit 1; }
+
+# OPS-30, OPS-31, D-04: refuse a dump this server cannot load (written by a pg_dump newer than the
+# expected major, or a pre-V18 export that still holds a player_positions block). A file-only check
+# that runs before any database contact or prompt; D-05: the operator's own psql major is not checked.
+pg_refuse_unloadable_dump "${SQL_FILE}" || exit 1
 
 # ── 2. Confirmation ────────────────────────────────────────────────────────────
 # CR-02: use quote_ident() so table names are safely quoted in the TRUNCATE statement

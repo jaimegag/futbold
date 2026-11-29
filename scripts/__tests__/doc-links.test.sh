@@ -48,6 +48,10 @@ set -euo pipefail
 #     `frontend/public/logo.jpeg` cites something that CANNOT exist in a clean checkout by
 #     design (both carry explicit .gitignore rules). Detected with `git check-ignore`, so the
 #     rule maintains itself as .gitignore evolves rather than drifting against a hand-list.
+#     The check also tries the path with a trailing slash, because a directory-only rule such
+#     as `backend/target/` does not match an ABSENT directory cited without one: a clean
+#     checkout has no backend/target, and the Phase 144 ROADMAP note citing it reddened this
+#     suite there (found 2026-11-29, Phase 145 plan 02).
 #   * ALLOW_ABSENT — paths git cannot represent. See that array below; it is deliberately
 #     tiny and every addition needs a written reason.
 #
@@ -66,6 +70,21 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 source "${SCRIPT_DIR}/_helpers.sh"
 
 cd "${REPO_ROOT}"
+
+# cited_path_is_gitignored <path> [<repo-dir>]
+# Answers yes (0) when `git check-ignore -q` matches the path as cited, or the path with one
+# trailing slash. The slash form is what lets a directory-only ignore rule (`backend/target/`)
+# match a directory that does not exist, as in a clean checkout.
+cited_path_is_gitignored() {
+  local p="$1" dir="${2:-.}"
+  if git -C "${dir}" check-ignore -q "${p}" 2>/dev/null; then
+    return 0
+  fi
+  if git -C "${dir}" check-ignore -q "${p%/}/" 2>/dev/null; then
+    return 0
+  fi
+  return 1
+}
 
 # Prefixes that make a backtick/link span a repo-relative path rather than prose or a package
 # name. Anchored at string start, so `com.futbold.player/` and bare `player/` never qualify.
@@ -177,7 +196,7 @@ while IFS= read -r p; do
   [[ -z "$p" ]] && continue
 
   # Local-only by design: gitignored, so a clean checkout cannot have it.
-  if git check-ignore -q "$p" 2>/dev/null; then
+  if cited_path_is_gitignored "$p"; then
     SKIPPED_IGNORED=$((SKIPPED_IGNORED + 1))
     continue
   fi
@@ -226,6 +245,19 @@ if [[ "${DEAD}" -eq 0 ]]; then
   echo "        (skipped ${SKIPPED_IGNORED} gitignored, ${SKIPPED_ALLOWED} allow-listed)"
   PASS_COUNT=$((PASS_COUNT + 1))
 fi
+echo
+
+# ── Directory-only ignore rule, absent directory ──────────────────────────────────────────
+# Regression for the defect above: a throwaway repo whose .gitignore holds only the
+# directory-only rule `build-out/`, with no build-out directory on disk.
+echo "[directory-only ignore rule for an absent directory]"
+IGNORE_REPO="$(mktemp -d)"
+trap 'rm -rf "${IGNORE_REPO}"' EXIT
+git init -q "${IGNORE_REPO}"
+printf 'build-out/\n' > "${IGNORE_REPO}/.gitignore"
+DIR_ONLY_ANSWER="no"
+if cited_path_is_gitignored "build-out" "${IGNORE_REPO}"; then DIR_ONLY_ANSWER="yes"; fi
+assert_eq "an absent directory under a directory-only ignore rule counts as gitignored" "yes" "${DIR_ONLY_ANSWER}"
 echo
 
 print_results

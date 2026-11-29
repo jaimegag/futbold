@@ -62,6 +62,11 @@ Use the major-16 client (`pg_dump --version` prints 16). The servers are Postgre
 local Postgres, and the integration test's `postgres:16` container), and a `pg_dump` from 17 or
 later writes a dump that a 16 server rejects.
 
+The expected major is written once, as `PG_EXPECTED_MAJOR` in `scripts/lib/pg-major.sh`. The import
+scripts check the dump's header, not your `psql` (a newer `psql` loads a 16 dump fine). The CI
+version step and the integration test's preflight fail on a `psql` or `pg_dump` of any other major,
+naming the binary, the major found and the expected major.
+
 ### Cloud SQL path only (export from or import into Cloud SQL)
 
 The following prereqs apply **only** when exporting from or importing into Cloud SQL. They
@@ -291,12 +296,16 @@ narrative: what evidence class each migration-relevant suite provides and why th
    field values (not just non-empty tables), importer idempotency (running the same dump twice
    yields the same end state), that the type-to-confirm guard aborts **before** the destructive
    `TRUNCATE` — proven by the pre-existing rows still being present afterward, not by exit code
-   alone — and that a single dump loads cleanly into a second, differently-named database.
+   alone — and that a single dump loads cleanly into a second, differently-named database. It
+   also runs `db-import-local.sh` and `db-import-railway.sh` against a too-new and a pre-V18 dump
+   and proves each was refused with the target's state unchanged.
 2. `scripts/lib/confirm-target.sh`'s shared URL decomposition (`_parse_db_url`, consumed by both
    `sanitize_db_url` and `derive_target_db`) and its typed-name comparison (`confirm_target_db`),
    plus `db-import-cloudsql.sh`'s four pre-proxy rejection branches (missing/empty
-   `CLOUDSQL_DATABASE_URL`, missing positional arg, nonexistent SQL file), are directly exercised
-   by `scripts/__tests__/confirm-target.test.sh` — **124 assertions**, DB-free, with no stubbed
+   `CLOUDSQL_DATABASE_URL`, missing positional arg, nonexistent SQL file) and its dump refusals
+   (too-new, header-less and pre-V18, with `SQL_INSTANCE_CONN` set, before the proxy), are directly
+   exercised by `scripts/__tests__/confirm-target.test.sh` (its self-checked assertion figure is in
+   `scripts/__tests__/README.md`), DB-free, with no stubbed
    `cloud-sql-proxy` or `psql` on `PATH`. Two proof classes were added in v4.2 on top of the
    77-assertion v4.1 baseline: a **dynamic end-to-end proof** that a subshell-wrapped call to
    `confirm_target_db` — including the exact shape Finding F-2 exploited — leaves
@@ -617,17 +626,21 @@ The local DB is empty — Flyway migrations haven't run yet. Start the backend o
 
 ### Shared
 
-**`ERROR:  unrecognized configuration parameter "transaction_timeout"` during an import**
+**`written by pg_dump 18.1, newer than the expected major 16` (the import refuses the dump)**
 The dump was written by a `pg_dump` newer than 16, which opens it with `SET transaction_timeout = 0;`,
-a statement a Postgres 16 server does not know. The reload stops at the dump's opening lines, after
-the TRUNCATE has already run, so the target is left empty. Re-export with the 16 client
-(`pg_dump --version` prints 16) and import again.
+a statement a Postgres 16 server does not know. All three import scripts read the dump's
+`-- Dumped by pg_dump version` header before any database contact and refuse it up front: no
+prompt, no TRUNCATE, and the target is unchanged. Re-export with the 16 client (`pg_dump --version`
+prints 16) and import again. A file with no such header in its first 20 lines is refused the same
+way, because both export scripts always write one. The server's own
+`ERROR:  unrecognized configuration parameter "transaction_timeout"` now appears only when such a
+dump is loaded by hand with `psql -f`, so a search for that error still lands here.
 
-**An export taken before V18 (Phase 123) fails partway through the reload**
-Those dumps contain a `COPY public.player_positions` block, and V18 dropped that table. The
-reload stops there with `ON_ERROR_STOP`, but the TRUNCATE has already run and the earlier
-tables have loaded: `team_standings` stays empty and every sequence stays at 1, so the next
-insert collides on its primary key. Strip the block before importing:
+**`it holds a COPY public.player_positions block` (the import refuses a pre-V18 export)**
+Exports taken before V18 (Phase 123) contain that block, and V18 dropped the table. The import
+scripts find the block before any database contact and refuse the dump up front, so the target is
+unchanged (a hand-run `psql -f` would still stop at that block). Strip the block, then import the
+stripped file:
 
 ```bash
 sed '/^COPY public\.player_positions /,/^\\\.$/d' old-export.sql > old-export-v18.sql

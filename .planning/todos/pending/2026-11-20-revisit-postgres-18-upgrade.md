@@ -23,7 +23,7 @@ Revisit when any of these fires, whichever comes first:
 
 ## Scope when it fires
 
-One coordinated move across six places, re-derived with grep at that time:
+One coordinated move across seven places, re-derived with grep at that time:
 
 1. Cloud SQL `futbold-db`: an in-place major upgrade (dry run on a clone first), plus
    `scripts/bootstrap-gcp.sh`'s `--database-version`. Back up first with a logical export
@@ -36,6 +36,9 @@ One coordinated move across six places, re-derived with grep at that time:
 4. The 11 Testcontainers ITs' `PostgreSQLContainer<>("postgres:16")`.
 5. The `Install PostgreSQL 16 client` step in both workflows.
 6. `PG_IMAGE` in `scripts/__tests__/db-migration.integration.test.sh`.
+7. `PG_EXPECTED_MAJOR` in `scripts/lib/pg-major.sh`, the one value the three import refusals, the CI
+   version step and the integration-test preflight read (Phase 145). Items 5 and 6 stay literal by
+   Phase 145 D-02, and if they drift from it the CI version step goes red.
 
 Re-check at the same time: Flyway (11.7.2 only warns on a server newer than 17, so bump or accept),
 pgJDBC, the `scripts/db-*.sh` dump and import round trip, and `docs/DB-MIGRATION.md`'s client-major

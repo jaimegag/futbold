@@ -179,8 +179,9 @@ close broke 11 references across 8 files, including two *runnable* commands in
 records (`.planning/PROJECT.md`, `MILESTONES.md`, `RETROSPECTIVE.md`, and all
 of `.planning/milestones/`) are excluded by design: they narrate renames, so
 citing a now-absent path is correct there. Carries a non-vacuity floor — fewer
-than 40 extracted paths fails, so a broken extractor cannot pass green.
-**6 assertions.**
+than 40 extracted paths fails, so a broken extractor cannot pass green. Gitignored
+citations are skipped, including an absent directory under a directory-only rule
+such as `backend/target/`. **7 assertions.**
 Run: `bash scripts/__tests__/doc-links.test.sh`
 
 ### `archive-policy.test.sh`

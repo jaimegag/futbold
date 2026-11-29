@@ -2,39 +2,39 @@
 gsd_state_version: "1.0"
 milestone: v6.5
 milestone_name: Residuals & Publish Prep
-current_phase: 144
-current_phase_name: Token Tournament Scope & POM Project Info
-status: verifying
-stopped_at: Completed 144-02-PLAN.md
-last_updated: "2026-11-28T13:22:53.642Z"
-last_activity: 2026-11-28
-last_activity_desc: Phase 144 execution started
-state_head: f4308dc07831093d3cc5cef334532ef0b21362b0
+current_phase: 145
+current_phase_name: Import Refusals & Client-Major Checks
+status: planning
+stopped_at: Phase 144 complete; Phase 145 not yet discussed (no 145-CONTEXT.md, no 145-UI-SPEC.md)
+last_updated: "2026-11-29T12:33:06.653Z"
+last_activity: 2026-11-29
+last_activity_desc: Phase 144 complete, transitioned to Phase 145
+state_head: 1e8e12a8d30209312134c23b7d285a0e7e725c1d
 progress:
   total_phases: 3
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 5
   completed_plans: 5
-  percent: 33
+  percent: 67
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-25 at the v6.5 start)
+See: .planning/PROJECT.md (updated 2026-11-29 after Phase 144)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 144 — Token Tournament Scope & POM Project Info
+**Current focus:** Phase 145 — Import Refusals & Client-Major Checks
 
 ---
 
 ## Current Position
 
-Phase: 144 (Token Tournament Scope & POM Project Info) — EXECUTING
-Plan: 2 of 2
-Status: Phase complete — ready for verification
-Last activity: 2026-11-28 — Phase 144 execution started
+Phase: 145 — Import Refusals & Client-Major Checks
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-11-29 — Phase 144 complete, transitioned to Phase 145
 
 ## Accumulated Context
 
@@ -51,13 +51,13 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-11-28T13:22:53.603Z
-Stopped at: Completed 144-02-PLAN.md
+Last session: 2026-11-29
+Stopped at: Phase 144 complete; Phase 145 not yet discussed (no 145-CONTEXT.md, no 145-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
 
-- Phase 143 is executed (both plans have SUMMARYs; ROADMAP checkbox still `[ ]` until verification passes). Next is phase goal verification, then `/gsd-verify-work 143`. Phase 144 has no CONTEXT.md yet, so after the 143 close the next command is `/gsd-discuss-phase 144`, not plan
+- Phases 143 and 144 are complete (UAT passed, verification passed, SECURITY threats_open 0). Phase 145 has no CONTEXT.md, so the next command is `/gsd-discuss-phase 145`, not plan.
 
 
 ### Quick Tasks Completed
@@ -94,8 +94,6 @@ Resume file: None
 
 ## Decisions
 
-- [Phase 142]: 142-01: token top-performers rows reuse getAggregateStats (no active filter, no query edit) so token and manager modes count identically; deactivated scorers pinned by two red-checked ITs
-- [Phase 142]: 142-02: both tournament modes feed TopPerformersTable one TopPerformerRow shape through rankPlayers; manager reuses the /stats By Tournament query key; the section variant renders nothing while pending or failed and logs console.error on failure
 - [Phase 143]: 143-02: collapsed +N more toggle aria-label starts with its visible text (STAT-29, reverses 105 D-04); expanded form unchanged
 - [Phase 143]: STAT-28 (D-01..D-03): StatsPage owns the /stats SortingState (page-life only, no URL or storage); AggregateStatsTable is controlled, derives effectiveSorting at render and resets a gone column via an effect
 - [Phase 144]: 144-01: one exists check (match_squads only) covers both unknown and not-yours tournaments, so both give the identical 404 (D-01/D-02)

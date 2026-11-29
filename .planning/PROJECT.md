@@ -1070,15 +1070,15 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ `/tournaments/:id` ends with Top Scorers and Top Assisters cards scoped to that tournament, ranked by the `/stats` rules (5 places, ties share a place, players on 0 never ranked), with "No goals or assists recorded yet." when empty, and deactivated players still ranked; a token holder sees the same cards through a new token-scoped `/top-performers` endpoint returning only id, name, goals and assists — v6.4 Phase 142 (TOUR-07, TOUR-08, TOUR-09, VIEW-19, VIEW-20)
 - ✓ On `/stats`, clearing every tournament or season and reselecting keeps the sort column and direction, on the phone cards and the desktop table; a column the new tab lacks still resets to Goals descending — v6.5 Phase 143 (STAT-28)
 - ✓ The Top Scorers / Top Assisters "+N more" toggle's accessible name is exactly its visible text ("+N more" / "Show less"), with the card and rank context as its `aria-describedby` description, so macOS Voice Control's "click plus N more" / "click show less" work on `/stats` and `/tournaments/:id` (UAT gap G-143-2) — v6.5 Phase 143 (STAT-29)
+- ✓ The five token tournament reads (detail, standings, bracket, matches, top performers) answer only for a tournament the token's player has a `match_squads` row in; any other id, existing or not, gets the same `404 {"error":"Tournament not found"}`, checked before the LEAGUE/CUP format 400s; the player's own tournaments still list every match, and manager reads are unchanged (closes AR-142-01) — v6.5 Phase 144 (VIEW-21)
+- ✓ `backend/pom.xml` declares its own `<url>`, one `<developer>` (id `jaimegag` and name only) and a three-child `<scm>`, so the effective POM no longer credits Spring Boot; `failsafe-binding.test.sh` green; make-public step 6 marked done — v6.5 Phase 144 (LIC-4)
 
 ### Active
 
 v6.5 Residuals & Publish Prep (started 2026-11-25, Phases 143 onward). No new features; scope is the
 open carried-forward residuals, by operator call:
 
-- [ ] Tournament-detail token endpoints scoped to the player's own tournaments (AR-142-01)
 - [ ] Imports refuse a too-new or pre-V18 dump before TRUNCATE; CI and the test preflight assert client major 16 (R1–R3)
-- [ ] POM project-info block names this project (make-public step 6)
 
 Excluded from v6.5 by operator call (2026-11-25): the owner/name scrub of 32 tracked planning files
 (the repo goes public under the same owner/name, so its own URL already carries the handle); the
@@ -1413,6 +1413,7 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | The phone sort control and the desktop headers share **one `SortingState`**, and the sort is never empty | A second copy synced on resize could drift; with one state, crossing `md` cannot change the order, and disabling sort removal removes the unsorted case on both views | ✓ Good — v6.4 (STAT-25..27, D-141-01/02) |
 | Tournament leaderboard: manager reads **`/api/stats` scoped by `tournamentIds`**, token holder reads a **four-field token endpoint**; the client keeps the only ranking | Reuses the existing aggregate query on both sides, so deactivated scorers count with no query change; server-side top-5 would have duplicated `rankPlayers` | ✓ Good — v6.4 (TOUR-09, VIEW-20, D-142-08/09/11) |
 | Top Performers sits **last** on the tournament page in both formats and both modes | Keeps every existing section's order; amended the roadmap's "above the matches list" at discuss | ✓ Good — v6.4 (TOUR-07, VIEW-19, D-142-01/02) |
+| Token tournament scope: **one exists check over the list query's `match_squads` join**, run before any format check, answering the unknown-id 404 for "not yours" too | One rule for list and detail cannot disagree, and an identical 404 checked first gives no existence oracle; reverses 93-02 D-08 and 142 D-10 | ✓ Good — v6.5 (VIEW-21, D-144-01/02) |
 
 ## Current State: v6.4 complete (shipped 2026-11-24)
 
@@ -1895,3 +1896,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-11-24 after Phase 142 (Tournament Top Performers): TOUR-07, TOUR-08 and TOUR-09 moved Active → Validated. UAT 2/2 (three Plan 02 clauses accepted as superseded by recorded review fixes, as overrides in 142-VERIFICATION.md; judgment-tier prohibitions signed off), verification passed, SECURITY threats_open 0. Last phase of v6.4: next is the milestone audit.*
 *2026-11-24 after v6.4 milestone: shipped and archived v6.4 Mobile Stats Sort & Tournament Top Performers (Phases 141–142, 5 plans, 8/8 requirements; audit passed on its first run). Current Milestone moved to Last Milestone; VIEW-19 and VIEW-20 added to the Phase 142 Validated line; Active cleared, with the three pending todos as candidates; three v6.4 decisions added to Key Decisions. Closeout verified_closeout: 0 newly acknowledged, 3 carried forward. Next milestone starts at Phase 143; next migration V19.*
 *2026-11-25 at v6.5 start: Current Milestone set to v6.5 Residuals & Publish Prep; Active rewritten to its five outcomes. Operator calls: no new features; AR-142-01 scoped across all five tournament-detail token endpoints (reverses 93-02 D-08); R1–R3 all taken; 105 D-04 reversed; POM maintainer is the repo owner; owner/name scrub dropped (same public owner/name). Pending todos stay pending.*
+*2026-11-29 after Phase 144 (Token Tournament Scope & POM Project Info): VIEW-21 and LIC-4 moved Active → Validated (AR-142-01 closed). UAT 4/4, verification passed, SECURITY threats_open 0, Nyquist-compliant. Next is Phase 145, not yet discussed.*

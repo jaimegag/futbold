@@ -76,7 +76,7 @@ The calibration rules apply: the new checks are the CI step, the preflight and t
 new guard suites.
 
 - [x] **Phase 143: Frontend Residuals** - The `/stats` sort survives clearing and reselecting every tournament or season, and the Top Scorers / Top Assisters "+N more" button has an accessible name that starts with its visible text (completed 2026-11-27)
-- [ ] **Phase 144: Token Tournament Scope & POM Project Info** - A token holder reads a tournament's five detail endpoints only where their player has a squad row, and `backend/pom.xml` names this project and its maintainer instead of Spring Boot's
+- [x] **Phase 144: Token Tournament Scope & POM Project Info** - A token holder reads a tournament's five detail endpoints only where their player has a squad row, and `backend/pom.xml` names this project and its maintainer instead of Spring Boot's (completed 2026-11-29)
 - [ ] **Phase 145: Import Refusals & Client-Major Checks** - The three import scripts refuse a too-new or pre-V18 dump before the TRUNCATE, and CI and the local migration test both fail on a Postgres client that is not major 16, all reading one named major
 
 <details>
@@ -410,7 +410,7 @@ maintainer instead of Spring Boot.
      `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md` is marked done, with steps
      3 to 5 left open (LIC-4).
 
-**Plans**: 2/2 plans executed
+**Plans**: 2/2 plans complete
 **UI hint**: no
 
 Plans:
@@ -469,7 +469,7 @@ suite (calibration rules 1 and 5): the CI step and the preflight fail loudly on 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 143 — Frontend Residuals | 3/3 | Complete    | 2026-11-27 |
-| 144 — Token Tournament Scope & POM Project Info | 2/2 | In Progress | - |
+| 144 — Token Tournament Scope & POM Project Info | 2/2 | Complete    | 2026-11-29 |
 | 145 — Import Refusals & Client-Major Checks | 0/0 | Not started | - |
 
 Phases 1–142 (v0.1–v6.4): all complete — see `.planning/milestones/` for per-milestone detail.

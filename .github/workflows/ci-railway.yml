@@ -105,10 +105,16 @@ jobs:
       # mikefarah yq (D-08), not by line/regex matching. yq is preinstalled on
       # ubuntu-latest — if this step ever fails here, install the parser explicitly in a
       # preceding step; never make that suite tolerate its absence.
-      - name: Verify psql, pg_dump and yq are on PATH
+      # TEST-29: the expected major is PG_EXPECTED_MAJOR in scripts/lib/pg-major.sh, the one
+      # value the Postgres 18 revisit changes. This step fails naming the binary, the major
+      # found and the expected major. The Install PostgreSQL 16 client step above stays
+      # literal (D-02), so a drift there goes red here on its own.
+      - name: Verify psql and pg_dump are the expected major, and yq is on PATH
         run: |
+          source scripts/lib/pg-major.sh
           psql --version
           pg_dump --version
+          pg_require_client_majors
           yq --version
       - name: Run CI-wiring tests
         run: bash scripts/__tests__/ci-wiring.test.sh

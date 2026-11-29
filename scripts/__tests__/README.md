@@ -446,7 +446,7 @@ runs, with none.
   needs **`perl`** on `PATH` for the bypass/healthy corpus's literal fixture
   mutation (see the suite subsection above). Also a hard `exit 1`, never a
   skip. Unlike `yq`, neither CI workflow verifies `perl` explicitly in the
-  `Verify psql, pg_dump and yq are on PATH` step — it is universally
+  `Verify psql and pg_dump are the expected major, and yq is on PATH` step — it is universally
   preinstalled as a base component of `ubuntu-latest` and macOS, so its
   absence would be a very unusual signal worth a loud failure rather than a
   guarded preflight. This is a documented gap, not an oversight: if it is

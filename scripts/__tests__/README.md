@@ -453,8 +453,10 @@ runs, with none.
   ever wrong, add `perl --version` to that same step.
 - **`db-migration.integration.test.sh`** has three preflights, three different
   behaviours:
-  - **`psql` and `pg_dump` on `PATH`** — hard `exit 1` always, never a skip. The
-    scripts under test invoke the host binaries directly.
+  - **`psql` and `pg_dump` on `PATH`, both at `PG_EXPECTED_MAJOR`** (written once
+    in `scripts/lib/pg-major.sh`) — hard `exit 1` always, never a skip, naming the
+    binary, the major found and the expected major, before the Docker check
+    (TEST-30). The scripts under test invoke the host binaries directly.
   - **Docker daemon unavailable** — prints `SKIPPED` to stderr and exits `0`
     locally, but hard-fails (`exit 1`) when `CI=true`, so the CI leg can never
     silently no-op. Note: a **hung** Docker daemon and an **absent** one both fail

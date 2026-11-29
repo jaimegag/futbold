@@ -56,11 +56,19 @@ unset RAILWAY_DATABASE_URL LOCAL_DATABASE_URL DATABASE_URL PGHOST PGPORT PGDATAB
 # ── Preflight 1 — client tools (D-10) ────────────────────────────────────────────
 # The scripts under test invoke the HOST psql/pg_dump directly — running them via
 # `docker exec` would not test the scripts as written.
-# The client major must be 16, the same as the postgres:16 container: a newer pg_dump
-# writes SQL a 16 server rejects.
+# The client major must be PG_EXPECTED_MAJOR (scripts/lib/pg-major.sh), the same as the
+# postgres:16 container: a newer pg_dump writes SQL a 16 server rejects. This preflight checks
+# presence first, then the major (TEST-30), and runs before the Docker check so a wrong client
+# fails without Docker and before any container starts.
 if ! command -v psql >/dev/null 2>&1 || ! command -v pg_dump >/dev/null 2>&1; then
   echo "Error: psql and pg_dump must be installed and on PATH." >&2
   echo "The scripts under test call the host psql/pg_dump binaries directly." >&2
+  echo "  brew install postgresql@16            # macOS" >&2
+  echo "  apt-get install -y postgresql-client-16   # Debian/Ubuntu, from the PostgreSQL apt repository (major 16, like the server)" >&2
+  exit 1
+fi
+if ! pg_require_client_majors; then
+  echo "The scripts under test call the host psql and pg_dump directly, and a pg_dump newer than the postgres:16 container writes SQL that the server rejects." >&2
   echo "  brew install postgresql@16            # macOS" >&2
   echo "  apt-get install -y postgresql-client-16   # Debian/Ubuntu, from the PostgreSQL apt repository (major 16, like the server)" >&2
   exit 1

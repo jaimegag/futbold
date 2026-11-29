@@ -451,8 +451,14 @@ a `psql` or `pg_dump` that is not major 16, all of them reading one named expect
   5. The expected client major (16) is written in one place that the import refusals, the CI step and
      the test preflight all read, so the Postgres 18 revisit changes one value.
 
-**Plans**: TBD
+**Plans**: 2 plans
 **UI hint**: no
+
+Plans:
+- [ ] 145-01-PLAN.md — OPS-30, OPS-31: a new sourced library, `lib/pg-major.sh` under scripts, writes `PG_EXPECTED_MAJOR=16` once and holds the file-only dump checks (D-01, D-07 to D-09); all three importers refuse a too-new, header-less or pre-V18 dump before any database contact or prompt (D-04, D-06). Tracer: db-import-local.sh refusing both dumps against the real `postgres:16` with the target unchanged; then railway through the type-to-confirm path, then cloudsql DB-free in `confirm-target.test.sh` (D-10, D-11), every new assertion red-checked (D-12)
+
+**Wave 2** *(edits the library, the integration test and the tests README that 145-01 creates or changes)*
+- [ ] 145-02-PLAN.md — TEST-29, TEST-30, DOC-35: one shared client-major check in the library, read by the integration-test preflight (before Docker) and by the `test-scripts` version step in both workflows, red-checked by a PATH shim (D-01 to D-03, D-12); the DB-MIGRATION.md Shared entries, Prerequisites and Test Coverage, two CLAUDE.md bullets and the Postgres 18 todo rewritten; plus a rule 2(b) fix to `doc-links.test.sh`, which reds a clean checkout on a gitignored build directory
 
 _The real scripts run against an ephemeral `postgres:16` on host port 55432 in
 `db-migration.integration.test.sh`: Docker required, it prints a `SKIPPED` banner locally without

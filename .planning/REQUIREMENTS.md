@@ -24,12 +24,12 @@ item named in brackets.
 
 ### Documentation
 
-- [ ] **DOC-35**: `docs/DB-MIGRATION.md`'s troubleshooting entries for a too-new dump and a pre-V18 dump say the import now refuses them up front, instead of "the target is left empty"
+- [x] **DOC-35**: `docs/DB-MIGRATION.md`'s troubleshooting entries for a too-new dump and a pre-V18 dump say the import now refuses them up front, instead of "the target is left empty"
 
 ### Testing
 
-- [ ] **TEST-29**: The `test-scripts` version step in both deploy workflows fails when the `psql` or `pg_dump` major is not 16, instead of only printing the versions (R2)
-- [ ] **TEST-30**: The preflight of `scripts/__tests__/db-migration.integration.test.sh` fails, naming the found and expected major, when the client is not major 16, not only when it is absent (R3)
+- [x] **TEST-29**: The `test-scripts` version step in both deploy workflows fails when the `psql` or `pg_dump` major is not 16, instead of only printing the versions (R2)
+- [x] **TEST-30**: The preflight of `scripts/__tests__/db-migration.integration.test.sh` fails, naming the found and expected major, when the client is not major 16, not only when it is absent (R3)
 
 ### License
 
@@ -61,9 +61,9 @@ TEST-30 all read, so the Postgres 18 revisit changes it once.
 | VIEW-21 | Phase 144 | Complete |
 | OPS-30 | Phase 145 | Complete |
 | OPS-31 | Phase 145 | Complete |
-| DOC-35 | Phase 145 | Pending |
-| TEST-29 | Phase 145 | Pending |
-| TEST-30 | Phase 145 | Pending |
+| DOC-35 | Phase 145 | Complete |
+| TEST-29 | Phase 145 | Complete |
+| TEST-30 | Phase 145 | Complete |
 | LIC-4 | Phase 144 | Complete |
 
 **Coverage:**

@@ -103,8 +103,8 @@ libpq connection-overriding query parameters, and (OPS-18 / R-86-01-a) that
 `derive_target_db` precedes the first real `psql` call in both importers, and (OPS-30, OPS-31)
 that `db-import-cloudsql.sh` refuses a too-new, a header-less and a zero-row pre-V18 dump with
 `SQL_INSTANCE_CONN` set and before the proxy start, with its refusal call preceding the proxy
-line. Deliberately has no
-stubbed `psql` or `cloud-sql-proxy` on `PATH` — it never needs one. **154 assertions.**
+line, and (review IN-01) that a dash-leading dump path is still searched as a file. Deliberately has no
+stubbed `psql` or `cloud-sql-proxy` on `PATH` — it never needs one. **155 assertions.**
 Run: `bash scripts/__tests__/confirm-target.test.sh`
 
 ### `csv-cleanup.test.sh`

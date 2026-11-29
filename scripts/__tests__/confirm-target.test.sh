@@ -378,7 +378,8 @@ CONFIRM_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold"
 
 # run_confirm types the given input at the guard's prompt and captures combined output + exit
 # code. A subshell is required because confirm_target_db calls `exit 1` on mismatch per D-11 —
-# the identical hazard documented at db-migration.integration.test.sh:347-350; without the
+# the identical hazard documented beside assert_ephemeral_target's subshell call in
+# db-migration.integration.test.sh; without the
 # subshell that would kill this whole suite. This is also the CALLER CONTRACT documented at the
 # top of scripts/lib/confirm-target.sh: confirm_target_db must be invoked as a bare statement
 # inside the subshell, never as the operand of a command substitution — see the [D-09] structural
@@ -389,7 +390,7 @@ run_confirm() {
 }
 
 echo ""
-echo "=== typed-name comparison, mirroring db-import-railway.sh:38-50 (Task 2 Part B) ==="
+echo "=== typed-name comparison, mirroring db-import-railway.sh's [y/N] prompt and confirm_target_db call (Task 2 Part B) ==="
 
 run_confirm "futbold"
 assert_eq "exact match: exit 0" "0" "${RUN_RC}"
@@ -553,7 +554,8 @@ assert_contains "4: nonexistent SQL file: error message" \
 CASE4_OUT="${RUN_OUT}"
 
 # 5. Negative control: prove all four cases above genuinely stopped before the proxy — none of
-# them ever reach the proxy start or the DESTRUCTIVE WARNING banner, which would mean a live network call or a truncation prompt was one step away.
+# them ever reach the proxy start or the DESTRUCTIVE WARNING banner, which would mean a live
+# network call or a truncation prompt was one step away.
 assert_not_contains "1: unset CLOUDSQL_DATABASE_URL: never reaches proxy start" \
   "cloud-sql-proxy failed to start" "${CASE1_OUT}"
 assert_not_contains "1: unset CLOUDSQL_DATABASE_URL: never reaches DESTRUCTIVE WARNING" \
@@ -615,6 +617,13 @@ assert_contains "zero-row pre-V18 dump: names the player_positions block" \
 assert_contains "zero-row pre-V18 dump: points to the sed strip in the docs" \
   "Strip the block with the sed command in docs/DB-MIGRATION.md" "${RUN_OUT}"
 assert_not_contains "zero-row pre-V18 dump: never reaches proxy start" "cloud-sql-proxy failed to start" "${RUN_OUT}"
+
+# Review IN-01 regression: a dump path starting with '-' must reach grep as a file, not as
+# options, so it is refused for the player_positions block, not as "could not search it".
+cp "${CT_PRE_V18_SQL}" "${CT_TMPDIR}/-pre-v18.sql"
+RUN_OUT="$(cd "${CT_TMPDIR}" && pg_refuse_unloadable_dump "-pre-v18.sql" 2>&1)" && RUN_RC=0 || RUN_RC=$?
+assert_contains "dash-leading dump path: refused for the player_positions block" \
+  "holds a COPY public.player_positions block" "${RUN_OUT}"
 
 # Zero-byte dump (VALID_SQL_FILE is the empty file touched above): no header to check (D-07).
 run_cloudsql_refusal "${VALID_SQL_FILE}"

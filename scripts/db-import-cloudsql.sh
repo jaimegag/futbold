@@ -15,7 +15,7 @@ source "${SCRIPT_DIR}/lib/pg-major.sh"
 # SQL_USER removed — user is encoded in CLOUDSQL_DATABASE_URL
 # SQL_DATABASE removed — the target database name is derived from CLOUDSQL_DATABASE_URL
 # (D-02). A hardcoded copy printed "futbold" during the OPS-12 manual run while the real
-# target was futbold_import_test; mirrors db-import-railway.sh:52's use of TARGET_DB.
+# target was futbold_import_test; mirrors db-import-railway.sh's derived TARGET_DB (set from derive_target_db).
 
 # ── 1. Validate Inputs ─────────────────────────────────────────────────────────
 : "${CLOUDSQL_DATABASE_URL:?Error: CLOUDSQL_DATABASE_URL is not set. Export it before running.}"

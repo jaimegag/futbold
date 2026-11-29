@@ -62,7 +62,7 @@ pg_refuse_unloadable_dump() {
   done < "${file}"
 
   if [ -z "${found}" ]; then
-    echo "Error: refusing to import ${file}: no \"-- Dumped by pg_dump version\" header in its first 20 lines, so it cannot be checked against the expected major ${PG_EXPECTED_MAJOR}. Both export scripts write that header, so this file is hand-built or truncated; nothing was imported."
+    echo "Error: refusing to import ${file}: no \"-- Dumped by pg_dump version\" header in its first 20 lines, so it cannot be checked against the expected major ${PG_EXPECTED_MAJOR}. Both export scripts write that header, so this file is not a plain-SQL export from them (empty, custom-format, compressed or unreadable); nothing was imported."
     return 1
   fi
 
@@ -78,7 +78,7 @@ pg_refuse_unloadable_dump() {
   # line start, schema-qualified and followed by a space: the same pattern as the documented sed
   # strip in docs/DB-MIGRATION.md. This function strips nothing.
   local rc=0
-  LC_ALL=C grep -qE '^COPY public\.player_positions ' "${file}" || rc=$?
+  LC_ALL=C grep -qE -e '^COPY public\.player_positions ' -- "${file}" || rc=$?
   if [ "${rc}" -eq 0 ]; then
     echo "Error: refusing to import ${file}: it holds a COPY public.player_positions block, so it is a pre-V18 export and V18 dropped that table. Strip the block with the sed command in docs/DB-MIGRATION.md (Troubleshooting, Shared), then import the stripped file; nothing was imported."
     return 1

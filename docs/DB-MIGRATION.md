@@ -220,8 +220,8 @@ input variables, only the expected value and label moved — so this is not a bu
   ```
   The message names only the matched canonical keyword (`host`, `hostaddr`, `port`, `dbname`,
   `service`, or the phrase `a percent-encoded key`) — never the raw key as supplied, since a
-  crafted key can carry terminal escape bytes. In both `scripts/db-import-railway.sh:23` and
-  `scripts/db-import-cloudsql.sh:53`, this validation now runs before the first `psql` call, so a
+  crafted key can carry terminal escape bytes. In both `scripts/db-import-railway.sh` and
+  `scripts/db-import-cloudsql.sh`, this validation now runs before the first `psql` call, so a
   crafted URL is refused before any connection is opened and before the DESTRUCTIVE WARNING
   banner displays a target — previously both importers listed tables over the unvalidated URL
   first (pre-OPS-18: `db-import-railway.sh:18`, `db-import-cloudsql.sh:48`).

@@ -5,16 +5,16 @@ milestone_name: Residuals & Publish Prep
 current_phase: 145
 current_phase_name: Import Refusals & Client-Major Checks
 status: executing
-stopped_at: Phase 145 planned (2 plans, 2 waves), plan-checker passed; ready to execute
-last_updated: "2026-11-29T14:02:22.484Z"
+stopped_at: Completed 145-01-PLAN.md
+last_updated: "2026-11-29T14:18:24.026Z"
 last_activity: 2026-11-29
-last_activity_desc: Phase 144 complete, transitioned to Phase 145
-state_head: 592561498d5dbebb24fe561d65d9b6dfbdb1d5d5
+last_activity_desc: Phase 145 execution started
+state_head: cb742ed6f0ae9f8c480a2ba1d899db14ca53b1d6
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 7
-  completed_plans: 5
+  completed_plans: 6
   percent: 67
 ---
 
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-11-29 after Phase 144)
 
 ## Current Position
 
-Phase: 145 (Import Refusals & Client-Major Checks) — READY TO EXECUTE
-Plan: Not started
+Phase: 145 (Import Refusals & Client-Major Checks) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-11-29 — Phase 144 complete, transitioned to Phase 145
+Last activity: 2026-11-29 — Phase 145 execution started
 
 ## Accumulated Context
 
@@ -51,9 +51,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-11-29T13:13:43.975Z
-Stopped at: Phase 145 planned (2 plans, 2 waves), plan-checker passed; ready to execute
-Resume file: .planning/phases/145-import-refusals-client-major-checks/145-CONTEXT.md
+Last session: 2026-11-29T14:18:23.986Z
+Stopped at: Completed 145-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -91,12 +91,14 @@ Resume file: .planning/phases/145-import-refusals-client-major-checks/145-CONTEX
 | Phase 143 P01 | interactive checkpoint + 2 sessions | 3 tasks | 6 files |
 | Phase 144 P01 | 6min | 2 tasks | 4 files |
 | Phase 144 P02 | 10min | 2 tasks | 2 files |
+| Phase 145 P01 | 45 min | 3 tasks | 7 files |
 
 ## Decisions
 
 - [Phase 143]: 143-02: collapsed +N more toggle aria-label starts with its visible text (STAT-29, reverses 105 D-04); expanded form unchanged
 - [Phase 143]: STAT-28 (D-01..D-03): StatsPage owns the /stats SortingState (page-life only, no URL or storage); AggregateStatsTable is controlled, derives effectiveSorting at render and resets a gone column via an effect
 - [Phase 144]: 144-01: one exists check (match_squads only) covers both unknown and not-yours tournaments, so both give the identical 404 (D-01/D-02)
+- [Phase 145]: PG_EXPECTED_MAJOR=16 is written once, unconditionally at file scope in scripts/lib/pg-major.sh; the importers refuse a too-new or pre-V18 dump before any database or proxy contact, with digits-only messages and no bypass
 
 ## Deferred Items — Acknowledged at Milestone Close
 

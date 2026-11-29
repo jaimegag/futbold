@@ -19,8 +19,8 @@ item named in brackets.
 
 ### Operations
 
-- [ ] **OPS-30**: `db-import-cloudsql.sh`, `db-import-railway.sh` and `db-import-local.sh` refuse, before the TRUNCATE and with a message naming both versions, a dump written by a `pg_dump` newer than major 16, leaving the target untouched (R1)
-- [ ] **OPS-31**: The same three import scripts refuse, before the TRUNCATE, a dump that still holds a `player_positions` block (a pre-V18 export), pointing to the strip step in `docs/DB-MIGRATION.md` (R1)
+- [x] **OPS-30**: `db-import-cloudsql.sh`, `db-import-railway.sh` and `db-import-local.sh` refuse, before the TRUNCATE and with a message naming both versions, a dump written by a `pg_dump` newer than major 16, leaving the target untouched (R1)
+- [x] **OPS-31**: The same three import scripts refuse, before the TRUNCATE, a dump that still holds a `player_positions` block (a pre-V18 export), pointing to the strip step in `docs/DB-MIGRATION.md` (R1)
 
 ### Documentation
 
@@ -59,8 +59,8 @@ TEST-30 all read, so the Postgres 18 revisit changes it once.
 | STAT-28 | Phase 143 | Complete |
 | STAT-29 | Phase 143 | Complete |
 | VIEW-21 | Phase 144 | Complete |
-| OPS-30 | Phase 145 | Pending |
-| OPS-31 | Phase 145 | Pending |
+| OPS-30 | Phase 145 | Complete |
+| OPS-31 | Phase 145 | Complete |
 | DOC-35 | Phase 145 | Pending |
 | TEST-29 | Phase 145 | Pending |
 | TEST-30 | Phase 145 | Pending |

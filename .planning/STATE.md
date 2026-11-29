@@ -4,16 +4,16 @@ milestone: v6.5
 milestone_name: Residuals & Publish Prep
 current_phase: 145
 current_phase_name: Import Refusals & Client-Major Checks
-status: planning
-stopped_at: Phase 145 context gathered
-last_updated: "2026-11-29T13:13:44.013Z"
+status: executing
+stopped_at: Phase 145 planned (2 plans, 2 waves), plan-checker passed; ready to execute
+last_updated: "2026-11-29T14:02:22.484Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 144 complete, transitioned to Phase 145
-state_head: a9fdab3b42df2307ad0cf68db106216e66c6bad7
+state_head: 592561498d5dbebb24fe561d65d9b6dfbdb1d5d5
 progress:
   total_phases: 3
   completed_phases: 2
-  total_plans: 5
+  total_plans: 7
   completed_plans: 5
   percent: 67
 ---
@@ -31,9 +31,9 @@ See: .planning/PROJECT.md (updated 2026-11-29 after Phase 144)
 
 ## Current Position
 
-Phase: 145 — Import Refusals & Client-Major Checks
+Phase: 145 (Import Refusals & Client-Major Checks) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-11-29 — Phase 144 complete, transitioned to Phase 145
 
 ## Accumulated Context
@@ -52,7 +52,7 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-11-29T13:13:43.975Z
-Stopped at: Phase 145 context gathered
+Stopped at: Phase 145 planned (2 plans, 2 waves), plan-checker passed; ready to execute
 Resume file: .planning/phases/145-import-refusals-client-major-checks/145-CONTEXT.md
 
 ## Operator Next Steps

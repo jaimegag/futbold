@@ -600,6 +600,13 @@ assert_refused_import "[OPS-30] db-import-local.sh refuses a too-new dump" \
 assert_refused_import "[OPS-31] db-import-local.sh refuses a pre-V18 dump" \
   "${SOURCE_URL}" "LOCAL_DATABASE_URL=${SOURCE_URL}" 'y\n' \
   "${SUBJECT_IMPORT_LOCAL}" "${PRE_V18_DUMP}" "${PRE_V18_NEEDLE}"
+# Railway: both prompts answered correctly, so an import that was not refused would really truncate.
+assert_refused_import "[OPS-30] db-import-railway.sh refuses a too-new dump" \
+  "${TARGET_URL}" "RAILWAY_DATABASE_URL=${TARGET_URL}" "y\\n${TYPED_TARGET_DB}\\n" \
+  "${SUBJECT_IMPORT_RAILWAY}" "${TOO_NEW_DUMP}" "${TOO_NEW_NEEDLE}"
+assert_refused_import "[OPS-31] db-import-railway.sh refuses a pre-V18 dump" \
+  "${TARGET_URL}" "RAILWAY_DATABASE_URL=${TARGET_URL}" "y\\n${TYPED_TARGET_DB}\\n" \
+  "${SUBJECT_IMPORT_RAILWAY}" "${PRE_V18_DUMP}" "${PRE_V18_NEEDLE}"
 
 print_results
 verify_own_assertion_count "db-migration.integration.test.sh"

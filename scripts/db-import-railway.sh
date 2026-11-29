@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# D-12: resolve the shared guard library relative to this script's own location, and fail
+# D-12: resolve the shared libraries relative to this script's own location, and fail
 # loudly — under set -euo pipefail a missing library aborts here, before any psql runs.
+# pg-major.sh comes after confirm-target.sh: a lone copy of this script without lib/ must still
+# abort naming confirm-target.sh.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/lib/confirm-target.sh"
+source "${SCRIPT_DIR}/lib/pg-major.sh"
 
 # ── 1. Validate Inputs ─────────────────────────────────────────────────────────
 : "${RAILWAY_DATABASE_URL:?Error: RAILWAY_DATABASE_URL is not set. Export it before running.}"
@@ -12,6 +15,11 @@ source "${SCRIPT_DIR}/lib/confirm-target.sh"
 SQL_FILE="${1:?Error: pass the path to the exported .sql file as the first argument.}"
 
 [[ -f "${SQL_FILE}" ]] || { echo "Error: file not found: ${SQL_FILE}"; exit 1; }
+
+# OPS-30, OPS-31, D-04: refuse a dump this server cannot load (written by a pg_dump newer than the
+# expected major, or a pre-V18 export that still holds a player_positions block). A file-only check
+# that runs before the URL derivation, the table listing, the DESTRUCTIVE WARNING and both prompts.
+pg_refuse_unloadable_dump "${SQL_FILE}" || exit 1
 
 # OPS-18: validate the connection URL BEFORE any connection is opened. Under set -euo
 # pipefail, a bare VAR="$(derive_target_db ...)" aborts here on a rejected URL, so no psql

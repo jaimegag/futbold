@@ -939,9 +939,9 @@ for f in "${SUBJECT_RAILWAY}" "${SUBJECT_CLOUDSQL}"; do
 done
 
 # OPS-30, OPS-31, D-04: in db-import-cloudsql.sh the dump refusal call precedes the proxy start
-# (comment-excluded). The first value is guarded non-empty, so a deleted call cannot pass as
-# line 0 in bash's arithmetic test.
-r="$(first_line "${SUBJECT_CLOUDSQL}" 'pg_refuse_unloadable_dump')"; p="$(first_line "${SUBJECT_CLOUDSQL}" 'cloud-sql-proxy "')"
+# (comment-excluded). A missing call must read as a counted FAIL, not abort the suite under
+# set -e (hence `|| true`), and the first value is guarded non-empty so it cannot pass as line 0.
+r="$(first_line "${SUBJECT_CLOUDSQL}" 'pg_refuse_unloadable_dump' || true)"; p="$(first_line "${SUBJECT_CLOUDSQL}" 'cloud-sql-proxy "' || true)"
 assert_eq "db-import-cloudsql.sh: dump refusal call precedes the cloud-sql-proxy start" "1" \
   "$([[ -n "$r" && -n "$p" && "$r" -lt "$p" ]] && echo 1 || echo 0)"
 

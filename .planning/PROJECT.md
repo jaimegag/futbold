@@ -79,6 +79,22 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v6.6 Backend Hygiene
+
+**Goal:** Pay down the backend defaults nobody revisited, and close R-143-01. No new features.
+
+**Target features:**
+- Backend configuration is bound through `@ConfigurationProperties` records (R2, manager/viewer
+  credentials and allowed origin, optionally upload); the dead `app.r2.*`/`app.team.*` keys either
+  become live or are deleted; `WebConfig` uses constructor injection.
+- A committed Maven wrapper pins one Maven 3.9.x for local, CI and the backend Docker build; both
+  workflows, `failsafe-binding.test.sh`, docs and CLAUDE.md say `./mvnw`.
+- Read-only transactions sit where they belong: `StatsService.getStats` is `readOnly`, and the import
+  log list runs through an `ImportLogService`, not the controller.
+- The player-view match history stops issuing one event query per match, if a measurement shows it
+  matters (measure first; record and drop if negligible).
+- The "+N more" toggle gets a real tap area, checked at 390 and 360 (R-143-01).
+
 ## Last Milestone: v6.5 Residuals & Publish Prep — ✅ SHIPPED 2026-11-29
 
 **Goal (delivered):** Close every carried-forward item that does not wait on something outside the
@@ -1097,11 +1113,18 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-No active milestone. v6.5 shipped 2026-11-29 with every Active outcome moved to Validated above;
-the next milestone starts at Phase 146 with `/gsd-new-milestone`. Candidates: the three pending todos
-(making the repo public, blocked on the GitHub Support purge; the Postgres 18 revisit, no trigger has
-fired; the gsd-core monitor, re-probe at the next upgrade) and the named residual R-143-01 (the "+N
-more" toggle's tap area is its text box; see `v6.5-MILESTONE-AUDIT.md`).
+v6.6 Backend Hygiene (started 2026-12-09, Phases 146 onward). No new features; scope is the
+backend-hygiene todo (`2026-12-09-bind-backend-config-…`, parts 1–4) plus R-143-01, by operator call:
+
+- [ ] Backend config bound through `@ConfigurationProperties` records; dead yml keys gone or live
+- [ ] Maven wrapper pins one Maven version across local, CI and Docker
+- [ ] Read-only transactions placed in services, not controllers
+- [ ] Player-view match history N+1 measured, fixed if it matters
+- [ ] "+N more" toggle tap area enlarged (R-143-01)
+
+Excluded from v6.6 by operator call (2026-12-09): make-public steps 3–5 (still blocked on the GitHub
+Support purge; add a phase if it lands mid-milestone), the Postgres 18 revisit (no trigger has
+fired) and the gsd-core monitor todo. All three stay in `todos/pending/`.
 
 Excluded from v6.5 by operator call (2026-11-25): the owner/name scrub of 32 tracked planning files
 (the repo goes public under the same owner/name, so its own URL already carries the handle); the
@@ -1940,3 +1963,4 @@ This document evolves at phase transitions and milestone boundaries.
 
 *2026-11-29 after Phase 145 (Import Refusals & Client-Major Checks): OPS-30, OPS-31, DOC-35, TEST-29 and TEST-30 moved Active → Validated. UAT 2/2 (live CI run 46276714197 green, deploy included), verification passed, SECURITY threats_open 0, Nyquist-compliant. Last phase of v6.5; next is /gsd-audit-milestone.*
 *2026-11-29 after v6.5 milestone: shipped and archived v6.5 Residuals & Publish Prep (Phases 143–145, 7 plans, 9/9 requirements; audit passed on its first run). Current Milestone moved to Last Milestone; Active cleared, with the three pending todos and R-143-01 as candidates; four v6.5 decisions added to Key Decisions. Closeout verified_closeout: 0 newly acknowledged, 3 carried forward. Next milestone starts at Phase 146; next migration V19.*
+*2026-12-09 at v6.6 start: Current Milestone set to v6.6 Backend Hygiene; Active rewritten to its five outcomes. Operator calls: scope is the backend-hygiene todo (all four parts, N+1 measure-first) plus R-143-01; no new features; make-public, Postgres 18 and gsd-core monitor todos stay pending.*

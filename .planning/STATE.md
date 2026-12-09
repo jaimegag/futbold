@@ -1,50 +1,46 @@
 ---
 gsd_state_version: "1.0"
-milestone: v6.5
-milestone_name: Residuals & Publish Prep
-status: Awaiting next milestone
-stopped_at: Milestone v6.5 shipped and archived 2026-11-29; next milestone not started (Phase 146)
-last_updated: "2026-11-29T22:23:22.994Z"
-last_activity: 2026-11-29
-last_activity_desc: Milestone v6.5 completed and archived
-state_head: 9df9d1c4aa035b4d82e5f77912214a568bccc77b
+milestone: v6.6
+milestone_name: Backend Hygiene
+status: planning
+last_updated: "2026-12-09T19:42:45.914Z"
+last_activity: 2026-12-09
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 7
-  completed_plans: 7
-  percent: 100
-current_phase: 145
-current_phase_name: Import Refusals & Client-Major Checks
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-29 after the v6.5 milestone)
+See: .planning/PROJECT.md (updated 2026-12-09 at the v6.6 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning the next milestone (starts at Phase 146; next Flyway migration V19)
+**Current focus:** v6.6 Backend Hygiene — defining requirements (phases start at 146; next Flyway migration V19)
 
 ---
 
 ## Current Position
 
-Phase: Milestone v6.5 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-11-29 — Milestone v6.5 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-09 — Milestone v6.6 started
 
 ## Accumulated Context
 
 ### Open Items
 
-Pending todos (all three acknowledged at a milestone close, so `audit-open` suppresses them while unchanged):
+Pending todos (the first three acknowledged at a milestone close, so `audit-open` suppresses them while unchanged; the fourth is v6.6's scope):
 
 - `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md`: blocked on the GitHub Support purge and its own preconditions.
 - `.planning/todos/pending/2026-11-20-revisit-postgres-18-upgrade.md`: Phase 140's OPS-29 no-go revisit trigger.
 - `.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`: standing gsd-core monitor (`milestone_name` defect), re-probed at every upgrade.
+- `.planning/todos/pending/2026-12-09-bind-backend-config-to-configurationproperties-and-add-the-m.md`: backend hygiene, parts 1–4, in v6.6 scope.
 
 Standing facts (test posture, deploy gates, migrations, next Flyway version) live in CLAUDE.md, not here.
 Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
@@ -52,13 +48,12 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-11-29T14:24:07.834Z
-Stopped at: Milestone v6.5 shipped and archived 2026-11-29; next milestone not started (Phase 146)
+Stopped at: Milestone v6.6 Backend Hygiene started 2026-12-09; defining requirements
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with `/gsd-new-milestone`. Carried-forward candidates: the three pending todos above and the named residual R-143-01 (`.planning/milestones/v6.5-MILESTONE-AUDIT.md`).
-- Push `main` and the `v6.5` tag.
+- Finish `/gsd-new-milestone` for v6.6 (requirements, then roadmap from Phase 146).
 
 
 ### Quick Tasks Completed

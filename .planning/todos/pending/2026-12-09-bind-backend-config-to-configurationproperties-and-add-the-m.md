@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T16:56:34.192Z
-title: Bind backend config to @ConfigurationProperties and add the Maven wrapper
+title: Backend hygiene — @ConfigurationProperties, Maven wrapper, transaction placement, player-view N+1
 area: backend
 severity: minor
 files:
@@ -14,6 +14,10 @@ files:
   - .github/workflows/ci-cloudrun.yml:35
   - .github/workflows/ci-railway.yml:44
   - scripts/__tests__/failsafe-binding.test.sh:141,150,1800
+  - backend/src/main/java/com/futbold/stats/StatsService.java:37
+  - backend/src/main/java/com/futbold/csvimport/ImportLogController.java:21
+  - backend/src/main/java/com/futbold/playerview/PlayerViewService.java:114
+  - backend/src/main/java/com/futbold/match/MatchEventRepository.java
 ---
 
 ## Problem
@@ -37,6 +41,23 @@ PATH (SDKMAN 3.9.9 today). CI is whatever `ubuntu-latest` ships, used by both wo
 step. Docker uses the floating `maven:3-eclipse-temurin-21-alpine` tag. When Maven 4 reaches
 runner images, CI and local can diverge silently. The wrapper was assumed in the v1.0 plans
 (`./mvnw`) and found absent. It was never added.
+
+Parts 3 and 4 below came from the first `/spring-boot-baseline audit` run on 2026-12-09 (checks
+S4 and P2). That audit also confirmed parts 1 and 2 (checks C5, C6, C1 and B1).
+
+**3. Two misplaced or incomplete `@Transactional`s (S4).**
+- `StatsService.getStats` (`StatsService.java:37`) only reads, but carries a plain
+  `@Transactional`. Every other read in the service is `readOnly = true`.
+- `ImportLogController.list()` (`ImportLogController.java:21`) puts `@Transactional(readOnly = true)`
+  on a controller. It is the only controller-level transaction in the codebase. There is no
+  `ImportLogService`.
+
+**4. Per-match query on the public player view (P2).** `PlayerViewService.java:114` calls
+`matchEventRepository.findByMatchIdOrderByMinute(match.getId())` once per match inside the loop
+over the player's matches (`getMatchHistory`). The query count therefore grows with match
+history. Two endpoints reach it: the token-gated public `GET /api/player/{token}/matches` (the
+`/players/:id?token=` page) and the manager's `GET /api/players/{playerId}/view/matches`. The bulk write paths (`MatchService:173`,
+`StatsService:73,135`) also query per row, but squad size bounds them; leave those alone.
 
 ## Solution
 
@@ -74,6 +95,31 @@ runner images, CI and local can diverge silently. The wrapper was assumed in the
 - Run `bash scripts/__tests__/doc-links.test.sh` and the full `test-scripts` set locally before
   pushing.
 
+**Part 3: transaction placement.**
+- Add `readOnly = true` to `StatsService.getStats`.
+- Move `ImportLogController.list()`'s query into a small `ImportLogService`, which then carries
+  the `@Transactional(readOnly = true)`. Alternatively, keep it in the controller and say why in a
+  comment. Either way the controller stops being the transaction boundary without explanation.
+- No new test: neither change alters behaviour that a test can observe. The existing ITs
+  (`AggregateStatsControllerIT`, `CsvImportReimportParseIT`) are the regression net.
+
+**Part 4: the player-view N+1.**
+- Measure first. Count the statements one `/view/matches` request issues for a player with
+  many matches, for example with `spring.jpa.properties.hibernate.generate_statistics=true` or
+  Hibernate SQL logging in a local run. If it stays negligible at the current data size, record
+  that and drop this part.
+- Otherwise, fetch all events for the player's matches in one query (a repository method on
+  `match.id IN :matchIds`, ordered the same way), group them by match id in memory, and keep the
+  per-match filtering (`isPlayerInvolved`) unchanged.
+- `PlayerViewControllerIT` already covers the response shape, and it must stay green unchanged.
+  Show the statement count before and after in the SUMMARY.
+
 **Decided against, for the record:** switching the ITs from `@DynamicPropertySource` to
 `@ServiceConnection`. It saves about three lines per IT class and adds a dependency, and it
 changes neither isolation nor context caching. Revisit only if every IT is being edited anyway.
+Also from the audit:
+- adding Jakarta constraints and `@Valid` to the five `@RequestBody` records that lack them
+  (C3): the services already validate those inputs, and both paths return the same
+  `{"error"}` body.
+- `FetchType.EAGER` on `PlayerAccessToken.player` (P2): it loads one row per token lookup, so
+  it costs nothing.

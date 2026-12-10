@@ -55,24 +55,24 @@ None deferred from this milestone.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CONF-04 | TBD | Pending |
-| CONF-05 | TBD | Pending |
-| CONF-06 | TBD | Pending |
-| CONF-07 | TBD | Pending |
-| BLD-01 | TBD | Pending |
-| BLD-02 | TBD | Pending |
-| BLD-03 | TBD | Pending |
-| DOC-36 | TBD | Pending |
-| BE-01 | TBD | Pending |
-| BE-02 | TBD | Pending |
-| PERF-01 | TBD | Pending |
-| A11Y-02 | TBD | Pending |
+| CONF-04 | Phase 147 | Pending |
+| CONF-05 | Phase 147 | Pending |
+| CONF-06 | Phase 147 | Pending |
+| CONF-07 | Phase 147 | Pending |
+| BLD-01 | Phase 146 | Pending |
+| BLD-02 | Phase 146 | Pending |
+| BLD-03 | Phase 146 | Pending |
+| DOC-36 | Phase 146 | Pending |
+| BE-01 | Phase 148 | Pending |
+| BE-02 | Phase 148 | Pending |
+| PERF-01 | Phase 148 | Pending |
+| A11Y-02 | Phase 149 | Pending |
 
 **Coverage:**
 - v1 requirements: 12 total
-- Mapped to phases: 0
-- Unmapped: 12 ⚠️
+- Mapped to phases: 12 (Phase 146: 4, Phase 147: 4, Phase 148: 3, Phase 149: 1)
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-09*
-*Last updated: 2026-12-09 after initial definition*
+*Last updated: 2026-12-09 after roadmap creation (traceability mapped to Phases 146–149)*

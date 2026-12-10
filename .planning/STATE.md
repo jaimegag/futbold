@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v6.6
 milestone_name: Backend Hygiene
 status: planning
-last_updated: "2026-12-09T19:42:45.914Z"
+last_updated: "2026-12-10T03:30:55.000Z"
 last_activity: 2026-12-09
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,16 +20,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-09 at the v6.6 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v6.6 Backend Hygiene — defining requirements (phases start at 146; next Flyway migration V19)
+**Current focus:** v6.6 Backend Hygiene — roadmap written (Phases 146–149); Phase 146 is next (next Flyway migration V19)
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 146 of 149 (Maven Wrapper), not yet discussed
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-09 — Milestone v6.6 started
+Status: Planning
+Last activity: 2026-12-09 — Roadmap created for v6.6 (Phases 146–149, 12/12 requirements mapped)
 
 ## Accumulated Context
 
@@ -48,12 +48,12 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-11-29T14:24:07.834Z
-Stopped at: Milestone v6.6 Backend Hygiene started 2026-12-09; defining requirements
+Stopped at: Roadmap written 2026-12-09 (Phases 146–149); Phase 146 not yet discussed (no 146-CONTEXT.md; its UI hint is no, so no UI-SPEC)
 Resume file: None
 
 ## Operator Next Steps
 
-- Finish `/gsd-new-milestone` for v6.6 (requirements, then roadmap from Phase 146).
+- `/gsd-discuss-phase 146`: Phase 146 (Maven Wrapper) has no CONTEXT.md. It goes first so Phases 147 and 148 verify on `./mvnw`; Phase 149 is the only one with a UI hint.
 
 
 ### Quick Tasks Completed

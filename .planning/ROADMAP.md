@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-11-29
+**Updated:** 2026-12-09
 
 ---
 
@@ -53,6 +53,7 @@
 - ✅ **v6.3 Top 5 Performers, Import Fit & Housekeeping** — Phases 137–140 (shipped 2026-11-21)
 - ✅ **v6.4 Mobile Stats Sort & Tournament Top Performers** — Phases 141–142 (shipped 2026-11-24)
 - ✅ **v6.5 Residuals & Publish Prep** — Phases 143–145 (shipped 2026-11-29)
+- 🚧 **v6.6 Backend Hygiene** — Phases 146–149 (in progress)
 
 ---
 
@@ -60,6 +61,25 @@
 
 _All phases 1–145 (v0.1–v6.5) are complete and archived — per-milestone detail lives in
 `.planning/milestones/`, e.g. `v6.5-ROADMAP.md` for the phases 143–145 breakdown._
+
+### 🚧 v6.6 Backend Hygiene (Phases 146–149)
+
+**Active milestone: v6.6** (Phases 146–149, started 2026-12-09). No new features: the phases pay down
+backend defaults nobody revisited and close R-143-01. No phase adds a Flyway migration, so **V19**
+stays the next free one. **Order chosen:** Phase 146 (the Maven wrapper) goes first so that Phases 147
+and 148 verify on `./mvnw`, the command the wrapper phase makes canonical; the wrapper lands before
+any doc switches to `./mvnw`. Phases 147 and 148 are independent of each other. Phase 149 is the only
+frontend work, is independent of the rest, and closes on a real-browser pass at 390px and 360px (jsdom
+cannot observe layout) plus `cd frontend && npm run lint && npm run test && npm run build` passing.
+Phases 146–148 are backend and script work: 147 and 148 are proven with `cd backend && ./mvnw -B test`
+and `./mvnw -B verify` (Docker), and 146 with the `scripts/__tests__/` suites it touches plus the Cloud
+Run CI run. The calibration rules apply: the new checks are the existing guards, the ITs and the CI
+run, not new guard suites.
+
+- [ ] **Phase 146: Maven Wrapper** - A committed `./mvnw` pins one Maven 3.9.x for local runs, both deploy workflows and the backend Docker build, and the docs and CLAUDE.md say `./mvnw`
+- [ ] **Phase 147: Config Binding** - R2, manager/viewer credentials with the allowed origin, and the upload dir are read through `@ConfigurationProperties` records, and every key in the yml files is read by code
+- [ ] **Phase 148: Read Transactions & Player-View Query Count** - `StatsService.getStats` and the import-log list run in read-only transactions owned by services, and the player-view match history's statement count is measured and fixed only if it grows with match count
+- [ ] **Phase 149: Toggle Tap Area** - The "+N more" / "Show less" toggle has a tap area at least 24px tall at 390px and 360px, with its accessible name unchanged
 
 <details>
 <summary>✅ v6.5 Residuals & Publish Prep (Phases 143–145) — SHIPPED 2026-11-29</summary>
@@ -335,11 +355,167 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
+## Phase Details
+
+### Phase 146: Maven Wrapper
+
+**Goal**: The backend builds with one pinned Maven 3.9.x everywhere it is built (a developer's machine,
+both deploy workflows' `test-backend` job and the backend Docker image), so a new Maven on a runner
+image or a floating image tag can no longer change the build silently, and the docs tell a reader to
+run `./mvnw`.
+
+**Depends on**: Nothing
+
+**Requirements**: BLD-01, BLD-02, BLD-03, DOC-36
+
+**Success Criteria** (what must be TRUE):
+  1. From `backend/` in a fresh checkout, `./mvnw -v` reports the Maven 3.9.x patch named in
+     `.mvn/wrapper/maven-wrapper.properties` whatever `mvn` is on PATH, and `./mvnw -B test` runs the
+     unit suite; `mvnw` is stored executable in git (mode 100755) and `mvnw.cmd` is committed (BLD-01).
+  2. Both `ci-cloudrun.yml` and `ci-railway.yml` run `./mvnw --batch-mode verify` in `test-backend`;
+     the commit that changes them also changes the command text `scripts/__tests__/failsafe-binding.test.sh`
+     pins, and that suite is green on the commit; a Cloud Run CI/CD run on the pushed commit is green
+     through `test-backend` (BLD-02).
+  3. `docker build` of `backend/` succeeds with its build stage running `./mvnw` from the wrapper, and
+     `backend/Dockerfile` no longer names a floating `maven:3-…` image tag (BLD-03).
+  4. Every doc, script, runbook, README and CLAUDE.md line that told a reader to run `mvn` says
+     `./mvnw`, CLAUDE.md's executor allowlist lists `Bash(./mvnw:*)`, and
+     `bash scripts/__tests__/doc-links.test.sh` is green in a clean checkout (DOC-36).
+
+**Plans**: TBD
+**UI hint**: no
+
+_Inside the phase the order is fixed: the wrapper first, then the workflows together with the
+`failsafe-binding.test.sh` text they pin (`VERIFY_CMD`, `VERIFY_LINE` and the `wf-maven-test-skip`
+corpus row, in the same commit so the suite never reds), then the Dockerfile, then the docs sweep
+(about 15 references across the workflows, `scripts/`, `docs/` and the READMEs). The wrapper lives in
+`backend/`, where the pom and the Docker build context are. Pin the current 3.9.x patch; Maven 4 is out
+of scope. Run the full `test-scripts` set locally before pushing, and `doc-links.test.sh` in a
+throwaway worktree, not the working tree. The Dockerfile change is exercised by a local `docker build`
+and by the `security-scan` job's image build. The user memory note "No Maven wrapper — use `mvn`
+directly" is outside the repo and gets corrected by hand at phase close. No new guard suite
+(calibration rules 1 and 5): the Cloud Run CI run and the existing guard are the checks._
+
+### Phase 147: Config Binding
+
+**Goal**: Backend configuration is read through typed properties records, so a key in
+`application.yml` or `application-prod.yml` configures what it says it configures, and a key nothing
+reads no longer exists.
+
+**Depends on**: Phase 146
+
+**Requirements**: CONF-04, CONF-05, CONF-06, CONF-07
+
+**Success Criteria** (what must be TRUE):
+  1. R2 is configured through the `app.r2` record with the same five environment variable names: with
+     all five set the app binds them and uploads photos to R2, with one to four set startup fails with
+     the same message as before, and with none set it runs on local storage as before.
+     `StorageConfigTest` binds through `app.r2.*` keys and covers all three cases (CONF-04).
+  2. Manager login works with the configured credentials, a viewer session is still limited to what a
+     viewer may do, and the allowed origin still applies, all read through a properties record by
+     `SecurityConfig`; `ViewerAuthorizationTest` passes with its `manager.*` and `viewer.*` property
+     keys unchanged (CONF-05).
+  3. `WebConfig` and `StorageConfig` read the upload directory through one properties record,
+     `WebConfig` receives its dependencies by constructor, and no `@Value` remains in any configuration
+     class (CONF-06).
+  4. Every key in `application.yml` and `application-prod.yml` has a reader in the code, and
+     `app.team.*` is gone from both files and from every doc or script that mentioned it (CONF-07).
+  5. After the next Cloud Run deploy, manager login works and a roster photo upload still lands in R2;
+     this is a human deploy-time check, since no test reaches the real bucket or the Cloud Run login
+     (CONF-04, CONF-05).
+
+**Plans**: TBD
+**UI hint**: no
+
+_Proven by `cd backend && ./mvnw -B test` and `./mvnw -B verify` (Docker). The env var names stay the
+same because the yml already maps `${R2_ACCOUNT_ID:}` and its four siblings onto the `app.r2.*` keys
+that nothing read; the all-five-or-none check (D-02 fail-fast, today in `afterSingletonsInstantiated`)
+moves into the record or a validator with its exact message. `StorageConfigTest` uses an
+`ApplicationContextRunner`, which does not load the yml, so its inputs move from `R2_ACCOUNT_ID=…` to
+`app.r2.account-id=…` and the runner enables the record. Grep `frontend/`, `docs/` and `scripts/` for
+`APP_TEAM_NAME` and `APP_TEAM_LOGO_URL` before deleting `app.team.*`; the frontend uses `VITE_TEAM_NAME`.
+`@ServiceConnection` for the ITs stays out of scope._
+
+### Phase 148: Read Transactions & Player-View Query Count
+
+**Goal**: Read paths declare their read-only transaction in the service that owns it, and the number of
+database statements behind a player's match history is measured, with the per-match event query fixed
+only if the measurement shows it grows with match count.
+
+**Depends on**: Phase 146
+
+**Requirements**: BE-01, BE-02, PERF-01
+
+**Success Criteria** (what must be TRUE):
+  1. `StatsService.getStats` runs in a read-only transaction, and the aggregate stats it returns are
+     unchanged: `AggregateStatsControllerIT` passes without edits (BE-01).
+  2. The import-log list is served through a new `ImportLogService` that carries
+     `@Transactional(readOnly = true)`; the import history list returns the same rows as before and no
+     controller class in `backend/src/main` carries `@Transactional` (BE-02).
+  3. The statement count of one player-view match-history request is measured for a player with few
+     matches and for one with many, and both counts are recorded in the phase SUMMARY (PERF-01).
+  4. If the count grows materially with match count, the events for all of a player's matches load in
+     one query per request, `PlayerViewControllerIT` passes unchanged, and before and after counts are
+     recorded; otherwise the record says the count is negligible at the current data size and the fix
+     is dropped, which closes PERF-01 as well (PERF-01).
+
+**Plans**: TBD
+**UI hint**: no
+
+_Proven by `cd backend && ./mvnw -B test` and `./mvnw -B verify` (Docker); no migration, V19 stays free.
+BE-01 and BE-02 change no behavior a test can observe, so they add no test: `AggregateStatsControllerIT`
+and `CsvImportReimportParseIT` are the regression net. PERF-01 is measure-first: count statements with
+`spring.jpa.properties.hibernate.generate_statistics=true` or Hibernate SQL logging in a local run. The
+loop is `PlayerViewService.getMatchHistory` calling `findByMatchIdOrderByMinute` once per match, reached
+by the token-gated `GET /api/player/{token}/matches` and the manager's
+`GET /api/players/{playerId}/view/matches`; the fix, if taken, is one `match.id IN :matchIds` query,
+grouped by match id in memory, with `isPlayerInvolved` filtering unchanged. The bulk write paths
+(`MatchService`, `StatsService`) query per row, bounded by squad size, and stay as they are._
+
+### Phase 149: Toggle Tap Area
+
+**Goal**: A manager on a phone can hit the "+N more" / "Show less" toggle without aiming at its single
+line of text, and a voice-control user still triggers it by saying what it shows.
+
+**Depends on**: Nothing
+
+**Requirements**: A11Y-02
+
+**Success Criteria** (what must be TRUE):
+  1. On `/stats` at 390px and at 360px, the "+N more" / "Show less" toggle under Top Scorers and under
+     Top Assisters has a tap area at least 24px tall, measured in a real browser (A11Y-02).
+  2. On `/tournaments/:id` at 390px and at 360px, the same toggles have the same tap area, and each
+     still expands and collapses its list (A11Y-02).
+  3. The toggle's accessible name is unchanged: exactly its visible text, with the card and rank
+     context in its accessible description, as Phase 143's voice-control fix left it (A11Y-02).
+
+**Plans**: TBD
+**UI hint**: yes
+
+_Closes R-143-01 (the toggle's tap area was its `text-xs` text box, left alone in v6.5 because the
+WCAG 2.5.8 spacing exception very likely held; the operator chose to enlarge it anyway). The toggle
+lives in `TopPerformersTable`, rendered by `StatsPage` and `TournamentDetailPage`. jsdom has no
+layout, so a unit test can pin the accessible name and the class that sets the size, but only a browser
+proves the 24px; verify at phone widths 390px and 360px only, on the throwaway synthetic `futbold_demo`
+database, record layout facts only, and never put real player names in a screenshot or note: the names
+are minors'. Closes only on `cd frontend && npm run lint && npm run test && npm run build` passing._
+
+---
+
 ## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 146 — Maven Wrapper | 0/0 | Not started | - |
+| 147 — Config Binding | 0/0 | Not started | - |
+| 148 — Read Transactions & Player-View Query Count | 0/0 | Not started | - |
+| 149 — Toggle Tap Area | 0/0 | Not started | - |
 
 Phases 1–145 (v0.1–v6.5): all complete — see `.planning/milestones/` for per-milestone detail.
 
-**No active milestone.** Next phase number: 146. Next Flyway migration: V19.
+**Active milestone: v6.6** (started 2026-12-09). Phase 146 goes first so 147 and 148 verify on
+`./mvnw`; 147, 148 and 149 are otherwise independent. No migration is planned, so V19 stays the next
+free one.
 
 ---
 
@@ -422,3 +598,4 @@ _(empty)_
 - v6.4 archived: 2026-11-24
 - v6.5 started: 2026-11-25
 - v6.5 archived: 2026-11-29
+- v6.6 started: 2026-12-09

@@ -382,8 +382,13 @@ run `./mvnw`.
      `./mvnw`, CLAUDE.md's executor allowlist lists `Bash(./mvnw:*)`, and
      `bash scripts/__tests__/doc-links.test.sh` is green in a clean checkout (DOC-36).
 
-**Plans**: TBD
+**Plans**: 3 plans
 **UI hint**: no
+
+Plans:
+- [ ] 146-01-PLAN.md — BLD-01/02/03: the script-only Maven 3.9.16 wrapper in `backend/` with a pinned `distributionSha256Sum` (D-01..D-03); both workflows run `./mvnw --batch-mode verify` in one commit with the `failsafe-binding.test.sh` pinned text (`VERIFY_CMD`, `VERIFY_LINE`, the `wf-maven-test-skip` anchor); the Docker build stage moves to `eclipse-temurin:21-jdk-alpine` running `./mvnw` (D-04, D-05), proved by a local `docker build`
+- [ ] 146-02-PLAN.md — DOC-36: the live-docs sweep to `./mvnw` (README, backend/README, docs, scripts, CLAUDE.md incl. `Bash(./mvnw:*)` and Close step 0), `security-scan.sh` on the wrapper (D-06), the seed-demo run hint (D-07), historical records untouched (D-08), the two Java comments (D-09, D-10), and the two wrong commands fixed (D-11); doc-links green in a throwaway worktree
+- [ ] 146-03-PLAN.md — CI proof for BLD-02/03: all `scripts/__tests__` suites locally, then push `main` and dispatch Cloud Run CI/CD from the interactive session (checkpoint), green through `test-backend` and the `security-scan` image build
 
 _Inside the phase the order is fixed: the wrapper first, then the workflows together with the
 `failsafe-binding.test.sh` text they pin (`VERIFY_CMD`, `VERIFY_LINE` and the `wf-maven-test-skip`

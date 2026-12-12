@@ -7,7 +7,7 @@ Spring Boot 3 + Spring Data JPA + Flyway + PostgreSQL 16. This document covers p
 See the root README's [Configuration](../README.md#configuration) and [Run Locally → Option B](../README.md#run-locally) sections for the full local flow. The short version:
 
 ```bash
-cd backend && mvn spring-boot:run
+cd backend && ./mvnw spring-boot:run
 ```
 
 This uses `application-local.yml` which connects to Homebrew Postgres on `localhost:5432` (database `futbold`, user `futbold`, password `futbold`).

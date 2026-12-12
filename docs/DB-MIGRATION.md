@@ -107,7 +107,7 @@ brew services start postgresql@16
 
 For local imports, you need:
 
-- A local `futbold` Postgres DB running on `localhost:5432` with Flyway migrations already applied (deploy the backend once, or run `mvn flyway:migrate` locally, to create the schema).
+- A local `futbold` Postgres DB running on `localhost:5432` with Flyway migrations already applied (start the backend once with `cd backend && ./mvnw spring-boot:run`; Flyway applies the schema at startup).
 - No Cloud SQL Proxy, no ADC credentials, and no need to stop the local Postgres instance.
 
 ---
@@ -622,7 +622,7 @@ The type-to-confirm guard rejected the input. Re-run the script and type the dat
 The local Postgres instance is not running, or `LOCAL_DATABASE_URL` points at the wrong host/port. Start Postgres with `brew services start postgresql@16` (or `docker-compose up -d postgres`) and verify the URL.
 
 **`no tables found in target database` (local)**
-The local DB is empty — Flyway migrations haven't run yet. Start the backend once (or run `mvn flyway:migrate`) to create the schema, then retry the import.
+The local DB is empty — Flyway migrations haven't run yet. Start the backend once (`cd backend && ./mvnw spring-boot:run`) so Flyway applies the schema at startup, then retry the import.
 
 ### Shared
 

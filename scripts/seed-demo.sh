@@ -110,7 +110,7 @@ fi
 
 if [[ -z "${SCHEMA_READY}" || "${SCHEMA_READY}" == "NULL" ]]; then
   echo "Error: ${DEMO_DB_NAME} has no schema yet. Start the backend against it first so Flyway migrates it:"
-  echo "  SPRING_PROFILES_ACTIVE=local SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/${DEMO_DB_NAME} mvn -f backend/pom.xml spring-boot:run"
+  echo "  (cd backend && SPRING_PROFILES_ACTIVE=local SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/${DEMO_DB_NAME} ./mvnw spring-boot:run)"
   exit 1
 fi
 

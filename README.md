@@ -46,7 +46,7 @@ The backend is a Spring Boot 3 REST API backed by PostgreSQL 16. The frontend is
 - **Java 21** — [sdkman](https://sdkman.io/) or [Adoptium](https://adoptium.net/)
 - **Node.js 24** — what CI and the frontend Docker image use. Node 20.19+ and 22.13+ are also supported (the toolchain's engine ranges accept them, but CI does not run them, and Node 20 reached end of life in April 2026); Node 21 and 23 are not, because those ranges exclude them; [nvm](https://github.com/nvm-sh/nvm) or direct install
 - **Docker Desktop** — required for the full stack via `docker-compose`
-- **Maven** — for running backend outside Docker (`mvn`)
+- **Maven** — not needed: the backend ships the Maven wrapper (`backend/mvnw`), which downloads the Maven version pinned in `backend/.mvn/wrapper/maven-wrapper.properties` on first run. It needs only Java 21.
 
 > For local development without Docker, you also need **PostgreSQL 16** (e.g. via Homebrew: `brew install postgresql@16`).
 
@@ -108,7 +108,7 @@ The stack starts in order: Postgres → backend (port 8080) → frontend (port 8
 2. Run the backend:
    ```bash
    cd backend
-   mvn spring-boot:run
+   ./mvnw spring-boot:run
    ```
 
 3. Run the frontend dev server:
@@ -140,8 +140,8 @@ These are the suites CI runs. Run each block from the repository root. CLAUDE.md
 **Backend**
 
 ```bash
-(cd backend && mvn -B test)
-(cd backend && mvn -B verify)
+(cd backend && ./mvnw -B test)
+(cd backend && ./mvnw -B verify)
 ```
 
 The first is unit tests only and needs no Docker. The second adds the Testcontainers integration tests and needs Docker running.

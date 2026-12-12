@@ -96,8 +96,8 @@ whether running locally, in Docker, on Cloud Run, or on Railway after a restart.
 
 **Local dev:**
 ```bash
-R2_ACCOUNT_ID=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... R2_BUCKET_NAME=futbold-photos R2_PUBLIC_URL=https://pub-<hash>.r2.dev \
-  mvn spring-boot:run -pl backend
+(cd backend && R2_ACCOUNT_ID=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... R2_BUCKET_NAME=futbold-photos R2_PUBLIC_URL=https://pub-<hash>.r2.dev \
+  ./mvnw spring-boot:run)
 ```
 Or export them in your shell session, then start the backend normally.
 

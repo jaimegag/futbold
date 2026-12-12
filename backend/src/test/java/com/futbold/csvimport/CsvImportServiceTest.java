@@ -49,7 +49,7 @@ import static org.mockito.Mockito.when;
  * {@code parse} returns SubTime's labels verbatim and the one translation site runs inside
  * {@code confirm}, keyed on the resolved match's tournament squad size. Plain MockitoExtension
  * constructor-injection unit test — no Spring context, no Testcontainers — so it runs on the fast
- * {@code mvn -B test} path (mirrors R2StorageServiceTest's shape).
+ * {@code ./mvnw -B test} path (mirrors R2StorageServiceTest's shape).
  */
 @ExtendWith(MockitoExtension.class)
 class CsvImportServiceTest {

@@ -94,10 +94,11 @@ class NoDeprecatedMockAnnotationsTest {
     }
 
     /**
-     * Resolves the backend module's source root so this test is correct both under
-     * `cd backend && mvn ...` (Surefire's working directory is the module basedir, so
-     * "src" resolves directly) and under `mvn -f backend/pom.xml ...` from the repo root
-     * (where "backend/src" is needed instead). No system property or environment
+     * Resolves the backend module's source root so this test is correct both when the test
+     * JVM's working directory is the module basedir (Surefire's default, under
+     * `cd backend && ./mvnw ...` and also under `backend/mvnw -f backend/pom.xml ...` from the
+     * repo root, so "src" resolves directly) and when it is the repo root (for example an IDE
+     * run, where "backend/src" is needed instead). No system property or environment
      * variable is consulted — an overridable root would be a narrowing surface.
      */
     private static Path resolveSourceRoot() {

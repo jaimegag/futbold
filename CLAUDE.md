@@ -159,7 +159,7 @@ down rather than executing it as scoped.
   3. **A third-party Action exporting a variable into the job env** from inside the Action, and an
      image's baked-in `ENV`, are invisible to any rule over the workflow document. The `container`
      route is reached by forbidding a `container` node outright, not by reading `container.env`.
-  4. **`backend/.mvn/maven.config`** (Phase 146 added `backend/.mvn/`): Maven reads extra CLI flags from that file, so a
+  4. **A `maven.config` file in `backend/.mvn/`** (that directory arrived in Phase 146): Maven reads extra CLI flags from it, so a
      skip flag written there would apply to CI's pinned `verify` too. No rule reads it; only a deliberate edit can add one
      (rule 1), so it is recorded, not guarded (Phase 146 IN-03).
 

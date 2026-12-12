@@ -41,7 +41,7 @@ jobs:
           # be appended to this command: any one of them makes Failsafe report skipped tests and
           # BUILD SUCCESS while failIfNoTests never fires, silently un-gating every IT.
           # scripts/__tests__/failsafe-binding.test.sh fails if one appears.
-          mvn --batch-mode verify 2>&1 | tee "${RUNNER_TEMP}/backend-tests.log"
+          ./mvnw --batch-mode verify 2>&1 | tee "${RUNNER_TEMP}/backend-tests.log"
         env:
           SPRING_PROFILES_ACTIVE: it
           # D-05: ryuk is Testcontainers' resource reaper. GitHub runners are ephemeral — the VM is

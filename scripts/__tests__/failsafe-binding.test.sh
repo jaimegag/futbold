@@ -138,7 +138,7 @@ readonly CI_RAILWAY=".github/workflows/ci-railway.yml"
 readonly IT_ROOT="backend/src/test"
 # The exact command string both workflows must run. Kept in ONE place so the literal appears once:
 # this suite asserts ON that string, it never executes a build (see the header constraint).
-readonly VERIFY_CMD='mvn --batch-mode verify'
+readonly VERIFY_CMD='./mvnw --batch-mode verify'
 # The exact, whole-line maven invocation both workflows' maven step must run. Used below to build
 # ALLOWED_RUN_BODY (D-09 / WF-RUN-BODY) — the literal appears in exactly this one place in the
 # file; WF-RUN-BODY constrains the step's ENTIRE comment-stripped run body to equal
@@ -147,7 +147,7 @@ readonly VERIFY_CMD='mvn --batch-mode verify'
 # by construction, closing the `|| true` bypass (84-VERIFICATION.md id wf-or-true, retired in
 # Phase 89 as one of eight spellings this one rule already subsumes) and the round-4 laundering
 # spellings (D-09) without needing to know any of those spellings in advance.
-readonly VERIFY_LINE='mvn --batch-mode verify 2>&1 | tee "${RUNNER_TEMP}/backend-tests.log"'
+readonly VERIFY_LINE='./mvnw --batch-mode verify 2>&1 | tee "${RUNNER_TEMP}/backend-tests.log"'
 # The pipefail line the allowed run body's first line must equal — see ALLOWED_RUN_BODY below.
 readonly PIPEFAIL_LINE='set -o pipefail'
 # ALLOWED_RUN_BODY (D-09 / WF-RUN-BODY): the maven step's run: scalar, once comment lines and
@@ -1797,7 +1797,7 @@ BYPASS_CORPUS=(
   # 84-16: a real Failsafe configuration parameter (JVM argument line) no rule in this suite,
   # this plan, or the review names — locks the PROPERTY rather than any spelling.
   'pom-config-argline-key│pom│after-line│<classesDirectory>││@INDENT@<argLine>-Xmx2g</argLine>│POM-CONFIG-KEYSET'
-  'wf-maven-test-skip│wf│replace-in-line│mvn --batch-mode verify 2>&1│verify 2>&1│verify -Dmaven.test.skip 2>&1│WF-RUN-BODY,WF-SKIP-FLAG'
+  'wf-maven-test-skip│wf│replace-in-line│./mvnw --batch-mode verify 2>&1│verify 2>&1│verify -Dmaven.test.skip 2>&1│WF-RUN-BODY,WF-SKIP-FLAG'
   'wf-drop-pipefail│wf│delete-line││set -o pipefail││WF-RUN-BODY'
   'wf-ryuk-job-level│wf│bespoke││││WF-ENV-CASCADE-CLOSED,WF-ENV-CLOSED,WF-REAPER-SCOPE'
   'wf-classifier-before-maven│wf│bespoke││││WF-CLASSIFIER-ORDER'

@@ -6,10 +6,10 @@ current_phase: 146
 current_phase_name: Maven Wrapper
 status: executing
 stopped_at: Phase 146 planned (3 plans, 3 waves); not yet executed
-last_updated: "2026-12-12T07:57:35.656Z"
-last_activity: 2026-12-09
-last_activity_desc: Roadmap created for v6.6 (Phases 146–149, 12/12 requirements mapped)
-state_head: 474abb63099620d22df9c987046878d145d7dc6d
+last_updated: "2026-12-12T21:17:31.087Z"
+last_activity: 2026-12-12
+last_activity_desc: Phase 146 execution started
+state_head: d1b047cb7a7dcddf131c81f4210d17f5bea26f83
 progress:
   total_phases: 4
   completed_phases: 0
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-09 at the v6.6 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v6.6 Backend Hygiene — roadmap written (Phases 146–149); Phase 146 is next (next Flyway migration V19)
+**Current focus:** Phase 146 — Maven Wrapper
 
 ---
 
 ## Current Position
 
-Phase: 146 (Maven Wrapper) — READY TO EXECUTE
-Plan: —
-Status: Ready to execute
-Last activity: 2026-12-09 — Roadmap created for v6.6 (Phases 146–149, 12/12 requirements mapped)
+Phase: 146 (Maven Wrapper) — EXECUTING
+Plan: 1 of 3
+Status: Executing Phase 146
+Last activity: 2026-12-12 — Phase 146 execution started
 
 ## Accumulated Context
 

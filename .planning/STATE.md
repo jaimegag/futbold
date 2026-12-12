@@ -2,9 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v6.6
 milestone_name: Backend Hygiene
+current_phase: 146
+current_phase_name: Maven Wrapper
 status: planning
-last_updated: "2026-12-10T03:30:55.000Z"
+stopped_at: Phase 146 context gathered
+last_updated: "2026-12-12T04:40:06.221Z"
 last_activity: 2026-12-09
+last_activity_desc: Roadmap created for v6.6 (Phases 146–149, 12/12 requirements mapped)
+state_head: a9b422c47006449870a8acab961bb092bed6fde2
 progress:
   total_phases: 4
   completed_phases: 0
@@ -47,9 +52,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-11-29T14:24:07.834Z
-Stopped at: Roadmap written 2026-12-09 (Phases 146–149); Phase 146 not yet discussed (no 146-CONTEXT.md; its UI hint is no, so no UI-SPEC)
-Resume file: None
+Last session: 2026-12-12T04:40:06.198Z
+Stopped at: Phase 146 context gathered
+Resume file: .planning/phases/146-maven-wrapper/146-CONTEXT.md
 
 ## Operator Next Steps
 

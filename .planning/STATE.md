@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-12-09 at the v6.6 start)
 
 ## Current Position
 
-Phase: 146 of 149 (Maven Wrapper), not yet discussed
+Phase: 146 of 149 (Maven Wrapper), context gathered (146-CONTEXT.md, D-01..D-11); not yet planned
 Plan: —
 Status: Planning
 Last activity: 2026-12-09 — Roadmap created for v6.6 (Phases 146–149, 12/12 requirements mapped)
@@ -58,7 +58,7 @@ Resume file: .planning/phases/146-maven-wrapper/146-CONTEXT.md
 
 ## Operator Next Steps
 
-- `/gsd-discuss-phase 146`: Phase 146 (Maven Wrapper) has no CONTEXT.md. It goes first so Phases 147 and 148 verify on `./mvnw`; Phase 149 is the only one with a UI hint.
+- `/gsd-plan-phase 146`: Phase 146 (Maven Wrapper) has its CONTEXT.md (D-01..D-11: Maven 3.9.16, script-only wrapper with sha256, temurin JDK build stage, security-scan on the wrapper, live-docs-only sweep). Its UI hint is no, so no UI-SPEC step.
 
 
 ### Quick Tasks Completed

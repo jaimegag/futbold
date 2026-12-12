@@ -99,17 +99,19 @@ down rather than executing it as scoped.
 
 - **Frontend test gate — run it, don't assume it ran.** Any plan/phase that touches `frontend/` MUST run `cd frontend && npm run lint && npm run test` (and `npm run build` for the type-check) as part of its verification, and MUST NOT mark the plan/phase complete while that suite is red. The unit suite is `vitest run` (one-shot, non-watch).
 - **Why this is a manual rule:** CI's `test-frontend` job gates **both** deploy workflows — `Cloud Run CI/CD`, the only live deploy, and the manual `Railway CI/CD`, paused since Phase 125 — on this exact suite (type-check → lint → unit tests). Both workflows carry an identical `test-backend` / `test-frontend` / `test-scripts` / `security-scan` job set, and both gate `deploy` on all four. GSD's automatic post-merge test gate does **not** run on this monorepo — the repo root has no `package.json`/`Makefile` to sniff, and the gate's `timeout`-wrapped command also fails on this macOS box (no `timeout` binary). So a green local milestone can still push a red test to CI (this happened once: a stale Phase 44 queryKey seed broke `PlayerTradingCard.test.tsx` and was only caught in CI). The executor/verifier must run the frontend suite explicitly.
-- **Backend tests:** `cd backend && mvn -B test` runs `*Test.java` only — the fast, unit-only
+- **Backend tests:** `cd backend && ./mvnw -B test` runs `*Test.java` only — the fast, unit-only
   subset, no Docker needed. CI's `test-backend` job in both workflows runs the superset
-  `mvn --batch-mode verify` (see below), which additionally executes the eleven `*IT.java`
-  Testcontainers integration tests. Run `mvn -B test` locally when backend code changes; on its own
-  it proves nothing about IT-backed behavior.
+  `./mvnw --batch-mode verify` (see below), which additionally executes the eleven `*IT.java`
+  Testcontainers integration tests. Run `./mvnw -B test` locally when backend code changes; on its own
+  it proves nothing about IT-backed behavior. Maven runs only through the committed wrapper
+  (`backend/mvnw`, version and sha256 pinned in `backend/.mvn/wrapper/maven-wrapper.properties`); a
+  system Maven on PATH is never used.
 - **`*IT.java` integration tests DO run in CI and gate both deploys.** `backend/pom.xml` binds
   Failsafe to the `integration-test` and `verify` goals with `failIfNoTests=true`, so a `verify`
   matching zero ITs fails the build instead of reporting a silent green. Fixed in Phase 84
   (2026-08-26); from 2026-08-17 until then, no IT ran in CI at all.
-  - **Use `mvn -B verify`** (Docker required) to prove IT-backed behavior. `mvn -B test` stays the
-    fast unit-only path (`*Test.java`, no Docker). `mvn -B test -Dtest=ClassName` is still useful for
+  - **Use `./mvnw -B verify`** (Docker required) to prove IT-backed behavior. `./mvnw -B test` stays the
+    fast unit-only path (`*Test.java`, no Docker). `./mvnw -B test -Dtest=ClassName` is still useful for
     iterating on one class.
   - **The eleven ITs, all green, zero quarantined:** `CsvImportReimportParseIT`, `MatchControllerIT`, `PlayerControllerIT`,
     `PlayerLastSeasonTieBreakIT`, `PlayerViewControllerIT`, `PlayerViewDeactivatedResolutionIT`, `AggregateStatsControllerIT`,
@@ -145,7 +147,7 @@ down rather than executing it as scoped.
     `ubuntu-latest` manifest); no reference to it should exist in this repo's docs.
 
 - **What this guard structurally cannot cover — these are permanent, not open work items:**
-  1. **A local `mvn verify` with a test-skipping flag** still reports `BUILD SUCCESS` over zero ITs —
+  1. **A local `./mvnw verify` with a test-skipping flag** still reports `BUILD SUCCESS` over zero ITs —
      the flag short-circuits Failsafe before it scans, so `failIfNoTests` never fires. Nothing here
      inspects a local invocation; the guard pins the *CI* workflow files only.
   2. **The binding is partly inherited from outside this repo.** `spring-boot-starter-parent`
@@ -245,7 +247,7 @@ unmentioned.
 
 ### Close procedure — run these steps, in this order
 
-0. **Run the security scan first — a red scan blocks the close.** From the repo root, with Docker running and `mvn`, `jq` and `curl` on PATH (Apple-silicon macOS or x86_64 Linux, the only hosts with a pinned trivy build): `bash scripts/security-scan.sh --posture`. It downloads the pinned trivy and fresh vulnerability databases itself and runs the same four-target gate as the `security-scan` deploy job. **Pass condition:** it prints `SECURITY SCAN: PASSED` and exits 0, meaning no HIGH or CRITICAL finding with a fix available outside `.trivyignore.yaml`. `FOUND` (exit 1) blocks the close until each finding is fixed, or triaged not-affected into `.trivyignore.yaml` as an entry scoped to its CVE id and version-pinned package purl with a `statement` giving the reason (rule 2(b)). `COULD NOT RUN` (exit 2) is a scanner, database or setup error, not a result: fix the cause and re-run, never close on it. On a pass, re-review every `.trivyignore.yaml` entry against current code (the script prints which entries matched a live finding) and remove any whose fix is now reachable within the current majors. **Record the result** as the one `**Security posture:**` line the script prints, added by hand to this milestone's entry in `.planning/MILESTONES.md` once `/gsd-complete-milestone` has written that entry (MILESTONES.md states the rule). The record lives in that file, so step 6 needs no new row. This step is numbered 0 so that steps 1–7, cited by number elsewhere, keep their numbers.
+0. **Run the security scan first — a red scan blocks the close.** From the repo root, with Docker running, Java 21 installed, and `jq` and `curl` on PATH (Apple-silicon macOS or x86_64 Linux, the only hosts with a pinned trivy build; Maven comes from the committed wrapper `backend/mvnw`, so no system Maven is needed): `bash scripts/security-scan.sh --posture`. It downloads the pinned trivy and fresh vulnerability databases itself and runs the same four-target gate as the `security-scan` deploy job. **Pass condition:** it prints `SECURITY SCAN: PASSED` and exits 0, meaning no HIGH or CRITICAL finding with a fix available outside `.trivyignore.yaml`. `FOUND` (exit 1) blocks the close until each finding is fixed, or triaged not-affected into `.trivyignore.yaml` as an entry scoped to its CVE id and version-pinned package purl with a `statement` giving the reason (rule 2(b)). `COULD NOT RUN` (exit 2) is a scanner, database or setup error, not a result: fix the cause and re-run, never close on it. On a pass, re-review every `.trivyignore.yaml` entry against current code (the script prints which entries matched a live finding) and remove any whose fix is now reachable within the current majors. **Record the result** as the one `**Security posture:**` line the script prints, added by hand to this milestone's entry in `.planning/MILESTONES.md` once `/gsd-complete-milestone` has written that entry (MILESTONES.md states the rule). The record lives in that file, so step 6 needs no new row. This step is numbered 0 so that steps 1–7, cited by number elsewhere, keep their numbers.
 1. **Extend `ALLOW_ABSENT` in `scripts/__tests__/doc-links.test.sh`, or repoint the citation, FIRST — before any move or delete.** This is the general rule, and it is the one thing that would have prevented the v4.2 close's 11 broken references across 8 files: the moving/deleting commit is then green with no transient red, instead of citations dangling until a follow-up fix.
 2. Move or delete each entry per the table above: `git mv` for an `archive` verdict, into the destination named in that row; `git rm -r` for a tracked `delete` verdict; plain `rm -rf` for a `delete` verdict that is entirely gitignored (nothing tracked to `git rm`). (`.planning/quick/` will typically already be empty at this point, per its row above — that is expected, not a gap: it archives continuously, not at close.)
 3. Repoint any other live citation of a path that just moved or was deleted (for example, `.planning/STATE.md`'s `### Quick Tasks Completed` table — see the divergence noted below) in the same commit as the move. This includes each just-archived `*-VERIFICATION.md`'s own `covered_files`, which you repoint and re-fingerprint per "Repoint after the archive move" in § "Verification fingerprints", in this same commit. At the v6.4 close that applied to 141 and 142.
@@ -296,9 +298,9 @@ sets" below for why the STATE.md repointing step in this policy touches cell con
 - **Local executor permissions (not committed).** GSD background subagents (`gsd-executor`, `gsd-code-fixer`) run headless and can't answer interactive permission prompts — without a pre-approved allowlist their `Bash`/`Edit`/`Write` calls are auto-denied mid-plan (this stalled Phase 56; the orchestrator had to finish each plan inline). Create a **local** `.claude/settings.json` (the whole `.claude/` dir is gitignored — this is per-developer, never shared) with `permissions.defaultMode: "acceptEdits"` and an `allow` list covering:
   - `Edit`, `Write`
   - `Bash(git add:*)`, `Bash(git commit:*)`, `Bash(git status:*)`, `Bash(git diff:*)`, `Bash(git log:*)`, `Bash(git show:*)`, `Bash(git rev-parse:*)`, `Bash(git symbolic-ref:*)`, `Bash(git merge-base:*)`, `Bash(git reset:*)`, `Bash(git checkout:*)`, `Bash(git switch:*)`, `Bash(git branch:*)`, `Bash(git merge:*)`, `Bash(git worktree:*)`, `Bash(git stash:*)`
-  - `Bash(mvn:*)`, `Bash(npm run lint)`, `Bash(npm run test)`, `Bash(npm run test:*)`, `Bash(npm run build)`, `Bash(npm test:*)`, `Bash(node:*)`
+  - `Bash(./mvnw:*)`, `Bash(npm run lint)`, `Bash(npm run test)`, `Bash(npm run test:*)`, `Bash(npm run build)`, `Bash(npm test:*)`, `Bash(node:*)`
   - `Bash(yq:*)` — the D-08 parser `failsafe-binding.test.sh` invokes directly; without it a headless
-    executor running that suite is denied mid-plan the same way an unlisted `mvn`/`npm` call was.
+    executor running that suite is denied mid-plan the same way an unlisted `./mvnw`/`npm` call was.
   - **GSD CLI:** `Bash(gsd_run:*)` and `Bash(gsd-tools:*)`. The old `Bash(gsd-sdk:*)` entry is obsolete since the 2026-08-03 migration to GSD Core — keep it only if you still have the archived toolchain installed. Note the workflows invoke the CLI as `node .../gsd-core/bin/gsd-tools.cjs`, which the `Bash(node:*)` entry already covers.
 - Deliberately **exclude `git push`** so pushes stay manual (matches the "only push main + tags" policy).
 - Settings only load if `.claude/` was watched at session start, so after first creating the file, **restart Claude Code or open `/permissions`** to activate it.

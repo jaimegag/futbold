@@ -141,11 +141,14 @@ fi
 # On a cold runner trivy's pom analyzer would otherwise fetch parent and BOM POMs from Maven
 # Central (rate-limited with HTTP 429) or, offline, silently scan about 11 of 180 packages and exit
 # 0. Resolving first fills ~/.m2, and a failed resolve stops the run before any scan.
-if ! command -v mvn >/dev/null 2>&1; then
-  could_not_run "mvn is not on PATH (needed to warm the Maven cache before the pom scan)"
+# Maven runs through the committed wrapper backend/mvnw, which reads its pinned version and sha256
+# from backend/.mvn/wrapper/maven-wrapper.properties next to itself, so the call works from the repo
+# root, and -f points Maven at the backend pom.
+if [ ! -x backend/mvnw ]; then
+  could_not_run "backend/mvnw is missing or not executable (the committed Maven wrapper warms the Maven cache before the pom scan)"
 fi
-if ! mvn -B -q -f backend/pom.xml dependency:resolve; then
-  could_not_run "mvn dependency:resolve failed on backend/pom.xml"
+if ! backend/mvnw -B -q -f backend/pom.xml dependency:resolve; then
+  could_not_run "backend/mvnw dependency:resolve failed on backend/pom.xml"
 fi
 
 # ── 6. Image builds (D-06) ─────────────────────────────────────────────────────

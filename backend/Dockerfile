@@ -1,4 +1,5 @@
 FROM eclipse-temurin:21-jdk-alpine AS build
+# mvnw needs unzip (busybox provides it here): without it the wrapper fetches the .tar.gz, which fails the pinned .zip sha256.
 WORKDIR /app
 COPY mvnw ./
 COPY .mvn .mvn

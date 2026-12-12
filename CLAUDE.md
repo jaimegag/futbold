@@ -159,6 +159,9 @@ down rather than executing it as scoped.
   3. **A third-party Action exporting a variable into the job env** from inside the Action, and an
      image's baked-in `ENV`, are invisible to any rule over the workflow document. The `container`
      route is reached by forbidding a `container` node outright, not by reading `container.env`.
+  4. **`backend/.mvn/maven.config`** (Phase 146 added `backend/.mvn/`): Maven reads extra CLI flags from that file, so a
+     skip flag written there would apply to CI's pinned `verify` too. No rule reads it; only a deliberate edit can add one
+     (rule 1), so it is recorded, not guarded (Phase 146 IN-03).
 
 - **Reaper disabled in CI only (D-05).** `TESTCONTAINERS_RYUK_DISABLED=true` is set in the
   `test-backend` job of both workflows and *only* there — local runs keep ryuk. Runners discard the
@@ -298,7 +301,7 @@ sets" below for why the STATE.md repointing step in this policy touches cell con
 - **Local executor permissions (not committed).** GSD background subagents (`gsd-executor`, `gsd-code-fixer`) run headless and can't answer interactive permission prompts — without a pre-approved allowlist their `Bash`/`Edit`/`Write` calls are auto-denied mid-plan (this stalled Phase 56; the orchestrator had to finish each plan inline). Create a **local** `.claude/settings.json` (the whole `.claude/` dir is gitignored — this is per-developer, never shared) with `permissions.defaultMode: "acceptEdits"` and an `allow` list covering:
   - `Edit`, `Write`
   - `Bash(git add:*)`, `Bash(git commit:*)`, `Bash(git status:*)`, `Bash(git diff:*)`, `Bash(git log:*)`, `Bash(git show:*)`, `Bash(git rev-parse:*)`, `Bash(git symbolic-ref:*)`, `Bash(git merge-base:*)`, `Bash(git reset:*)`, `Bash(git checkout:*)`, `Bash(git switch:*)`, `Bash(git branch:*)`, `Bash(git merge:*)`, `Bash(git worktree:*)`, `Bash(git stash:*)`
-  - `Bash(./mvnw:*)`, `Bash(npm run lint)`, `Bash(npm run test)`, `Bash(npm run test:*)`, `Bash(npm run build)`, `Bash(npm test:*)`, `Bash(node:*)`
+  - `Bash(./mvnw:*)`, `Bash(backend/mvnw:*)` (the repo-root form `security-scan.sh` and some docs use), `Bash(npm run lint)`, `Bash(npm run test)`, `Bash(npm run test:*)`, `Bash(npm run build)`, `Bash(npm test:*)`, `Bash(node:*)`
   - `Bash(yq:*)` — the D-08 parser `failsafe-binding.test.sh` invokes directly; without it a headless
     executor running that suite is denied mid-plan the same way an unlisted `./mvnw`/`npm` call was.
   - **GSD CLI:** `Bash(gsd_run:*)` and `Bash(gsd-tools:*)`. The old `Bash(gsd-sdk:*)` entry is obsolete since the 2026-08-03 migration to GSD Core — keep it only if you still have the archived toolchain installed. Note the workflows invoke the CLI as `node .../gsd-core/bin/gsd-tools.cjs`, which the `Bash(node:*)` entry already covers.

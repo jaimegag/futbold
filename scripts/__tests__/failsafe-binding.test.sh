@@ -136,9 +136,6 @@ readonly POM="backend/pom.xml"
 readonly CI_CLOUDRUN=".github/workflows/ci-cloudrun.yml"
 readonly CI_RAILWAY=".github/workflows/ci-railway.yml"
 readonly IT_ROOT="backend/src/test"
-# The exact command string both workflows must run. Kept in ONE place so the literal appears once:
-# this suite asserts ON that string, it never executes a build (see the header constraint).
-readonly VERIFY_CMD='./mvnw --batch-mode verify'
 # The exact, whole-line maven invocation both workflows' maven step must run. Used below to build
 # ALLOWED_RUN_BODY (D-09 / WF-RUN-BODY) — the literal appears in exactly this one place in the
 # file; WF-RUN-BODY constrains the step's ENTIRE comment-stripped run body to equal

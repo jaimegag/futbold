@@ -26,8 +26,10 @@ let mockUser: { username: string } | null = null;
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({ user: mockUser, isLoading: false, setUser: vi.fn() }),
 }));
+// Mutable (G-147-1) so one test can open the manager Edit dialog; reset to false per test.
+let mockCanWrite = false;
 vi.mock('@/hooks/useCanWrite', () => ({
-  useCanWrite: () => false,
+  useCanWrite: () => mockCanWrite,
 }));
 
 // --- API mocks --------------------------------------------------------------
@@ -43,7 +45,11 @@ vi.mock('@/api/playerView', () => ({
   },
 }));
 vi.mock('@/api/players', () => ({
-  playersApi: { getById: vi.fn(() => Promise.resolve({ id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, active: true })) },
+  playersApi: {
+    getById: vi.fn(() => Promise.resolve({ id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, active: true })),
+    update: vi.fn(),
+    uploadPhoto: vi.fn(),
+  },
 }));
 vi.mock('@/api/stats', () => ({
   statsApi: {
@@ -57,6 +63,7 @@ vi.mock('@/api/tournaments', () => ({
 }));
 
 import { playerViewApi } from '@/api/playerView';
+import { playersApi } from '@/api/players';
 import { statsApi } from '@/api/stats';
 
 const mockApi = playerViewApi as unknown as {
@@ -67,6 +74,11 @@ const mockApi = playerViewApi as unknown as {
   getSeasons: ReturnType<typeof vi.fn>;
   getTournaments: ReturnType<typeof vi.fn>;
   getManagerTournaments: ReturnType<typeof vi.fn>;
+};
+
+const mockPlayersApi = playersApi as unknown as {
+  update: ReturnType<typeof vi.fn>;
+  uploadPhoto: ReturnType<typeof vi.fn>;
 };
 
 const mockStatsApi = statsApi as unknown as {
@@ -209,6 +221,7 @@ async function chooseFilter(label: string) {
 // every test, not just once at module load.
 beforeEach(() => {
   mockId = '1';
+  mockCanWrite = false;
   mockApi.getSeasons.mockResolvedValue([]);
   mockApi.getTournaments.mockResolvedValue([]);
   mockApi.getManagerTournaments.mockResolvedValue([]);
@@ -745,5 +758,67 @@ describe('PlayerDetailPage Pitch view and shared filter (Phase 109)', () => {
     const comboboxAllTime = screen.getByRole('combobox');
     expect(comboboxAllTime.classList.contains('w-full')).toBe(true);
     expect(comboboxAllTime.classList.contains('md:w-40')).toBe(true);
+  });
+});
+
+describe('PlayerDetailPage photo upload refresh (G-147-1)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  it('G-147-1: a photo uploaded from the Edit dialog replaces the card and header photo without a reload', async () => {
+    mockUser = { username: 'manager' };
+    mockSearch = new URLSearchParams('');
+    mockCanWrite = true;
+    const OLD = '/api/files/photos/1_old.png';
+    const NEW = '/api/files/photos/1_new.png';
+    let serverPhotoUrl = OLD;
+    const serverPlayer = () => ({
+      id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: serverPhotoUrl, active: true,
+    });
+    // The card's filtered stats call the same function, so any arguments resolve the live server photo.
+    mockApi.getManagerStats.mockImplementation(() =>
+      Promise.resolve(makeStats({ player: { ...PLAYER, photoUrl: serverPhotoUrl } })),
+    );
+    mockApi.getManagerMatchHistory.mockResolvedValue(makeHistory());
+    mockPlayersApi.update.mockImplementation(() => Promise.resolve(serverPlayer()));
+    mockPlayersApi.uploadPhoto.mockImplementation(() => {
+      serverPhotoUrl = NEW;
+      return Promise.resolve(serverPlayer());
+    });
+
+    renderPage();
+
+    // Precondition: the header avatar and the card photo both show the old photo.
+    await waitFor(() => {
+      const imgs = screen.getAllByRole('img', { name: 'Test Player' });
+      expect(imgs).toHaveLength(2);
+      imgs.forEach((img) => expect(img.getAttribute('src')).toBe(OLD));
+    });
+
+    await waitFor(() => {
+      expect((screen.getByRole('button', { name: 'Edit' }) as HTMLButtonElement).disabled).toBe(false);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    await screen.findByRole('dialog');
+
+    const fileInput = document.body.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(fileInput).not.toBeNull();
+    fireEvent.change(fileInput, {
+      target: { files: [new File(['png'], 'new.png', { type: 'image/png' })] },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    await waitFor(() => {
+      expect(mockPlayersApi.uploadPhoto).toHaveBeenCalledTimes(1);
+    });
+    expect(mockPlayersApi.uploadPhoto.mock.calls[0][0]).toBe(1);
+
+    await waitFor(() => {
+      const imgs = screen.getAllByRole('img', { name: 'Test Player' });
+      expect(imgs.length).toBeGreaterThan(0);
+      imgs.forEach((img) => expect(img.getAttribute('src')).toBe(NEW));
+    });
   });
 });

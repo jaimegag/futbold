@@ -6,7 +6,8 @@ and the settings of your deploy platform — Claude cannot automate them. On Clo
 
 Status reference:
 - `backend/src/main/java/com/futbold/storage/R2StorageService.java` — R2 upload implementation
-- `backend/src/main/java/com/futbold/storage/StorageConfig.java` — reads the 5 env vars below
+- `backend/src/main/java/com/futbold/storage/R2Properties.java` — binds the 5 values through the `app.r2.*` keys, which `backend/src/main/resources/application.yml` maps from the env vars below, and fails startup on a partial set
+- `backend/src/main/java/com/futbold/storage/StorageConfig.java` — picks R2 when all 5 are set and local storage otherwise
 
 The backend activates R2 automatically when all 5 env vars are set. Local dev (no vars) continues
 to use the local filesystem with no code changes required.
@@ -134,10 +135,10 @@ On Cloud Run, the live target, redeploy with **Actions → Cloud Run CI/CD → R
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | Backend fails at startup with `Partial R2 configuration` | Some but not all 5 R2 env vars are set | Set all 5 (Cloud Run: Secret Manager secrets per `docs/CLOUD-RUN-SETUP.md` A-4, then redeploy via Actions → Cloud Run CI/CD; Railway after a restart: step 7) |
-| Backend fails at startup with `IllegalArgumentException` or missing bean | One var value is blank or whitespace | Check the values — none should be empty (Cloud Run: `gcloud secrets versions access latest --secret=<NAME>` for each R2 secret, add a corrected version, then redeploy via Actions → Cloud Run CI/CD; Railway after a restart: its variables) |
+| Backend fails at startup with `IllegalArgumentException` (`Illegal character in authority`) | `R2_ACCOUNT_ID` holds a character a host name cannot (a space, a quote, a brace). A blank value is a different case: it counts as unset, which gives the `Partial R2 configuration` row above | Check the values — none should be empty (Cloud Run: `gcloud secrets versions access latest --secret=<NAME>` for each R2 secret, add a corrected version, then redeploy via Actions → Cloud Run CI/CD; Railway after a restart: its variables) |
 | Photo upload returns 500 | Wrong `R2_ACCESS_KEY_ID` or `R2_SECRET_ACCESS_KEY` | Delete and recreate the API token (step 6), then update both values (Cloud Run: a new version of both secrets, then redeploy via Actions → Cloud Run CI/CD; Railway after a restart: both vars) |
 | Uploaded photo returns 403 or 404 | Public access not enabled on bucket | Redo step 4 — confirm R2.dev subdomain access is allowed |
-| Photo URL is still `/api/files/photos/...` in prod | `R2_PUBLIC_URL` not set or missing — backend fell through to `LocalStorageService` | Confirm all 5 vars are set; redeploy after setting them |
+| Photo URL is still `/api/files/photos/...` in prod | None of the 5 R2 vars reached the backend, so it fell through to `LocalStorageService`; one to four set fails startup instead (first row) | Confirm all 5 vars are set; redeploy after setting them |
 | `R2_PUBLIC_URL` has the wrong hash | Copied from the wrong place | Go to bucket Settings → Public access — copy the `pub-<hash>.r2.dev` URL shown there |
 | Photos uploaded before R2 was enabled don't load | Pre-R2 photos were stored on the container filesystem (now gone) | Re-upload manually via the manager UI |
 

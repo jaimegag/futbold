@@ -25,8 +25,6 @@ All backend env vars apply to GCP Cloud Run, the live deploy target, and to Rail
 | `MANAGER_PASSWORD` | Manager login password (stored as `{noop}`-prefixed plaintext — do NOT pre-bcrypt; see CLAUDE.md) | Both | Yes | Railway → backend Variables; GCR → Secret Manager secret `MANAGER_PASSWORD` |
 | `VIEWER_USERNAME` | Optional read-only viewer login username. Leave both `VIEWER_USERNAME` and `VIEWER_PASSWORD` unset to disable read-only access entirely — no viewer account is created. | Both | No | Railway → backend Variables; GCR → Secret Manager secret `VIEWER_USERNAME` (see `docs/CLOUD-RUN-SETUP.md` for the create-secret prerequisite) |
 | `VIEWER_PASSWORD` | Optional read-only viewer login password (plaintext, `{noop}`-prefixed). Leave both `VIEWER_USERNAME` and `VIEWER_PASSWORD` unset to disable read-only access entirely — no viewer account is created. | Both | No | Railway → backend Variables; GCR → Secret Manager secret `VIEWER_PASSWORD` |
-| `APP_TEAM_NAME` | Team display name exposed by `/api/team` (defaults to `My Team` if unset) | Both | No | Railway → backend Variables; GCR → `--set-env-vars` or non-secret env var |
-| `APP_TEAM_LOGO_URL` | Team logo URL exposed by `/api/team` (empty = no logo) | Both | No | Same as `APP_TEAM_NAME` |
 | `R2_ACCOUNT_ID` | Cloudflare R2 account ID | Both | No | Railway → Variables; GCR → Secret Manager secret. See [docs/CLOUDFLARE-R2-SETUP.md](../docs/CLOUDFLARE-R2-SETUP.md) |
 | `R2_ACCESS_KEY_ID` | Cloudflare R2 access key | Both | No | Same as `R2_ACCOUNT_ID` |
 | `R2_SECRET_ACCESS_KEY` | Cloudflare R2 secret key | Both | No | Same as `R2_ACCOUNT_ID` |

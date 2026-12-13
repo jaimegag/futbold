@@ -875,7 +875,7 @@ nginx listens on **static port 80** (`frontend/nginx.conf`, `listen 80;`). No `$
 ## Authentication
 
 - **Strategy:** Session-based auth (JSESSIONID cookie) via Spring Security — decided in Phase 18, not JWT.
-- **Password config:** Store plaintext password in `application.yml` with `{noop}` prefix handled by `InMemoryUserDetailsManager`. Use `PasswordEncoderFactories.createDelegatingPasswordEncoder()` in `SecurityConfig`. Do NOT pre-hash bcrypt values in config — Spring Security re-encodes them and login will always fail.
+- **Password config:** The plaintext password comes from config/env (`application.yml` placeholders over the `MANAGER_*`/`VIEWER_*` env vars), and `SecurityConfig` encodes it at startup with `PasswordEncoderFactories.createDelegatingPasswordEncoder()` (bcrypt). Do NOT pre-hash it — Spring Security re-encodes it and login will always fail — and do NOT add a `{noop}` prefix, which would become part of the password.
 - **AuthContext pattern:** `AuthProvider` fetches `GET /api/auth/me` on mount; exposes `user`, `isLoading`, `setUser`. Place `AuthProvider` inside `BrowserRouter` so mutations can call `useNavigate()`.
 - **ProtectedRoute:** Returns `null` during session check (blank screen — no flash of protected content), `<Navigate to="/login">` when unauthenticated, `children` otherwise.
 - **Login error pattern:** Use `form.setError('root', { message: '...' })` to surface API-level errors (e.g. 401) in the login form.

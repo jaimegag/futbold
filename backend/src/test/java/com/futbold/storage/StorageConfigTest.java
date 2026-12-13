@@ -1,6 +1,7 @@
 package com.futbold.storage;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -40,5 +41,32 @@ class StorageConfigTest {
                 assertThat(ctx).hasSingleBean(StorageService.class);
                 assertThat(ctx.getBean(StorageService.class)).isInstanceOf(R2StorageService.class);
             });
+    }
+
+    /**
+     * The R2_* env-var names reach app.r2.* only through the five lines in application.yml, so
+     * this case loads the real config files. Every R2_* key is pinned, so an exported R2 var in
+     * the developer's shell cannot change the outcome.
+     */
+    @Test
+    void r2EnvVarNames_reachTheBindingThroughApplicationYml() {
+        var withConfigFiles = new ApplicationContextRunner()
+            .withInitializer(new ConfigDataApplicationContextInitializer())
+            .withUserConfiguration(StorageConfig.class);
+
+        withConfigFiles
+            .withPropertyValues(
+                "R2_ACCOUNT_ID=test-account",
+                "R2_ACCESS_KEY_ID=test-key-id",
+                "R2_SECRET_ACCESS_KEY=test-secret",
+                "R2_BUCKET_NAME=test-bucket",
+                "R2_PUBLIC_URL=https://pub-xyz.r2.dev")
+            .run(ctx -> assertThat(ctx.getBean(StorageService.class)).isInstanceOf(R2StorageService.class));
+
+        withConfigFiles
+            .withPropertyValues(
+                "R2_ACCOUNT_ID=", "R2_ACCESS_KEY_ID=", "R2_SECRET_ACCESS_KEY=",
+                "R2_BUCKET_NAME=", "R2_PUBLIC_URL=")
+            .run(ctx -> assertThat(ctx.getBean(StorageService.class)).isInstanceOf(LocalStorageService.class));
     }
 }

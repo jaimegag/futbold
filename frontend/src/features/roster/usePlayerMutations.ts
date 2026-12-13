@@ -26,7 +26,7 @@ export function useUpdatePlayer() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, dto }: { id: number; dto: UpdatePlayerDto }) => playersApi.update(id, dto),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.players.all }),
+    onSuccess: (_, { id }) => invalidatePlayerQueries(queryClient, id),
   });
 }
 
@@ -34,7 +34,7 @@ export function useDeactivatePlayer() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => playersApi.deactivate(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.players.all }),
+    onSuccess: (_, id) => invalidatePlayerQueries(queryClient, id),
   });
 }
 
@@ -50,7 +50,7 @@ export function useReactivatePlayer() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => playersApi.reactivate(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.players.all }),
+    onSuccess: (_, id) => invalidatePlayerQueries(queryClient, id),
   });
 }
 

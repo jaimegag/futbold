@@ -3,7 +3,9 @@ package com.futbold.config;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -26,13 +28,11 @@ import org.springframework.web.cors.CorsConfiguration;
 @Configuration
 @EnableWebSecurity
 @Profile("!it")
+@EnableConfigurationProperties(ManagerProperties.class)
+@RequiredArgsConstructor
 public class SecurityConfig {
 
-    @Value("${manager.username}")
-    private String managerUsername;
-
-    @Value("${manager.password}")
-    private String managerPassword;
+    private final ManagerProperties managerProps;
 
     @Value("${viewer.username:}")
     private String viewerUsername;
@@ -99,8 +99,8 @@ public class SecurityConfig {
     @Bean
     public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
         var manager = User.builder()
-            .username(managerUsername)
-            .password(passwordEncoder.encode(managerPassword))
+            .username(managerProps.username())
+            .password(passwordEncoder.encode(managerProps.password()))
             .roles("MANAGER")
             .build();
         List<UserDetails> users = new ArrayList<>();

@@ -11,9 +11,9 @@ Source: the backend-hygiene todo `.planning/todos/pending/2026-12-09-bind-backen
 ### Configuration
 
 - [x] **CONF-04**: R2 storage config is bound through an `app.r2` properties record; env var names are unchanged, the all-five-or-none fail-fast keeps its exact message, and `StorageConfigTest` binds through the record
-- [ ] **CONF-05**: Manager/viewer credentials and the allowed origin are bound through a properties record consumed by `SecurityConfig`; `ViewerAuthorizationTest`'s property keys keep working unchanged, and manager login still works on Cloud Run
-- [ ] **CONF-06**: `app.upload.dir` is bound through a properties record used by `WebConfig` and `StorageConfig`; `WebConfig` uses constructor injection; no `@Value` is left in any config class
-- [ ] **CONF-07**: Every key in `application.yml` and `application-prod.yml` is read by code; `app.team.*` is deleted, together with any doc mentions of it
+- [x] **CONF-05**: Manager/viewer credentials and the allowed origin are bound through a properties record consumed by `SecurityConfig`; `ViewerAuthorizationTest`'s property keys keep working unchanged, and manager login still works on Cloud Run
+- [x] **CONF-06**: `app.upload.dir` is bound through a properties record used by `WebConfig` and `StorageConfig`; `WebConfig` uses constructor injection; no `@Value` is left in any config class
+- [x] **CONF-07**: Every key in `application.yml` and `application-prod.yml` is read by code; `app.team.*` is deleted, together with any doc mentions of it
 
 ### Build
 
@@ -56,9 +56,9 @@ None deferred from this milestone.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | CONF-04 | Phase 147 | Complete |
-| CONF-05 | Phase 147 | Pending |
-| CONF-06 | Phase 147 | Pending |
-| CONF-07 | Phase 147 | Pending |
+| CONF-05 | Phase 147 | Complete |
+| CONF-06 | Phase 147 | Complete |
+| CONF-07 | Phase 147 | Complete |
 | BLD-01 | Phase 146 | Complete |
 | BLD-02 | Phase 146 | Complete |
 | BLD-03 | Phase 146 | Complete |

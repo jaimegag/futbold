@@ -5,16 +5,16 @@ milestone_name: Backend Hygiene
 current_phase: 147
 current_phase_name: Config Binding
 status: verifying
-stopped_at: Completed 147-02-PLAN.md
-last_updated: "2026-12-13T18:08:49.154Z"
+stopped_at: Completed 147-03-PLAN.md
+last_updated: "2026-12-13T21:24:34.801Z"
 last_activity: 2026-12-13
 last_activity_desc: Phase 147 execution started
-state_head: b8e73b8804b117934f8bdec10a54689d8e4d01f0
+state_head: 8baf116216df131b7e03c7e55ede3c44307f8bb9
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 5
-  completed_plans: 5
+  total_plans: 6
+  completed_plans: 6
   percent: 25
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-12-09 at the v6.6 start)
 ## Current Position
 
 Phase: 147 (Config Binding) — EXECUTING
-Plan: 2 of 2
+Plan: 3 of 3
 Status: Phase complete — ready for verification
 Last activity: 2026-12-13 — Phase 147 execution started
 
@@ -52,8 +52,8 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-13T18:08:49.023Z
-Stopped at: Completed 147-02-PLAN.md
+Last session: 2026-12-13T21:24:34.608Z
+Stopped at: Completed 147-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -96,6 +96,7 @@ Resume file: None
 | Phase 145 P02 | 35 min | 3 tasks | 9 files |
 | Phase 147 P01 | 5 min | 2 tasks | 9 files |
 | Phase 147 P02 | 4 min | 2 tasks | 6 files |
+| Phase 147 P03 | 2 min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -106,6 +107,7 @@ Resume file: None
 - [Phase 147]: Prod app.r2 block deleted in the same commit as the app.r2 binding (research pitfall 5)
 - [Phase 147]: D-01 check is a compact-constructor helper (RequiredProperty), not @Validated: the binder keeps unresolved placeholders as literal text and jakarta messages echo values
 - [Phase 147]: ViewerProperties carries no check and no placeholder test (D-02): no yml can produce an unresolved viewer value
+- [Phase 147]: G-147-1: per-player mutation hooks invalidate players.all, detail(id) and detailStats(id) through one module-private invalidatePlayerQueries helper; queryKeys.ts unchanged; create and delete stay on players.all only
 
 ## Deferred Items — Acknowledged at Milestone Close
 

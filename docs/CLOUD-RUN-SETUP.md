@@ -164,9 +164,9 @@ Required secrets:
 | `DATABASE_JDBC_URL` | Full JDBC URL with Cloud SQL Auth Proxy unix-socket path, e.g. `jdbc:postgresql:///<database>?cloudSqlInstance=${SQL_INSTANCE_CONN}&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=<generated-password>` |
 | `ALLOWED_ORIGIN` | Frontend custom domain (e.g. `https://<your-frontend-domain>`) |
 | `MANAGER_USERNAME` | Manager login username |
-| `MANAGER_PASSWORD` | Manager login password (plaintext, stored as `{noop}`-prefixed via Spring Security) |
+| `MANAGER_PASSWORD` | Manager login password (plaintext; hashed with bcrypt at startup — do not add a `{noop}` prefix or pre-hash it) |
 | `VIEWER_USERNAME` | Optional read-only viewer login username (omit to disable viewer access entirely — no viewer account is created) |
-| `VIEWER_PASSWORD` | Optional read-only viewer login password (plaintext, `{noop}`-prefixed; omit to disable viewer access entirely — no viewer account is created) |
+| `VIEWER_PASSWORD` | Optional read-only viewer login password (plaintext; hashed with bcrypt at startup — do not add a `{noop}` prefix or pre-hash it; omit to disable viewer access entirely — no viewer account is created) |
 | `R2_ACCOUNT_ID` | Cloudflare R2 account ID (optional; see `docs/CLOUDFLARE-R2-SETUP.md`) |
 | `R2_ACCESS_KEY_ID` | Cloudflare R2 access key (optional) |
 | `R2_SECRET_ACCESS_KEY` | Cloudflare R2 secret key (optional) |

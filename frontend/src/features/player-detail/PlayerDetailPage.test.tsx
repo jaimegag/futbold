@@ -817,7 +817,7 @@ describe('PlayerDetailPage photo upload refresh (G-147-1)', () => {
 
     await waitFor(() => {
       const imgs = screen.getAllByRole('img', { name: 'Test Player' });
-      expect(imgs.length).toBeGreaterThan(0);
+      expect(imgs).toHaveLength(2);
       imgs.forEach((img) => expect(img.getAttribute('src')).toBe(NEW));
     });
   });

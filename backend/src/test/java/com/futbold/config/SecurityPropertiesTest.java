@@ -22,7 +22,11 @@ class SecurityPropertiesTest {
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
         .withUserConfiguration(Cfg.class);
 
-    /** Valid values for every key; a case overrides the one property under test. */
+    /**
+     * Valid values for every key; a case overrides the one property under test. The runner's
+     * environment includes the process env, so every key an assertion depends on is pinned here
+     * (or in the case), and placeholders use names no environment sets.
+     */
     private static final String[] VALID = {
         "manager.username=u", "manager.password=p", "app.allowed-origin=http://a"
     };
@@ -34,21 +38,21 @@ class SecurityPropertiesTest {
 
     @Test
     void unresolvedPlaceholderIsRejected() {
-        withValidExcept("manager.username", "manager.username=${MANAGER_USERNAME}")
+        withValidExcept("manager.username", "manager.username=${FUTBOLD_TEST_NEVER_SET_MANAGER_USERNAME}")
             .run(ctx -> {
                 assertThat(ctx).hasFailed();
                 assertThat(ctx.getStartupFailure())
                     .hasRootCauseInstanceOf(IllegalStateException.class)
                     .rootCause()
                     .hasMessageContaining("manager.username")
-                    .hasMessageNotContaining("${MANAGER_USERNAME}");
+                    .hasMessageNotContaining("${FUTBOLD_TEST_NEVER_SET_MANAGER_USERNAME}");
             });
     }
 
     @Test
     void goodValuesBind() {
         withValidExcept("app.allowed-origin", "app.allowed-origin=http://a,http://b",
-                "viewer.username=v")
+                "viewer.username=v", "viewer.password=")
             .run(ctx -> {
                 assertThat(ctx).hasNotFailed();
                 var manager = ctx.getBean(ManagerProperties.class);
@@ -71,14 +75,14 @@ class SecurityPropertiesTest {
 
     @Test
     void unresolvedAllowedOriginIsRejected() {
-        withValidExcept("app.allowed-origin", "app.allowed-origin=${ALLOWED_ORIGIN}")
+        withValidExcept("app.allowed-origin", "app.allowed-origin=${FUTBOLD_TEST_NEVER_SET_ALLOWED_ORIGIN}")
             .run(ctx -> {
                 assertThat(ctx).hasFailed();
                 assertThat(ctx.getStartupFailure())
                     .hasRootCauseInstanceOf(IllegalStateException.class)
                     .rootCause()
                     .hasMessageContaining("app.allowed-origin")
-                    .hasMessageNotContaining("${ALLOWED_ORIGIN}");
+                    .hasMessageNotContaining("${FUTBOLD_TEST_NEVER_SET_ALLOWED_ORIGIN}");
             });
     }
 

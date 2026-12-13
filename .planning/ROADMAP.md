@@ -429,8 +429,12 @@ reads no longer exists.
      this is a human deploy-time check, since no test reaches the real bucket or the Cloud Run login
      (CONF-04, CONF-05).
 
-**Plans**: TBD
+**Plans**: 2 plans
 **UI hint**: no
+
+Plans:
+- [ ] 147-01-PLAN.md — CONF-04, CONF-06 (storage, web), CONF-07 (deletions): `R2Properties` (`app.r2`, the all-five-or-none check with its exact message in the compact constructor, D-06) and `UploadProperties` (`app.upload`, default `uploads/photos`) feed `StorageConfig`, with prod's no-default `app.r2` block deleted in the same commit (D-03); `StorageConfigTest` on `app.r2.*` with a root-cause assertion; `WebConfig` constructor-injected (D-08); `app.team` deleted from `application.yml` and the backend README (D-09); two wrong R2 runbook troubleshooting rows corrected
+- [ ] 147-02-PLAN.md — CONF-05, CONF-06 (security, repo-wide zero `@Value`), CONF-07 (D-07 key audit): `ManagerProperties`, `ViewerProperties` and `CorsProperties` (`List<String>`, D-05) consumed by `SecurityConfig` through its constructor; a shared `RequiredProperty` check rejects missing, blank and unresolved `${...}` values naming the key only (D-01), proven by a regression test red-checked twice; viewer semantics unchanged (D-02); `./mvnw -B verify` phase gate; the Cloud Run login and R2 upload check handed to UAT (D-10)
 
 _Proven by `cd backend && ./mvnw -B test` and `./mvnw -B verify` (Docker). The env var names stay the
 same because the yml already maps `${R2_ACCOUNT_ID:}` and its four siblings onto the `app.r2.*` keys

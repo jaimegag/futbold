@@ -5,7 +5,8 @@ import type { CreatePlayerDto, UpdatePlayerDto } from '@/types/player';
 import { queryKeys } from '@/lib/queryKeys';
 
 // players.all is not a prefix of the per-player keys (G-147-1), and queryKeys.ts keeps exact keys
-// per its own header note, so the per-player keys the detail page reads are listed here.
+// per its own header note, so the per-player keys that carry the player's photo, name, jersey and
+// active flag (detail, detailStats) are listed here; detailMatches and cardStats carry none of them.
 function invalidatePlayerQueries(queryClient: QueryClient, id: number) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: queryKeys.players.all }),

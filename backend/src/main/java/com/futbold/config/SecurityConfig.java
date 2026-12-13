@@ -1,10 +1,8 @@
 package com.futbold.config;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,27 +26,22 @@ import org.springframework.web.cors.CorsConfiguration;
 @Configuration
 @EnableWebSecurity
 @Profile("!it")
-@EnableConfigurationProperties(ManagerProperties.class)
+@EnableConfigurationProperties({ManagerProperties.class, ViewerProperties.class, CorsProperties.class})
 @RequiredArgsConstructor
 public class SecurityConfig {
 
     private final ManagerProperties managerProps;
 
-    @Value("${viewer.username:}")
-    private String viewerUsername;
+    private final ViewerProperties viewerProps;
 
-    @Value("${viewer.password:}")
-    private String viewerPassword;
-
-    @Value("${app.allowed-origin}")
-    private String allowedOriginRaw;
+    private final CorsProperties corsProps;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .cors(cors -> cors.configurationSource(request -> {
                 var config = new CorsConfiguration();
-                config.setAllowedOrigins(Arrays.asList(allowedOriginRaw.split(",")));
+                config.setAllowedOrigins(corsProps.allowedOrigin());
                 config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
                 config.setAllowedHeaders(List.of("*"));
                 config.setAllowCredentials(true);
@@ -106,11 +99,10 @@ public class SecurityConfig {
         List<UserDetails> users = new ArrayList<>();
         users.add(manager);
         // Register viewer only when both credentials are explicitly set (D-06 / T-50-05)
-        if (viewerUsername != null && !viewerUsername.isBlank()
-                && viewerPassword != null && !viewerPassword.isBlank()) {
+        if (viewerProps.isEnabled()) {
             var viewer = User.builder()
-                .username(viewerUsername)
-                .password(passwordEncoder.encode(viewerPassword))
+                .username(viewerProps.username())
+                .password(passwordEncoder.encode(viewerProps.password()))
                 .roles("VIEWER")
                 .build();
             users.add(viewer);

@@ -76,7 +76,7 @@ and `./mvnw -B verify` (Docker), and 146 with the `scripts/__tests__/` suites it
 Run CI run. The calibration rules apply: the new checks are the existing guards, the ITs and the CI
 run, not new guard suites.
 
-- [ ] **Phase 146: Maven Wrapper** - A committed `./mvnw` pins one Maven 3.9.x for local runs, both deploy workflows and the backend Docker build, and the docs and CLAUDE.md say `./mvnw`
+- [x] **Phase 146: Maven Wrapper** - A committed `./mvnw` pins one Maven 3.9.x for local runs, both deploy workflows and the backend Docker build, and the docs and CLAUDE.md say `./mvnw` (completed 2026-12-13)
 - [ ] **Phase 147: Config Binding** - R2, manager/viewer credentials with the allowed origin, and the upload dir are read through `@ConfigurationProperties` records, and every key in the yml files is read by code
 - [ ] **Phase 148: Read Transactions & Player-View Query Count** - `StatsService.getStats` and the import-log list run in read-only transactions owned by services, and the player-view match history's statement count is measured and fixed only if it grows with match count
 - [ ] **Phase 149: Toggle Tap Area** - The "+N more" / "Show less" toggle has a tap area at least 24px tall at 390px and 360px, with its accessible name unchanged
@@ -382,13 +382,13 @@ run `./mvnw`.
      `./mvnw`, CLAUDE.md's executor allowlist lists `Bash(./mvnw:*)`, and
      `bash scripts/__tests__/doc-links.test.sh` is green in a clean checkout (DOC-36).
 
-**Plans**: 3 plans
+**Plans**: 3/3 plans complete
 **UI hint**: no
 
 Plans:
-- [ ] 146-01-PLAN.md — BLD-01/02/03: the script-only Maven 3.9.16 wrapper in `backend/` with a pinned `distributionSha256Sum` (D-01..D-03); both workflows run `./mvnw --batch-mode verify` in one commit with the `failsafe-binding.test.sh` pinned text (`VERIFY_CMD`, `VERIFY_LINE`, the `wf-maven-test-skip` anchor); the Docker build stage moves to `eclipse-temurin:21-jdk-alpine` running `./mvnw` (D-04, D-05), proved by a local `docker build`
-- [ ] 146-02-PLAN.md — DOC-36: the live-docs sweep to `./mvnw` (README, backend/README, docs, scripts, CLAUDE.md incl. `Bash(./mvnw:*)` and Close step 0), `security-scan.sh` on the wrapper (D-06), the seed-demo run hint (D-07), historical records untouched (D-08), the two Java comments (D-09, D-10), and the two wrong commands fixed (D-11); doc-links green in a throwaway worktree
-- [ ] 146-03-PLAN.md — CI proof for BLD-02/03: all `scripts/__tests__` suites locally, then push `main` and dispatch Cloud Run CI/CD from the interactive session (checkpoint), green through `test-backend` and the `security-scan` image build
+- [x] 146-01-PLAN.md — BLD-01/02/03: the script-only Maven 3.9.16 wrapper in `backend/` with a pinned `distributionSha256Sum` (D-01..D-03); both workflows run `./mvnw --batch-mode verify` in one commit with the `failsafe-binding.test.sh` pinned text (`VERIFY_CMD`, `VERIFY_LINE`, the `wf-maven-test-skip` anchor); the Docker build stage moves to `eclipse-temurin:21-jdk-alpine` running `./mvnw` (D-04, D-05), proved by a local `docker build`
+- [x] 146-02-PLAN.md — DOC-36: the live-docs sweep to `./mvnw` (README, backend/README, docs, scripts, CLAUDE.md incl. `Bash(./mvnw:*)` and Close step 0), `security-scan.sh` on the wrapper (D-06), the seed-demo run hint (D-07), historical records untouched (D-08), the two Java comments (D-09, D-10), and the two wrong commands fixed (D-11); doc-links green in a throwaway worktree
+- [x] 146-03-PLAN.md — CI proof for BLD-02/03: all `scripts/__tests__` suites locally, then push `main` and dispatch Cloud Run CI/CD from the interactive session (checkpoint), green through `test-backend` and the `security-scan` image build
 
 _Inside the phase the order is fixed: the wrapper first, then the workflows together with the
 `failsafe-binding.test.sh` text they pin (`VERIFY_CMD`, `VERIFY_LINE` and the `wf-maven-test-skip`
@@ -511,7 +511,7 @@ are minors'. Closes only on `cd frontend && npm run lint && npm run test && npm 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 146 — Maven Wrapper | 0/0 | Not started | - |
+| 146 — Maven Wrapper | 3/3 | Complete    | 2026-12-13 |
 | 147 — Config Binding | 0/0 | Not started | - |
 | 148 — Read Transactions & Player-View Query Count | 0/0 | Not started | - |
 | 149 — Toggle Tap Area | 0/0 | Not started | - |

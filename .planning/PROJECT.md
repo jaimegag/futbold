@@ -1110,6 +1110,7 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ `backend/pom.xml` declares its own `<url>`, one `<developer>` (id `jaimegag` and name only) and a three-child `<scm>`, so the effective POM no longer credits Spring Boot; `failsafe-binding.test.sh` green; make-public step 6 marked done — v6.5 Phase 144 (LIC-4)
 - ✓ `db-import-cloudsql.sh`, `db-import-railway.sh` and `db-import-local.sh` refuse, before any database contact and so before the TRUNCATE, a dump written by a `pg_dump` newer than major 16 (naming both versions), a header-less dump, and a pre-V18 dump holding a `COPY public.player_positions` block (pointing to the `sed` strip in `docs/DB-MIGRATION.md`); all read `PG_EXPECTED_MAJOR=16` from `scripts/lib/pg-major.sh` — v6.5 Phase 145 (OPS-30, OPS-31)
 - ✓ The `test-scripts` version step in both deploy workflows and the `db-migration.integration.test.sh` preflight fail, naming the binary, the found major and the expected major, on a `psql` or `pg_dump` that is not major 16 (live-green on Cloud Run CI/CD run 46276714197); `docs/DB-MIGRATION.md` says the imports refuse such dumps up front — v6.5 Phase 145 (TEST-29, TEST-30, DOC-35)
+- ✓ A committed script-only Maven wrapper (`backend/mvnw`, mode 100755, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties`) pins Maven 3.9.16 by URL and `distributionSha256Sum`; both deploy workflows run `./mvnw --batch-mode verify` with `failsafe-binding.test.sh`'s pinned text changed in the same commit; the backend image builds through the wrapper on `eclipse-temurin:21-jdk-alpine`; docs, scripts, `security-scan.sh` and CLAUDE.md say `./mvnw` (green Cloud Run CI/CD run on `ecd1c794`) — v6.6 Phase 146 (BLD-01, BLD-02, BLD-03, DOC-36)
 
 ### Active
 
@@ -1117,7 +1118,6 @@ v6.6 Backend Hygiene (started 2026-12-09, Phases 146 onward). No new features; s
 backend-hygiene todo (`2026-12-09-bind-backend-config-…`, parts 1–4) plus R-143-01, by operator call:
 
 - [ ] Backend config bound through `@ConfigurationProperties` records; dead yml keys gone or live
-- [ ] Maven wrapper pins one Maven version across local, CI and Docker
 - [ ] Read-only transactions placed in services, not controllers
 - [ ] Player-view match history N+1 measured, fixed if it matters
 - [ ] "+N more" toggle tap area enlarged (R-143-01)

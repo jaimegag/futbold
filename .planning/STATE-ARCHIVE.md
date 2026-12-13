@@ -877,3 +877,11 @@ No other blockers. (The Phase 94 UX-15 live-browser-proof blocker was resolved b
 
 - [Phase 142]: 142-01: token top-performers rows reuse getAggregateStats (no active filter, no query edit) so token and manager modes count identically; deactivated scorers pinned by two red-checked ITs
 - [Phase 142]: 142-02: both tournament modes feed TopPerformersTable one TopPerformerRow shape through rankPlayers; manager reuses the /stats By Tournament query key; the section variant renders nothing while pending or failed and logs console.error on failure
+
+## Pruned 2026-12-13 (phases 1-144, kept recent 3)
+
+### Decisions
+
+- [Phase 143]: 143-02: collapsed +N more toggle aria-label starts with its visible text (STAT-29, reverses 105 D-04); expanded form unchanged
+- [Phase 143]: STAT-28 (D-01..D-03): StatsPage owns the /stats SortingState (page-life only, no URL or storage); AggregateStatsTable is controlled, derives effectiveSorting at render and resets a gone column via an effect
+- [Phase 144]: 144-01: one exists check (match_squads only) covers both unknown and not-yours tournaments, so both give the identical 404 (D-01/D-02)

@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v6.6
 milestone_name: Backend Hygiene
-current_phase: 146
-current_phase_name: Maven Wrapper
-status: executing
-stopped_at: Phase 146 planned (3 plans, 3 waves); not yet executed
-last_updated: "2026-12-12T21:17:31.087Z"
-last_activity: 2026-12-12
-last_activity_desc: Phase 146 execution started
-state_head: d1b047cb7a7dcddf131c81f4210d17f5bea26f83
+current_phase: 147
+current_phase_name: Config Binding
+status: planning
+stopped_at: Phase 146 complete; Phase 147 not yet discussed (no 147-CONTEXT.md, no 147-UI-SPEC.md)
+last_updated: "2026-12-13T15:06:46.036Z"
+last_activity: 2026-12-13
+last_activity_desc: Phase 146 complete, transitioned to Phase 147
+state_head: a5d1b15d4af1c206c6b730ae2117b30d7ced721e
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 0
-  percent: 0
+  completed_plans: 3
+  percent: 25
 ---
 
 # Project State: Futbold
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-09 at the v6.6 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 146 — Maven Wrapper
+**Current focus:** Phase 147 — Config Binding
 
 ---
 
 ## Current Position
 
-Phase: 146 (Maven Wrapper) — EXECUTING
-Plan: 1 of 3
-Status: Executing Phase 146
-Last activity: 2026-12-12 — Phase 146 execution started
+Phase: 147 — Config Binding
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-13 — Phase 146 complete, transitioned to Phase 147
 
 ## Accumulated Context
 
@@ -52,13 +52,13 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-12T04:40:06.198Z
-Stopped at: Phase 146 planned (3 plans, 3 waves); not yet executed
-Resume file: .planning/phases/146-maven-wrapper/146-CONTEXT.md
+Last session: 2026-12-13
+Stopped at: Phase 146 complete; Phase 147 not yet discussed (no 147-CONTEXT.md, no 147-UI-SPEC.md)
+Resume file: None
 
 ## Operator Next Steps
 
-- `/gsd-plan-phase 146`: Phase 146 (Maven Wrapper) has its CONTEXT.md (D-01..D-11: Maven 3.9.16, script-only wrapper with sha256, temurin JDK build stage, security-scan on the wrapper, live-docs-only sweep). Its UI hint is no, so no UI-SPEC step.
+- `/gsd-discuss-phase 147`: Phase 146 (Maven Wrapper) closed 2026-12-13 (UAT 1/1, Nyquist-compliant, 9/9 threats closed). Phase 147 (Config Binding) has no CONTEXT.md yet, and its UI hint is no.
 
 
 ### Quick Tasks Completed
@@ -97,9 +97,6 @@ Resume file: .planning/phases/146-maven-wrapper/146-CONTEXT.md
 
 ## Decisions
 
-- [Phase 143]: 143-02: collapsed +N more toggle aria-label starts with its visible text (STAT-29, reverses 105 D-04); expanded form unchanged
-- [Phase 143]: STAT-28 (D-01..D-03): StatsPage owns the /stats SortingState (page-life only, no URL or storage); AggregateStatsTable is controlled, derives effectiveSorting at render and resets a gone column via an effect
-- [Phase 144]: 144-01: one exists check (match_squads only) covers both unknown and not-yours tournaments, so both give the identical 404 (D-01/D-02)
 - [Phase 145]: PG_EXPECTED_MAJOR=16 is written once, unconditionally at file scope in scripts/lib/pg-major.sh; the importers refuse a too-new or pre-V18 dump before any database or proxy contact, with digits-only messages and no bypass
 - [Phase 145]: Client-major check is exact equality (a 15 client is refused too); the importers never call it (D-05)
 - [Phase 145]: doc-links gitignored skip also tries the directory form so a directory-only rule matches an absent directory

@@ -17,10 +17,10 @@ Source: the backend-hygiene todo `.planning/todos/pending/2026-12-09-bind-backen
 
 ### Build
 
-- [ ] **BLD-01**: A committed Maven wrapper (`mvnw` executable in git, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties`) pins the current Maven 3.9.x patch
-- [ ] **BLD-02**: Both deploy workflows run `./mvnw --batch-mode verify`; `scripts/__tests__/failsafe-binding.test.sh`'s pinned command text is updated in the same commit and the suite stays green
-- [ ] **BLD-03**: The backend Docker image builds with `./mvnw` from the wrapper, not a floating `maven:3-…` image
-- [ ] **DOC-36**: Docs, scripts, runbooks, READMEs and CLAUDE.md (test commands, and `Bash(./mvnw:*)` in the executor allowlist) say `./mvnw`; `scripts/__tests__/doc-links.test.sh` is green in a clean checkout
+- [x] **BLD-01**: A committed Maven wrapper (`mvnw` executable in git, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties`) pins the current Maven 3.9.x patch
+- [x] **BLD-02**: Both deploy workflows run `./mvnw --batch-mode verify`; `scripts/__tests__/failsafe-binding.test.sh`'s pinned command text is updated in the same commit and the suite stays green
+- [x] **BLD-03**: The backend Docker image builds with `./mvnw` from the wrapper, not a floating `maven:3-…` image
+- [x] **DOC-36**: Docs, scripts, runbooks, READMEs and CLAUDE.md (test commands, and `Bash(./mvnw:*)` in the executor allowlist) say `./mvnw`; `scripts/__tests__/doc-links.test.sh` is green in a clean checkout
 
 ### Transactions
 
@@ -59,10 +59,10 @@ None deferred from this milestone.
 | CONF-05 | Phase 147 | Pending |
 | CONF-06 | Phase 147 | Pending |
 | CONF-07 | Phase 147 | Pending |
-| BLD-01 | Phase 146 | Pending |
-| BLD-02 | Phase 146 | Pending |
-| BLD-03 | Phase 146 | Pending |
-| DOC-36 | Phase 146 | Pending |
+| BLD-01 | Phase 146 | Complete |
+| BLD-02 | Phase 146 | Complete |
+| BLD-03 | Phase 146 | Complete |
+| DOC-36 | Phase 146 | Complete |
 | BE-01 | Phase 148 | Pending |
 | BE-02 | Phase 148 | Pending |
 | PERF-01 | Phase 148 | Pending |

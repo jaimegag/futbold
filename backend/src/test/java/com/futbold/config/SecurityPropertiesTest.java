@@ -65,6 +65,15 @@ class SecurityPropertiesTest {
     }
 
     @Test
+    void unclosedPlaceholderTokenInAValueBinds() {
+        withValidExcept("manager.password", "manager.password=ab${cd")
+            .run(ctx -> {
+                assertThat(ctx).hasNotFailed();
+                assertThat(ctx.getBean(ManagerProperties.class).password()).isEqualTo("ab${cd");
+            });
+    }
+
+    @Test
     void userStoreHoldsBoundManager() {
         var config = new SecurityConfig(new ManagerProperties("u", "p"),
             new ViewerProperties(null, null), new CorsProperties(List.of("http://a")));

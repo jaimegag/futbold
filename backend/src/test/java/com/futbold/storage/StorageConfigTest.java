@@ -21,20 +21,20 @@ class StorageConfigTest {
     @Test
     void partialR2Vars_failsFastWithIllegalStateException() {
         runner
-            .withPropertyValues("R2_ACCOUNT_ID=only-one-var")
+            .withPropertyValues("app.r2.account-id=only-one-var")
             .run(ctx -> assertThat(ctx).hasFailed()
-                .getFailure().hasMessageContaining("Partial R2 configuration"));
+                .getFailure().hasRootCauseMessage("Partial R2 configuration: all five R2_* env vars must be set together or none."));
     }
 
     @Test
     void allFiveR2Vars_wiresR2StorageService() {
         runner
             .withPropertyValues(
-                "R2_ACCOUNT_ID=test-account",
-                "R2_ACCESS_KEY_ID=test-key-id",
-                "R2_SECRET_ACCESS_KEY=test-secret",
-                "R2_BUCKET_NAME=test-bucket",
-                "R2_PUBLIC_URL=https://pub-xyz.r2.dev"
+                "app.r2.account-id=test-account",
+                "app.r2.access-key-id=test-key-id",
+                "app.r2.secret-access-key=test-secret",
+                "app.r2.bucket-name=test-bucket",
+                "app.r2.public-url=https://pub-xyz.r2.dev"
             )
             .run(ctx -> {
                 assertThat(ctx).hasSingleBean(StorageService.class);

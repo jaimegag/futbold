@@ -1,7 +1,18 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 import { playersApi } from '@/api/players';
 import type { CreatePlayerDto, UpdatePlayerDto } from '@/types/player';
 import { queryKeys } from '@/lib/queryKeys';
+
+// players.all is not a prefix of the per-player keys (G-147-1), and queryKeys.ts keeps exact keys
+// per its own header note, so the per-player keys the detail page reads are listed here.
+function invalidatePlayerQueries(queryClient: QueryClient, id: number) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: queryKeys.players.all }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.players.detail(id) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.players.detailStats(id) }),
+  ]);
+}
 
 export function useCreatePlayer() {
   const queryClient = useQueryClient();
@@ -31,7 +42,7 @@ export function useUploadPhoto() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, file }: { id: number; file: File }) => playersApi.uploadPhoto(id, file),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.players.all }),
+    onSuccess: (_, { id }) => invalidatePlayerQueries(queryClient, id),
   });
 }
 

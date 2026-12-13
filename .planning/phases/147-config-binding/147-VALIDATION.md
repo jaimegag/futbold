@@ -3,9 +3,9 @@ phase: "147"
 slug: "config-binding"
 # status lifecycle: draft (seeded by plan-phase) → validated (set by validate-phase §6)
 # audit-milestone §5.5 distinguishes NOT-VALIDATED (draft) from PARTIAL (validated + nyquist_compliant: false) (#2117)
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-13"
 ---
 
@@ -38,17 +38,17 @@ created: "2026-12-13"
 
 ## Per-Task Verification Map
 
-Filled in from the plans once they exist. Requirement → proof, from 147-RESEARCH.md § Validation Architecture:
+Requirement → proof, from 147-RESEARCH.md § Validation Architecture. Statuses audited 2026-12-13 by `/gsd-validate-phase 147`:
 
 | Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
 |-------------|----------|-----------|-------------------|-------------|--------|
-| CONF-04 | none / partial (exact root-cause message) / all five, through `app.r2.*` | unit (runner) | `./mvnw -B test -Dtest=StorageConfigTest` | ✅ (edit) | ⬜ pending |
-| CONF-05 | unresolved `${...}` and empty origin list rejected; good values bind | unit (runner) | `./mvnw -B test -Dtest=SecurityPropertiesTest` | ❌ W0 | ⬜ pending |
-| CONF-05 | roles, CORS and authorization unchanged, `@TestPropertySource` keys unchanged | `@WebMvcTest` | `./mvnw -B test -Dtest=ViewerAuthorizationTest` | ✅ | ⬜ pending |
-| CONF-05 | IT context starts under the `it` profile | IT | `./mvnw -B verify` | ✅ | ⬜ pending |
-| CONF-06 | `UploadProperties` feeds `LocalStorageService`; `WebConfig` constructor-injected | unit + slice | `StorageConfigTest`, `ViewerAuthorizationTest` | ✅ | ⬜ pending |
-| CONF-06 | no `@Value` left in config classes | one-off grep | `grep -rn "@Value" backend/src/main/java/com/futbold/config backend/src/main/java/com/futbold/storage` (expect none) | n/a | ⬜ pending |
-| CONF-07 | every yml key has a reader; `app.team` gone | one-time audit (D-07) + grep | `grep -rIn "app\.team\|APP_TEAM" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=target --exclude-dir=.planning .` (expect none) | n/a | ⬜ pending |
+| CONF-04 | none / partial (exact root-cause message) / all five, through `app.r2.*` | unit (runner) | `./mvnw -B test -Dtest=StorageConfigTest` | ✅ | ✅ green (4/4) |
+| CONF-05 | unresolved `${...}` and empty origin list rejected; good values bind | unit (runner) | `./mvnw -B test -Dtest=SecurityPropertiesTest` | ✅ | ✅ green (8/8) |
+| CONF-05 | roles, CORS and authorization unchanged, `@TestPropertySource` keys unchanged | `@WebMvcTest` | `./mvnw -B test -Dtest=ViewerAuthorizationTest` | ✅ | ✅ green (19/19) |
+| CONF-05 | IT context starts under the `it` profile | IT | `./mvnw -B verify` | ✅ | ✅ green (Failsafe 129/129, 11 ITs; per 147-VERIFICATION.md) |
+| CONF-06 | `UploadProperties` feeds `LocalStorageService`; `WebConfig` constructor-injected | unit + slice | `StorageConfigTest`, `ViewerAuthorizationTest` | ✅ | ✅ green (contexts boot: LocalStorageService wired from bound UploadProperties; WebConfig loads in the `@WebMvcTest` slice) |
+| CONF-06 | no `@Value` left in config classes | one-off grep | `grep -rn "@Value" backend/src/main/java/com/futbold/config backend/src/main/java/com/futbold/storage` (expect none) | n/a | ✅ green (no hits) |
+| CONF-07 | every yml key has a reader; `app.team` gone | one-time audit (D-07) + grep | `grep -rIn "app\.team\|APP_TEAM" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=target --exclude-dir=.planning .` (expect none) | n/a | ✅ green (no hits) |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -56,7 +56,7 @@ Filled in from the plans once they exist. Requirement → proof, from 147-RESEAR
 
 ## Wave 0 Requirements
 
-- [ ] `backend/src/test/java/com/futbold/config/SecurityPropertiesTest.java`: D-01 regression test (unresolved placeholder rejected), empty origin list rejected, good values bind. Red-checked by temporarily dropping the `${` clause.
+- [x] `backend/src/test/java/com/futbold/config/SecurityPropertiesTest.java`: D-01 regression test (unresolved placeholder rejected), empty origin list rejected, good values bind. Red-checked by temporarily dropping the `${` clause.
 
 ---
 
@@ -70,11 +70,19 @@ Filled in from the plans once they exist. Requirement → proof, from 147-RESEAR
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 60s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 60s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** validated 2026-12-13
+
+## Validation Audit 2026-12-13
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |

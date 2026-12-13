@@ -13,4 +13,10 @@ public record ManagerProperties(String username, String password) {
         RequiredProperty.of("manager.username", username);
         RequiredProperty.of("manager.password", password);
     }
+
+    /** Masks the password, which the generated record toString() would print. */
+    @Override
+    public String toString() {
+        return "ManagerProperties[username=" + username + ", password=****]";
+    }
 }

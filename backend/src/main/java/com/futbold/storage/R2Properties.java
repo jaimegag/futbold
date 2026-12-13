@@ -31,4 +31,14 @@ public record R2Properties(
         return Stream.of(accountId, accessKeyId, secretAccessKey, bucketName, publicUrl)
             .allMatch(v -> v != null && !v.isBlank());
     }
+
+    /** Masks both keys, which the generated record toString() would print. */
+    @Override
+    public String toString() {
+        return "R2Properties[accountId=" + accountId
+            + ", accessKeyId=" + (accessKeyId == null ? null : "****")
+            + ", secretAccessKey=" + (secretAccessKey == null ? null : "****")
+            + ", bucketName=" + bucketName
+            + ", publicUrl=" + publicUrl + "]";
+    }
 }

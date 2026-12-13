@@ -14,4 +14,10 @@ public record ViewerProperties(String username, String password) {
         return username != null && !username.isBlank()
             && password != null && !password.isBlank();
     }
+
+    /** Masks the password, which the generated record toString() would print. */
+    @Override
+    public String toString() {
+        return "ViewerProperties[username=" + username + ", password=" + (password == null ? null : "****") + "]";
+    }
 }

@@ -74,6 +74,12 @@ class SecurityPropertiesTest {
     }
 
     @Test
+    void toStringMasksPasswords() {
+        assertThat(new ManagerProperties("u", "manager-secret").toString()).doesNotContain("manager-secret");
+        assertThat(new ViewerProperties("v", "viewer-secret").toString()).doesNotContain("viewer-secret");
+    }
+
+    @Test
     void userStoreHoldsBoundManager() {
         var config = new SecurityConfig(new ManagerProperties("u", "p"),
             new ViewerProperties(null, null), new CorsProperties(List.of("http://a")));

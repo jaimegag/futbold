@@ -40,6 +40,8 @@ class StorageConfigTest {
             .run(ctx -> {
                 assertThat(ctx).hasSingleBean(StorageService.class);
                 assertThat(ctx.getBean(StorageService.class)).isInstanceOf(R2StorageService.class);
+                assertThat(ctx.getBean(R2Properties.class).toString())
+                    .doesNotContain("test-key-id").doesNotContain("test-secret");
             });
     }
 

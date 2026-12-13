@@ -60,5 +60,5 @@ recorded: 2026-12-13T21:40:00.000Z
 
 Round 1 (plans 01/02, review at `3adf21cb`), ids prefixed `R1-` here because round 2 reuses them. Round 2 (gap-closure plan 147-03) is the current `147-REVIEW.md`.
 
-Fixer pass: `147-REVIEW-FIX.md`. Rule 2(b) of CLAUDE.md: all findings fixed in-phase; no residuals.
-Post-fix gates: `./mvnw -B verify` BUILD SUCCESS (214 surefire, 129 failsafe, 0 failures); `doc-links.test.sh` 7/0 in a clean worktree.
+Round 1 fixer pass: `147-REVIEW-FIX.md`. Rule 2(b) of CLAUDE.md: all round-1 findings fixed in-phase; no residuals.
+Round 1 post-fix gates: `./mvnw -B verify` BUILD SUCCESS (214 surefire, 129 failsafe, 0 failures); `doc-links.test.sh` 7/0 in a clean worktree.

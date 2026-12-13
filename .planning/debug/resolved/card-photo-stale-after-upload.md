@@ -1,8 +1,10 @@
 ---
-status: diagnosed
+status: resolved
 trigger: "card-photo-stale-after-upload: After a photo upload from the player card, the card shows the new photo without a browser refresh (UAT 147 test 1, gap G-147-1)"
 created: 2026-12-13T21:00:00Z
-updated: 2026-12-13T21:20:00Z
+updated: 2026-12-13T21:45:00Z
+resolved: 2026-12-13
+resolved_by: "Phase 147 plan 147-03 (commits 353cbf58, 8bfb5e93): invalidatePlayerQueries refreshes players.all, detail(id) and detailStats(id) after upload, update, deactivate and reactivate; regression test G-147-1 in PlayerDetailPage.test.tsx red-checked against the 7bf5bdfe hooks (tightened by 5733eb13, review WR-01). Real-browser re-test is UAT 147 test 1."
 goal: find_root_cause_only
 symptoms_prefilled: true
 ---

@@ -5,16 +5,16 @@ milestone_name: Backend Hygiene
 current_phase: 147
 current_phase_name: Config Binding
 status: executing
-stopped_at: Phase 147 planned (2 plans, 2 waves, checker passed); next /gsd-execute-phase 147
-last_updated: "2026-12-13T17:49:23.726Z"
+stopped_at: Completed 147-01-PLAN.md
+last_updated: "2026-12-13T18:03:44.000Z"
 last_activity: 2026-12-13
-last_activity_desc: Phase 147 planned
-state_head: 72213fd51ec48025111756c5372abf7302d1674c
+last_activity_desc: Phase 147 execution started
+state_head: 25b3d99bd18578a20e0de371f66b52ed9487434b
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 5
-  completed_plans: 3
+  completed_plans: 4
   percent: 25
 ---
 
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-12-09 at the v6.6 start)
 
 ## Current Position
 
-Phase: 147 (Config Binding) — READY TO EXECUTE
-Plan: Not started
+Phase: 147 (Config Binding) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-12-13 — Phase 147 planned (2 plans)
+Last activity: 2026-12-13 — Phase 147 execution started
 
 ## Accumulated Context
 
@@ -52,9 +52,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-13T15:51:17.819Z
-Stopped at: Phase 147 context gathered; next /gsd-plan-phase 147 (UI hint no)
-Resume file: .planning/phases/147-config-binding/147-CONTEXT.md
+Last session: 2026-12-13T18:03:43.862Z
+Stopped at: Completed 147-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -94,12 +94,15 @@ Resume file: .planning/phases/147-config-binding/147-CONTEXT.md
 | Phase 144 P02 | 10min | 2 tasks | 2 files |
 | Phase 145 P01 | 45 min | 3 tasks | 7 files |
 | Phase 145 P02 | 35 min | 3 tasks | 9 files |
+| Phase 147 P01 | 5 min | 2 tasks | 9 files |
 
 ## Decisions
 
 - [Phase 145]: PG_EXPECTED_MAJOR=16 is written once, unconditionally at file scope in scripts/lib/pg-major.sh; the importers refuse a too-new or pre-V18 dump before any database or proxy contact, with digits-only messages and no bypass
 - [Phase 145]: Client-major check is exact equality (a 15 client is refused too); the importers never call it (D-05)
 - [Phase 145]: doc-links gitignored skip also tries the directory form so a directory-only rule matches an absent directory
+- [Phase 147]: UploadProperties.dir defaults to uploads/photos via @DefaultValue; WebConfig enables UploadProperties itself for @WebMvcTest slices
+- [Phase 147]: Prod app.r2 block deleted in the same commit as the app.r2 binding (research pitfall 5)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

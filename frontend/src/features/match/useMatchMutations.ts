@@ -36,6 +36,8 @@ export function useUpdateMatch() {
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.detail(id) });
       // D-128-02: matchDate is editable and feeds the roster's Last appeared column.
       queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
+      // G-147-4: matchDate and opponent show in the player page's match history.
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
       if (tournamentId) {
         queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.bracket(tournamentId) });
       }
@@ -51,6 +53,8 @@ export function useUpdateScore() {
     onSuccess: (_, { id, tournamentId }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.detail(id) });
+      // G-147-4: the score and the W/L/D result show in the player page's match history.
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
       if (tournamentId) {
         queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.bracket(tournamentId) });
       }
@@ -66,6 +70,8 @@ export function useUpdateStatus() {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.detail(id) });
+      // G-147-4: the W/L/D result in the player page's match history shows only for a completed match.
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
     },
   });
 }
@@ -81,6 +87,8 @@ export function useDeleteMatch() {
       queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.all });
       // D-128-02: the match's stats and squad rows feed the roster's activity fields.
       queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
+      // G-147-4: the deleted match's stats leave the player page's totals and match history.
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
       // 142 WR-01: the deleted match's goals and assists leave the aggregate stats.
       queryClient.invalidateQueries({ queryKey: queryKeys.stats.aggregateAll });
     },
@@ -113,6 +121,8 @@ export function useUpdateSquad() {
       // D-128-02: squad rows feed Joined (joinedSeason), and the server-side stat-row sync on a
       // squad save changes Last appeared and Actual Positions.
       queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
+      // G-147-4: the server-side stat-row sync changes the player page's totals and match history.
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
 
       // 98-03 WR-01: squad membership is what defines "played in" (D-98-02), so refresh
       // every affected player's manager-mode By Tournament list rather than waiting out
@@ -153,6 +163,8 @@ export function useBulkReplaceEvents() {
       queryClient.invalidateQueries({ queryKey: queryKeys.stats.match(matchId) });
       // 142 WR-01: and those goals/assists feed the aggregate stats and Top Performers.
       queryClient.invalidateQueries({ queryKey: queryKeys.stats.aggregateAll });
+      // G-147-4: the recomputed goals and assists show on the player page's card and Stats view.
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
     },
   });
 }

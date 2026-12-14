@@ -31,6 +31,8 @@ export function useResetStatToEvents(matchId: number) {
       queryClient.invalidateQueries({ queryKey: queryKeys.stats.aggregateAll });
       // D-128-02: kept per the named list, although reset today only recomputes goals and assists.
       queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
+      // G-147-4: reset recomputes goals and assists, which the player page's card and Stats view show.
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
     },
   });
 }

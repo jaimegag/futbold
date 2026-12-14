@@ -39,6 +39,8 @@ export function useConfirmImport() {
       // roster's activity fields.
       queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
+      // G-147-4: imported stats feed the player page's totals and match history.
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
     },
   });
 }

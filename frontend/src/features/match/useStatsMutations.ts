@@ -14,6 +14,9 @@ export function useSaveMatchStats(matchId: number) {
       // D-128-02: saved minutes and position minutes feed the roster's Last appeared and
       // Actual Positions columns.
       queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
+      // G-147-4: and the player page's card totals, Stats view and match history, which
+      // players.all does not reach.
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
     },
   });
 }

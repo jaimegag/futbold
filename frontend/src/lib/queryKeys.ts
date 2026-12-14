@@ -9,6 +9,8 @@
  * D-02: every entry below reproduces today's raw key array EXACTLY (same elements,
  * same order). This phase is purely mechanical centralization — it does NOT introduce
  * prefix-based/partial invalidation or otherwise change runtime invalidation semantics.
+ * Later phases added two prefix roots on purpose, each documented at its entry: stats.aggregateAll
+ * (142 WR-01) and players.detailAll (147 G-147-4).
  */
 
 import type { StatsFilterTab } from './statsFilterOptions';
@@ -19,6 +21,13 @@ type Tab = StatsFilterTab;
 export const queryKeys = {
   players: {
     all: ['players'] as const,
+    /**
+     * 147 G-147-4: prefix of every ['player-detail', ...] key (detailStats, detailMatches and
+     * cardStats, for every player). Invalidate this root wherever match stats, matches or imported
+     * data change, so the player page's card, Stats view and match history refetch instead of
+     * waiting out the 60s staleTime. players.all does not reach these keys.
+     */
+    detailAll: ['player-detail'] as const,
     detail: (id: number) => ['player', id] as const,
     detailStats: (playerId: number) => ['player-detail', 'stats', playerId] as const,
     detailMatches: (playerId: number) => ['player-detail', 'matches', playerId] as const,

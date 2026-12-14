@@ -29,7 +29,7 @@ Source: the backend-hygiene todo `.planning/todos/pending/2026-12-09-bind-backen
 
 ### Performance
 
-- [ ] **PERF-01**: The statement count of one player-view match-history request is measured and recorded; if it grows materially with match count, events load in one query per request with `PlayerViewControllerIT` green unchanged and before/after counts recorded, otherwise the drop decision is recorded
+- [x] **PERF-01**: The statement count of one player-view match-history request is measured and recorded; if it grows materially with match count, events load in one query per request with `PlayerViewControllerIT` green unchanged and before/after counts recorded, otherwise the drop decision is recorded
 
 ### Accessibility
 
@@ -65,7 +65,7 @@ None deferred from this milestone.
 | DOC-36 | Phase 146 | Complete |
 | BE-01 | Phase 148 | Pending |
 | BE-02 | Phase 148 | Pending |
-| PERF-01 | Phase 148 | Pending |
+| PERF-01 | Phase 148 | Complete |
 | A11Y-02 | Phase 149 | Pending |
 
 **Coverage:**

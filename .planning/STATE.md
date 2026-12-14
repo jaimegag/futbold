@@ -5,16 +5,16 @@ milestone_name: Backend Hygiene
 current_phase: 148
 current_phase_name: Read Transactions & Player-View Query Count
 status: executing
-stopped_at: Phase 148 planned (3 plans, 3 sequential waves); ready to execute
-last_updated: "2026-12-14T17:13:41.154Z"
+stopped_at: Completed 148-01-PLAN.md
+last_updated: "2026-12-14T17:22:11.035Z"
 last_activity: 2026-12-14
-last_activity_desc: Phase 147 complete, transitioned to Phase 148
-state_head: 142c17eb07295ae14ebd4f0b1c56b2824f88752d
+last_activity_desc: Phase 148 execution started
+state_head: 4d0a5a5d3afe8eb059bc4af25752dc92bf52c628
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 11
-  completed_plans: 8
+  completed_plans: 9
   percent: 50
 ---
 
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-12-09 at the v6.6 start)
 
 ## Current Position
 
-Phase: 148 (Read Transactions & Player-View Query Count) — READY TO EXECUTE
-Plan: Not started
+Phase: 148 (Read Transactions & Player-View Query Count) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-12-14 — Phase 147 complete, transitioned to Phase 148
+Last activity: 2026-12-14 — Phase 148 execution started
 
 ## Accumulated Context
 
@@ -52,9 +52,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-14T15:19:38.238Z
-Stopped at: Phase 148 context gathered
-Resume file: .planning/phases/148-read-transactions-player-view-query-count/148-CONTEXT.md
+Last session: 2026-12-14T17:22:10.902Z
+Stopped at: Completed 148-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -99,6 +99,7 @@ Resume file: .planning/phases/148-read-transactions-player-view-query-count/148-
 | Phase 147 P03 | 2 min | 2 tasks | 2 files |
 | Phase 147 P04 | 8min | 2 tasks | 6 files |
 | Phase 147 P05 | 55 min | 3 tasks | 9 files |
+| Phase 148 P01 | 20min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -110,6 +111,7 @@ Resume file: .planning/phases/148-read-transactions-player-view-query-count/148-
 - [Phase 147]: 147-04: queryKeys.players.detailAll prefix root invalidated by nine match/stats/import hooks beside players.all (G-147-4)
 - [Phase 147]: 147-05: only the match-delete path has a behavioural test; tournament-edit, player-rename and import paths are verified by presence/count checks (rules 2(b), 5)
 - [Phase 147]: 147-05: nine <reader>All prefix roots in queryKeys.ts; tournament hooks keep returning the tournaments.all promise so mutateAsync still waits for the list refetch
+- [Phase 148]: PERF-01: player-view match history fixed (3 statements for any player, was 2 + M); no count assertion committed (D-12)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

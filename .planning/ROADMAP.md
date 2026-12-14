@@ -480,12 +480,12 @@ only if the measurement shows it grows with match count.
      recorded; otherwise the record says the count is negligible at the current data size and the fix
      is dropped, which closes PERF-01 as well (PERF-01).
 
-**Plans**: 3 plans
+**Plans**: 1/3 plans executed
 **UI hint**: no
 
 Plans:
 **Wave 1**
-- [ ] 148-01-PLAN.md — PERF-01: measure first (D-09) the statements behind one `/view/matches` request for the fewest-match and most-match dev-DB players, with a one-shot Hibernate statistics override; on growth (D-10), `MatchEventRepository.findByMatchIdInOrderByMinute` loads all of a player's events in one query, grouped by match in memory, skipped for a player with no matches (D-11); re-measure, before/after counts by player id and a per-player events comparison in the SUMMARY; `PlayerViewControllerIT` unchanged; no count assertion committed (D-12)
+- [x] 148-01-PLAN.md — PERF-01: measure first (D-09) the statements behind one `/view/matches` request for the fewest-match and most-match dev-DB players, with a one-shot Hibernate statistics override; on growth (D-10), `MatchEventRepository.findByMatchIdInOrderByMinute` loads all of a player's events in one query, grouped by match in memory, skipped for a player with no matches (D-11); re-measure, before/after counts by player id and a per-player events comparison in the SUMMARY; `PlayerViewControllerIT` unchanged; no count assertion committed (D-12)
 
 **Wave 2** *(blocked on Wave 1 completion; plans run serially because all three build in `backend/target`)*
 - [ ] 148-02-PLAN.md — BE-01 gate: regression IT `MatchControllerIT.getStats_completedMatchWithSquadAndEvents_returnsEventDerivedRows` through the squad and event write paths, plus the empty-squad case (D-04); the one read-only prod Cloud SQL count, shown and approved first (D-02, blocking-human); the D-03 backfill decision if the count is above 0 (blocking-human; the Flyway option is one-way)
@@ -539,7 +539,7 @@ are minors'. Closes only on `cd frontend && npm run lint && npm run test && npm 
 |-------|----------------|--------|-----------|
 | 146 — Maven Wrapper | 3/3 | Complete    | 2026-12-13 |
 | 147 — Config Binding | 5/5 | Complete    | 2026-12-14 |
-| 148 — Read Transactions & Player-View Query Count | 0/0 | Not started | - |
+| 148 — Read Transactions & Player-View Query Count | 1/3 | In Progress | - |
 | 149 — Toggle Tap Area | 0/0 | Not started | - |
 
 Phases 1–145 (v0.1–v6.5): all complete — see `.planning/milestones/` for per-milestone detail.

@@ -480,8 +480,18 @@ only if the measurement shows it grows with match count.
      recorded; otherwise the record says the count is negligible at the current data size and the fix
      is dropped, which closes PERF-01 as well (PERF-01).
 
-**Plans**: TBD
+**Plans**: 3 plans
 **UI hint**: no
+
+Plans:
+**Wave 1**
+- [ ] 148-01-PLAN.md — PERF-01: measure first (D-09) the statements behind one `/view/matches` request for the fewest-match and most-match dev-DB players, with a one-shot Hibernate statistics override; on growth (D-10), `MatchEventRepository.findByMatchIdInOrderByMinute` loads all of a player's events in one query, grouped by match in memory, skipped for a player with no matches (D-11); re-measure, before/after counts by player id and a per-player events comparison in the SUMMARY; `PlayerViewControllerIT` unchanged; no count assertion committed (D-12)
+
+**Wave 2** *(blocked on Wave 1 completion; plans run serially because all three build in `backend/target`)*
+- [ ] 148-02-PLAN.md — BE-01 gate: regression IT `MatchControllerIT.getStats_completedMatchWithSquadAndEvents_returnsEventDerivedRows` through the squad and event write paths, plus the empty-squad case (D-04); the one read-only prod Cloud SQL count, shown and approved first (D-02, blocking-human); the D-03 backfill decision if the count is above 0 (blocking-human; the Flyway option is one-way)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 148-03-PLAN.md — BE-02 and BE-01: new `ImportLogService` owns the import-log query, mapping and read-only transaction (D-06), controller is a delegate, `ImportLogServiceTest` (D-07), dev-DB response identical before and after, no controller carries a transaction (D-08); `StatsService.getStats` read-only with the lazy-init branch deleted, gated on 148-02's count (D-01, D-05); `AggregateStatsControllerIT` unedited
 
 _Proven by `cd backend && ./mvnw -B test` and `./mvnw -B verify` (Docker); no migration, V19 stays free.
 BE-01 and BE-02 change no behavior a test can observe, so they add no test: `AggregateStatsControllerIT`

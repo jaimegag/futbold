@@ -5,16 +5,16 @@ milestone_name: Backend Hygiene
 current_phase: 147
 current_phase_name: Config Binding
 status: verifying
-stopped_at: Completed 147-04-PLAN.md
-last_updated: "2026-12-14T04:57:03.984Z"
+stopped_at: Completed 147-05-PLAN.md
+last_updated: "2026-12-14T06:15:44.280Z"
 last_activity: 2026-12-13
 last_activity_desc: Phase 147 execution started
-state_head: 5cfa17f7bd960aaae69dbbdf5fa5fa91e42d0fdc
+state_head: 39d00b48780611b87deae98b21cf1568b6a57b16
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 7
-  completed_plans: 7
+  total_plans: 8
+  completed_plans: 8
   percent: 25
 ---
 
@@ -52,8 +52,8 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-14T04:57:03.768Z
-Stopped at: Completed 147-04-PLAN.md
+Last session: 2026-12-14T06:15:44.056Z
+Stopped at: Completed 147-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -98,6 +98,7 @@ Resume file: None
 | Phase 147 P02 | 4 min | 2 tasks | 6 files |
 | Phase 147 P03 | 2 min | 2 tasks | 2 files |
 | Phase 147 P04 | 8min | 2 tasks | 6 files |
+| Phase 147 P05 | 55 min | 3 tasks | 9 files |
 
 ## Decisions
 
@@ -110,6 +111,8 @@ Resume file: None
 - [Phase 147]: ViewerProperties carries no check and no placeholder test (D-02): no yml can produce an unresolved viewer value
 - [Phase 147]: G-147-1: per-player mutation hooks invalidate players.all, detail(id) and detailStats(id) through one module-private invalidatePlayerQueries helper; queryKeys.ts unchanged; create and delete stay on players.all only
 - [Phase 147]: 147-04: queryKeys.players.detailAll prefix root invalidated by nine match/stats/import hooks beside players.all (G-147-4)
+- [Phase 147]: 147-05: only the match-delete path has a behavioural test; tournament-edit, player-rename and import paths are verified by presence/count checks (rules 2(b), 5)
+- [Phase 147]: 147-05: nine <reader>All prefix roots in queryKeys.ts; tournament hooks keep returning the tournaments.all promise so mutateAsync still waits for the list refetch
 
 ## Deferred Items — Acknowledged at Milestone Close
 

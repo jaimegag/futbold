@@ -34,7 +34,8 @@ public class StatsService {
 
     // --- Read ---
 
-    @Transactional
+    // Stat rows are created when the squad is saved and recomputed when events change, so this read never writes.
+    @Transactional(readOnly = true)
     public List<StatsDto.StatRowResponse> getStats(Long matchId) {
         Match match = findMatchOrThrow(matchId);
         if (match.getStatus() != MatchStatus.COMPLETED) {
@@ -42,12 +43,6 @@ public class StatsService {
                 "Stats are only available for COMPLETED matches");
         }
         List<PlayerMatchStat> stats = statRepository.findByMatchId(matchId);
-        // Lazily initialize stat rows for matches that pre-date the stats feature
-        if (stats.isEmpty()) {
-            syncStatRowsToSquad(matchId);
-            recomputeGoalsAssistsFromEvents(matchId);
-            stats = statRepository.findByMatchId(matchId);
-        }
         return stats.stream().map(this::toStatRowResponse).collect(Collectors.toList());
     }
 

@@ -3,6 +3,7 @@ created: 2026-12-09T16:56:34.192Z
 title: Backend hygiene — @ConfigurationProperties, Maven wrapper, transaction placement, player-view N+1
 area: backend
 severity: minor
+resolves_phase: 148
 files:
   - backend/src/main/java/com/futbold/storage/StorageConfig.java:25-38
   - backend/src/main/java/com/futbold/config/SecurityConfig.java:31-44

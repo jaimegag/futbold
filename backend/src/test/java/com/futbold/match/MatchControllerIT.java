@@ -411,9 +411,10 @@ class MatchControllerIT {
         Long emptyMatchId = restTemplate.postForEntity(matchUrl(),
             new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 11, 8), "FC Empty", null, null, null),
             MatchDto.MatchResponse.class).getBody().id();
-        restTemplate.exchange(matchUrl() + "/" + emptyMatchId + "/status",
+        var emptyStatus = restTemplate.exchange(matchUrl() + "/" + emptyMatchId + "/status",
             HttpMethod.PATCH, new HttpEntity<>(new MatchDto.UpdateStatusRequest("COMPLETED")),
             MatchDto.MatchResponse.class);
+        assertThat(emptyStatus.getStatusCode()).isEqualTo(HttpStatus.OK);
         var emptyResp = restTemplate.getForEntity(
             matchUrl() + "/" + emptyMatchId + "/stats", StatsDto.StatRowResponse[].class);
         assertThat(emptyResp.getStatusCode()).isEqualTo(HttpStatus.OK);

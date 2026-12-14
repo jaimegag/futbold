@@ -37,11 +37,11 @@ findings:
     title: "Helper comment says it lists the per-player keys the detail page reads, but two are deliberately left out"
   - id: IN-02
     severity: info
-    disposition: open
+    disposition: fixed
     title: "Match-stat, match and import mutations still invalidate only players.all, so the player page shows stale totals (pre-existing)"
-open: 1
+open: 0
 total: 9
-recorded: 2026-12-13T21:40:00.000Z
+recorded: 2026-12-14T04:56:35.000Z
 ---
 
 # Phase 147: Code Review Disposition
@@ -56,9 +56,9 @@ recorded: 2026-12-13T21:40:00.000Z
 | R1-IN-04 | info | fixed | `09c69112` (README + CLAUDE.md § Authentication), `f31aa195` (same sentence in `docs/CLOUD-RUN-SETUP.md`, `docs/RAILWAY-SETUP.md`) |
 | WR-01 | warning | fixed | `5733eb13` (end-state assertion is now `toHaveLength(2)`) |
 | IN-01 | info | fixed | `8a8e3670` |
-| IN-02 | info | open | pre-existing, outside 147-03's files; route under rule 2(b) pending operator choice (fix plan in phase 147 or `/gsd-quick`) |
+| IN-02 | info | fixed | `0dfc6a6c`, `c23eed85` (routed at UAT test 4 to gap-closure plan 147-04; regression test G-147-4 in useStatsMutations.test.ts, red-checked) |
 
-Round 1 (plans 01/02, review at `3adf21cb`), ids prefixed `R1-` here because round 2 reuses them. Round 2 (gap-closure plan 147-03) is the current `147-REVIEW.md`.
+Round 1 (plans 01/02, review at `3adf21cb`), ids prefixed `R1-` here because round 2 reuses them. Round 2 (gap-closure plan 147-03) is the current `147-REVIEW.md`. Round-2 IN-02 was routed under rule 2(b) to gap-closure plan 147-04 and fixed there.
 
 Round 1 fixer pass: `147-REVIEW-FIX.md`. Rule 2(b) of CLAUDE.md: all round-1 findings fixed in-phase; no residuals.
 Round 1 post-fix gates: `./mvnw -B verify` BUILD SUCCESS (214 surefire, 129 failsafe, 0 failures); `doc-links.test.sh` 7/0 in a clean worktree.

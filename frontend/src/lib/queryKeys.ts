@@ -9,8 +9,10 @@
  * D-02: every entry below reproduces today's raw key array EXACTLY (same elements,
  * same order). This phase is purely mechanical centralization — it does NOT introduce
  * prefix-based/partial invalidation or otherwise change runtime invalidation semantics.
- * Later phases added two prefix roots on purpose, each documented at its entry: stats.aggregateAll
- * (142 WR-01) and players.detailAll (147 G-147-4).
+ * Later phases added prefix roots on purpose, each named after its reader with an All suffix and
+ * documented at its entry: stats.aggregateAll (142 WR-01) and players.detailAll (147 G-147-4) came
+ * first, and nine more came in 147-05. A write invalidates the root, or the exact key, of every
+ * reader whose data it changes.
  */
 
 import type { StatsFilterTab } from './statsFilterOptions';
@@ -23,9 +25,10 @@ export const queryKeys = {
     all: ['players'] as const,
     /**
      * 147 G-147-4: prefix of every ['player-detail', ...] key (detailStats, detailMatches and
-     * cardStats, for every player). Invalidate this root wherever match stats, matches or imported
-     * data change, so the player page's card, Stats view and match history refetch instead of
-     * waiting out the 60s staleTime. players.all does not reach these keys.
+     * cardStats, for every player; cardStats is also read on /cards). Invalidate this root from any
+     * write that changes a player's saved stats or squad rows, a match's date, opponent, score,
+     * status or events, or a tournament's season, so the player page's card, Stats view and match
+     * history refetch instead of waiting out the 60s staleTime. players.all does not reach these keys.
      */
     detailAll: ['player-detail'] as const,
     detail: (id: number) => ['player', id] as const,
@@ -35,6 +38,14 @@ export const queryKeys = {
     viewMatches: (token: string) => ['player-view', 'matches', token] as const,
     viewSeasons: (token: string) => ['player-view', 'seasons', token] as const,
     viewTournaments: (token: string) => ['player-view', 'tournaments', token] as const,
+    /**
+     * 147-05 WR-01: prefix of every player's viewTournamentsManager key and of no other key; its
+     * second element keeps it off the token-side 'player-view' keys, so 98-03's no-broad-player-view
+     * rule holds. Invalidate it from any write that changes which tournaments a player has a squad
+     * row in, or a tournament's name, season or active flag, so the By Tournament list refetches
+     * instead of waiting out the 60s staleTime.
+     */
+    viewTournamentsManagerAll: ['player-view', 'tournaments-manager'] as const,
     /**
      * 98-01 D-98-01/D-98-02 (CARD-20): manager-mode sibling of viewTournaments(token),
      * keyed by playerId instead of a token. Structurally distinct from the token key
@@ -72,12 +83,42 @@ export const queryKeys = {
     detail: (id: number) => ['match', id] as const,
     squad: (matchId: number) => ['squad', matchId] as const,
     events: (matchId: number) => ['events', matchId] as const,
+    /**
+     * 147-05 S-05: prefix of every match page's detail key; a tournament's name shows on each.
+     * Invalidate it from a write that changes a tournament's name, so the pages refetch instead of
+     * waiting out the 60s staleTime.
+     */
+    detailAll: ['match'] as const,
+    /**
+     * 147-05 S-09: prefix of every match's squad key; a player's name shows in each. Invalidate it
+     * from a write that renames a player, so the squad lists refetch instead of waiting out the 60s
+     * staleTime.
+     */
+    squadAll: ['squad'] as const,
+    /**
+     * 147-05 S-09: prefix of every match's events key; a player's name shows in each. Invalidate it
+     * from a write that renames a player, so the event lists refetch instead of waiting out the 60s
+     * staleTime.
+     */
+    eventsAll: ['events'] as const,
   },
   tournaments: {
     all: ['tournaments'] as const,
     detail: (id: number) => ['tournament', id] as const,
     bracket: (tournamentId: number) => ['bracket', tournamentId] as const,
     standings: (tournamentId: number) => ['standings', tournamentId] as const,
+    /**
+     * 147-05 S-01: prefix of every bracket key. Invalidate it from any write that changes a cup
+     * match without carrying its tournament id (a match delete, an import), so the bracket
+     * refetches instead of waiting out the 60s staleTime.
+     */
+    bracketAll: ['bracket'] as const,
+    /**
+     * 147-05 WR-02: prefix of every standings key. Invalidate it from any write that changes a
+     * completed match's score or status, or which matches are completed, since the league's Our
+     * Team row is computed from them, so it refetches instead of waiting out the 60s staleTime.
+     */
+    standingsAll: ['standings'] as const,
     // 93-02 D-06: token-mode query keys for the tournament detail surface — each leads with
     // the 'player-view' element the existing player-view keys use, per the shared prefix
     // convention, so they never collide with the session-side keys above.
@@ -101,6 +142,12 @@ export const queryKeys = {
      * after an import. Fixed in Plan 60-06.
      */
     match: (matchId: number) => ['match-stats', matchId] as const,
+    /**
+     * 147-05 S-09: prefix of every match-stats key; a player's name shows in each table. Invalidate
+     * it from a write that renames a player, so the tables refetch instead of waiting out the 60s
+     * staleTime.
+     */
+    matchAll: ['match-stats'] as const,
     seasons: () => ['stats-seasons'] as const,
     /**
      * 142 WR-01: prefix of every `aggregate` key (and so of the tournament page's manager Top
@@ -111,9 +158,22 @@ export const queryKeys = {
     /** D-02: BOTH lists spread + sorted unconditionally — no tab-gating (unlike players.cardStats). */
     aggregate: (tab: Tab, tournamentIds: readonly string[], seasons: readonly string[]) =>
       ['aggregate-stats', tab, ...[...tournamentIds].sort(), ...[...seasons].sort()] as const,
+    /**
+     * 147-05 WR-03: prefix of every position-breakdown key. Invalidate it from a write that changes
+     * saved position minutes, a player's name or a tournament's season, so /stats refetches instead
+     * of waiting out the 60s staleTime.
+     */
+    positionBreakdownAll: ['position-breakdown'] as const,
     /** D-02: BOTH lists spread + sorted unconditionally — no tab-gating (unlike players.cardStats). */
     positionBreakdown: (tab: Tab, tournamentIds: readonly string[], seasons: readonly string[]) =>
       ['position-breakdown', tab, ...[...tournamentIds].sort(), ...[...seasons].sort()] as const,
+    /**
+     * 147-05 WR-03: prefix of every per-player breakdown key. Invalidate it from a write that
+     * changes a player's per-match goals, assists, minutes or position minutes, a match's date or
+     * opponent, or a tournament's season, so the breakdown dialog refetches instead of waiting out
+     * the 60s staleTime.
+     */
+    playerBreakdownAll: ['player-stats'] as const,
     playerBreakdown: (
       playerId: number | null,
       tournamentIds: readonly string[] | undefined,

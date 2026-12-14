@@ -91,6 +91,16 @@ export function useDeleteMatch() {
       queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
       // 142 WR-01: the deleted match's goals and assists leave the aggregate stats.
       queryClient.invalidateQueries({ queryKey: queryKeys.stats.aggregateAll });
+      // 147-05 WR-01: the deleted match's squad rows leave each player's "played in" list (D-98-02).
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.viewTournamentsManagerAll });
+      // 147-05 WR-02: a completed match's score leaves its league's Our Team row, and delete carries no tournament id.
+      queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.standingsAll });
+      // 147-05 WR-03: its position minutes leave /stats.
+      queryClient.invalidateQueries({ queryKey: queryKeys.stats.positionBreakdownAll });
+      // 147-05 WR-03: its rows leave the breakdown dialog.
+      queryClient.invalidateQueries({ queryKey: queryKeys.stats.playerBreakdownAll });
+      // 147-05 S-01: a deleted cup match leaves its bracket.
+      queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.bracketAll });
     },
   });
 }

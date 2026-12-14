@@ -429,7 +429,7 @@ reads no longer exists.
      this is a human deploy-time check, since no test reaches the real bucket or the Cloud Run login
      (CONF-04, CONF-05).
 
-**Plans**: 3/3 plans executed
+**Plans**: 3/4 plans executed
 **UI hint**: no
 
 Plans:
@@ -441,6 +441,9 @@ Plans:
 
 **Gap closure** *(UAT gap G-147-1, independent of Waves 1–2)*
 - [x] 147-03-PLAN.md — G-147-1: a photo uploaded from the player page's Edit dialog shows on the card and header without a reload. One module-private `invalidatePlayerQueries` helper in `usePlayerMutations.ts` refreshes `players.all`, `detail(id)` and `detailStats(id)` after upload, update, deactivate and reactivate (`queryKeys.ts` unchanged); one regression test in `PlayerDetailPage.test.tsx`, red-checked against the pre-fix hooks; frontend gate (lint, test, build)
+
+**Gap closure** *(UAT gap G-147-4, review finding IN-02; independent of Waves 1–2 and 147-03)*
+- [ ] 147-04-PLAN.md — G-147-4: after a match-stat save, a match edit or a confirmed import, `/players/:id` shows the new totals and match-history rows without a reload or the 60s staleTime. A documented `players.detailAll` (`['player-detail']`) prefix root in `queryKeys.ts` (the `stats.aggregateAll` precedent, header note amended) is invalidated by nine hooks in `useStatsMutations`, `useMatchMutations` and `useImportMutations`; one regression test in `useStatsMutations.test.ts`, red-checked against the pre-fix hook; frontend gate (lint, test, build); IN-02 disposition `fixed`
 
 _Proven by `cd backend && ./mvnw -B test` and `./mvnw -B verify` (Docker). The env var names stay the
 same because the yml already maps `${R2_ACCOUNT_ID:}` and its four siblings onto the `app.r2.*` keys

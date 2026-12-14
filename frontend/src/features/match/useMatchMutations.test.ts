@@ -1,5 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { createElement, type ReactNode } from 'react';
 import {
   useCreateMatch,
@@ -216,5 +216,83 @@ describe('list refresh after match changes (126 WR-01, D-128-01, D-128-02)', () 
 
     expect(queryClient.getQueryState(topPerformersKey)?.isInvalidated).toBe(true);
     expect(queryClient.getQueryState(statsPageKey)?.isInvalidated).toBe(true);
+  });
+});
+
+// A delete removes the match's squad, stat and position-minute rows and a completed match's score,
+// but useDeleteMatch's invalidations reached none of the readers below, so with the 60s staleTime
+// they kept old data (147-REVIEW.md round 3 WR-01, WR-02, WR-03; sweep S-01).
+describe('reader refresh after a match delete (147-05)', () => {
+  it('147-05: useDeleteMatch refetches the By Tournament list, standings, bracket and both stats breakdowns', async () => {
+    const queryClient = new QueryClient({
+      // staleTime 60_000 is the lib/queryClient.ts value, which is what makes the stale window real.
+      defaultOptions: {
+        mutations: { retry: false },
+        queries: { retry: false, staleTime: 60_000 },
+      },
+    });
+    const tournamentsManagerFn = vi.fn(() => Promise.resolve([]));
+    tournamentsManagerFn.mockName('tournamentsManagerFn');
+    const standingsFn = vi.fn(() => Promise.resolve([]));
+    standingsFn.mockName('standingsFn');
+    const bracketFn = vi.fn(() => Promise.resolve([]));
+    bracketFn.mockName('bracketFn');
+    const positionBreakdownFn = vi.fn(() => Promise.resolve([]));
+    positionBreakdownFn.mockName('positionBreakdownFn');
+    const playerBreakdownFn = vi.fn(() => Promise.resolve([]));
+    playerBreakdownFn.mockName('playerBreakdownFn');
+    function wrapper({ children }: { children: ReactNode }) {
+      return createElement(QueryClientProvider, { client: queryClient }, children);
+    }
+
+    const { result } = renderHook(
+      () => ({
+        tournamentsManager: useQuery({
+          queryKey: queryKeys.players.viewTournamentsManager(1),
+          queryFn: tournamentsManagerFn,
+        }),
+        standings: useQuery({
+          queryKey: queryKeys.tournaments.standings(4),
+          queryFn: standingsFn,
+        }),
+        bracket: useQuery({
+          queryKey: queryKeys.tournaments.bracket(4),
+          queryFn: bracketFn,
+        }),
+        positionBreakdown: useQuery({
+          queryKey: queryKeys.stats.positionBreakdown('all-time', [], []),
+          queryFn: positionBreakdownFn,
+        }),
+        playerBreakdown: useQuery({
+          queryKey: queryKeys.stats.playerBreakdown(1, undefined, undefined),
+          queryFn: playerBreakdownFn,
+        }),
+        del: useDeleteMatch(),
+      }),
+      { wrapper },
+    );
+
+    // Precondition: all five observers loaded once, so the test cannot pass vacuously.
+    await waitFor(() => {
+      expect(result.current.tournamentsManager.isSuccess).toBe(true);
+      expect(result.current.standings.isSuccess).toBe(true);
+      expect(result.current.bracket.isSuccess).toBe(true);
+      expect(result.current.positionBreakdown.isSuccess).toBe(true);
+      expect(result.current.playerBreakdown.isSuccess).toBe(true);
+    });
+    expect(tournamentsManagerFn).toHaveBeenCalledTimes(1);
+    expect(standingsFn).toHaveBeenCalledTimes(1);
+    expect(bracketFn).toHaveBeenCalledTimes(1);
+    expect(positionBreakdownFn).toHaveBeenCalledTimes(1);
+    expect(playerBreakdownFn).toHaveBeenCalledTimes(1);
+
+    result.current.del.mutate(12);
+    await waitFor(() => expect(result.current.del.isSuccess).toBe(true));
+
+    await waitFor(() => expect(tournamentsManagerFn).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(standingsFn).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(bracketFn).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(positionBreakdownFn).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(playerBreakdownFn).toHaveBeenCalledTimes(2));
   });
 });

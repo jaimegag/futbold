@@ -97,3 +97,39 @@ All gates ran in the **main checkout** (`workflow.use_worktrees` is `false`, so 
 _Fixed: 2026-12-13T18:20:49Z_
 _Fixer: Claude (gsd-code-fixer)_
 _Iteration: 1_
+
+## Round 4 fixer pass
+
+**Fixed at:** 2026-12-14
+**Source review:** `.planning/phases/147-config-binding/147-REVIEW.md` (round 4, gap-closure plan 147-05, review at `edcac1b8`)
+**Iteration:** 2 (the sections above are round 1's fixer pass and are kept as written; the frontmatter counts are round 1's)
+
+**Summary (round 4):**
+- Findings in scope: 1
+- Fixed: 1
+- Skipped: 0
+
+### WR-01 (round 4): A match edit or delete leaves the Import History "Match" column stale; matrix row R-21 understates what it renders
+
+**Files modified:** `frontend/src/features/match/useMatchMutations.ts`, `frontend/src/features/match/useMatchMutations.test.ts`, `.planning/phases/147-config-binding/147-05-CACHE-MATRIX.md`, `.planning/phases/147-config-binding/147-05-SUMMARY.md`
+**Commits:** `ee270ecb` (regression test, committed red), `5d8463a6` (hook fix), `60fc76f9` (matrix and SUMMARY corrections)
+**Applied fix:**
+- `useUpdateMatch` and `useDeleteMatch` each gained one exact-key `queryClient.invalidateQueries({ queryKey: queryKeys.imports.log() })` with a short `147-05 S-10` comment, beside the neighbouring 147-05 lines. `imports.log()` takes no parameters, so no new root was needed.
+- Regression test: a sixth observer on `queryKeys.imports.log()` in the existing `147-05` match-delete test (`useMatchMutations.test.ts`), with the same precondition of one call and the same `waitFor` for two calls. The test title and header comment now name the import log. The test covers the delete path only, as the review specified; the `useUpdateMatch` line is the same one-line invalidation and has no test of its own.
+- Matrix: R-21 now describes the Match column (opponent and date from the linked match, `import_log.match_id` ON DELETE SET NULL, `—` once the match is deleted); R-21 added to W-02's and W-05's "Readers it changes" and S-10 to their "adds" column; gap row S-10 added citing `5d8463a6` and `ee270ecb`; the "No draft row needed correcting" sentence in the matrix and in `147-05-SUMMARY.md` now says R-21 was corrected by the round-4 review.
+- Red-check: the test was committed first (`ee270ecb`) and run against the unfixed hook. It failed as intended: `AssertionError: expected "importLogFn" to be called 2 times, but got 1 times` at `useMatchMutations.test.ts:306`, with the other nine tests in the file passing. After `5d8463a6` the file passes 10/10.
+
+### Verification (round 4)
+
+All gates ran in the **main checkout** (`workflow.use_worktrees` is `false`, so no isolated worktree was created); the numbers are reproducible from `main` at `60fc76f9`.
+
+- `cd frontend && npm run lint`: exit 0, no findings.
+- `cd frontend && npm run test`: 53 files, 730 tests, all passed (default parallelism; no flakiness seen, so no `--no-file-parallelism` re-run was needed).
+- `cd frontend && npm run build`: exit 0 (type-check and bundle; only the existing chunk-size warning).
+- The backend was not touched, so the backend gate does not apply.
+
+---
+
+_Fixed: 2026-12-14_
+_Fixer: Claude (gsd-code-fixer)_
+_Iteration: 2 (round 4)_

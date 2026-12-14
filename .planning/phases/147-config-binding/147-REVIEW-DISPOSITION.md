@@ -65,9 +65,9 @@ findings:
     title: "useUpdateTournament leaves the player page's By Season card stats, the seasons list and the manager By Tournament list stale"
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Import History's Match column goes stale after a match edit or delete; matrix row R-21 is wrong"
-open: 1
+open: 0
 total: 16
 recorded: 2026-12-14T07:00:00.000Z
 ---
@@ -91,7 +91,7 @@ recorded: 2026-12-14T07:00:00.000Z
 | R3-IN-01 | info | fixed | `8648096d` (comment fix) |
 | R3-IN-02 | info | fixed | `19fbd458` (JSDoc fix) |
 | R3-X-01 | warning | fixed | `7b977824` (unnumbered note in 147-REVIEW.md's summary and 147-04-SUMMARY's routing note) |
-| WR-01 | warning | open | round 4; same defect class as the 147-05 sweep (S-10), in scope under the operator's in-phase routing; fixer pass |
+| WR-01 | warning | fixed | `5d8463a6` (hook fix), `ee270ecb` (regression test in useMatchMutations.test.ts, red-checked: `importLogFn` called 1 time, expected 2), `60fc76f9` (matrix R-21 corrected, S-10 recorded); round 4, same defect class as the 147-05 sweep (S-10), fixed in-phase; fixer pass in `147-REVIEW-FIX.md` § Round 4 fixer pass |
 
 Round 1 (plans 01/02, review at `3adf21cb`), ids prefixed `R1-` here because round 2 reuses them. Round 2 (gap-closure plan 147-03, review at `e25087aa`) ids are prefixed `R2-` here because round 3 reuses them. Round-2 IN-02 was routed under rule 2(b) to gap-closure plan 147-04 and fixed there.
 
@@ -100,4 +100,4 @@ Round 1 post-fix gates: `./mvnw -B verify` BUILD SUCCESS (214 surefire, 129 fail
 
 Round 3 (gap-closure plan 147-04, review at `0cd96cb0`) ids are prefixed `R3-` here because round 4 reuses them. The round-3 findings and R3-X-01 were routed under rule 2(b) to gap-closure plan 147-05 and fixed there; 147-05's sweep found nine more gaps of the same class (S-01..S-09), fixed in the same plan and recorded in `147-05-CACHE-MATRIX.md`.
 
-Round 4 (gap-closure plan 147-05, review at `edcac1b8`) is the current `147-REVIEW.md`.
+Round 4 (gap-closure plan 147-05, review at `edcac1b8`) is the current `147-REVIEW.md`. Its one finding, WR-01, is fixed (S-10 in `147-05-CACHE-MATRIX.md`); the round-4 fixer pass is appended to `147-REVIEW-FIX.md`. Rule 2(b) of CLAUDE.md: no residuals.

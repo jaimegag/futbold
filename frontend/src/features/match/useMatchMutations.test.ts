@@ -221,9 +221,10 @@ describe('list refresh after match changes (126 WR-01, D-128-01, D-128-02)', () 
 
 // A delete removes the match's squad, stat and position-minute rows and a completed match's score,
 // but useDeleteMatch's invalidations reached none of the readers below, so with the 60s staleTime
-// they kept old data (147-REVIEW.md round 3 WR-01, WR-02, WR-03; sweep S-01).
+// they kept old data (147-REVIEW.md round 3 WR-01, WR-02, WR-03; sweep S-01; round 4 WR-01 for the
+// import log, whose Match column shows the deleted match's label until its match_id is nulled).
 describe('reader refresh after a match delete (147-05)', () => {
-  it('147-05: useDeleteMatch refetches the By Tournament list, standings, bracket and both stats breakdowns', async () => {
+  it('147-05: useDeleteMatch refetches the By Tournament list, standings, bracket, both stats breakdowns and the import log', async () => {
     const queryClient = new QueryClient({
       // staleTime 60_000 is the lib/queryClient.ts value, which is what makes the stale window real.
       defaultOptions: {
@@ -241,6 +242,8 @@ describe('reader refresh after a match delete (147-05)', () => {
     positionBreakdownFn.mockName('positionBreakdownFn');
     const playerBreakdownFn = vi.fn(() => Promise.resolve([]));
     playerBreakdownFn.mockName('playerBreakdownFn');
+    const importLogFn = vi.fn(() => Promise.resolve([]));
+    importLogFn.mockName('importLogFn');
     function wrapper({ children }: { children: ReactNode }) {
       return createElement(QueryClientProvider, { client: queryClient }, children);
     }
@@ -267,24 +270,30 @@ describe('reader refresh after a match delete (147-05)', () => {
           queryKey: queryKeys.stats.playerBreakdown(1, undefined, undefined),
           queryFn: playerBreakdownFn,
         }),
+        importLog: useQuery({
+          queryKey: queryKeys.imports.log(),
+          queryFn: importLogFn,
+        }),
         del: useDeleteMatch(),
       }),
       { wrapper },
     );
 
-    // Precondition: all five observers loaded once, so the test cannot pass vacuously.
+    // Precondition: all six observers loaded once, so the test cannot pass vacuously.
     await waitFor(() => {
       expect(result.current.tournamentsManager.isSuccess).toBe(true);
       expect(result.current.standings.isSuccess).toBe(true);
       expect(result.current.bracket.isSuccess).toBe(true);
       expect(result.current.positionBreakdown.isSuccess).toBe(true);
       expect(result.current.playerBreakdown.isSuccess).toBe(true);
+      expect(result.current.importLog.isSuccess).toBe(true);
     });
     expect(tournamentsManagerFn).toHaveBeenCalledTimes(1);
     expect(standingsFn).toHaveBeenCalledTimes(1);
     expect(bracketFn).toHaveBeenCalledTimes(1);
     expect(positionBreakdownFn).toHaveBeenCalledTimes(1);
     expect(playerBreakdownFn).toHaveBeenCalledTimes(1);
+    expect(importLogFn).toHaveBeenCalledTimes(1);
 
     result.current.del.mutate(12);
     await waitFor(() => expect(result.current.del.isSuccess).toBe(true));
@@ -294,5 +303,6 @@ describe('reader refresh after a match delete (147-05)', () => {
     await waitFor(() => expect(bracketFn).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(positionBreakdownFn).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(playerBreakdownFn).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(importLogFn).toHaveBeenCalledTimes(2));
   });
 });

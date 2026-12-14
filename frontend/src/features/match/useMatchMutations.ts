@@ -40,6 +40,8 @@ export function useUpdateMatch() {
       queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
       // 147-05 S-03: opponent and date show in the breakdown dialog's rows.
       queryClient.invalidateQueries({ queryKey: queryKeys.stats.playerBreakdownAll });
+      // 147-05 S-10: the import log's Match column shows the linked match's opponent and date.
+      queryClient.invalidateQueries({ queryKey: queryKeys.imports.log() });
       if (tournamentId) {
         queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.bracket(tournamentId) });
       }
@@ -107,6 +109,8 @@ export function useDeleteMatch() {
       queryClient.invalidateQueries({ queryKey: queryKeys.stats.playerBreakdownAll });
       // 147-05 S-01: a deleted cup match leaves its bracket.
       queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.bracketAll });
+      // 147-05 S-10: import_log.match_id is ON DELETE SET NULL, so the deleted match's log row loses its label.
+      queryClient.invalidateQueries({ queryKey: queryKeys.imports.log() });
     },
   });
 }

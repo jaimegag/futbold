@@ -24,8 +24,8 @@ Source: the backend-hygiene todo `.planning/todos/pending/2026-12-09-bind-backen
 
 ### Transactions
 
-- [ ] **BE-01**: `StatsService.getStats` runs in a read-only transaction
-- [ ] **BE-02**: The import-log list goes through a new `ImportLogService` that owns its read-only transaction; no controller carries `@Transactional`
+- [x] **BE-01**: `StatsService.getStats` runs in a read-only transaction
+- [x] **BE-02**: The import-log list goes through a new `ImportLogService` that owns its read-only transaction; no controller carries `@Transactional`
 
 ### Performance
 
@@ -63,8 +63,8 @@ None deferred from this milestone.
 | BLD-02 | Phase 146 | Complete |
 | BLD-03 | Phase 146 | Complete |
 | DOC-36 | Phase 146 | Complete |
-| BE-01 | Phase 148 | Pending |
-| BE-02 | Phase 148 | Pending |
+| BE-01 | Phase 148 | Complete |
+| BE-02 | Phase 148 | Complete |
 | PERF-01 | Phase 148 | Complete |
 | A11Y-02 | Phase 149 | Pending |
 

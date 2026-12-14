@@ -18,8 +18,8 @@ import static org.mockito.Mockito.when;
 /**
  * Unit test for ImportLogService's mapping (D-07): field copy, the "vs {opponent} — MMM d" label,
  * a null label when the match is gone, and the repository's order kept. Plain MockitoExtension
- * test, no Spring context, so it runs on the fast {@code ./mvnw -B test} path. The "MMM d" label
- * uses the JVM default locale, so the exact "Mar 10" assumes an English default locale.
+ * test, no Spring context, so it runs on the fast {@code ./mvnw -B test} path. The service pins
+ * the label's locale to English, so "Mar 10" holds whatever the JVM default locale is.
  */
 @ExtendWith(MockitoExtension.class)
 class ImportLogServiceTest {

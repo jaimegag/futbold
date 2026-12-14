@@ -5,16 +5,16 @@ milestone_name: Backend Hygiene
 current_phase: 147
 current_phase_name: Config Binding
 status: verifying
-stopped_at: Completed 147-03-PLAN.md
-last_updated: "2026-12-13T21:24:34.801Z"
+stopped_at: Completed 147-04-PLAN.md
+last_updated: "2026-12-14T04:57:03.984Z"
 last_activity: 2026-12-13
 last_activity_desc: Phase 147 execution started
-state_head: 8baf116216df131b7e03c7e55ede3c44307f8bb9
+state_head: 5cfa17f7bd960aaae69dbbdf5fa5fa91e42d0fdc
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 6
-  completed_plans: 6
+  total_plans: 7
+  completed_plans: 7
   percent: 25
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-12-09 at the v6.6 start)
 ## Current Position
 
 Phase: 147 (Config Binding) — EXECUTING
-Plan: 3 of 3
+Plan: 4 of 4
 Status: Phase complete — ready for verification
 Last activity: 2026-12-13 — Phase 147 execution started
 
@@ -52,8 +52,8 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-13T21:24:34.608Z
-Stopped at: Completed 147-03-PLAN.md
+Last session: 2026-12-14T04:57:03.768Z
+Stopped at: Completed 147-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -97,6 +97,7 @@ Resume file: None
 | Phase 147 P01 | 5 min | 2 tasks | 9 files |
 | Phase 147 P02 | 4 min | 2 tasks | 6 files |
 | Phase 147 P03 | 2 min | 2 tasks | 2 files |
+| Phase 147 P04 | 8min | 2 tasks | 6 files |
 
 ## Decisions
 
@@ -108,6 +109,7 @@ Resume file: None
 - [Phase 147]: D-01 check is a compact-constructor helper (RequiredProperty), not @Validated: the binder keeps unresolved placeholders as literal text and jakarta messages echo values
 - [Phase 147]: ViewerProperties carries no check and no placeholder test (D-02): no yml can produce an unresolved viewer value
 - [Phase 147]: G-147-1: per-player mutation hooks invalidate players.all, detail(id) and detailStats(id) through one module-private invalidatePlayerQueries helper; queryKeys.ts unchanged; create and delete stay on players.all only
+- [Phase 147]: 147-04: queryKeys.players.detailAll prefix root invalidated by nine match/stats/import hooks beside players.all (G-147-4)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

@@ -41,6 +41,15 @@ export function useConfirmImport() {
       queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
       // G-147-4: imported stats feed the player page's totals and match history.
       queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
+      // 147-05 WR-01: imported squad rows change which tournaments each player "played in" (D-98-02).
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.viewTournamentsManagerAll });
+      // 147-05 WR-02: an import completes a match with a score, which feeds the league's Our Team row.
+      queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.standingsAll });
+      // 147-05 WR-03: imported position minutes and per-match rows feed /stats and the breakdown dialog.
+      queryClient.invalidateQueries({ queryKey: queryKeys.stats.positionBreakdownAll });
+      queryClient.invalidateQueries({ queryKey: queryKeys.stats.playerBreakdownAll });
+      // 147-05 S-02: attach mode can rescore a cup match.
+      queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.bracketAll });
     },
   });
 }

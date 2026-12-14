@@ -38,6 +38,8 @@ export function useUpdateMatch() {
       queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
       // G-147-4: matchDate and opponent show in the player page's match history.
       queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
+      // 147-05 S-03: opponent and date show in the breakdown dialog's rows.
+      queryClient.invalidateQueries({ queryKey: queryKeys.stats.playerBreakdownAll });
       if (tournamentId) {
         queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.bracket(tournamentId) });
       }
@@ -55,6 +57,8 @@ export function useUpdateScore() {
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.detail(id) });
       // G-147-4: the score and the W/L/D result show in the player page's match history.
       queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
+      // 147-05 WR-02: the score feeds the league's Our Team row once the match is completed.
+      queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.standingsAll });
       if (tournamentId) {
         queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.bracket(tournamentId) });
       }
@@ -72,6 +76,8 @@ export function useUpdateStatus() {
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.detail(id) });
       // G-147-4: the W/L/D result in the player page's match history shows only for a completed match.
       queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
+      // 147-05 WR-02: only completed matches count in the league's Our Team row.
+      queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.standingsAll });
     },
   });
 }
@@ -133,11 +139,19 @@ export function useUpdateSquad() {
       queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
       // G-147-4: the server-side stat-row sync changes the player page's totals and match history.
       queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
+      // 147-05 WR-03: the stat-row sync adds or drops rows with their position minutes, which /stats
+      // and the breakdown dialog show.
+      queryClient.invalidateQueries({ queryKey: queryKeys.stats.positionBreakdownAll });
+      queryClient.invalidateQueries({ queryKey: queryKeys.stats.playerBreakdownAll });
 
       // 98-03 WR-01: squad membership is what defines "played in" (D-98-02), so refresh
       // every affected player's manager-mode By Tournament list rather than waiting out
-      // the 60s staleTime. Scoped to the affected players — never a broad player-view
-      // prefix (would also refetch stats/matches/tournament-detail).
+      // the 60s staleTime. The narrow per-player scoping is for the 'player-view' By Tournament
+      // key only: a broad 'player-view' prefix would also refetch the token-side stats, matches
+      // and tournament-detail keys. The 'player-detail' keys above are invalidated for every
+      // player on purpose (G-147-4, T-147-11: at most one player page is mounted). Writes that
+      // cannot name the affected players (delete, import, tournament edits) use the manager
+      // By Tournament root instead (147-05).
       //
       // v5.1 audit (WINDOWS id 3): the affected set is the UNION of the saved squad and the
       // previous one. Iterating the saved squad alone missed every player REMOVED by this
@@ -175,6 +189,8 @@ export function useBulkReplaceEvents() {
       queryClient.invalidateQueries({ queryKey: queryKeys.stats.aggregateAll });
       // G-147-4: the recomputed goals and assists show on the player page's card and Stats view.
       queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
+      // 147-05 WR-03: the recomputed goals and assists show in the breakdown dialog's rows.
+      queryClient.invalidateQueries({ queryKey: queryKeys.stats.playerBreakdownAll });
     },
   });
 }

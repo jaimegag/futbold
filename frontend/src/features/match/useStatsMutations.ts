@@ -17,6 +17,9 @@ export function useSaveMatchStats(matchId: number) {
       // G-147-4: and the player page's card totals, Stats view and match history, which
       // players.all does not reach.
       queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
+      // 147-05 WR-03: saved minutes and position minutes feed /stats and its breakdown dialog.
+      queryClient.invalidateQueries({ queryKey: queryKeys.stats.positionBreakdownAll });
+      queryClient.invalidateQueries({ queryKey: queryKeys.stats.playerBreakdownAll });
     },
   });
 }
@@ -33,6 +36,8 @@ export function useResetStatToEvents(matchId: number) {
       queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
       // G-147-4: reset recomputes goals and assists, which the player page's card and Stats view show.
       queryClient.invalidateQueries({ queryKey: queryKeys.players.detailAll });
+      // 147-05 WR-03: the reset row's goals and assists show in the breakdown dialog.
+      queryClient.invalidateQueries({ queryKey: queryKeys.stats.playerBreakdownAll });
     },
   });
 }

@@ -75,21 +75,21 @@ Verified at `e812fd2f` by reading each hook and inline mutation (all 33), each c
 
 | Gap | Source | Write(s) | Reader left stale | Fix | Fixed in |
 |-----|--------|----------|-------------------|-----|----------|
-| WR-01 | review round 3 | W-05, W-11 | R-06 | players.viewTournamentsManagerAll in both | — |
-| WR-02 | review round 3 | W-03, W-04, W-05, W-11 | R-15 | tournaments.standingsAll in all four (W-04, W-05 carry no tournament id) | — |
-| WR-03 | review round 3 | W-05..W-09, W-11 | R-19, R-20 | stats.positionBreakdownAll in W-05, W-06, W-08, W-11 (W-07 and W-09 leave position minutes alone, N-04); stats.playerBreakdownAll in all six | — |
-| IN-01 | review round 3 | W-06 comment | none | reword the 98-03 comment | — |
-| IN-02 | review round 3 | detailAll JSDoc | none | phrase the trigger as what the root renders | — |
-| R3-X-01 | review round 3 summary note; 147-04-SUMMARY routing note | W-13 | R-05, R-17, R-06 | players.detailAll, stats.seasons(), players.viewTournamentsManagerAll | — |
-| S-01 | sweep | W-05 | R-14 (a deleted cup match stays in its bracket) | tournaments.bracketAll | — |
-| S-02 | sweep | W-11 (attach mode with a score update on a cup match) | R-14 | tournaments.bracketAll | — |
-| S-03 | sweep | W-02 | R-20 (opponent and date in the dialog rows) | stats.playerBreakdownAll | — |
-| S-04 | sweep | W-13 | R-13 (tournament page name, format, season, dates) | tournaments.detail(id) | — |
-| S-05 | sweep | W-13 | R-08, R-09 (tournament name in the match list and match page badge) | matches.all, matches.detailAll | — |
-| S-06 | sweep | W-13 | R-18, R-19, R-20 (a season edit regroups By Season; gameDuration changes %Min) | stats.aggregateAll, stats.positionBreakdownAll, stats.playerBreakdownAll | — |
-| S-07 | sweep | W-12, W-14 | R-17 (seasons come from tournaments) | stats.seasons() | — |
-| S-08 | sweep | W-15, W-16 | R-06 (isActive seeds the player page's default By Tournament selection) | players.viewTournamentsManagerAll | — |
-| S-09 | sweep | W-18 | R-10, R-11, R-16, R-18, R-19 (the player's name) | matches.squadAll, matches.eventsAll, stats.matchAll, stats.aggregateAll, stats.positionBreakdownAll | — |
+| WR-01 | review round 3 | W-05, W-11 | R-06 | players.viewTournamentsManagerAll in both | `19fbd458`, `8648096d` |
+| WR-02 | review round 3 | W-03, W-04, W-05, W-11 | R-15 | tournaments.standingsAll in all four (W-04, W-05 carry no tournament id) | `19fbd458`, `8648096d` |
+| WR-03 | review round 3 | W-05..W-09, W-11 | R-19, R-20 | stats.positionBreakdownAll in W-05, W-06, W-08, W-11 (W-07 and W-09 leave position minutes alone, N-04); stats.playerBreakdownAll in all six | `19fbd458`, `8648096d` |
+| IN-01 | review round 3 | W-06 comment | none | reword the 98-03 comment | `8648096d` |
+| IN-02 | review round 3 | detailAll JSDoc | none | phrase the trigger as what the root renders | `19fbd458` |
+| R3-X-01 | review round 3 summary note; 147-04-SUMMARY routing note | W-13 | R-05, R-17, R-06 | players.detailAll, stats.seasons(), players.viewTournamentsManagerAll | `7b977824` |
+| S-01 | sweep | W-05 | R-14 (a deleted cup match stays in its bracket) | tournaments.bracketAll | `19fbd458` |
+| S-02 | sweep | W-11 (attach mode with a score update on a cup match) | R-14 | tournaments.bracketAll | `8648096d` |
+| S-03 | sweep | W-02 | R-20 (opponent and date in the dialog rows) | stats.playerBreakdownAll | `8648096d` |
+| S-04 | sweep | W-13 | R-13 (tournament page name, format, season, dates) | tournaments.detail(id) | `7b977824` |
+| S-05 | sweep | W-13 | R-08, R-09 (tournament name in the match list and match page badge) | matches.all, matches.detailAll | `7b977824` |
+| S-06 | sweep | W-13 | R-18, R-19, R-20 (a season edit regroups By Season; gameDuration changes %Min) | stats.aggregateAll, stats.positionBreakdownAll, stats.playerBreakdownAll | `7b977824` |
+| S-07 | sweep | W-12, W-14 | R-17 (seasons come from tournaments) | stats.seasons() | `7b977824` |
+| S-08 | sweep | W-15, W-16 | R-06 (isActive seeds the player page's default By Tournament selection) | players.viewTournamentsManagerAll | `7b977824` |
+| S-09 | sweep | W-18 | R-10, R-11, R-16, R-18, R-19 (the player's name) | matches.squadAll, matches.eventsAll, stats.matchAll, stats.aggregateAll, stats.positionBreakdownAll | `7b977824` |
 
 ## Deliberate non-invalidations
 

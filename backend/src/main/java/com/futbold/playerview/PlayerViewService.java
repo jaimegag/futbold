@@ -98,6 +98,17 @@ public class PlayerViewService {
         // Fetch all stat rows for this player (already ordered by matchDate DESC via existing query)
         List<PlayerMatchStat> stats = statRepository.findByPlayerIdWithMatch(playerId);
 
+        // One events query for all of the player's matches; a player with no matches runs none
+        Map<Long, List<MatchEvent>> eventsByMatch = Map.of();
+        if (!stats.isEmpty()) {
+            List<Long> matchIds = stats.stream()
+                    .map(s -> s.getMatch().getId())
+                    .distinct()
+                    .collect(Collectors.toList());
+            eventsByMatch = matchEventRepository.findByMatchIdInOrderByMinute(matchIds).stream()
+                    .collect(Collectors.groupingBy(e -> e.getMatch().getId()));
+        }
+
         List<PlayerViewDto.MatchEntry> matchEntries = new ArrayList<>();
         for (PlayerMatchStat stat : stats) {
             Match match = stat.getMatch();
@@ -111,7 +122,7 @@ public class PlayerViewService {
                     .collect(Collectors.toList());
 
             // Events involving this player in this match
-            List<MatchEvent> allEvents = matchEventRepository.findByMatchIdOrderByMinute(match.getId());
+            List<MatchEvent> allEvents = eventsByMatch.getOrDefault(match.getId(), List.of());
             List<PlayerViewDto.MatchEventEntry> playerEvents = allEvents.stream()
                     .filter(e -> isPlayerInvolved(e, playerId))
                     .map(e -> new PlayerViewDto.MatchEventEntry(e.getEventType().name(), e.getMinute()))

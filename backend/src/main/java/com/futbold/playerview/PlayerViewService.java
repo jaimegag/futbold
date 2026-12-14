@@ -103,7 +103,6 @@ public class PlayerViewService {
         if (!stats.isEmpty()) {
             List<Long> matchIds = stats.stream()
                     .map(s -> s.getMatch().getId())
-                    .distinct()
                     .collect(Collectors.toList());
             eventsByMatch = matchEventRepository.findByMatchIdInOrderByMinute(matchIds).stream()
                     .collect(Collectors.groupingBy(e -> e.getMatch().getId()));

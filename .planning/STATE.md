@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v6.6
 milestone_name: Backend Hygiene
-current_phase: 147
-current_phase_name: Config Binding
-status: verifying
-stopped_at: Completed 147-05-PLAN.md
-last_updated: "2026-12-14T06:15:44.280Z"
-last_activity: 2026-12-13
-last_activity_desc: Phase 147 execution started
-state_head: 39d00b48780611b87deae98b21cf1568b6a57b16
+current_phase: 148
+current_phase_name: Read Transactions & Player-View Query Count
+status: planning
+stopped_at: Phase 147 complete; Phase 148 not yet discussed (no 148-CONTEXT.md, no 148-UI-SPEC.md)
+last_updated: "2026-12-14T14:15:19.622Z"
+last_activity: 2026-12-14
+last_activity_desc: Phase 147 complete, transitioned to Phase 148
+state_head: f1c53f3fac10d1a9ae446ff17c77b63f3d70166f
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 8
   completed_plans: 8
-  percent: 25
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-12-09 at the v6.6 start)
 
 ## Current Position
 
-Phase: 147 (Config Binding) — EXECUTING
-Plan: 4 of 4
-Status: Phase complete — ready for verification
-Last activity: 2026-12-13 — Phase 147 execution started
+Phase: 148 — Read Transactions & Player-View Query Count
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-14 — Phase 147 complete, transitioned to Phase 148
 
 ## Accumulated Context
 
@@ -53,7 +53,7 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-12-14T06:15:44.056Z
-Stopped at: Completed 147-05-PLAN.md
+Stopped at: Phase 147 complete; Phase 148 not yet discussed (no 148-CONTEXT.md, no 148-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
@@ -102,9 +102,6 @@ Resume file: None
 
 ## Decisions
 
-- [Phase 145]: PG_EXPECTED_MAJOR=16 is written once, unconditionally at file scope in scripts/lib/pg-major.sh; the importers refuse a too-new or pre-V18 dump before any database or proxy contact, with digits-only messages and no bypass
-- [Phase 145]: Client-major check is exact equality (a 15 client is refused too); the importers never call it (D-05)
-- [Phase 145]: doc-links gitignored skip also tries the directory form so a directory-only rule matches an absent directory
 - [Phase 147]: UploadProperties.dir defaults to uploads/photos via @DefaultValue; WebConfig enables UploadProperties itself for @WebMvcTest slices
 - [Phase 147]: Prod app.r2 block deleted in the same commit as the app.r2 binding (research pitfall 5)
 - [Phase 147]: D-01 check is a compact-constructor helper (RequiredProperty), not @Validated: the binder keeps unresolved placeholders as literal text and jakarta messages echo values

@@ -885,3 +885,11 @@ No other blockers. (The Phase 94 UX-15 live-browser-proof blocker was resolved b
 - [Phase 143]: 143-02: collapsed +N more toggle aria-label starts with its visible text (STAT-29, reverses 105 D-04); expanded form unchanged
 - [Phase 143]: STAT-28 (D-01..D-03): StatsPage owns the /stats SortingState (page-life only, no URL or storage); AggregateStatsTable is controlled, derives effectiveSorting at render and resets a gone column via an effect
 - [Phase 144]: 144-01: one exists check (match_squads only) covers both unknown and not-yours tournaments, so both give the identical 404 (D-01/D-02)
+
+## Pruned 2026-12-14 (phases 1-145, kept recent 3)
+
+### Decisions
+
+- [Phase 145]: PG_EXPECTED_MAJOR=16 is written once, unconditionally at file scope in scripts/lib/pg-major.sh; the importers refuse a too-new or pre-V18 dump before any database or proxy contact, with digits-only messages and no bypass
+- [Phase 145]: Client-major check is exact equality (a 15 client is refused too); the importers never call it (D-05)
+- [Phase 145]: doc-links gitignored skip also tries the directory form so a directory-only rule matches an absent directory

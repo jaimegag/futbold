@@ -57,7 +57,7 @@ completed: 2026-12-14
 ## Accomplishments
 
 - Root cause, as in 147-04: TanStack's positional prefix match only reaches keys whose leading elements equal the invalidated key, and `lib/queryClient.ts` sets a 60s `staleTime`. A reader no write prefixes keeps old data for up to 60s on re-mount. Pre-existing, not caused by Phase 147; fixed in the phase under way per rule 2(b).
-- **Matrix (Task 1):** `147-05-CACHE-MATRIX.md`. Inventory re-derived at `e812fd2f`: 33 `useMutation(` and 42 `useQuery(` sites, matching the plan. Every hook and the inline component mutations were read, and the cited backend behaviours were spot-checked (squad-membership join, 409 on tournament delete with matches, FK on player delete, the COMPLETED gate in `PlayerStatsTable`, goals-and-assists-only recompute). **No draft row needed correcting.**
+- **Matrix (Task 1):** `147-05-CACHE-MATRIX.md`. Inventory re-derived at `e812fd2f`: 33 `useMutation(` and 42 `useQuery(` sites, matching the plan. Every hook and the inline component mutations were read, and the cited backend behaviours were spot-checked (squad-membership join, 409 on tournament delete with matches, FK on player delete, the COMPLETED gate in `PlayerStatsTable`, goals-and-assists-only recompute). **No draft row needed correcting at that commit, except R-21, which the round-4 review (`147-REVIEW.md`, WR-01) found understated: it renders the linked match's opponent and date, so W-02 and W-05 also reach it (gap S-10, fixed in `5d8463a6`).**
 - **Gaps and fix commits** (`19fbd458` = Task 2 fix, `8648096d` = commit A, `7b977824` = commit B):
 
 | Gap | Fixed in |

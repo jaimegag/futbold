@@ -4,7 +4,7 @@ Base commit `e812fd2f`. At that commit `frontend/src` holds 33 `useMutation(` ca
 
 TanStack Query's invalidation matches keys by position: `invalidateQueries({ queryKey: K })` reaches only keys whose leading elements equal `K`. A reader whose key no write's invalidation prefixes keeps serving its cached data for up to 60s on re-mount. Each code-review round of Phase 147 found one more write with an unreached reader, so the operator routed the whole class to gap-closure plan 147-05 under CLAUDE.md rule 2(b). This matrix is the sweep: every write against every reader, the gaps found with the commit that fixed each, and every deliberate non-invalidation with its reason.
 
-Verified at `e812fd2f` by reading each hook and inline mutation (all 33), each cited reader mount, and the backend methods behind the cited behaviours (squad-membership join in `TournamentService.findByPlayerId`, the 409 on tournament delete while matches exist, the FK on player delete, the COMPLETED gate in `PlayerStatsTable`, `recomputeGoalsAssistsFromEvents` and `resetStatToEventDerived` writing goals and assists only). No draft row needed correcting.
+Verified at `e812fd2f` by reading each hook and inline mutation (all 33), each cited reader mount, and the backend methods behind the cited behaviours (squad-membership join in `TournamentService.findByPlayerId`, the 409 on tournament delete while matches exist, the FK on player delete, the COMPLETED gate in `PlayerStatsTable`, `recomputeGoalsAssistsFromEvents` and `resetStatToEventDerived` writing goals and assists only). No draft row needed correcting at that commit, except one the round-4 review (`147-REVIEW.md`, WR-01) later found wrong: R-21 rendered the linked match's opponent and date, not just "import history", and it was corrected there (gap S-10).
 
 ## Readers
 
@@ -30,7 +30,7 @@ Verified at `e812fd2f` by reading each hook and inline mutation (all 33), each c
 | R-18 | stats.aggregate(...) `['aggregate-stats', ...]` | StatsPage:62, TournamentDetailPage:89 (Top Performers) | getAggregateStats | playerName, apps, goals, assists, minutes, %Min (tournament gameDuration); filtered by tournament or season; no status or active filter |
 | R-19 | stats.positionBreakdown(...) `['position-breakdown', ...]` | StatsPage:79 | getPositionBreakdown | playerName, position minutes; filtered |
 | R-20 | stats.playerBreakdown(pid, ...) `['player-stats', ...]` | PlayerMatchBreakdownDialog:35 | getPlayerStatBreakdown | per match opponent, date, goals, assists, minutes, source, positions; filtered |
-| R-21 | imports.log() `['import-log']` | ImportPage:13 | import_log | import history |
+| R-21 | imports.log() `['import-log']` | ImportPage:13 | ImportLogController.list over import_log; `matchLabel` is built from the linked match (`import_log.match_id` is ON DELETE SET NULL, V9) | date, file, row count, and the linked match's opponent and date (`matchLabel`, shown in the Match column, `—` once the match is deleted; ImportHistoryTable:50-52) |
 | R-22 | token-mode keys: players.viewStats, viewMatches, viewSeasons, viewTournaments (token); tournaments.viewDetail, viewStandings, viewBracket, viewMatches, viewTopPerformers (id, token) | populated only without a session: effectiveToken is undefined or null for any session (PlayerDetailPage:89, TournamentDetailPage:37, TournamentPage:31) | token endpoints | see N-01 |
 
 ## Writes
@@ -38,10 +38,10 @@ Verified at `e812fd2f` by reading each hook and inline mutation (all 33), each c
 | Id | Mutation (file) | Server write | Readers it changes | Invalidated at e812fd2f | 147-05 adds (gap) |
 |----|-----------------|--------------|--------------------|-------------------------|-------------------|
 | W-01 | useCreateMatch (useMatchMutations) | inserts a SCHEDULED match, no score, squad, stats or events | R-08, R-12 (hasMatches), R-14 (if round) | matches.all, tournaments.all, bracket(tid) | none (N-02) |
-| W-02 | useUpdateMatch | date, opponent, venue, home/away, round | R-01, R-04, R-08, R-09, R-14, R-20 | matches.all, matches.detail(id), players.all, players.detailAll, bracket(tid) | stats.playerBreakdownAll (S-03) |
+| W-02 | useUpdateMatch | date, opponent, venue, home/away, round | R-01, R-04, R-08, R-09, R-14, R-20, R-21 | matches.all, matches.detail(id), players.all, players.detailAll, bracket(tid) | stats.playerBreakdownAll (S-03); imports.log() (S-10) |
 | W-03 | useUpdateScore | goals and penalties | R-04, R-08, R-09, R-14, R-15 | matches.all, matches.detail(id), players.detailAll, bracket(tid) | tournaments.standingsAll (WR-02) |
 | W-04 | useUpdateStatus | status | R-04, R-08, R-09, R-15 | matches.all, matches.detail(id), players.detailAll | tournaments.standingsAll (WR-02) |
-| W-05 | useDeleteMatch | deletes the match with its squad, stat, position-minute and event rows | R-01, R-03, R-04, R-05, R-06, R-08, R-12, R-14, R-15, R-18, R-19, R-20 | matches.all, tournaments.all, players.all, players.detailAll, stats.aggregateAll | players.viewTournamentsManagerAll (WR-01), tournaments.standingsAll (WR-02), stats.positionBreakdownAll and stats.playerBreakdownAll (WR-03), tournaments.bracketAll (S-01) |
+| W-05 | useDeleteMatch | deletes the match with its squad, stat, position-minute and event rows | R-01, R-03, R-04, R-05, R-06, R-08, R-12, R-14, R-15, R-18, R-19, R-20, R-21 | matches.all, tournaments.all, players.all, players.detailAll, stats.aggregateAll | players.viewTournamentsManagerAll (WR-01), tournaments.standingsAll (WR-02), stats.positionBreakdownAll and stats.playerBreakdownAll (WR-03), tournaments.bracketAll (S-01), imports.log() (S-10) |
 | W-06 | useUpdateSquad | squad rows; syncStatRowsToSquad adds and deletes stat rows | R-01, R-03, R-04, R-05, R-06, R-10, R-16, R-18, R-19, R-20 | squad(id), stats.match(id), stats.aggregateAll, players.all, players.detailAll, viewTournamentsManager(each affected player) | stats.positionBreakdownAll and stats.playerBreakdownAll (WR-03); comment (IN-01) |
 | W-07 | useBulkReplaceEvents | events; recomputes goals and assists on stat rows | R-03, R-04, R-05, R-11, R-16, R-18, R-20 | events(id), stats.match(id), stats.aggregateAll, players.detailAll | stats.playerBreakdownAll (WR-03) |
 | W-08 | useSaveMatchStats (useStatsMutations) | stat rows: goals, assists, minutes, position minutes | R-01, R-03, R-04, R-05, R-16, R-18, R-19, R-20 | stats.match(id), stats.aggregateAll, players.all, players.detailAll | stats.positionBreakdownAll and stats.playerBreakdownAll (WR-03) |
@@ -90,6 +90,7 @@ Verified at `e812fd2f` by reading each hook and inline mutation (all 33), each c
 | S-07 | sweep | W-12, W-14 | R-17 (seasons come from tournaments) | stats.seasons() | `7b977824` |
 | S-08 | sweep | W-15, W-16 | R-06 (isActive seeds the player page's default By Tournament selection) | players.viewTournamentsManagerAll | `7b977824` |
 | S-09 | sweep | W-18 | R-10, R-11, R-16, R-18, R-19 (the player's name) | matches.squadAll, matches.eventsAll, stats.matchAll, stats.aggregateAll, stats.positionBreakdownAll | `7b977824` |
+| S-10 | review round 4 (WR-01) | W-02, W-05 | R-21 (the Match column's opponent and date; the label goes to `—` when a delete nulls `match_id`) | imports.log() in both | `5d8463a6` (regression test `ee270ecb`, delete path) |
 
 ## Deliberate non-invalidations
 

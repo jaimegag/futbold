@@ -2,6 +2,7 @@ package com.futbold.match;
 
 import com.futbold.player.PlayerDto;
 import com.futbold.player.PlayerRepository;
+import com.futbold.stats.StatsDto;
 import com.futbold.tournament.TournamentDto;
 import com.futbold.tournament.TournamentRepository;
 import org.junit.jupiter.api.*;
@@ -18,6 +19,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -354,6 +356,68 @@ class MatchControllerIT {
         assertThat(returnedEvents.get(0).minute()).isEqualTo(10);
         assertThat(returnedEvents.get(1).minute()).isEqualTo(30);
         assertThat(returnedEvents.get(2).minute()).isEqualTo(75);
+    }
+
+    // D-04 (phase 148): the stat rows GET /stats reads are created by the squad and event write
+    // paths, not by the read itself. Regression net for making StatsService.getStats read-only.
+    @Test
+    void getStats_completedMatchWithSquadAndEvents_returnsEventDerivedRows() {
+        Long tournamentId = createTournament();
+        Long scorerId = createPlayer("Stats Scorer", 21);
+        Long assisterId = createPlayer("Stats Assister", 22);
+        Long matchId = restTemplate.postForEntity(matchUrl(),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 11, 8), "FC Stats", null, null, null),
+            MatchDto.MatchResponse.class).getBody().id();
+
+        var squadReq = new MatchDto.UpdateSquadRequest(List.of(
+            new MatchDto.SquadEntryRequest(scorerId, "STARTER"),
+            new MatchDto.SquadEntryRequest(assisterId, "STARTER")));
+        var squadResp = restTemplate.exchange(matchUrl() + "/" + matchId + "/squad",
+            HttpMethod.PUT, new HttpEntity<>(squadReq),
+            new ParameterizedTypeReference<List<MatchDto.SquadEntryResponse>>() {});
+        assertThat(squadResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        var events = new MatchDto.BulkEventsRequest(List.of(
+            new MatchDto.MatchEventRequest("GOAL", scorerId, 12, assisterId, null, false, null, null, null),
+            new MatchDto.MatchEventRequest("GOAL", scorerId, 40, null, null, false, null, null, null)));
+        var eventsResp = restTemplate.exchange(matchUrl() + "/" + matchId + "/events",
+            HttpMethod.POST, new HttpEntity<>(events),
+            new ParameterizedTypeReference<List<MatchDto.MatchEventResponse>>() {});
+        assertThat(eventsResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        var statusResp = restTemplate.exchange(matchUrl() + "/" + matchId + "/status",
+            HttpMethod.PATCH, new HttpEntity<>(new MatchDto.UpdateStatusRequest("COMPLETED")),
+            MatchDto.MatchResponse.class);
+        assertThat(statusResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        var statsResp = restTemplate.getForEntity(
+            matchUrl() + "/" + matchId + "/stats", StatsDto.StatRowResponse[].class);
+
+        assertThat(statsResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        var rows = statsResp.getBody();
+        assertThat(rows).hasSize(2);
+        var scorerRow = Arrays.stream(rows)
+            .filter(r -> r.playerId().equals(scorerId)).findFirst().orElseThrow();
+        var assisterRow = Arrays.stream(rows)
+            .filter(r -> r.playerId().equals(assisterId)).findFirst().orElseThrow();
+        assertThat(scorerRow.goals()).isEqualTo(2);
+        assertThat(scorerRow.assists()).isEqualTo(0);
+        assertThat(scorerRow.source()).isEqualTo("EVENT_DERIVED");
+        assertThat(assisterRow.goals()).isEqualTo(0);
+        assertThat(assisterRow.assists()).isEqualTo(1);
+        assertThat(assisterRow.source()).isEqualTo("EVENT_DERIVED");
+
+        // Empty case (D-01): a COMPLETED match with no squad and no events returns 200 and no rows.
+        Long emptyMatchId = restTemplate.postForEntity(matchUrl(),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 11, 8), "FC Empty", null, null, null),
+            MatchDto.MatchResponse.class).getBody().id();
+        restTemplate.exchange(matchUrl() + "/" + emptyMatchId + "/status",
+            HttpMethod.PATCH, new HttpEntity<>(new MatchDto.UpdateStatusRequest("COMPLETED")),
+            MatchDto.MatchResponse.class);
+        var emptyResp = restTemplate.getForEntity(
+            matchUrl() + "/" + emptyMatchId + "/stats", StatsDto.StatRowResponse[].class);
+        assertThat(emptyResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(emptyResp.getBody()).isEmpty();
     }
 
     @Test

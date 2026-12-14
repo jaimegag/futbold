@@ -429,7 +429,7 @@ reads no longer exists.
      this is a human deploy-time check, since no test reaches the real bucket or the Cloud Run login
      (CONF-04, CONF-05).
 
-**Plans**: 4/4 plans executed
+**Plans**: 4/5 plans executed
 **UI hint**: no
 
 Plans:
@@ -444,6 +444,9 @@ Plans:
 
 **Gap closure** *(UAT gap G-147-4, review finding IN-02; independent of Waves 1–2 and 147-03)*
 - [x] 147-04-PLAN.md — G-147-4: after a match-stat save, a match edit or a confirmed import, `/players/:id` shows the new totals and match-history rows without a reload or the 60s staleTime. A documented `players.detailAll` (`['player-detail']`) prefix root in `queryKeys.ts` (the `stats.aggregateAll` precedent, header note amended) is invalidated by nine hooks in `useStatsMutations`, `useMatchMutations` and `useImportMutations`; one regression test in `useStatsMutations.test.ts`, red-checked against the pre-fix hook; frontend gate (lint, test, build); IN-02 disposition `fixed`
+
+**Gap closure** *(review round 3: WR-01..WR-03, IN-01, IN-02 and the useUpdateTournament note R3-X-01; after 147-03 and 147-04)*
+- [ ] 147-05-PLAN.md — the stale-reader class, swept whole: `147-05-CACHE-MATRIX.md` records all 33 writes against every reader key, the gaps and the deliberate non-invalidations. Nine documented prefix roots in `queryKeys.ts` (By Tournament list, match page, squad, events, bracket, standings, match stats, position breakdown, player breakdown) and 37 one-line invalidations across 15 hooks close WR-01 (By Tournament list after delete and import), WR-02 (League standings after score, status, delete and import), WR-03 (/stats position breakdown and breakdown dialog), R3-X-01 (season edits) and the sweep's S-01..S-09 (bracket, tournament page, tournament and player names, seasons list, active-tournament default); IN-01 and IN-02 comment fixes; one regression test in `useMatchMutations.test.ts`, red-checked against the pre-fix hook; frontend gate (lint, test, build); five disposition rows plus R3-X-01 `fixed`
 
 _Proven by `cd backend && ./mvnw -B test` and `./mvnw -B verify` (Docker). The env var names stay the
 same because the yml already maps `${R2_ACCOUNT_ID:}` and its four siblings onto the `app.r2.*` keys

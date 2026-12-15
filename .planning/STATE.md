@@ -2,50 +2,49 @@
 gsd_state_version: "1.0"
 milestone: v6.6
 milestone_name: Backend Hygiene
-current_phase: 148
-current_phase_name: Read Transactions & Player-View Query Count
-status: verifying
-stopped_at: Completed 148-03-PLAN.md
-last_updated: "2026-12-14T20:19:40.951Z"
+current_phase: 149
+current_phase_name: Toggle Tap Area
+status: planning
+stopped_at: "Phase 148 complete; Phase 149 not yet discussed (no 149-CONTEXT.md, no 149-UI-SPEC.md)"
+last_updated: "2026-12-15T04:38:24.129Z"
 last_activity: 2026-12-14
-last_activity_desc: Phase 148 execution started
-state_head: fb345bb7c52d001f91353916cc5d265609437189
+last_activity_desc: Phase 148 complete, transitioned to Phase 149
+state_head: d5875960dfb8092afafaeb3fd14e465032415e90
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 11
   completed_plans: 11
-  percent: 50
+  percent: 75
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-09 at the v6.6 start)
+See: .planning/PROJECT.md (updated 2026-12-14 after Phase 148)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 148 — Read Transactions & Player-View Query Count
+**Current focus:** Phase 149 — Toggle Tap Area
 
 ---
 
 ## Current Position
 
-Phase: 148 (Read Transactions & Player-View Query Count) — EXECUTING
-Plan: 3 of 3
-Status: Phase complete — ready for verification
-Last activity: 2026-12-14 — Phase 148 execution started
+Phase: 149 — Toggle Tap Area
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-14 — Phase 148 complete, transitioned to Phase 149
 
 ## Accumulated Context
 
 ### Open Items
 
-Pending todos (the first three acknowledged at a milestone close, so `audit-open` suppresses them while unchanged; the fourth is v6.6's scope):
+Pending todos (all three acknowledged at a milestone close, so `audit-open` suppresses them while unchanged):
 
 - `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md`: blocked on the GitHub Support purge and its own preconditions.
 - `.planning/todos/pending/2026-11-20-revisit-postgres-18-upgrade.md`: Phase 140's OPS-29 no-go revisit trigger.
 - `.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`: standing gsd-core monitor (`milestone_name` defect), re-probed at every upgrade.
-- `.planning/todos/pending/2026-12-09-bind-backend-config-to-configurationproperties-and-add-the-m.md`: backend hygiene, parts 1–4, in v6.6 scope.
 
 Standing facts (test posture, deploy gates, migrations, next Flyway version) live in CLAUDE.md, not here.
 Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
@@ -53,12 +52,12 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-12-14T20:19:40.815Z
-Stopped at: Completed 148-03-PLAN.md
+Stopped at: Phase 148 complete; Phase 149 not yet discussed (no 149-CONTEXT.md, no 149-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
 
-- `/gsd-discuss-phase 147`: Phase 146 (Maven Wrapper) closed 2026-12-13 (UAT 1/1, Nyquist-compliant, 9/9 threats closed). Phase 147 (Config Binding) has no CONTEXT.md yet, and its UI hint is no.
+- `/gsd-discuss-phase 149`: Phase 148 (Read Transactions & Player-View Query Count) closed 2026-12-14 (UAT 4/4, Nyquist-compliant, 13/13 threats closed). Phase 149 (Toggle Tap Area) has no CONTEXT.md yet; its UI hint is yes, so `/gsd-ui-phase 149` follows the discussion, before planning.
 
 
 ### Quick Tasks Completed

@@ -78,7 +78,7 @@ run, not new guard suites.
 
 - [x] **Phase 146: Maven Wrapper** - A committed `./mvnw` pins one Maven 3.9.x for local runs, both deploy workflows and the backend Docker build, and the docs and CLAUDE.md say `./mvnw` (completed 2026-12-13)
 - [x] **Phase 147: Config Binding** - R2, manager/viewer credentials with the allowed origin, and the upload dir are read through `@ConfigurationProperties` records, and every key in the yml files is read by code (completed 2026-12-14)
-- [ ] **Phase 148: Read Transactions & Player-View Query Count** - `StatsService.getStats` and the import-log list run in read-only transactions owned by services, and the player-view match history's statement count is measured and fixed only if it grows with match count
+- [x] **Phase 148: Read Transactions & Player-View Query Count** - `StatsService.getStats` and the import-log list run in read-only transactions owned by services, and the player-view match history's statement count is measured and fixed only if it grows with match count (completed 2026-12-14)
 - [ ] **Phase 149: Toggle Tap Area** - The "+N more" / "Show less" toggle has a tap area at least 24px tall at 390px and 360px, with its accessible name unchanged
 
 <details>
@@ -480,7 +480,7 @@ only if the measurement shows it grows with match count.
      recorded; otherwise the record says the count is negligible at the current data size and the fix
      is dropped, which closes PERF-01 as well (PERF-01).
 
-**Plans**: 3/3 plans executed
+**Plans**: 3/3 plans complete
 **UI hint**: no
 
 Plans:
@@ -539,7 +539,7 @@ are minors'. Closes only on `cd frontend && npm run lint && npm run test && npm 
 |-------|----------------|--------|-----------|
 | 146 — Maven Wrapper | 3/3 | Complete    | 2026-12-13 |
 | 147 — Config Binding | 5/5 | Complete    | 2026-12-14 |
-| 148 — Read Transactions & Player-View Query Count | 3/3 | In Progress | - |
+| 148 — Read Transactions & Player-View Query Count | 3/3 | Complete    | 2026-12-14 |
 | 149 — Toggle Tap Area | 0/0 | Not started | - |
 
 Phases 1–145 (v0.1–v6.5): all complete — see `.planning/milestones/` for per-milestone detail.

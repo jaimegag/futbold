@@ -4,7 +4,7 @@
 **Milestone:** v6.6 Backend Hygiene
 **Core Value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-Source: the backend-hygiene todo `.planning/todos/pending/2026-12-09-bind-backend-config-to-configurationproperties-and-add-the-m.md` (parts 1–4) plus named residual R-143-01 (`.planning/milestones/v6.5-MILESTONE-AUDIT.md`). No new features.
+Source: the backend-hygiene todo `.planning/todos/completed/2026-12-09-bind-backend-config-to-configurationproperties-and-add-the-m.md` (parts 1–4) plus named residual R-143-01 (`.planning/milestones/v6.5-MILESTONE-AUDIT.md`). No new features.
 
 ## v1 Requirements
 

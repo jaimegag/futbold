@@ -520,11 +520,11 @@ line of text, and a voice-control user still triggers it by saying what it shows
   3. The toggle's accessible name is unchanged: exactly its visible text, with the card and rank
      context in its accessible description, as Phase 143's voice-control fix left it (A11Y-02).
 
-**Plans**: 1 plan
+**Plans**: 1/1 plans executed
 **UI hint**: yes
 
 Plans:
-- [ ] 149-01-PLAN.md — A11Y-02: tracer adds only `py-1 -my-1` to the toggle (24px tap box, cancelled in layout, D-01..D-04) with one red-checked regression test over both variants pinning the class list, name and description (D-05, D-07), then the frontend gate (D-08); blocking-human browser check by the interactive session on synthetic futbold_demo (one tie tweak, never committed) at 390 and 360 on /stats and /tournaments/2: height ≥ 24, hit test, card height and text position unchanged against the HEAD class list, expand/collapse; record committed, dev servers restored, futbold_demo dropped
+- [x] 149-01-PLAN.md — A11Y-02: tracer adds only `py-1 -my-1` to the toggle (24px tap box, cancelled in layout, D-01..D-04) with one red-checked regression test over both variants pinning the class list, name and description (D-05, D-07), then the frontend gate (D-08); blocking-human browser check by the interactive session on synthetic futbold_demo (one tie tweak, never committed) at 390 and 360 on /stats and /tournaments/2: height ≥ 24, hit test, card height and text position unchanged against the HEAD class list, expand/collapse; record committed, dev servers restored, futbold_demo dropped
 
 _Closes R-143-01 (the toggle's tap area was its `text-xs` text box, left alone in v6.5 because the
 WCAG 2.5.8 spacing exception very likely held; the operator chose to enlarge it anyway). The toggle
@@ -543,7 +543,7 @@ are minors'. Closes only on `cd frontend && npm run lint && npm run test && npm 
 | 146 — Maven Wrapper | 3/3 | Complete    | 2026-12-13 |
 | 147 — Config Binding | 5/5 | Complete    | 2026-12-14 |
 | 148 — Read Transactions & Player-View Query Count | 3/3 | Complete    | 2026-12-14 |
-| 149 — Toggle Tap Area | 0/0 | Not started | - |
+| 149 — Toggle Tap Area | 1/1 | In Progress | - |
 
 Phases 1–145 (v0.1–v6.5): all complete — see `.planning/milestones/` for per-milestone detail.
 

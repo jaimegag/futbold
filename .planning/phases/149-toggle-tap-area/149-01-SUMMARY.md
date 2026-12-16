@@ -12,20 +12,20 @@ provides:
 affects: [149-toggle-tap-area]
 actuals:
   tokens: 1000
-  tasks: 1
-  commits: 2
+  tasks: 2
+  commits: 3
 plan_head_before: c822abae42da4066558892a8994683a98f2fbedb
-plan_head_after: 3978fc3b94de4ef9af4a0b25d069b24b2298ff2c
-status: checkpoint
+plan_head_after: e956ab64
+status: complete
 ---
 
 # Phase 149 Plan 01: Toggle Tap Area Summary
 
-**The "+N more" / "Show less" toggle in `TopPerformersTable` now has a 24px tap box from `py-1 -my-1`, with no new element, name or description change; Task 2 (the Chrome measurement at 390px and 360px) is pending at its blocking-human checkpoint.**
+**The "+N more" / "Show less" toggle in `TopPerformersTable` now has a 24px tap box from `py-1 -my-1`, with no new element, name or description change; measured in Chrome at 390px and 360px on /stats and /tournaments/2: 24px tall, hit-testable, layout unchanged (Verdict: PASS).**
 
 ## Status
 
-Task 1 (tracer) complete. Task 2 (`checkpoint:human-action`, `gate="blocking-human"`) NOT run: it needs Claude-in-Chrome, which the headless executor does not have. This plan is therefore not complete: A11Y-02's 24px is pinned by class list in jsdom only, not yet measured in a browser. ROADMAP and STATE plan progress were deliberately not advanced.
+Task 1 (tracer) was completed by the headless executor. Task 2 (`checkpoint:human-action`, `gate="blocking-human"`) was run by the interactive orchestrator session with Claude-in-Chrome: all eight rows pass (`149-BROWSER-CHECK.md`, Verdict: PASS). DEMO-STACK-OK printed before any page opened, `futbold_demo` was dropped, and :8080 is back on `futbold` (RESTORE-FUTBOLD). No manual sign-in was needed.
 
 ## Tasks
 
@@ -33,7 +33,7 @@ Task 1 (tracer) complete. Task 2 (`checkpoint:human-action`, `gate="blocking-hum
 | ---- | ---- | ------ | ----- |
 | 1 (RED) | A11Y-02 regression test, red against the unchanged source | 07051c94 | `frontend/src/features/stats/TopPerformersTable.test.tsx` |
 | 1 (GREEN) | `py-1 -my-1` on the toggle button, plus an explanatory comment | 3978fc3b | `frontend/src/features/stats/TopPerformersTable.tsx` |
-| 2 | Browser check at 390 and 360 on /stats and /tournaments/2 | pending | `.planning/phases/149-toggle-tap-area/149-BROWSER-CHECK.md` (not created) |
+| 2 | Browser check at 390 and 360 on /stats and /tournaments/2 | e956ab64 | `.planning/phases/149-toggle-tap-area/149-BROWSER-CHECK.md` |
 
 ## Red check
 
@@ -52,15 +52,9 @@ Before the fix, both runs of the new `it.each` failed on the class-list assertio
 
 Otherwise none: the class list is exactly `col-start-3 justify-self-start py-1 -my-1 text-xs text-muted-foreground hover:text-foreground`, as planned.
 
-## Pending: Task 2 (what the browser check must measure)
+## Task 2 result
 
-Per 149-01-PLAN.md Task 2, in the interactive session with Claude-in-Chrome, on the synthetic `futbold_demo` database only (never the real `futbold`; DEMO-STACK-OK must print before any page opens):
-
-- Eight rows: `/stats` (By Tournament, tournament 2) and `/tournaments/2`, each at 390x844 and 360x800 (same-origin iframes, `innerWidth` confirmed), each collapsed and expanded.
-- Per toggle, Top Scorers and Top Assisters: `getBoundingClientRect().height` >= 24; `document.elementFromPoint` 1px inside the box's top and bottom edges returns the toggle; height with the HEAD class list swapped back in place is below 24; card height, text Y offset and box width each differ from the HEAD class list by less than 0.5px (D-01, D-02).
-- Collapsed text is `+2 more` with 3 names; expanded text is `Show less` with 5 names.
-- Demo tie tweak (on `futbold_demo` only): `UPDATE player_match_stats SET goals = 1, assists = 1 WHERE match_id = 5 AND player_id IN (1, 2, 4, 5, 6)` must print `UPDATE 5`.
-- Write `149-BROWSER-CHECK.md` (numbers and layout facts only, no player names, no images), then tear down: restore the :8080 backend to the real `futbold` database, drop `futbold_demo`, remove `local/149`, and commit as `docs(149-01): record the toggle tap-area browser check`. Fix any failing row under CLAUDE.md rule 2(b) (vertical-only change, e.g. `min-h-6` with `-my-1`) and move the regression test's class string with it.
+Every toggle measured h 24 (HEAD class list: 16), hit-testable 1px inside its top and bottom edges, with dW, dCardH and dTextY all 0, at 390 and 360 on both pages; collapsed `+2 more` with 3 names, expanded `Show less` with 5. No row failed, so no rule 2(b) fix commit was needed. The harness text had to be evaluated inline (Vite refuses to serve `local/`), and a first run's output was blocked by the tool's output filter, so all eight rows were retaken in one clean run; the recorded numbers are that run's. Full table: `149-BROWSER-CHECK.md`.
 
 ## Known Stubs
 
@@ -73,4 +67,5 @@ None. No new network, auth or file surface; T-149-01..03 apply to Task 2 only.
 ## Self-Check: PASSED
 
 - `frontend/src/features/stats/TopPerformersTable.tsx` and `.test.tsx` contain `py-1 -my-1` (FOUND).
-- Commits 07051c94 and 3978fc3b are on `main` (FOUND).
+- Commits 07051c94, 3978fc3b and e956ab64 are on `main` (FOUND).
+- RECORD-OK and RESTORE-FUTBOLD both printed after the Task 2 teardown.

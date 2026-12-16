@@ -524,7 +524,6 @@ line of text, and a voice-control user still triggers it by saying what it shows
 **UI hint**: yes
 
 Plans:
-**Wave 1**
 - [ ] 149-01-PLAN.md — A11Y-02: tracer adds only `py-1 -my-1` to the toggle (24px tap box, cancelled in layout, D-01..D-04) with one red-checked regression test over both variants pinning the class list, name and description (D-05, D-07), then the frontend gate (D-08); blocking-human browser check by the interactive session on synthetic futbold_demo (one tie tweak, never committed) at 390 and 360 on /stats and /tournaments/2: height ≥ 24, hit test, card height and text position unchanged against the HEAD class list, expand/collapse; record committed, dev servers restored, futbold_demo dropped
 
 _Closes R-143-01 (the toggle's tap area was its `text-xs` text box, left alone in v6.5 because the

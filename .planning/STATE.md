@@ -4,16 +4,16 @@ milestone: v6.6
 milestone_name: Backend Hygiene
 current_phase: 149
 current_phase_name: Toggle Tap Area
-status: planning
-stopped_at: Phase 149 context gathered; UI-SPEC waived (149-CONTEXT D-06), next /gsd-plan-phase 149 --skip-ui
-last_updated: "2026-12-16T03:18:49.372Z"
+status: executing
+stopped_at: "Phase 149 planned (1 plan, checker passed after 1 revision); next /gsd-execute-phase 149, whose Task 2 browser check needs the interactive session"
+last_updated: "2026-12-16T04:16:44.301Z"
 last_activity: 2026-12-14
 last_activity_desc: Phase 148 complete, transitioned to Phase 149
-state_head: 07ed44972e1a29d43d5b9441f43838ffb904bdbc
+state_head: 47879a15d0c34c3b22796d0fdcf6d1a41fd19d08
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 11
+  total_plans: 12
   completed_plans: 11
   percent: 75
 ---
@@ -31,9 +31,9 @@ See: .planning/PROJECT.md (updated 2026-12-14 after Phase 148)
 
 ## Current Position
 
-Phase: 149 — Toggle Tap Area
+Phase: 149 (Toggle Tap Area) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-12-14 — Phase 148 complete, transitioned to Phase 149
 
 ## Accumulated Context
@@ -52,12 +52,12 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-12-16T03:18:49.175Z
-Stopped at: Phase 149 context gathered; UI-SPEC waived (149-CONTEXT D-06), next /gsd-plan-phase 149 --skip-ui
+Stopped at: Phase 149 planned (1 plan, checker passed after 1 revision); next /gsd-execute-phase 149
 Resume file: .planning/phases/149-toggle-tap-area/149-CONTEXT.md
 
 ## Operator Next Steps
 
-- `/gsd-plan-phase 149 --skip-ui`: Phase 149 (Toggle Tap Area) context gathered 2026-12-15 (`149-CONTEXT.md`). Its D-06 waives the UI-SPEC despite the roadmap's UI hint, because CONTEXT locks every visual choice, so planning follows directly.
+- `/gsd-execute-phase 149`: Phase 149 (Toggle Tap Area) planned 2026-12-15 as one plan, `149-01-PLAN.md`. Task 1 (class change plus regression test plus frontend gate) runs headless. Task 2 is a blocking-human browser check at 390 and 360 on synthetic `futbold_demo`, and only the interactive session with Claude-in-Chrome can do it.
 
 
 ### Quick Tasks Completed

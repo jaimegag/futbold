@@ -172,13 +172,19 @@ export function TopPerformersTable({ data, variant = 'stats' }: TopPerformersTab
                       // mode does not read it twice and it takes no grid cell, and it sits
                       // outside the button so it never joins the name. No ordinal goes in the
                       // context (105 D-02); the rank row above already announces it.
+                      // A11Y-02 (R-143-01, 149 D-01..D-03): py-1 gives the button a 24px tap box
+                      // (the 16px text-xs line plus 4px above and 4px below), and -my-1 cancels it
+                      // in layout. The grid row, the card and every row below stay the same size,
+                      // and the text stays put. The 4px overhangs fall into the empty gap-y-1
+                      // above and the gap-2 or card padding below. Keep it as wide as the text
+                      // (D-02): no horizontal padding, no width utility.
                       <Fragment>
                         <button
                           type="button"
                           aria-expanded={isExpanded}
                           aria-describedby={toggleContextId}
                           onClick={() => toggleRank(rankKey)}
-                          className="col-start-3 justify-self-start text-xs text-muted-foreground hover:text-foreground"
+                          className="col-start-3 justify-self-start py-1 -my-1 text-xs text-muted-foreground hover:text-foreground"
                         >
                           {toggleText}
                         </button>

@@ -57,7 +57,7 @@ Resume file: .planning/phases/149-toggle-tap-area/149-CONTEXT.md
 
 ## Operator Next Steps
 
-- `/gsd-discuss-phase 149`: Phase 148 (Read Transactions & Player-View Query Count) closed 2026-12-14 (UAT 4/4, Nyquist-compliant, 13/13 threats closed). Phase 149 (Toggle Tap Area) has no CONTEXT.md yet; its UI hint is yes, so `/gsd-ui-phase 149` follows the discussion, before planning.
+- `/gsd-plan-phase 149 --skip-ui`: Phase 149 (Toggle Tap Area) context gathered 2026-12-15 (`149-CONTEXT.md`). Its D-06 waives the UI-SPEC despite the roadmap's UI hint, because CONTEXT locks every visual choice, so planning follows directly.
 
 
 ### Quick Tasks Completed

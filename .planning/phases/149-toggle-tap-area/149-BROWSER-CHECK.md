@@ -23,7 +23,7 @@
 | /tournaments/2 | 360 | collapsed | 24 / 24 | 16 / 16 | yes | 3 / 3 | 0 | 0 | 0 |
 | /tournaments/2 | 360 | expanded | 24 / 24 | 16 / 16 | yes | 5 / 5 | 0 | 0 | 0 |
 
-h, HEAD h and Names read `Scorers / Assisters`. Collapsed text was `+2 more` and expanded text `Show less` on every toggle. Lengths are CSS px rounded to one decimal; dW, dCardH and dTextY are the larger absolute value of the two toggles.
+h, HEAD h and Names read `Scorers / Assisters`. Collapsed text was `+2 more` and expanded text `Show less` on every toggle. Hit is `document.elementFromPoint` at the box's horizontal centre, 1px below its top edge and 1px above its bottom edge, both resolving (via `closest('button')`) to the toggle. Lengths are CSS px rounded to one decimal; dW, dCardH and dTextY are the larger absolute value of the two toggles.
 
 Verdict: PASS — every toggle is at least 24px tall and hit-testable at 390 and 360 on /stats and /tournaments/2, card height, text position and width are unchanged against the HEAD class list, and each toggle expands its rank
 

@@ -649,6 +649,40 @@ describe('TopPerformersTable "+N more" expansion', () => {
     }
   );
 
+  // A11Y-02 / R-143-01: jsdom has no layout, so this pins the class list that sets the 24px tap
+  // box (py-1 -my-1 on the 16px text-xs line) together with the unchanged name and description.
+  // The 24px itself is measured in Chrome (149-BROWSER-CHECK.md).
+  it.each(['stats', 'section'] as const)(
+    "A11Y-02 / R-143-01: the toggle's 24px tap box comes from py-1 -my-1 alone, with its name and description unchanged (%s variant)",
+    variant => {
+      const expectedClass =
+        'col-start-3 justify-self-start py-1 -my-1 text-xs text-muted-foreground hover:text-foreground';
+      const data: AggregateStat[] = ['Ada', 'Ben', 'Cleo', 'Dev', 'Esme'].map((name, i) =>
+        makeStat({ playerId: i + 1, playerName: name, goals: 5, assists: 3 })
+      );
+      render(<TopPerformersTable data={data} variant={variant} />);
+
+      const scorerToggle = within(cardFor('Top Scorers')).getByRole('button', {
+        name: '+2 more',
+        description: 'top scorers tied at 5 goals',
+      });
+      const assisterToggle = within(cardFor('Top Assisters')).getByRole('button', {
+        name: '+2 more',
+        description: 'top assisters tied at 3 assists',
+      });
+      expect(scorerToggle.className).toBe(expectedClass);
+      expect(assisterToggle.className).toBe(expectedClass);
+
+      fireEvent.click(scorerToggle);
+      const expanded = within(cardFor('Top Scorers')).getByRole('button', {
+        name: 'Show less',
+        description: 'top scorers tied at 5 goals',
+      });
+      expect(expanded.getAttribute('aria-expanded')).toBe('true');
+      expect(expanded.className).toBe(expectedClass);
+    }
+  );
+
   // Zero-one-many: pluralisation is unchanged, now in the description.
   it('G-143-2: the description pluralises noun and unit on their own counts (N = 1, value 1; N = 1, value 3)', () => {
     const data: AggregateStat[] = [

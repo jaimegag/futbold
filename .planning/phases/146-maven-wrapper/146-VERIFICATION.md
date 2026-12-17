@@ -1,6 +1,6 @@
 ---
 phase: 146-maven-wrapper
-verified: 2026-12-17T03:45:30Z
+verified: 2026-12-17T04:14:47Z
 status: passed
 score: 4/4 roadmap success criteria verified (plus 23/23 plan must-have truths; 9/9 judgment-tier prohibitions resolved in 146-UAT.md)
 covered_files:
@@ -28,18 +28,23 @@ covered_files:
   - scripts/__tests__/failsafe-binding.test.sh
   - scripts/security-scan.sh
   - scripts/seed-demo.sh
-covered_digest: "v4:sha256:12389d550700d13869d62b6c01ed8f620bf74a81d2e66f49d606fa63ac835bc1"
-covered_files_note: "Re-verified at HEAD 63f08d10 after commit 63f08d10 changed CLAUDE.md (an unrelated GSD-setup subsection, \"A plan finished after a checkpoint still needs its completion fields\"); same file list. Previous round: re-verified at HEAD 7be68ac4, not re-fingerprinted, after Phase 147 commits 25b3d99b, 94f0523a and 09c69112 changed CLAUDE.md, backend/README.md and docs/CLOUDFLARE-R2-SETUP.md after the digest written by 8650290f. No .planning/REQUIREMENTS.md, ROADMAP.md or STATE.md."
+covered_digest: "v4:sha256:6eaaa5e104ed7c4f597bbf19aaace027cae10ee1944d892eff681088d21812d4"
+covered_files_note: "Round 4: re-verified at HEAD 4eb0c074 after quick task 261216-vov commits 73dbc138 (frontend/package-lock.json, vite 7.3.7 to 7.3.8) and 43c698bb (backend/Dockerfile, one runtime-stage comment line) changed two covered files after report commit 78aa15f8; the other 22 covered files are byte-identical to 78aa15f8; same file list, digest recomputed with verification.fingerprint. Round 3: re-verified at HEAD 63f08d10 after commit 63f08d10 changed CLAUDE.md (an unrelated GSD-setup subsection, \"A plan finished after a checkpoint still needs its completion fields\"); same file list. Previous round: re-verified at HEAD 7be68ac4, not re-fingerprinted, after Phase 147 commits 25b3d99b, 94f0523a and 09c69112 changed CLAUDE.md, backend/README.md and docs/CLOUDFLARE-R2-SETUP.md after the digest written by 8650290f. No .planning/REQUIREMENTS.md, ROADMAP.md or STATE.md."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
-  previous_status: passed (read `stale` from verification.status after 63f08d10 edited CLAUDE.md)
+  previous_status: passed (read `stale` from verification.status after 73dbc138 and 43c698bb, quick task 261216-vov, edited frontend/package-lock.json and backend/Dockerfile)
   previous_score: 4/4
   gaps_closed: []
   gaps_remaining: []
   regressions: []
   history:
-    - round: 2026-12-17T03:45:30Z at HEAD 63f08d10
+    - round: 2026-12-17T04:14:47Z at HEAD 4eb0c074
+      trigger: "quick task 261216-vov: 73dbc138 bumped vite 7.3.7 to 7.3.8 in frontend/package-lock.json (4 lines); 43c698bb added one CVE-2026-119586 comment line to backend/Dockerfile's runtime stage (RUN line unchanged)"
+      previous_status: passed (read `stale` after those two commits)
+      previous_score: 4/4
+      result: passed 4/4, no regressions
+    - round: 2026-12-17T03:45:30Z at HEAD 63f08d10 (report commit 78aa15f8)
       trigger: "63f08d10 added a 17-line GSD-setup subsection to CLAUDE.md (lines 469-484); no Maven line touched"
       result: passed 4/4, no regressions
     - round: 2026-12-17T03:25:11Z at HEAD 7be68ac4 (report commit 8776f9b1)
@@ -55,11 +60,39 @@ re_verification:
 # Phase 146: Maven Wrapper Verification Report
 
 **Phase Goal:** The backend builds with one pinned Maven 3.9.x everywhere it is built (a developer's machine, both deploy workflows' `test-backend` job and the backend Docker image), so a new Maven on a runner image or a floating image tag can no longer change the build silently, and the docs tell a reader to run `./mvnw`.
-**Verified:** 2026-12-17T03:45:30Z, against HEAD `63f08d10`
+**Verified:** 2026-12-17T04:14:47Z, against HEAD `4eb0c074`
 **Status:** passed
-**Re-verification:** Yes, third round. The previous report (commit `8776f9b1`, against HEAD `7be68ac4`) read `stale` because commit `63f08d10` edited the covered `CLAUDE.md`. This run re-checks every success criterion at current HEAD `63f08d10`.
+**Re-verification:** Yes, fourth round. The previous report (commit `78aa15f8`, against HEAD `63f08d10`) read `stale` because quick task 261216-vov (commits `73dbc138`, `43c698bb`) edited the covered `frontend/package-lock.json` and `backend/Dockerfile`. This run re-checks the success criteria resting on those two files at current HEAD `4eb0c074` and the rest statically.
 
-## Why this re-verification (round 3, HEAD `63f08d10`)
+## Why this re-verification (round 4, HEAD `4eb0c074`)
+
+Of the 24 covered files, 22 are byte-identical to the previous round's report commit `78aa15f8` (`git diff --quiet 78aa15f8 HEAD -- <file>` per file). The two that changed, both in quick task 261216-vov (v6.6 close step 0 security-scan fixes):
+
+| File | Commit | What changed | Bearing on Phase 146 |
+|------|--------|--------------|----------------------|
+| `frontend/package-lock.json` | `73dbc138` | vite `7.3.7` to `7.3.8`: the root `devDependencies` range and the `node_modules/vite` entry's `version`, `resolved` and `integrity` (4 lines) | None: Phase 146 relied on this file only for the `cross-spawn` 7.0.6 to 7.1.2 fix (`4e881598`, T-146-SC); `node_modules/cross-spawn` still reads `7.1.2` with its registry `resolved` URL and sha512 `integrity`. The lockfile stays coherent: the root range, `package.json` and the resolved entry all read `^7.3.8`/`7.3.8` |
+| `backend/Dockerfile` | `43c698bb` | One comment line added in the runtime stage (CVE-2026-119586, sqlite-libs 3.54.1-r1 not yet published; triaged in `.trivyignore.yaml`) | None: the build stage (lines 1-10) is byte-identical, and the runtime `RUN apk upgrade --no-cache brotli-libs busybox busybox-binsh ssl_client libcrypto3 libssl3 openssl sqlite-libs` line is unchanged |
+
+The other files those commits touched (`frontend/package.json`, `.trivyignore.yaml`, `.planning/STATE.md`, the quick task's PLAN and SUMMARY) are not covered.
+
+Fresh checks at HEAD `4eb0c074` (static only; no image rebuilt and no `./mvnw verify` run, since no backend Java or pom changed and the quick task's posture scan built both images at `43c698bb` and printed `SECURITY SCAN: PASSED`, per `.planning/milestones/quick/261216-vov-SUMMARY.md`):
+
+| Check | Result |
+|-------|--------|
+| `backend/Dockerfile` build stage | `FROM eclipse-temurin:21-jdk-alpine AS build`, `COPY mvnw ./`, `COPY .mvn .mvn`, `RUN ./mvnw --version`, `RUN ./mvnw dependency:go-offline -q`, `RUN ./mvnw package -DskipTests -q`; runtime `FROM eclipse-temurin:21-jre-alpine` (BLD-03) |
+| Floating-maven `git grep -nE 'maven:3\|maven:[0-9]\|image: *maven' -- ':!.planning'` | no hits (exit 1) |
+| Runtime-stage apk upgrade line | intact, identical package list to round 3 |
+| `frontend/Dockerfile` | byte-identical to `78aa15f8` (`node:24-alpine` build with `npm ci`, `nginx:alpine` runtime with its apk upgrade line) |
+| `frontend/package-lock.json` | `cross-spawn` `7.1.2`; vite `7.3.8` matching `package.json` `^7.3.8` |
+| `cd backend && ./mvnw -B -q --version` | `3.9.16` |
+| `git ls-files -s` on wrapper files | `100755 backend/mvnw`, `100644 backend/mvnw.cmd`, `100644 backend/.mvn/wrapper/maven-wrapper.properties` |
+| Workflow lines | `ci-cloudrun.yml:35`, `ci-railway.yml:44` and `failsafe-binding.test.sh:147` `VERIFY_LINE`: `./mvnw --batch-mode verify 2>&1 \| tee "${RUNNER_TEMP}/backend-tests.log"` |
+| `gh run list --workflow ci-cloudrun.yml` | `49158445577` and `49031251387` still `success` (no newer run) |
+| Debt markers (`TBD\|FIXME\|XXX`) in `backend/Dockerfile` | none |
+
+Verdict for this round: all four success criteria (BLD-01, BLD-02, BLD-03, DOC-36) and the plan truths still hold; no regression. Rounds 2 and 3 evidence stands for everything not re-run, since every file it rests on is byte-identical or changed only as described above.
+
+## Round 3 history (HEAD `63f08d10`)
 
 Of the 24 covered files, 23 are byte-identical to the previous round's base `8776f9b1` (`git diff --quiet 8776f9b1 HEAD -- <file>` per file). The one that changed:
 
@@ -105,7 +138,7 @@ None of the three diffs adds a `mvn` invocation or removes a `./mvnw` one (diffs
 |---|-------|--------|----------|
 | 1 | From `backend/` in a fresh checkout, `./mvnw -v` reports the 3.9.x patch in `maven-wrapper.properties` whatever `mvn` is on PATH; `./mvnw -B test` runs the unit suite; `mvnw` is 100755 in git and `mvnw.cmd` is committed (BLD-01) | ✓ VERIFIED | Throwaway worktree of HEAD with an empty `MAVEN_USER_HOME`: `./mvnw -v` downloaded and printed `Apache Maven 3.9.16 (2bdd9fdd…)`, while `mvn -v` on PATH prints `Apache Maven 3.9.9`. `./mvnw -B test` in the same worktree: `Tests run: 217, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS` (217 vs 205 at the first verification: Phases 147/148 added unit tests). `git ls-files --format`: `100755 backend/mvnw`, `100644 backend/mvnw.cmd`, `100644 backend/.mvn/wrapper/maven-wrapper.properties`; no `maven-wrapper.jar` tracked. Properties: `wrapperVersion=3.3.4`, `distributionType=only-script`, Central URL for 3.9.16, `distributionSha256Sum=5af3b743…89ce`. |
 | 2 | Both workflows run `./mvnw --batch-mode verify` in `test-backend`; the same commit changes the pinned guard text and the suite is green; a Cloud Run CI/CD run on the pushed commit is green through `test-backend` (BLD-02) | ✓ VERIFIED | `ci-cloudrun.yml:35` and `ci-railway.yml:44`: `./mvnw --batch-mode verify 2>&1 \| tee "${RUNNER_TEMP}/backend-tests.log"` under `set -o pipefail`; both files unchanged since the first verification. `failsafe-binding.test.sh:147` `readonly VERIFY_LINE='./mvnw --batch-mode verify 2>&1 …'`. Same-commit change (`b7d1a029`) is history, unchanged (the first verification's numstat evidence stands). Guard re-run now (yq at `/opt/homebrew/bin/yq`): `Results: 31 passed, 0 failed`, `=== FAILSAFE-BINDING PASSED ===`, `an inert id would be named here: none` for both corpora. `gh run list --workflow ci-cloudrun.yml`: run `49031251387` on `ecd1c794` `success` (run of record), and a later run `49158445577` on `5c7bf7fe` (2026-12-13) also `success`. |
-| 3 | `docker build` of `backend/` succeeds with its build stage running `./mvnw`, and `backend/Dockerfile` names no floating `maven:3-…` image (BLD-03) | ✓ VERIFIED | `backend/Dockerfile` (unchanged since first verification): `FROM eclipse-temurin:21-jdk-alpine AS build`, `COPY mvnw ./`, `RUN ./mvnw --version`, `RUN ./mvnw dependency:go-offline -q`, `RUN ./mvnw package -DskipTests -q`; runtime `FROM eclipse-temurin:21-jre-alpine`. `git grep -nE 'maven:3\|maven:[0-9]\|image: *maven' -- ':!.planning'`: no hits (exit 1). Build proof is the CI image builds: run 49031251387's security-scan and deploy jobs built it (first verification cites `Apache Maven 3.9.16` in the image build log), and run 49158445577 succeeded on a later commit with the same Dockerfile. Local `docker build` not re-run (Dockerfile byte-identical; no deploy-class actions in this run). |
+| 3 | `docker build` of `backend/` succeeds with its build stage running `./mvnw`, and `backend/Dockerfile` names no floating `maven:3-…` image (BLD-03) | ✓ VERIFIED | `backend/Dockerfile` (build stage unchanged since first verification; round 4: `43c698bb` added one runtime-stage comment line only): `FROM eclipse-temurin:21-jdk-alpine AS build`, `COPY mvnw ./`, `RUN ./mvnw --version`, `RUN ./mvnw dependency:go-offline -q`, `RUN ./mvnw package -DskipTests -q`; runtime `FROM eclipse-temurin:21-jre-alpine`. `git grep -nE 'maven:3\|maven:[0-9]\|image: *maven' -- ':!.planning'`: no hits (exit 1). Build proof is the CI image builds: run 49031251387's security-scan and deploy jobs built it (first verification cites `Apache Maven 3.9.16` in the image build log), and run 49158445577 succeeded on a later commit with the same Dockerfile. Local `docker build` not re-run (build stage byte-identical; no deploy-class actions in this run). Round 4: the quick task 261216-vov posture scan built the image at `43c698bb` and passed. |
 | 4 | Every doc, script, runbook, README and CLAUDE.md line that told a reader to run `mvn` says `./mvnw`; CLAUDE.md's allowlist lists `Bash(./mvnw:*)`; `doc-links.test.sh` green in a clean checkout (DOC-36) | ✓ VERIFIED | PCRE sweep `git grep -nP '(?<![.\w/\-])mvn(?![\w])' -- ':!.planning' ':!backend/mvnw' ':!backend/mvnw.cmd'` returns exactly five lines, none an instruction: `scripts/ci-classify-backend-failure.sh:61` and `scripts/__tests__/ci-classify-backend-failure.test.sh:60` (provenance of a captured log), `scripts/__tests__/README.md:79` (same capture), `scripts/__tests__/failsafe-binding.test.sh:8` (history header), `backend/pom.xml:200` (Phase 84 history comment). These are the known non-invocation hits (D-08 kept historical records as written). Instructions say `./mvnw`: `README.md:49,111,143,144`, `backend/README.md:10`, `docs/DB-MIGRATION.md:110,625`, `docs/CLOUDFLARE-R2-SETUP.md:101`, `scripts/seed-demo.sh:113`, `scripts/security-scan.sh:147-151`, `CLAUDE.md:102-114,150,253`. `CLAUDE.md:304` lists `Bash(./mvnw:*)`, `Bash(backend/mvnw:*)`. `doc-links.test.sh` in a throwaway worktree of HEAD: `Results: 7 passed, 0 failed`, `=== DOC-LINKS PASSED ===`. |
 
 **Score:** 4/4 roadmap truths verified (0 present-but-behavior-unverified)
@@ -192,6 +225,7 @@ No orphaned requirements: REQUIREMENTS.md maps exactly BLD-01, BLD-02, BLD-03, D
 | File | Line | Pattern | Severity | Impact |
 |------|------|---------|----------|--------|
 | (three re-edited docs) | - | TBD/FIXME/XXX | - | None found |
+| `backend/Dockerfile` (round 4) | - | TBD/FIXME/XXX | - | None found |
 
 The previous scan of the phase diff found no markers either; no other covered file changed.
 
@@ -201,11 +235,13 @@ None. The only human item the previous report raised (the nine-prohibition sign-
 
 ### Gaps Summary
 
+Round 4 (HEAD `4eb0c074`): no gaps, no defect found; quick task 261216-vov changed the vite lockfile entry and added one runtime-stage comment to `backend/Dockerfile`, leaving the wrapper-driven build stage, the apk upgrade line and the `cross-spawn` fix in place.
+
 Round 3 (HEAD `63f08d10`): no gaps, no defect found; the only change since round 2 is an unrelated GSD-setup subsection in `CLAUDE.md` that leaves every Maven claim, including cannot-cover item 4, in place.
 
 Round 2: no gaps, no defect found. All four roadmap success criteria and the plan truths hold at HEAD `7be68ac4`, proved by fresh runs (wrapper version from an empty `MAVEN_USER_HOME`, the 217-test unit suite, a sha256 red-check, the guard, doc-links in a clean worktree) and by the green Cloud Run CI/CD runs. Phase 147's edits to the three covered docs changed authentication and R2 wording only and left every `./mvnw` instruction in place.
 
 ---
 
-_Verified: 2026-12-17T03:45:30Z (round 3; round 2 at 2026-12-17T03:25:11Z)_
+_Verified: 2026-12-17T04:14:47Z (round 4; round 3 at 2026-12-17T03:45:30Z, round 2 at 2026-12-17T03:25:11Z)_
 _Verifier: Claude (gsd-verifier)_

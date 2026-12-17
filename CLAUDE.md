@@ -715,11 +715,12 @@ They therefore called `init.phase-op` with a blank phase, got `phase_found: fals
 lesson from that workaround still stands on its own: a multi-pattern `ls` glob aborts the whole
 command under zsh before `ls` runs, and `2>/dev/null` does not help — use `find`.)
 
-**Still broken on 1.24.0 — `milestone_name` read path (defect 2), fourteenth version probed.**
-Re-probed 2026-11-29 on `main` right after the v6.5 close (no `REQUIREMENTS.md`, so the
+**Still broken on 1.25.0 — `milestone_name` read path (defect 2), fifteenth version probed.**
+Re-probed 2026-12-17 on `main` right after the v6.6 close (no `REQUIREMENTS.md`, so the
 between-milestones state): `query progress` returned `milestone_name: null` (with
-`milestone_version: v6.5` correct) while `.planning/STATE.md` carried
-`milestone_name: Residuals & Publish Prep`; no 1.24.0 changelog entry touches this path. The 1.23.0
+`milestone_version: v6.6` correct) while `.planning/STATE.md` carried
+`milestone_name: Backend Hygiene`; no 1.25.0 changelog entry touches this path. The 1.24.0 probe
+(2026-11-29, after the v6.5 close) read the same, and no 1.24.0 entry touched it either. The 1.23.0
 probe (2026-11-24, after the v6.4 close) read the same; 1.23.0's ROADMAP heading fix (a heading that
 only mentions a version no longer becomes its milestone heading) is on the write side and does not
 touch this read path. The 1.22.0 probe (2026-11-21, after the v6.3 close) and the
@@ -729,7 +730,7 @@ tag `v6.1`; 1.18.0, 2026-10-30, tag `v6.0`) read the same. `getMilestoneInfo`
 `ROADMAP.md` for the name. Only wrong while no milestone is active, and it fails *quietly* — a
 workflow branching on it in that window gets `null`, not an error. A worktree at a
 between-milestones tag reproduces it at any time, not only at a milestone close.
-Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0, 1.16.0, 1.18.0, 1.20.0, 1.21.0, 1.22.0, 1.23.0 and now 1.24.0 — the **fourteenth** version probed.
+Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0, 1.16.0, 1.18.0, 1.20.0, 1.21.0, 1.22.0, 1.23.0, 1.24.0 and now 1.25.0 — the **fifteenth** version probed.
 1.17.0 (installed by 2026-10-16) and 1.19.0 (skipped: 1.18.0 → 1.20.0 directly) were never probed for this defect.
 Tracked by the pending todo `.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`
 and re-probed at every gsd-core upgrade until upstream fixes it (Phase 133, D-10).
@@ -787,6 +788,11 @@ line 2 reads `# gsd-hook-version: 1.23.0`, no local-patches backup was written, 
 **Re-checked on 1.24.0 (2026-11-29): 45 of 45 MATCH, 0 DIFFER, 0 MISSING**; `gsd-node-runner.sh`
 line 2 reads `# gsd-hook-version: 1.24.0`, no local-patches backup was written, the sweep passed
 10/10, and the `gates.confirm_transition != false` guard is still in `transition.md`.
+**Re-checked on 1.25.0 (2026-12-17): 50 of 50 MATCH, 0 DIFFER, 0 MISSING** (five more
+`hooks/`-prefixed manifest entries than 1.24.0, among them the autopause hook `gsd-pause-hook.js` and
+its two `hooks/lib/` helpers, installed inert while `autopause.enabled` is off); `gsd-node-runner.sh` line 2 reads
+`# gsd-hook-version: 1.25.0`, no local-patches backup was written, the sweep passed 10/10, and the
+`gates.confirm_transition != false` guard is still in `transition.md`.
 
 ### Temp / scratch files — never in the repo root
 

@@ -1,6 +1,6 @@
 ---
 phase: 146-maven-wrapper
-verified: 2026-12-17T03:25:11Z
+verified: 2026-12-17T03:45:30Z
 status: passed
 score: 4/4 roadmap success criteria verified (plus 23/23 plan must-have truths; 9/9 judgment-tier prohibitions resolved in 146-UAT.md)
 covered_files:
@@ -28,26 +28,64 @@ covered_files:
   - scripts/__tests__/failsafe-binding.test.sh
   - scripts/security-scan.sh
   - scripts/seed-demo.sh
-covered_digest: "v4:sha256:f62f900b53247fd825c1be2b3d85d527a095c7ebaa0edb0a2242e015ea10096e"
-covered_files_note: "Re-verified at HEAD 7be68ac4, not re-fingerprinted: Phase 147 commits 25b3d99b, 94f0523a and 09c69112 changed real content in CLAUDE.md, backend/README.md and docs/CLOUDFLARE-R2-SETUP.md after the previous digest (written by 8650290f). Same file list as before; no .planning/REQUIREMENTS.md, ROADMAP.md or STATE.md."
+covered_digest: "v4:sha256:12389d550700d13869d62b6c01ed8f620bf74a81d2e66f49d606fa63ac835bc1"
+covered_files_note: "Re-verified at HEAD 63f08d10 after commit 63f08d10 changed CLAUDE.md (an unrelated GSD-setup subsection, \"A plan finished after a checkpoint still needs its completion fields\"); same file list. Previous round: re-verified at HEAD 7be68ac4, not re-fingerprinted, after Phase 147 commits 25b3d99b, 94f0523a and 09c69112 changed CLAUDE.md, backend/README.md and docs/CLOUDFLARE-R2-SETUP.md after the digest written by 8650290f. No .planning/REQUIREMENTS.md, ROADMAP.md or STATE.md."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
-  previous_status: passed (read `stale` from verification.status; the report body said human_needed for the prohibition sign-off, which 146-UAT.md then passed)
+  previous_status: passed (read `stale` from verification.status after 63f08d10 edited CLAUDE.md)
   previous_score: 4/4
   gaps_closed: []
   gaps_remaining: []
   regressions: []
+  history:
+    - round: 2026-12-17T03:45:30Z at HEAD 63f08d10
+      trigger: "63f08d10 added a 17-line GSD-setup subsection to CLAUDE.md (lines 469-484); no Maven line touched"
+      result: passed 4/4, no regressions
+    - round: 2026-12-17T03:25:11Z at HEAD 7be68ac4 (report commit 8776f9b1)
+      trigger: "Phase 147 commits 25b3d99b, 94f0523a, 09c69112 edited CLAUDE.md, backend/README.md, docs/CLOUDFLARE-R2-SETUP.md"
+      previous_status: passed (read `stale` from verification.status; the report body said human_needed for the prohibition sign-off, which 146-UAT.md then passed)
+      previous_score: 4/4
+      result: passed 4/4, no regressions
+    - round: 2026-12-12 (report commit 8650290f)
+      trigger: initial verification
+      result: passed 4/4 (prohibition sign-off later passed in 146-UAT.md)
 ---
 
 # Phase 146: Maven Wrapper Verification Report
 
 **Phase Goal:** The backend builds with one pinned Maven 3.9.x everywhere it is built (a developer's machine, both deploy workflows' `test-backend` job and the backend Docker image), so a new Maven on a runner image or a floating image tag can no longer change the build silently, and the docs tell a reader to run `./mvnw`.
-**Verified:** 2026-12-17T03:25:11Z, against HEAD `7be68ac4`
+**Verified:** 2026-12-17T03:45:30Z, against HEAD `63f08d10`
 **Status:** passed
-**Re-verification:** Yes. The previous report (commit `8650290f`, 2026-12-12) read `stale` because Phase 147 edited three covered docs. This run re-checks every success criterion at current HEAD.
+**Re-verification:** Yes, third round. The previous report (commit `8776f9b1`, against HEAD `7be68ac4`) read `stale` because commit `63f08d10` edited the covered `CLAUDE.md`. This run re-checks every success criterion at current HEAD `63f08d10`.
 
-## Why this re-verification
+## Why this re-verification (round 3, HEAD `63f08d10`)
+
+Of the 24 covered files, 23 are byte-identical to the previous round's base `8776f9b1` (`git diff --quiet 8776f9b1 HEAD -- <file>` per file). The one that changed:
+
+| File | Commit | What changed | Bearing on Phase 146 |
+|------|--------|--------------|----------------------|
+| `CLAUDE.md` | `63f08d10` | 17 added lines, no deletions: new subsection "A plan finished after a checkpoint still needs its completion fields" under "Claude Code / GSD Setup" (lines 469-484) | None: the diff adds no `mvn` invocation and removes no `./mvnw` one. The Maven lines sit above the insertion and kept their line numbers: 102-114 (`./mvnw -B test`, `./mvnw --batch-mode verify`, wrapper and pin citation), 150 (cannot-cover item 1, `./mvnw verify`), 162 (cannot-cover item 4, `backend/.mvn/maven.config`), 253 (`backend/mvnw`, no system Maven), 304 (`Bash(./mvnw:*)`, `Bash(backend/mvnw:*)`), 306 |
+
+Fresh checks at HEAD `63f08d10` (static, plus the two cheap script suites; `./mvnw verify` and the unit suite were not re-run because no backend file changed):
+
+| Check | Result |
+|-------|--------|
+| `cd backend && ./mvnw -B -q --version` | `3.9.16` |
+| `git ls-files -s` on wrapper files | `100755 backend/mvnw`, `100644 backend/mvnw.cmd`, `100644 backend/.mvn/wrapper/maven-wrapper.properties`; `backend/.mvn` tracks only the properties file, no `maven.config` exists on disk or in git (so cannot-cover item 4 is still a recorded possibility, not a present file) |
+| `maven-wrapper.properties` | `wrapperVersion=3.3.4`, `distributionType=only-script`, Central URL for 3.9.16, `distributionSha256Sum=5af3b743…89ce` |
+| Workflow lines | `ci-cloudrun.yml:35`, `ci-railway.yml:44`: `./mvnw --batch-mode verify 2>&1 \| tee …`; `failsafe-binding.test.sh:147` `VERIFY_LINE` identical |
+| `backend/Dockerfile` | `FROM eclipse-temurin:21-jdk-alpine AS build`, `RUN ./mvnw --version / dependency:go-offline / package`, runtime `eclipse-temurin:21-jre-alpine`; floating-maven `git grep` exit 1 (no hits) |
+| PCRE `mvn` sweep (outside `.planning` and the wrapper scripts) | the same five historical non-invocation lines as before (`backend/pom.xml:200`, `scripts/__tests__/README.md:79`, `ci-classify-backend-failure.test.sh:60`, `failsafe-binding.test.sh:8`, `ci-classify-backend-failure.sh:61`) |
+| `doc-links.test.sh`, throwaway worktree of HEAD | `Results: 7 passed, 0 failed`, `=== DOC-LINKS PASSED ===` |
+| `failsafe-binding.test.sh`, same worktree | `Results: 31 passed, 0 failed`, `=== FAILSAFE-BINDING PASSED ===` |
+| `gh run list --workflow ci-cloudrun.yml` | `49158445577` and `49031251387` still `success` (no newer run) |
+| Debt markers (`TBD\|FIXME\|XXX`) in `CLAUDE.md` | none |
+
+Verdict for this round: all four success criteria (BLD-01, BLD-02, BLD-03, DOC-36) and the plan truths below still hold; no regression. The round-2 evidence below stands for everything this round did not re-run (217-test unit suite, empty-`MAVEN_USER_HOME` download, sha256 red-check), since every file it rests on is byte-identical.
+
+## Round 2 history (HEAD `7be68ac4`)
+
 
 Of the 24 covered files, 21 are byte-identical to the previous verification's base `8650290f` (`git diff --quiet 8650290f HEAD -- <file>`). Three changed, all in Phase 147:
 
@@ -163,9 +201,11 @@ None. The only human item the previous report raised (the nine-prohibition sign-
 
 ### Gaps Summary
 
-No gaps, no defect found. All four roadmap success criteria and the plan truths hold at HEAD `7be68ac4`, proved by fresh runs (wrapper version from an empty `MAVEN_USER_HOME`, the 217-test unit suite, a sha256 red-check, the guard, doc-links in a clean worktree) and by the green Cloud Run CI/CD runs. Phase 147's edits to the three covered docs changed authentication and R2 wording only and left every `./mvnw` instruction in place.
+Round 3 (HEAD `63f08d10`): no gaps, no defect found; the only change since round 2 is an unrelated GSD-setup subsection in `CLAUDE.md` that leaves every Maven claim, including cannot-cover item 4, in place.
+
+Round 2: no gaps, no defect found. All four roadmap success criteria and the plan truths hold at HEAD `7be68ac4`, proved by fresh runs (wrapper version from an empty `MAVEN_USER_HOME`, the 217-test unit suite, a sha256 red-check, the guard, doc-links in a clean worktree) and by the green Cloud Run CI/CD runs. Phase 147's edits to the three covered docs changed authentication and R2 wording only and left every `./mvnw` instruction in place.
 
 ---
 
-_Verified: 2026-12-17T03:25:11Z_
+_Verified: 2026-12-17T03:45:30Z (round 3; round 2 at 2026-12-17T03:25:11Z)_
 _Verifier: Claude (gsd-verifier)_

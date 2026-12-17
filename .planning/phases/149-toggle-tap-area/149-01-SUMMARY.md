@@ -15,7 +15,18 @@ actuals:
   tasks: 2
   commits: 3
 plan_head_before: c822abae42da4066558892a8994683a98f2fbedb
-plan_head_after: e956ab64
+plan_head_after: e956ab6431a3c3ec3b85fd450704c608d9f5c877
+key-files:
+  modified:
+    - frontend/src/features/stats/TopPerformersTable.tsx
+    - frontend/src/features/stats/TopPerformersTable.test.tsx
+  created:
+    - .planning/phases/149-toggle-tap-area/149-BROWSER-CHECK.md
+key-decisions:
+  - "py-1 -my-1 grows the tap box to 24px while the negative margin cancels the layout change (D-01), width stays text-wide (D-02)"
+  - "24px WCAG 2.5.8 floor, not 44px (D-03); no restyle (D-04); accessible name stays the visible text, no aria-label (D-05)"
+  - "jsdom pins the class list only; the 24px height is measured in Chrome at 390 and 360 (D-07, 149-BROWSER-CHECK.md)"
+requirements-completed: [A11Y-02]
 status: complete
 ---
 

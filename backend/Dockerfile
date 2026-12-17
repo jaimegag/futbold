@@ -14,6 +14,7 @@ FROM eclipse-temurin:21-jre-alpine AS runtime
 # CVE-2026-140044 (HIGH): the base ships busybox, busybox-binsh and ssl_client 1.37.0-r31; Alpine v3.24 publishes 1.37.0-r32.
 # CVE-2026-107494 (HIGH): the base ships libcrypto3, libssl3 and openssl 3.5.9-r1; Alpine v3.24 publishes 3.5.10-r0.
 # CVE-2026-119373 (HIGH): the base ships sqlite-libs 3.53.4-r0; Alpine v3.24 publishes 3.54.1-r0.
+# CVE-2026-119586 (HIGH): needs sqlite-libs 3.54.1-r1; Alpine v3.24 publishes only 3.54.1-r0 so far, so it is triaged not-affected in .trivyignore.yaml until then.
 # Drop each package from this line once eclipse-temurin:21-jre-alpine ships it at or above the fixed version.
 RUN apk upgrade --no-cache brotli-libs busybox busybox-binsh ssl_client libcrypto3 libssl3 openssl sqlite-libs
 WORKDIR /app

@@ -28,3 +28,14 @@ vulnerabilities:
       A nested dev-only copy under node_modules/shadcn/node_modules/zod (lockfile dev: true), never
       bundled into dist or shipped in the nginx image. The app's runtime zod is the top-level 4.6.7.
       The only fix, 4.6.6, is on the 4.x line, above shadcn's ^3.24.1, and no override is used.
+  - id: CVE-2026-119586
+    purls:
+      - "pkg:apk/alpine/sqlite-libs@3.54.1-r0"
+    statement: >-
+      The vulnerable path is `.recover`, a dot-command of the sqlite3 shell, not a library API. The
+      backend runtime image has no sqlite3 binary; sqlite-libs is present only as a dependency of gpg
+      and gnupg-keyboxd. The backend uses Postgres and never opens a SQLite database. The fix,
+      3.54.1-r1, is not yet published on Alpine v3.24; the apk upgrade line in backend/Dockerfile
+      picks it up once it is, and this version-pinned purl then matches nothing, so the entry lapses.
+      The purl carries no arch or distro qualifier, so it matches both the arm64 local build and the
+      amd64 CI build.

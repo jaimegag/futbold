@@ -1113,13 +1113,14 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ A committed script-only Maven wrapper (`backend/mvnw`, mode 100755, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties`) pins Maven 3.9.16 by URL and `distributionSha256Sum`; both deploy workflows run `./mvnw --batch-mode verify` with `failsafe-binding.test.sh`'s pinned text changed in the same commit; the backend image builds through the wrapper on `eclipse-temurin:21-jdk-alpine`; docs, scripts, `security-scan.sh` and CLAUDE.md say `./mvnw` (green Cloud Run CI/CD run on `ecd1c794`) — v6.6 Phase 146 (BLD-01, BLD-02, BLD-03, DOC-36)
 - ✓ R2 storage, manager/viewer credentials with the allowed origin, and `app.upload.dir` are bound through `@ConfigurationProperties` records (env var names unchanged, the all-five-or-none R2 fail-fast keeps its message, no `@Value` left in any config class, `WebConfig` uses constructor injection), and every key in `application.yml`/`application-prod.yml` is read by code (`app.team.*` deleted); manager login and an R2 photo upload checked on Cloud Run. UAT also closed the stale-cache defect class (a save leaving a page stale for up to 60s) in gap plans 147-03..05 — v6.6 Phase 147 (CONF-04, CONF-05, CONF-06, CONF-07)
 - ✓ `StatsService.getStats` and the import-log list (through a new `ImportLogService`) run in read-only transactions owned by services, with no controller carrying `@Transactional`; the lazy-init branch in `getStats` was deleted after a read-only prod count of `0|0`; the player-view match history's statement count was measured (player 4, 7 matches: 9 → 3) and events now load in one query per request, `PlayerViewControllerIT` unchanged — v6.6 Phase 148 (BE-01, BE-02, PERF-01)
+- ✓ The Top Performers "+N more" / "Show less" toggle has a 24px tap box from `py-1 -my-1` alone (cancelled in layout, as wide as its text, accessible name and description unchanged), pinned by one red-checked regression test over both variants and measured in a browser at 390 and 360 on `/stats` and `/tournaments/2` against synthetic `futbold_demo`; closes R-143-01 — v6.6 Phase 149 (A11Y-02)
 
 ### Active
 
 v6.6 Backend Hygiene (started 2026-12-09, Phases 146 onward). No new features; scope is the
 backend-hygiene todo (`2026-12-09-bind-backend-config-…`, parts 1–4) plus R-143-01, by operator call:
 
-- [ ] "+N more" toggle tap area enlarged (R-143-01)
+All v6.6 outcomes are validated (Phases 146–149); nothing is left Active until the next milestone.
 
 Excluded from v6.6 by operator call (2026-12-09): make-public steps 3–5 (still blocked on the GitHub
 Support purge; add a phase if it lands mid-milestone), the Postgres 18 revisit (no trigger has
@@ -1965,3 +1966,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-12-09 at v6.6 start: Current Milestone set to v6.6 Backend Hygiene; Active rewritten to its five outcomes. Operator calls: scope is the backend-hygiene todo (all four parts, N+1 measure-first) plus R-143-01; no new features; make-public, Postgres 18 and gsd-core monitor todos stay pending.*
 *2026-12-14 after Phase 147 (Config Binding): CONF-04..07 moved Active → Validated. UAT 6/6 (tests 1 and 4 issues resolved by gap plans 147-03 and 147-04; 147-05 swept the same stale-cache class), verification passed, SECURITY threats_open 0. Next is Phase 148, not yet discussed.*
 *2026-12-14 after Phase 148 (Read Transactions & Player-View Query Count): BE-01, BE-02 and PERF-01 moved Active → Validated. UAT 4/4, verification passed, SECURITY threats_open 0 (13/13 closed), Nyquist-compliant. The backend-hygiene todo (parts 1–4, Phases 146–148) closed. Next is Phase 149, not yet discussed.*
+*2026-12-16 after Phase 149 (Toggle Tap Area): A11Y-02 moved Active → Validated, closing R-143-01. UAT 5/5 (including the optional real-touch check on synthetic futbold_demo), verification passed, SECURITY threats_open 0. Last phase of v6.6; next is /gsd-audit-milestone.*

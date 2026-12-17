@@ -4,37 +4,37 @@ milestone: v6.6
 milestone_name: Backend Hygiene
 current_phase: 149
 current_phase_name: Toggle Tap Area
-status: verifying
-stopped_at: Phase 149 planned (1 plan, checker passed after 1 revision); next /gsd-execute-phase 149, whose Task 2 browser check needs the interactive session
-last_updated: "2026-12-16T19:00:46.591Z"
+status: completed
+stopped_at: Phase 149 complete (UAT 5/5, verification passed); v6.6 all phases complete, next /gsd-audit-milestone
+last_updated: "2026-12-17T03:08:24.713Z"
 last_activity: 2026-12-16
-last_activity_desc: Phase 149 execution started
-state_head: e956ab6431a3c3ec3b85fd450704c608d9f5c877
+last_activity_desc: Phase 149 complete
+state_head: 3a0baf385eb53eac1a6f5129e316f919a53b0d15
 progress:
   total_phases: 4
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 12
   completed_plans: 12
-  percent: 75
+  percent: 100
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-14 after Phase 148)
+See: .planning/PROJECT.md (updated 2026-12-16 after Phase 149)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 149 — Toggle Tap Area
+**Current focus:** v6.6 milestone audit and close (all four phases complete)
 
 ---
 
 ## Current Position
 
-Phase: 149 (Toggle Tap Area) — EXECUTING
+Phase: 149
 Plan: 1 of 1
-Status: Phase complete — ready for verification
-Last activity: 2026-12-16 — Phase 149 execution started
+Status: All phases complete
+Last activity: 2026-12-16 — Phase 149 complete
 
 ## Accumulated Context
 
@@ -51,13 +51,13 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-16T03:18:49.175Z
-Stopped at: Phase 149 planned (1 plan, checker passed after 1 revision); next /gsd-execute-phase 149
-Resume file: .planning/phases/149-toggle-tap-area/149-CONTEXT.md
+Last session: 2026-12-17T03:08:47Z
+Stopped at: Phase 149 complete (UAT 5/5, verification passed); v6.6 all phases complete, next /gsd-audit-milestone
+Resume file: None
 
 ## Operator Next Steps
 
-- `/gsd-execute-phase 149`: Phase 149 (Toggle Tap Area) planned 2026-12-15 as one plan, `149-01-PLAN.md`. Task 1 (class change plus regression test plus frontend gate) runs headless. Task 2 is a blocking-human browser check at 390 and 360 on synthetic `futbold_demo`, and only the interactive session with Claude-in-Chrome can do it.
+- `/gsd-audit-milestone`, then `/gsd-complete-milestone`: Phase 149 was the last v6.6 phase. Run the close procedure in CLAUDE.md (security scan `--posture` first, doc-link gate in a clean checkout).
 
 
 ### Quick Tasks Completed

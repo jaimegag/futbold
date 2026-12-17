@@ -33,7 +33,7 @@ Source: the backend-hygiene todo `.planning/todos/completed/2026-12-09-bind-back
 
 ### Accessibility
 
-- [ ] **A11Y-02**: The "+N more" / "Show less" toggle has a tap area at least 24px tall, verified in a browser at 390 and 360, with its accessible name unchanged (closes R-143-01)
+- [x] **A11Y-02**: The "+N more" / "Show less" toggle has a tap area at least 24px tall, verified in a browser at 390 and 360, with its accessible name unchanged (closes R-143-01)
 
 ## Future Requirements
 
@@ -66,7 +66,7 @@ None deferred from this milestone.
 | BE-01 | Phase 148 | Complete |
 | BE-02 | Phase 148 | Complete |
 | PERF-01 | Phase 148 | Complete |
-| A11Y-02 | Phase 149 | Pending |
+| A11Y-02 | Phase 149 | Complete |
 
 **Coverage:**
 - v1 requirements: 12 total

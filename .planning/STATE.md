@@ -58,7 +58,7 @@ Resume file: None
 ## Operator Next Steps
 
 - Start the next milestone with `/gsd-new-milestone`. Carried-forward candidates: the three pending todos above and the named residual IN-03 (`.planning/milestones/v6.6-MILESTONE-AUDIT.md`).
-- Push `main` and the `v6.6` tag; the push runs CI's `security-scan` on amd64, which re-proves the arch-neutral sqlite-libs ignore entry (quick task 261216-vov proved arm64 locally).
+- The next `Cloud Run CI/CD` dispatch runs `security-scan` on an amd64 build, which re-proves the arch-neutral sqlite-libs ignore entry (quick task 261216-vov proved it on arm64 locally). A push alone runs no workflow.
 
 
 ### Quick Tasks Completed

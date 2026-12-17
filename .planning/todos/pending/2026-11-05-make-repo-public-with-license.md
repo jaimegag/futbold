@@ -2,7 +2,7 @@
 created: 2026-11-05T00:00:00.000Z
 title: Make the repo public — license file plus the SEED-001 precondition run
 area: ops
-resolves_phase: null  # operator call 2026-11-05: a later milestone, after v6.2's scrub ships
+resolves_phase: 153  # v7.0 Go Public (steps 3–5 span Phases 150–153; the todo closes in 153, DOC-38)
 audit_acknowledged:
   milestone: v6.2
   at: 2026-11-15

@@ -466,6 +466,23 @@ the matches, commit as `docs(phase-N): close K resolved todo(s)`) — the step b
 `execute-phase.md` is the reference. Stale pending todos misreport `/gsd-progress` and
 `/gsd-audit-uat` until someone notices.
 
+### A plan finished after a checkpoint still needs its completion fields
+
+When a headless `gsd-executor` stops at a `checkpoint:human-action` (or any blocking-human task),
+it writes the plan's SUMMARY with `status: checkpoint` and correctly leaves out
+`requirements-completed`, `key-files` and `key-decisions`, because the plan is not done. **Whoever
+finishes the remaining tasks (usually the interactive session) must add those three fields when it
+flips `status: complete`**, along with `actuals` and a full `plan_head_after` SHA. Match the key set
+of the phase's other SUMMARYs.
+
+Nothing else fills them in. `summary-extract` then returns no `requirements-completed`, so
+`/gsd-audit-milestone` scores the requirement `partial`. Adding the fields after verification changes
+a phase artifact that the v3/v4 digest hashes, so the report goes `stale` and needs a full
+re-verify, not a re-fingerprint. This hit Phase 149: the executor wrote the SUMMARY at the
+browser-check checkpoint, and the interactive session ran Task 2 but updated only `status` and
+`actuals`. It was caught at the v6.6 audit and fixed in `7be68ac4`, then re-verified in `08ea5f30`.
+Check before verification runs: `gsd_run query summary-extract <SUMMARY> --fields requirements_completed`.
+
 ### GSD parses these planning tables — don't change their column sets
 
 `gsd-core/bin/lib/markdown-table.cjs` declares a `TABLE_SCHEMAS` registry and matches a table by its

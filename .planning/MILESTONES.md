@@ -1,5 +1,49 @@
 # Milestones
 
+## v6.6 Backend Hygiene (Shipped: 2026-12-16)
+
+**Phases completed:** 4 phases (146–149), 12 plans, 29 tasks
+
+**Goal:** Pay down the backend defaults nobody revisited, and close R-143-01. No new features.
+
+**Stats:** 160 commits before the close commits; milestone started 2026-12-09, shipped 2026-12-16.
+Outside `.planning/`, 54 files +1,700 / −215 (the Maven wrapper files, both deploy workflows,
+`backend/Dockerfile` and `frontend/Dockerfile`; the five `@ConfigurationProperties` records,
+`SecurityConfig`, `StorageConfig`, `WebConfig` and the yml files; `StatsService`, the new
+`ImportLogService`, `PlayerViewService` and `MatchEventRepository`; `queryKeys.ts` and the mutation
+hooks; `TopPerformersTable`; their tests; docs, scripts, `.trivyignore.yaml` and CLAUDE.md). No Flyway
+migration, so **V19** is still next. Git range: tag `v6.5` → tag `v6.6`.
+
+**Security posture:** trivy 0.76.1, DB 2026-12-17 — 0 fixable HIGH/CRITICAL; 4 accepted not-affected (.trivyignore.yaml); 0 unfixed HIGH/CRITICAL (the first close scan was FOUND: vite 7.3.7, CVE-2026-140097, bumped to 7.3.8; sqlite-libs 3.54.1-r0, CVE-2026-119586, triaged not-affected because r1 is not yet on Alpine v3.24 and the image has no sqlite3 CLI; both in quick task 261216-vov, then PASSED. Entries re-reviewed and kept: the two spring-webmvc entries matched live findings whose only OSS fix is Spring Framework 7 / Boot 4; CVE-2023-54404 matched nothing on this DB, and the nested dev-only zod 3.25.76 is still in the lockfile; the new sqlite-libs entry is pinned to r0 and lapses once r1 ships)
+
+**Requirements:** 12/12 satisfied: BLD-01, BLD-02, BLD-03, DOC-36 (Phase 146); CONF-04, CONF-05,
+CONF-06, CONF-07 (Phase 147); BE-01, BE-02, PERF-01 (Phase 148); A11Y-02 (Phase 149). The audit
+returned **`passed`** (12/12 requirements, 4/4 phases, 12/12 integration, 6/6 flows, all four phases
+Nyquist-compliant).
+
+**Closeout:** `verified_closeout`. All four phases read `passed` in `init.manager`, and the
+open-artifact audit found nothing new. Known verification overrides: 0 newly acknowledged, 3 carried
+forward from a prior close (see STATE.md Deferred Items). Phase 146 read `stale` twice during the close
+(commit `63f08d10` edited CLAUDE.md, then quick task 261216-vov edited `backend/Dockerfile` and
+`frontend/package-lock.json`) and was re-verified both times (`78aa15f8`, `00b4c8c1`), not
+re-fingerprinted. After the archive move, 146, 147, 148 and 149 had their `covered_files` repointed and
+re-fingerprinted (byte-identical to the digest commits).
+
+**Known gaps (non-blocking):** none against requirements. IN-03 (a skip flag in
+`backend/.mvn/maven.config` would reach CI's pinned `verify`) is a named residual with its reason in
+`v6.6-MILESTONE-AUDIT.md`, recorded as CLAUDE.md cannot-cover item 4. The repo stays private: the
+GitHub Support purge requested 2026-11-13 is still pending; make-public steps 3–5 stay blocked.
+
+**Key accomplishments:**
+- A committed script-only Maven wrapper pins Maven 3.9.16 by URL and sha256 for local runs, both deploy workflows (`./mvnw --batch-mode verify`) and the backend image, which builds on `eclipse-temurin:21-jdk-alpine`; docs, scripts and CLAUDE.md say `./mvnw` (BLD-01..03, DOC-36).
+- R2, manager/viewer credentials with the allowed origin, and the upload dir bind through `@ConfigurationProperties` records with a fail-loud check that names a missing key but never its value; no `@Value` is left, and the dead `app.r2` prod block and `app.team.*` keys are deleted (CONF-04..07).
+- UAT on Phase 147 found the player page stale after a save; a write-to-reader matrix of every mutation closed that class through nine documented query-key prefix roots and 37 invalidations (147-03..05).
+- `StatsService.getStats` and the import-log list (new `ImportLogService`) run in read-only service transactions with no `@Transactional` controller; the lazy-init branch was deleted after a prod count of `0|0` (BE-01, BE-02).
+- The player-view match history loads events in one query per request: 2 + M statements down to 3, measured first (PERF-01).
+- The "+N more" / "Show less" toggle has a 24px tap box from `py-1 -my-1`, layout unchanged, measured at 390px and 360px; closes R-143-01 (A11Y-02).
+
+---
+
 ## v6.5 Residuals & Publish Prep (Shipped: 2026-11-29)
 
 **Phases completed:** 3 phases (143–145), 7 plans, 25 tasks

@@ -4,20 +4,20 @@ verified: 2026-12-17T03:24:28Z
 status: passed
 score: 14/14 must-haves verified
 covered_files:
-  - .planning/phases/149-toggle-tap-area/149-01-PLAN.md
-  - .planning/phases/149-toggle-tap-area/149-01-SUMMARY.md
-  - .planning/phases/149-toggle-tap-area/149-BROWSER-CHECK.md
-  - .planning/phases/149-toggle-tap-area/149-CONTEXT.md
-  - .planning/phases/149-toggle-tap-area/149-REVIEW-DISPOSITION.md
-  - .planning/phases/149-toggle-tap-area/149-REVIEW.md
-  - .planning/phases/149-toggle-tap-area/149-UAT.md
+  - .planning/milestones/v6.6-phases/149-toggle-tap-area/149-01-PLAN.md
+  - .planning/milestones/v6.6-phases/149-toggle-tap-area/149-01-SUMMARY.md
+  - .planning/milestones/v6.6-phases/149-toggle-tap-area/149-BROWSER-CHECK.md
+  - .planning/milestones/v6.6-phases/149-toggle-tap-area/149-CONTEXT.md
+  - .planning/milestones/v6.6-phases/149-toggle-tap-area/149-REVIEW-DISPOSITION.md
+  - .planning/milestones/v6.6-phases/149-toggle-tap-area/149-REVIEW.md
+  - .planning/milestones/v6.6-phases/149-toggle-tap-area/149-UAT.md
   - frontend/src/features/stats/StatsPage.tsx
   - frontend/src/features/stats/TopPerformersTable.test.tsx
   - frontend/src/features/stats/TopPerformersTable.tsx
   - frontend/src/features/tournament/TournamentDetailPage.test.tsx
   - frontend/src/features/tournament/TournamentDetailPage.tsx
-covered_digest: "v4:sha256:66616dcdc9a22086281cefee7b9cca110ce0322e5fe03c1d6bd572bfdcfb7516"
-covered_files_note: "Re-verified (not re-fingerprinted) after 7be68ac4 added completion fields to 149-01-SUMMARY.md. 149-UAT.md is now listed because the four judgment-tier prohibitions and the real-touch check are closed by that UAT. No planning-root file (REQUIREMENTS.md, ROADMAP.md, STATE.md) is listed."
+covered_digest: "v4:sha256:9c50d6e9b146e59cd03b5e159a99886a0fb812a0ffd7f80724181751f072881b"
+covered_files_note: "Re-verified (not re-fingerprinted) after 7be68ac4 added completion fields to 149-01-SUMMARY.md. 149-UAT.md is now listed because the four judgment-tier prohibitions and the real-touch check are closed by that UAT. No planning-root file (REQUIREMENTS.md, ROADMAP.md, STATE.md) is listed. Paths repointed to .planning/milestones/v6.6-phases/ after the v6.6 archive move and re-fingerprinted; every covered file is byte-identical to its state at the commit that wrote the previous digest."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:

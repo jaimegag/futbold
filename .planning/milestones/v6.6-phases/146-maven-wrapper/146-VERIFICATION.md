@@ -6,12 +6,12 @@ score: 4/4 roadmap success criteria verified (plus 23/23 plan must-have truths; 
 covered_files:
   - .github/workflows/ci-cloudrun.yml
   - .github/workflows/ci-railway.yml
-  - .planning/phases/146-maven-wrapper/146-01-PLAN.md
-  - .planning/phases/146-maven-wrapper/146-01-SUMMARY.md
-  - .planning/phases/146-maven-wrapper/146-02-PLAN.md
-  - .planning/phases/146-maven-wrapper/146-02-SUMMARY.md
-  - .planning/phases/146-maven-wrapper/146-03-PLAN.md
-  - .planning/phases/146-maven-wrapper/146-03-SUMMARY.md
+  - .planning/milestones/v6.6-phases/146-maven-wrapper/146-01-PLAN.md
+  - .planning/milestones/v6.6-phases/146-maven-wrapper/146-01-SUMMARY.md
+  - .planning/milestones/v6.6-phases/146-maven-wrapper/146-02-PLAN.md
+  - .planning/milestones/v6.6-phases/146-maven-wrapper/146-02-SUMMARY.md
+  - .planning/milestones/v6.6-phases/146-maven-wrapper/146-03-PLAN.md
+  - .planning/milestones/v6.6-phases/146-maven-wrapper/146-03-SUMMARY.md
   - CLAUDE.md
   - README.md
   - backend/.mvn/wrapper/maven-wrapper.properties
@@ -28,8 +28,8 @@ covered_files:
   - scripts/__tests__/failsafe-binding.test.sh
   - scripts/security-scan.sh
   - scripts/seed-demo.sh
-covered_digest: "v4:sha256:6eaaa5e104ed7c4f597bbf19aaace027cae10ee1944d892eff681088d21812d4"
-covered_files_note: "Round 4: re-verified at HEAD 4eb0c074 after quick task 261216-vov commits 73dbc138 (frontend/package-lock.json, vite 7.3.7 to 7.3.8) and 43c698bb (backend/Dockerfile, one runtime-stage comment line) changed two covered files after report commit 78aa15f8; the other 22 covered files are byte-identical to 78aa15f8; same file list, digest recomputed with verification.fingerprint. Round 3: re-verified at HEAD 63f08d10 after commit 63f08d10 changed CLAUDE.md (an unrelated GSD-setup subsection, \"A plan finished after a checkpoint still needs its completion fields\"); same file list. Previous round: re-verified at HEAD 7be68ac4, not re-fingerprinted, after Phase 147 commits 25b3d99b, 94f0523a and 09c69112 changed CLAUDE.md, backend/README.md and docs/CLOUDFLARE-R2-SETUP.md after the digest written by 8650290f. No .planning/REQUIREMENTS.md, ROADMAP.md or STATE.md."
+covered_digest: "v4:sha256:b7162a7a63a0e4218ad48b824dc544e90d5c4c66e643ccdf6c76f12dcb466893"
+covered_files_note: "Round 4: re-verified at HEAD 4eb0c074 after quick task 261216-vov commits 73dbc138 (frontend/package-lock.json, vite 7.3.7 to 7.3.8) and 43c698bb (backend/Dockerfile, one runtime-stage comment line) changed two covered files after report commit 78aa15f8; the other 22 covered files are byte-identical to 78aa15f8; same file list, digest recomputed with verification.fingerprint. Round 3: re-verified at HEAD 63f08d10 after commit 63f08d10 changed CLAUDE.md (an unrelated GSD-setup subsection, \"A plan finished after a checkpoint still needs its completion fields\"); same file list. Previous round: re-verified at HEAD 7be68ac4, not re-fingerprinted, after Phase 147 commits 25b3d99b, 94f0523a and 09c69112 changed CLAUDE.md, backend/README.md and docs/CLOUDFLARE-R2-SETUP.md after the digest written by 8650290f. No .planning/REQUIREMENTS.md, ROADMAP.md or STATE.md. Paths repointed to .planning/milestones/v6.6-phases/ after the v6.6 archive move and re-fingerprinted; every covered file is byte-identical to its state at the commit that wrote the previous digest."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:

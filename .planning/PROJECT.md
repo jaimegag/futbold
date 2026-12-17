@@ -4,11 +4,13 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v6.5 shipped 2026-11-29):** 145 phases complete across milestones v0.1–v6.5. **v6.5 closed the carried-forward residuals with no new features.** The `/stats` sort survives clearing and reselecting every tournament or season, and the "+N more" toggle is named by its visible text, so Voice Control can click it. **A token holder reads a tournament's detail, standings, bracket, matches and top performers only where their player has a squad row**; anything else is the same 404 as an unknown id. `backend/pom.xml` credits this project and its maintainer. **The three import scripts refuse a too-new, header-less or pre-V18 dump before any database contact**, and CI and the migration test fail on a `psql`/`pg_dump` that is not major 16, all reading `PG_EXPECTED_MAJOR` from `scripts/lib/pg-major.sh`. No migration, so the next Flyway migration is still **V19**. The repo stays private until the GitHub Support purge completes, and Postgres stays on 16.
+**Current state (v6.6 shipped 2026-12-16):** 149 phases complete across milestones v0.1–v6.6. **v6.6 paid down backend defaults with no new features.** **One Maven, everywhere**: a committed `./mvnw` pins Maven 3.9.16 by URL and sha256 for local runs, both deploy workflows and the backend image, which now builds on `eclipse-temurin:21-jdk-alpine`. **Backend config is bound through `@ConfigurationProperties` records** (R2, manager/viewer credentials with the allowed origin, the upload dir); a missing required value fails startup by key name, no `@Value` is left, and every yml key is read by code. **Reads run in read-only service transactions** (`StatsService.getStats`, a new `ImportLogService`), and the player-view match history loads its events in one query instead of one per match. UAT on Phase 147 also closed a stale-cache defect class: a save no longer leaves a page stale for up to 60s. The Top Performers "+N more" toggle has a 24px tap box. No migration, so the next Flyway migration is still **V19**. The repo stays private until the GitHub Support purge completes, and Postgres stays on 16.
 
-**Prior state (v6.4 shipped 2026-11-24):** 142 phases complete across milestones v0.1–v6.4. **The `/stats` player cards sort on a phone**: below `md` a "Sort by" select and a direction button drive the same sort as the desktop column headers, so the order survives crossing `md`. **Each tournament page ends with its own Top Scorers and Top Assisters**, for managers from `/api/stats` scoped to the tournament and for token holders from a new token endpoint that returns only id, name, goals and assists. Deactivated scorers stay ranked. No migration, so the next Flyway migration is still **V19**. The repo stays private until the GitHub Support purge completes, and Postgres stays on 16.
+**Prior state (v6.5 shipped 2026-11-29):** 145 phases complete across milestones v0.1–v6.5. **v6.5 closed the carried-forward residuals with no new features.** The `/stats` sort survives clearing and reselecting every tournament or season, and the "+N more" toggle is named by its visible text, so Voice Control can click it. **A token holder reads a tournament's detail, standings, bracket, matches and top performers only where their player has a squad row**; anything else is the same 404 as an unknown id. `backend/pom.xml` credits this project and its maintainer. **The three import scripts refuse a too-new, header-less or pre-V18 dump before any database contact**, and CI and the migration test fail on a `psql`/`pg_dump` that is not major 16, all reading `PG_EXPECTED_MAJOR` from `scripts/lib/pg-major.sh`. No migration, so the next Flyway migration is still **V19**. The repo stays private until the GitHub Support purge completes, and Postgres stays on 16.
 
-**Earlier state (v6.3 shipped 2026-11-21):** 140 phases complete across milestones v0.1–v6.3. **The Top Scorers and Top Assisters cards on `/stats` list five places**, tie-sharing kept. **The CSV import dialog fits a phone**: the name-matching step is a card per row below `md`, and the `/import` history table scrolls in its own box. **The repo carries an MIT license** and a recorded asset-rights check, but stays private until the GitHub Support purge completes. v6.2 removed the real player and team names and 10 GCP identity values from all of git history; v6.1 put a trivy `security-scan` job in front of every deploy. Postgres stays on 16 (v6.3 NO-GO, with a dated revisit trigger). Next Flyway migration is still **V19**.
+**Earlier state (v6.4 shipped 2026-11-24):** 142 phases complete across milestones v0.1–v6.4. **The `/stats` player cards sort on a phone**: below `md` a "Sort by" select and a direction button drive the same sort as the desktop column headers, so the order survives crossing `md`. **Each tournament page ends with its own Top Scorers and Top Assisters**, for managers from `/api/stats` scoped to the tournament and for token holders from a new token endpoint that returns only id, name, goals and assists. Deactivated scorers stay ranked. No migration, so the next Flyway migration is still **V19**. The repo stays private until the GitHub Support purge completes, and Postgres stays on 16.
+
+**Older state (v6.3 shipped 2026-11-21):** 140 phases complete across milestones v0.1–v6.3. **The Top Scorers and Top Assisters cards on `/stats` list five places**, tie-sharing kept. **The CSV import dialog fits a phone**: the name-matching step is a card per row below `md`, and the `/import` history table scrolls in its own box. **The repo carries an MIT license** and a recorded asset-rights check, but stays private until the GitHub Support purge completes. v6.2 removed the real player and team names and 10 GCP identity values from all of git history; v6.1 put a trivy `security-scan` job in front of every deploy. Postgres stays on 16 (v6.3 NO-GO, with a dated revisit trigger). Next Flyway migration is still **V19**.
 
 **Older state (v6.0 shipped 2026-10-23):** 128 phases complete across milestones v0.1–v6.0. **Preferred positions are gone.** Players carry name, jersey and photo only, and Flyway V18 dropped `player_positions` after an export. **`/roster` is built around actual positions**: group-coloured badges scored on each player's own last season played, labeled action pills under a centred header, sortable Last appeared and Joined columns, and a deactivated name with no keyboard route. **Railway is off**: torn down by runbook and documented as paused, so Cloud Run is the only live deploy. **Squad size is locked once a tournament has matches.** The v5.9, v5.10 and v6.0 review residuals are closed. Frontend suite: **673 tests**. Next Flyway migration is **V19**. (Earlier: v5.9 made recorded positions match the roles the team plays (V16) and stored a 9v9 import's formation (V17).)
 
@@ -79,23 +81,41 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v6.6 Backend Hygiene
+## Last Milestone: v6.6 Backend Hygiene — ✅ SHIPPED 2026-12-16
 
-**Goal:** Pay down the backend defaults nobody revisited, and close R-143-01. No new features.
+**Goal (delivered):** Pay down the backend defaults nobody revisited, and close R-143-01. No new
+features.
 
-**Target features:**
-- Backend configuration is bound through `@ConfigurationProperties` records (R2, manager/viewer
-  credentials and allowed origin, optionally upload); the dead `app.r2.*`/`app.team.*` keys either
-  become live or are deleted; `WebConfig` uses constructor injection.
-- A committed Maven wrapper pins one Maven 3.9.x for local, CI and the backend Docker build; both
-  workflows, `failsafe-binding.test.sh`, docs and CLAUDE.md say `./mvnw`.
-- Read-only transactions sit where they belong: `StatsService.getStats` is `readOnly`, and the import
-  log list runs through an `ImportLogService`, not the controller.
-- The player-view match history stops issuing one event query per match, if a measurement shows it
-  matters (measure first; record and drop if negligible).
-- The "+N more" toggle gets a real tap area, checked at 390 and 360 (R-143-01).
+**Delivered:** 4 phases (146–149), 12 plans, 29 tasks, 12/12 requirements (started 2026-12-09,
+shipped 2026-12-16). Outside `.planning/`: 54 files +1700/−215. No migration, so **V19** is still
+next. The audit returned **passed** (12/12 requirements, 4/4 phases, 12/12 integration, 6/6 flows,
+all four phases Nyquist-compliant). The closeout was **verified**: nothing newly acknowledged, 3 todos
+acknowledged at earlier closes still suppressed.
 
-## Last Milestone: v6.5 Residuals & Publish Prep — ✅ SHIPPED 2026-11-29
+- **Maven wrapper (BLD-01, BLD-02, BLD-03, DOC-36).** A script-only wrapper pins Maven 3.9.16 by URL
+  and `distributionSha256Sum`; both deploy workflows run `./mvnw --batch-mode verify`, the backend
+  image builds through the wrapper on `eclipse-temurin:21-jdk-alpine`, and docs, scripts and CLAUDE.md
+  say `./mvnw`. IN-03 (a skip flag in `backend/.mvn/maven.config`) is a named residual. Phase 146
+- **Config binding (CONF-04..07).** R2, manager/viewer credentials with the allowed origin, and the
+  upload dir bind through records next to their consumers; required values fail startup by key name,
+  the all-five-or-none R2 check lives in `R2Properties`, and the dead `app.r2` prod block and
+  `app.team.*` keys are gone. UAT found the player page stale after saves; gap plans 147-03..05 closed
+  the whole class with nine documented query-key prefix roots and 37 invalidations. Phase 147
+- **Read transactions and query count (BE-01, BE-02, PERF-01).** `getStats` is read-only (its
+  lazy-init branch deleted after a prod count of `0|0`), the import-log list runs through
+  `ImportLogService`, no controller is `@Transactional`, and the player-view match history went from
+  2 + M statements to 3 (9 → 3 for a 7-match player). Phase 148
+- **Toggle tap area (A11Y-02).** `py-1 -my-1` gives the "+N more" / "Show less" toggle a 24px tap box
+  with no layout change, measured in a browser at 390 and 360. Closes R-143-01. Phase 149
+
+**What this milestone paid for.** *Measure before fixing.* The lazy-init branch and the N+1 were
+both counted first; the count decided the change, and no permanent count assertion was added.
+*UAT finds classes, not instances.* One stale player page led to a write-to-reader matrix of every
+mutation, which closed the class in one gap round instead of one bug at a time. *A changed covered
+file means re-verify.* Phase 146 was re-verified three times as later edits touched its covered
+files, twice during the close itself.
+
+## Previous Milestone: v6.5 Residuals & Publish Prep — ✅ SHIPPED 2026-11-29
 
 **Goal (delivered):** Close every carried-forward item that does not wait on something outside the
 repo. No new features.
@@ -130,7 +150,7 @@ the visible text*; a name that only starts with it (143-02) still failed a real 
 which is why UAT on a real assistive tool was worth running. *Refuse before the destructive step.*
 Every refusal reads only the dump file, so a bad dump can no longer empty the target.
 
-## Previous Milestone: v6.4 Mobile Stats Sort & Tournament Top Performers — ✅ SHIPPED 2026-11-24
+### v6.4 Mobile Stats Sort & Tournament Top Performers — ✅ SHIPPED 2026-11-24
 
 **Goal (delivered):** Let the `/stats` player cards on a phone be sorted, and show each tournament's
 top scorers and assisters on its page to managers and token holders alike.
@@ -1117,10 +1137,12 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-v6.6 Backend Hygiene (started 2026-12-09, Phases 146 onward). No new features; scope is the
-backend-hygiene todo (`2026-12-09-bind-backend-config-…`, parts 1–4) plus R-143-01, by operator call:
-
-All v6.6 outcomes are validated (Phases 146–149); nothing is left Active until the next milestone.
+No active milestone. v6.6 shipped 2026-12-16 with every Active outcome moved to Validated above;
+the next milestone starts at Phase 150 with `/gsd-new-milestone`. Candidates: the three pending todos
+(making the repo public, blocked on the GitHub Support purge; the Postgres 18 revisit, no trigger has
+fired; the gsd-core monitor, re-probe at the next upgrade) and the named residual IN-03 (see
+`v6.6-MILESTONE-AUDIT.md`). The sqlite-libs `.trivyignore.yaml` entry (CVE-2026-119586) lapses on its
+own once Alpine v3.24 publishes 3.54.1-r1.
 
 Excluded from v6.6 by operator call (2026-12-09): make-public steps 3–5 (still blocked on the GitHub
 Support purge; add a phase if it lands mid-milestone), the Postgres 18 revisit (no trigger has
@@ -1243,6 +1265,11 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 - **Frontend:** 36 test files / 329 tests (`vitest run --no-file-parallelism` — the full run is flaky under default parallelism on this box); `npm run build` (`tsc -b && vite build`) is the deterministic type-check signal at 2,375 modules.
 - **Directory size at v4.3 close (point-in-time only):** `scripts/__tests__/` was **6,027 lines** against a 4,451-line backend, of which `failsafe-binding.test.sh` alone was 2,266. That figure was never re-asserted as a bound after Phase 89 replaced the global ceiling with CLAUDE.md's per-suite proportionality rule (D-89-11) — see calibration rule 3, which names `failsafe-binding.test.sh` directly.
 - **Known fragility:** `require_parser()` in `failsafe-binding.test.sh` hard-pins `yq` `version v4.` with no escape hatch. A `brew upgrade` to v5 or a runner-image refresh turns the suite into `exit 1` in every environment, blocking both deploy workflows before any assertion runs. Known, unfixed, and the cheapest high-value item carried into v4.4.
+
+**Build & config state (v6.6 shipped 2026-12-16):**
+- Maven runs only through the committed wrapper (`backend/mvnw`, 3.9.16, sha256-pinned): `./mvnw -B test` is the unit-only path, `./mvnw -B verify` adds the eleven ITs. Older `mvn` lines above are history.
+- Backend config is bound through `@ConfigurationProperties` records (`R2Properties`, `UploadProperties`, `ManagerProperties`, `ViewerProperties`, `CorsProperties`); no `@Value` remains in main code.
+- Frontend suite: 53 files / 732 tests.
 
 **Primary stats source:** SubTime (third-party app) — each CSV export is one match, contains full event log + player stats including minutes per position.
 
@@ -1464,8 +1491,26 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | Toggle **name = visible text**, card and rank context as `aria-describedby` | A name that only *starts* with the visible text (143-02) still failed macOS Voice Control in UAT; supersedes D-143-04/05 for the name | ✓ Good — v6.5 (STAT-29, G-143-2) |
 | POM metadata is **url, scm and one developer with id and name only** | Credits the project without publishing an email or roles; no `inherit.append.path` tricks | ✓ Good — v6.5 (LIC-4, D-144-04..07) |
 | Postgres client major is **written once** (`PG_EXPECTED_MAJOR=16` in `scripts/lib/pg-major.sh`); the client check is exact, the dump check refuses only a newer major | One value for the importers, CI and the test preflight, so the 18 revisit edits one line; a 15 dump still loads into 16 | ✓ Good — v6.5 (OPS-30, TEST-29, TEST-30, D-145-01/03) |
+| Maven is pinned by a **script-only wrapper with `distributionSha256Sum`**; JDK/JRE base tags stay floating | One Maven for local, CI and the image, verified by hash; floating bases keep Alpine fixes flowing, with the security scan catching lag | ✓ Good — v6.6 (BLD-01..03, D-146-01..05) |
+| Config binds through **one record per concern, next to its consumer**; required values fail startup by key name only | A missing secret fails loudly at boot without printing its value; viewer stays optional with unchanged semantics | ✓ Good — v6.6 (CONF-04..07, D-147-01/02/04) |
+| Stale-cache fixes use **documented query-key prefix roots** invalidated from every writer | A write-to-reader matrix closed the whole class in one gap round; one root per reader family keeps new hooks easy to wire | ✓ Good — v6.6 (CONF-04 UAT, 147-03..05) |
+| **Measure first, then change**: prod count before deleting the lazy-init branch, Hibernate statistics before fixing the N+1; numbers recorded, no permanent count assertion | The measurement decides the fix; a statement-count test would be a guard bigger than what it guards (rule 3) | ✓ Good — v6.6 (BE-01, PERF-01, D-148-01/09/12) |
+| Tap area grows by **vertical padding cancelled by a negative margin**, to the 24px WCAG 2.5.8 floor | Pixel-identical card layout and an unchanged name; 44px would overlap neighbouring rows | ✓ Good — v6.6 (A11Y-02, D-149-01..03) |
 
-## Current State: v6.5 complete (shipped 2026-11-29)
+## Current State: v6.6 complete (shipped 2026-12-16)
+
+**149 phases complete across v0.1–v6.6.**
+
+- v6.6 (Phases 146–149): a committed `./mvnw` pins Maven 3.9.16 everywhere, backend config binds
+  through `@ConfigurationProperties` records with no `@Value` left, reads run in read-only service
+  transactions, the player-view match history loads events in one query, stale-cache invalidation is
+  wired from every writer, and the "+N more" toggle has a 24px tap box. BLD-01, BLD-02, BLD-03,
+  DOC-36, CONF-04, CONF-05, CONF-06, CONF-07, BE-01, BE-02, PERF-01, A11Y-02
+- **Security posture at close:** trivy 0.76.1, DB 2026-12-17 — 0 fixable HIGH/CRITICAL; 4 accepted not-affected (.trivyignore.yaml); 0 unfixed HIGH/CRITICAL (the first close scan was FOUND: vite 7.3.7 and sqlite-libs 3.54.1-r0, fixed and triaged in quick task 261216-vov)
+- **The closeout was verified**: nothing newly acknowledged; 3 todos acknowledged at earlier closes
+  are still suppressed. Named residual carried: IN-03.
+
+### Previous state: v6.5 complete (shipped 2026-11-29)
 
 **145 phases complete across v0.1–v6.5.**
 
@@ -1967,3 +2012,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-12-14 after Phase 147 (Config Binding): CONF-04..07 moved Active → Validated. UAT 6/6 (tests 1 and 4 issues resolved by gap plans 147-03 and 147-04; 147-05 swept the same stale-cache class), verification passed, SECURITY threats_open 0. Next is Phase 148, not yet discussed.*
 *2026-12-14 after Phase 148 (Read Transactions & Player-View Query Count): BE-01, BE-02 and PERF-01 moved Active → Validated. UAT 4/4, verification passed, SECURITY threats_open 0 (13/13 closed), Nyquist-compliant. The backend-hygiene todo (parts 1–4, Phases 146–148) closed. Next is Phase 149, not yet discussed.*
 *2026-12-16 after Phase 149 (Toggle Tap Area): A11Y-02 moved Active → Validated, closing R-143-01. UAT 5/5 (including the optional real-touch check on synthetic futbold_demo), verification passed, SECURITY threats_open 0. Last phase of v6.6; next is /gsd-audit-milestone.*
+*2026-12-16 after v6.6 milestone: shipped and archived v6.6 Backend Hygiene (Phases 146–149, 12 plans, 12/12 requirements; audit passed). Current Milestone moved to Last Milestone; Active cleared, with the three pending todos and IN-03 as candidates; five v6.6 decisions added to Key Decisions; Context gains a v6.6 build and config block. Closeout verified_closeout: 0 newly acknowledged, 3 carried forward. Close step 0 scan was FOUND first and fixed in quick task 261216-vov. Next milestone starts at Phase 150; next migration V19.*

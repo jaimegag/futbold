@@ -4,18 +4,18 @@ verified: 2026-12-14T06:40:00Z
 status: passed
 score: 43/43 must-haves verified
 covered_files:
-  - ".planning/phases/147-config-binding/147-01-PLAN.md"
-  - ".planning/phases/147-config-binding/147-01-SUMMARY.md"
-  - ".planning/phases/147-config-binding/147-02-PLAN.md"
-  - ".planning/phases/147-config-binding/147-02-SUMMARY.md"
-  - ".planning/phases/147-config-binding/147-03-PLAN.md"
-  - ".planning/phases/147-config-binding/147-03-SUMMARY.md"
-  - ".planning/phases/147-config-binding/147-04-PLAN.md"
-  - ".planning/phases/147-config-binding/147-04-SUMMARY.md"
-  - ".planning/phases/147-config-binding/147-05-CACHE-MATRIX.md"
-  - ".planning/phases/147-config-binding/147-05-PLAN.md"
-  - ".planning/phases/147-config-binding/147-05-SUMMARY.md"
-  - ".planning/phases/147-config-binding/147-REVIEW-DISPOSITION.md"
+  - ".planning/milestones/v6.6-phases/147-config-binding/147-01-PLAN.md"
+  - ".planning/milestones/v6.6-phases/147-config-binding/147-01-SUMMARY.md"
+  - ".planning/milestones/v6.6-phases/147-config-binding/147-02-PLAN.md"
+  - ".planning/milestones/v6.6-phases/147-config-binding/147-02-SUMMARY.md"
+  - ".planning/milestones/v6.6-phases/147-config-binding/147-03-PLAN.md"
+  - ".planning/milestones/v6.6-phases/147-config-binding/147-03-SUMMARY.md"
+  - ".planning/milestones/v6.6-phases/147-config-binding/147-04-PLAN.md"
+  - ".planning/milestones/v6.6-phases/147-config-binding/147-04-SUMMARY.md"
+  - ".planning/milestones/v6.6-phases/147-config-binding/147-05-CACHE-MATRIX.md"
+  - ".planning/milestones/v6.6-phases/147-config-binding/147-05-PLAN.md"
+  - ".planning/milestones/v6.6-phases/147-config-binding/147-05-SUMMARY.md"
+  - ".planning/milestones/v6.6-phases/147-config-binding/147-REVIEW-DISPOSITION.md"
   - "backend/README.md"
   - "backend/src/main/java/com/futbold/config/CorsProperties.java"
   - "backend/src/main/java/com/futbold/config/ManagerProperties.java"
@@ -43,8 +43,8 @@ covered_files:
   - "frontend/src/features/roster/usePlayerMutations.ts"
   - "frontend/src/features/tournament/useTournamentMutations.ts"
   - "frontend/src/lib/queryKeys.ts"
-covered_digest: "v4:sha256:1a6d87303211758df2adda34787d63c723ec5820fd1559073f91b9cd5cf80b6c"
-covered_files_note: "CLAUDE.md (one-line IN-04 wording fix, f31aa195/09c69112), .planning/debug/resolved/card-photo-stale-after-upload.md and 147-UAT.md are deliberately not covered: the first two are shared records edited outside this phase's code, and 147-UAT.md is still to be updated by the /gsd-verify-work re-test. ROADMAP.md, REQUIREMENTS.md and STATE.md are excluded per CLAUDE.md § Verification fingerprints."
+covered_digest: "v4:sha256:f956aa11a836dd36f821ce9c61e9577b544184f733fd9d3f9136b754287a41a6"
+covered_files_note: "CLAUDE.md (one-line IN-04 wording fix, f31aa195/09c69112), .planning/debug/resolved/card-photo-stale-after-upload.md and 147-UAT.md are deliberately not covered: the first two are shared records edited outside this phase's code, and 147-UAT.md is still to be updated by the /gsd-verify-work re-test. ROADMAP.md, REQUIREMENTS.md and STATE.md are excluded per CLAUDE.md § Verification fingerprints. Paths repointed to .planning/milestones/v6.6-phases/ after the v6.6 archive move and re-fingerprinted; every covered file is byte-identical to its state at the commit that wrote the previous digest."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:

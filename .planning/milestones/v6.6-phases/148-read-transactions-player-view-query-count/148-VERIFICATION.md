@@ -4,14 +4,14 @@ verified: 2026-12-14T20:55:00Z
 status: passed
 score: 14/14 must-haves verified
 covered_files:
-  - .planning/phases/148-read-transactions-player-view-query-count/148-01-PLAN.md
-  - .planning/phases/148-read-transactions-player-view-query-count/148-01-SUMMARY.md
-  - .planning/phases/148-read-transactions-player-view-query-count/148-02-PLAN.md
-  - .planning/phases/148-read-transactions-player-view-query-count/148-02-SUMMARY.md
-  - .planning/phases/148-read-transactions-player-view-query-count/148-03-PLAN.md
-  - .planning/phases/148-read-transactions-player-view-query-count/148-03-SUMMARY.md
-  - .planning/phases/148-read-transactions-player-view-query-count/148-CONTEXT.md
-  - .planning/phases/148-read-transactions-player-view-query-count/148-REVIEW-DISPOSITION.md
+  - .planning/milestones/v6.6-phases/148-read-transactions-player-view-query-count/148-01-PLAN.md
+  - .planning/milestones/v6.6-phases/148-read-transactions-player-view-query-count/148-01-SUMMARY.md
+  - .planning/milestones/v6.6-phases/148-read-transactions-player-view-query-count/148-02-PLAN.md
+  - .planning/milestones/v6.6-phases/148-read-transactions-player-view-query-count/148-02-SUMMARY.md
+  - .planning/milestones/v6.6-phases/148-read-transactions-player-view-query-count/148-03-PLAN.md
+  - .planning/milestones/v6.6-phases/148-read-transactions-player-view-query-count/148-03-SUMMARY.md
+  - .planning/milestones/v6.6-phases/148-read-transactions-player-view-query-count/148-CONTEXT.md
+  - .planning/milestones/v6.6-phases/148-read-transactions-player-view-query-count/148-REVIEW-DISPOSITION.md
   - backend/src/main/java/com/futbold/csvimport/ImportLogController.java
   - backend/src/main/java/com/futbold/csvimport/ImportLogService.java
   - backend/src/main/java/com/futbold/match/MatchEventRepository.java
@@ -22,7 +22,8 @@ covered_files:
   - backend/src/test/java/com/futbold/playerview/PlayerViewControllerIT.java
   - backend/src/test/java/com/futbold/playerview/PlayerViewServiceTest.java
   - backend/src/test/java/com/futbold/stats/AggregateStatsControllerIT.java
-covered_digest: "v4:sha256:3acdc14ae0401f3f521f7253036075b74d97c62989c787d26911a1d3323f30e6"
+covered_digest: "v4:sha256:c848a96b12dedff307bea0a8b4f694638c0de1e70c3d4b9c29ac8cd226edbd8c"
+covered_files_note: "Paths repointed to .planning/milestones/v6.6-phases/ after the v6.6 archive move and re-fingerprinted; every covered file is byte-identical to its state at the commit that wrote the previous digest."
 behavior_unverified: 0
 overrides_applied: 0
 human_verification:

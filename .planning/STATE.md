@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v6.6
 milestone_name: Backend Hygiene
-current_phase: 149
-status: completed
-stopped_at: Phase 149 complete (UAT 5/5, verification passed); v6.6 all phases complete, next /gsd-audit-milestone
-last_updated: "2026-12-17T04:11:40.089Z"
+status: Awaiting next milestone
+stopped_at: Milestone v6.6 shipped and archived 2026-12-16; next milestone not started (Phase 150)
+last_updated: "2026-12-17T04:16:20.105Z"
 last_activity: 2026-12-16
-last_activity_desc: Phase 149 complete
-state_head: 43c698bb269986de85acd079a98a4e76867e0a0f
+last_activity_desc: Milestone v6.6 completed and archived
+state_head: 00b4c8c105ac140811e2c06d868ac79aca8e2bf6
 progress:
   total_phases: 4
   completed_phases: 4
   total_plans: 12
   completed_plans: 12
   percent: 100
+current_phase: 149
 current_phase_name: Toggle Tap Area
 ---
 
@@ -22,19 +22,19 @@ current_phase_name: Toggle Tap Area
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-16 after Phase 149)
+See: .planning/PROJECT.md (updated 2026-12-16 after the v6.6 milestone)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v6.6 milestone audit and close (all four phases complete)
+**Current focus:** Planning the next milestone (starts at Phase 150; next Flyway migration V19)
 
 ---
 
 ## Current Position
 
-Phase: 149
-Plan: 1 of 1
-Status: All phases complete
-Last activity: 2026-12-16 — Completed quick task 261216-vov: v6.6 close-scan fixes
+Phase: Milestone v6.6 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-16 — Milestone v6.6 completed and archived
 
 ## Accumulated Context
 
@@ -52,12 +52,13 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-12-17T03:08:47Z
-Stopped at: Phase 149 complete (UAT 5/5, verification passed); v6.6 all phases complete, next /gsd-audit-milestone
+Stopped at: Milestone v6.6 shipped and archived 2026-12-16; next milestone not started (Phase 150)
 Resume file: None
 
 ## Operator Next Steps
 
-- `/gsd-audit-milestone`, then `/gsd-complete-milestone`: Phase 149 was the last v6.6 phase. Run the close procedure in CLAUDE.md (security scan `--posture` first, doc-link gate in a clean checkout).
+- Start the next milestone with `/gsd-new-milestone`. Carried-forward candidates: the three pending todos above and the named residual IN-03 (`.planning/milestones/v6.6-MILESTONE-AUDIT.md`).
+- Push `main` and the `v6.6` tag; the push runs CI's `security-scan` on amd64, which re-proves the arch-neutral sqlite-libs ignore entry (quick task 261216-vov proved arm64 locally).
 
 
 ### Quick Tasks Completed

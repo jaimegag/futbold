@@ -3,19 +3,19 @@ gsd_state_version: "1.0"
 milestone: v6.6
 milestone_name: Backend Hygiene
 current_phase: 149
-current_phase_name: Toggle Tap Area
 status: completed
 stopped_at: Phase 149 complete (UAT 5/5, verification passed); v6.6 all phases complete, next /gsd-audit-milestone
-last_updated: "2026-12-17T03:08:24.713Z"
+last_updated: "2026-12-17T04:11:40.089Z"
 last_activity: 2026-12-16
 last_activity_desc: Phase 149 complete
-state_head: 3a0baf385eb53eac1a6f5129e316f919a53b0d15
+state_head: 43c698bb269986de85acd079a98a4e76867e0a0f
 progress:
   total_phases: 4
   completed_phases: 4
   total_plans: 12
   completed_plans: 12
   percent: 100
+current_phase_name: Toggle Tap Area
 ---
 
 # Project State: Futbold
@@ -34,7 +34,7 @@ See: .planning/PROJECT.md (updated 2026-12-16 after Phase 149)
 Phase: 149
 Plan: 1 of 1
 Status: All phases complete
-Last activity: 2026-12-16 — Phase 149 complete
+Last activity: 2026-12-16 — Completed quick task 261216-vov: v6.6 close-scan fixes
 
 ## Accumulated Context
 
@@ -73,6 +73,7 @@ Resume file: None
 | 261114-wwi | v6.2 audit: fix Phase 134 code-review findings (13 fixed: IN-04..07 tracked in CLAUDE.md and two frontend tests, WR-01..04 and IN-01/02/03/08/09 in the untracked local/ tools, red-checked 11/11; IN-10/IN-11 named residuals); 134-REVIEW-DISPOSITION.md | 2026-11-14 | `69d0a9fe`..`81dc9515` | [261114-wwi-fix-phase-134-code-review-findings](./milestones/quick/261114-wwi-SUMMARY.md) |
 | 261120-om4 | v6.3 audit tech-debt paydown: archive path-repoint close step and stale-report standing note in CLAUDE.md; 106 repointed (11 others failed the byte-identity proof and stay historical); CsvParser 97-REVIEW IN-01/IN-02 fixed; 139 IN-02 tracked as make-public todo step 6; 139 and 140 re-fingerprinted (before the v6.3 close) | 2026-11-20 | `1acb3b4b`..`1df380f8` | [261120-om4-v6-3-audit-tech-debt-paydown](./milestones/quick/261120-om4-SUMMARY.md) |
 | 261122-wwu | Trim STATE.md 927 to ~120 lines: state prune moved 177 Decisions to the new STATE-ARCHIVE.md; hand-written history, Carried Forward, old metrics rows and v4.2-v6.2 Deferred Items moved there verbatim; prune-dropped percent restored; auto_prune_state on; CLAUDE.md classification row (between milestones, after the v6.3 close) | 2026-11-22 | `3cb37764` | [261122-wwu-trim-state-md](./milestones/quick/261122-wwu-SUMMARY.md) |
+| 261216-vov | v6.6 close step 0 scan fixes: vite 7.3.8 (CVE-2026-140097); sqlite-libs CVE-2026-119586 triaged not-affected (r1 not on Alpine v3.24 yet, no sqlite3 CLI in the image); posture scan PASSED (during the v6.6 close) | 2026-12-16 | `73dbc138`..`43c698bb` | [261216-vov-close-scan-findings](./milestones/quick/261216-vov-SUMMARY.md) |
 
 ## Performance Metrics
 

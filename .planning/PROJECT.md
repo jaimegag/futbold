@@ -81,6 +81,23 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v7.0 Go Public
+
+**Goal:** Make the repository public safely, and make it presentable to a stranger.
+
+**Target features:**
+- A full sweep of every rewritten pre-v6.2 commit id reads 0 fetchable on GitHub (any 200 blocks the
+  flip and goes back to Support), and SEED-001's preconditions are re-run against HEAD and recorded.
+- The tracked `.planning/`, `CLAUDE.md` and `mockup/` are reviewed for anything that should not be
+  public beyond the v6.2 scrub; each part is kept, fixed or untracked by operator call.
+- CI fails if `backend/.mvn/maven.config` carries a test-skipping flag (closes IN-03; outside
+  contributors are the new reason, so rule 1 no longer screens it out).
+- A `SECURITY.md` says how to report a vulnerability privately; the README reads right for an
+  outsider; the GitHub description, topics and homepage are set.
+- The repo flips to public with explicit operator approval at that step.
+- Settings that change meaning once public are checked: Actions on fork PRs, secrets/vars exposure
+  to fork workflows, branch protection on `main`, issues/discussions.
+
 ## Last Milestone: v6.6 Backend Hygiene — ✅ SHIPPED 2026-12-16
 
 **Goal (delivered):** Pay down the backend defaults nobody revisited, and close R-143-01. No new
@@ -1137,12 +1154,21 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-No active milestone. v6.6 shipped 2026-12-16 with every Active outcome moved to Validated above;
-the next milestone starts at Phase 150 with `/gsd-new-milestone`. Candidates: the three pending todos
-(making the repo public, blocked on the GitHub Support purge; the Postgres 18 revisit, no trigger has
-fired; the gsd-core monitor, re-probe at the next upgrade) and the named residual IN-03 (see
-`v6.6-MILESTONE-AUDIT.md`). The sqlite-libs `.trivyignore.yaml` entry (CVE-2026-119586) lapses on its
-own once Alpine v3.24 publishes 3.54.1-r1.
+v7.0 Go Public (started 2026-12-17, Phases 150 onward). Scope is make-public todo steps 3–5
+(`2026-11-05-make-repo-public-with-license.md`), unblocked when GitHub Support confirmed the purge
+(garbage collection done, 2026-12-17), plus public polish and IN-03, by operator call:
+
+- [ ] Full sweep of rewritten commit ids reads 0 fetchable; SEED-001 preconditions recorded at HEAD
+- [ ] Tracked `.planning/`, `CLAUDE.md` and `mockup/` reviewed for public exposure, then kept, fixed or untracked
+- [ ] CI fails on a test-skipping flag in `backend/.mvn/maven.config` (IN-03)
+- [ ] `SECURITY.md`, an outsider-ready README, and GitHub description/topics/homepage
+- [ ] Repo visibility flipped to public (operator-approved at the step)
+- [ ] Public-repo settings checked: fork-PR Actions, secrets exposure, branch protection, issues/discussions
+
+Excluded from v7.0 by operator call (2026-12-17): CONTRIBUTING.md and issue/PR templates; the
+Postgres 18 revisit (no trigger has fired) and the gsd-core monitor todo, both staying in
+`todos/pending/`. A sweep that finds any served old commit stops the flip and goes back to Support;
+the content of a served commit is not judged.
 
 Excluded from v6.6 by operator call (2026-12-09): make-public steps 3–5 (still blocked on the GitHub
 Support purge; add a phase if it lands mid-milestone), the Postgres 18 revisit (no trigger has
@@ -2013,3 +2039,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-12-14 after Phase 148 (Read Transactions & Player-View Query Count): BE-01, BE-02 and PERF-01 moved Active → Validated. UAT 4/4, verification passed, SECURITY threats_open 0 (13/13 closed), Nyquist-compliant. The backend-hygiene todo (parts 1–4, Phases 146–148) closed. Next is Phase 149, not yet discussed.*
 *2026-12-16 after Phase 149 (Toggle Tap Area): A11Y-02 moved Active → Validated, closing R-143-01. UAT 5/5 (including the optional real-touch check on synthetic futbold_demo), verification passed, SECURITY threats_open 0. Last phase of v6.6; next is /gsd-audit-milestone.*
 *2026-12-16 after v6.6 milestone: shipped and archived v6.6 Backend Hygiene (Phases 146–149, 12 plans, 12/12 requirements; audit passed). Current Milestone moved to Last Milestone; Active cleared, with the three pending todos and IN-03 as candidates; five v6.6 decisions added to Key Decisions; Context gains a v6.6 build and config block. Closeout verified_closeout: 0 newly acknowledged, 3 carried forward. Close step 0 scan was FOUND first and fixed in quick task 261216-vov. Next milestone starts at Phase 150; next migration V19.*
+*2026-12-17 at v7.0 start: Current Milestone set to v7.0 Go Public; Active rewritten to its six outcomes. GitHub Support confirmed the history purge (GC done), unblocking make-public steps 3–5. Operator calls: add public polish (SECURITY.md, outsider README, repo metadata; no CONTRIBUTING/templates), close IN-03 with a CI check, review tracked planning files before the flip, any 200 in the sweep blocks the flip.*

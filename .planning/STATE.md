@@ -1,40 +1,36 @@
 ---
 gsd_state_version: "1.0"
-milestone: v6.6
-milestone_name: Backend Hygiene
-status: Awaiting next milestone
-stopped_at: Milestone v6.6 shipped and archived 2026-12-16; next milestone not started (Phase 150)
-last_updated: "2026-12-17T04:16:20.105Z"
-last_activity: 2026-12-16
-last_activity_desc: Milestone v6.6 completed and archived
-state_head: 00b4c8c105ac140811e2c06d868ac79aca8e2bf6
+milestone: v7.0
+milestone_name: Go Public
+status: planning
+last_updated: "2026-12-17T05:21:12.397Z"
+last_activity: 2026-12-17
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 12
-  completed_plans: 12
-  percent: 100
-current_phase: 149
-current_phase_name: Toggle Tap Area
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-16 after the v6.6 milestone)
+See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning the next milestone (starts at Phase 150; next Flyway migration V19)
+**Current focus:** v7.0 Go Public — defining requirements (phases start at 150; next Flyway migration V19)
 
 ---
 
 ## Current Position
 
-Phase: Milestone v6.6 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-16 — Milestone v6.6 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-17 — Milestone v7.0 started
+
 
 ## Accumulated Context
 
@@ -42,7 +38,7 @@ Last activity: 2026-12-16 — Milestone v6.6 completed and archived
 
 Pending todos (all three acknowledged at a milestone close, so `audit-open` suppresses them while unchanged):
 
-- `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md`: blocked on the GitHub Support purge and its own preconditions.
+- `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md`: unblocked 2026-12-17 (GitHub Support confirmed the purge: garbage collection done); steps 3–5 are v7.0 scope.
 - `.planning/todos/pending/2026-11-20-revisit-postgres-18-upgrade.md`: Phase 140's OPS-29 no-go revisit trigger.
 - `.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`: standing gsd-core monitor (`milestone_name` defect), re-probed at every upgrade.
 
@@ -52,12 +48,12 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-12-17T03:08:47Z
-Stopped at: Milestone v6.6 shipped and archived 2026-12-16; next milestone not started (Phase 150)
+Stopped at: v7.0 Go Public started 2026-12-17; defining requirements (no roadmap yet)
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with `/gsd-new-milestone`. Carried-forward candidates: the three pending todos above and the named residual IN-03 (`.planning/milestones/v6.6-MILESTONE-AUDIT.md`).
+- v7.0 Go Public started 2026-12-17: make-public steps 3–5, public polish and IN-03 are in scope.
 - The next `Cloud Run CI/CD` dispatch runs `security-scan` on an amd64 build, which re-proves the arch-neutral sqlite-libs ignore entry (quick task 261216-vov proved it on arm64 locally). A push alone runs no workflow.
 
 

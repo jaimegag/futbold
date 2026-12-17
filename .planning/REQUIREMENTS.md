@@ -53,24 +53,24 @@ None deferred from this milestone.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PUB-01 | TBD | Pending |
-| PUB-02 | TBD | Pending |
-| PUB-03 | TBD | Pending |
-| PUB-04 | TBD | Pending |
-| OPS-32 | TBD | Pending |
-| OPS-33 | TBD | Pending |
-| OPS-34 | TBD | Pending |
-| OPS-35 | TBD | Pending |
-| SEC-06 | TBD | Pending |
-| DOC-37 | TBD | Pending |
-| DOC-38 | TBD | Pending |
-| TEST-31 | TBD | Pending |
+| PUB-01 | Phase 150 | Pending |
+| PUB-02 | Phase 150 | Pending |
+| PUB-03 | Phase 150 | Pending |
+| PUB-04 | Phase 153 | Pending |
+| OPS-32 | Phase 153 | Pending |
+| OPS-33 | Phase 153 | Pending |
+| OPS-34 | Phase 153 | Pending |
+| OPS-35 | Phase 153 | Pending |
+| SEC-06 | Phase 152 | Pending |
+| DOC-37 | Phase 152 | Pending |
+| DOC-38 | Phase 153 | Pending |
+| TEST-31 | Phase 151 | Pending |
 
 **Coverage:**
 - v7.0 requirements: 12 total
-- Mapped to phases: 0
-- Unmapped: 12 ⚠️
+- Mapped to phases: 12
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-12-17*
-*Last updated: 2026-12-17 after initial definition*
+*Last updated: 2026-12-17 after roadmap creation*

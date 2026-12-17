@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v7.0
 milestone_name: Go Public
 status: planning
-last_updated: "2026-12-17T05:21:12.397Z"
+last_updated: "2026-12-17T05:35:00.000Z"
 last_activity: 2026-12-17
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,16 +20,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v7.0 Go Public — defining requirements (phases start at 150; next Flyway migration V19)
+**Current focus:** v7.0 Go Public — roadmap written (Phases 150–153); Phase 150 is next and needs `/gsd-discuss-phase 150` first (next Flyway migration V19)
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 150 of 153 (Pre-Flip Sweep & Exposure Review), not yet discussed
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-17 — Milestone v7.0 started
+Status: Not started
+Last activity: 2026-12-17 — Roadmap created for v7.0 (Phases 150–153, 12/12 requirements mapped)
 
 
 ## Accumulated Context
@@ -48,12 +48,13 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-12-17T03:08:47Z
-Stopped at: v7.0 Go Public started 2026-12-17; defining requirements (no roadmap yet)
+Stopped at: v7.0 roadmap created; Phase 150 not yet discussed (no 150-CONTEXT.md)
 Resume file: None
 
 ## Operator Next Steps
 
-- v7.0 Go Public started 2026-12-17: make-public steps 3–5, public polish and IN-03 are in scope.
+- `/gsd-discuss-phase 150`: Phase 150 (Pre-Flip Sweep & Exposure Review) has no CONTEXT.md, and its UI hint is no, so there is no UI-SPEC. Its PUB-01 sweep goes first: any 200 stops the milestone and goes back to GitHub Support. Phase 153 carries the visibility flip and needs the operator's explicit approval at that step.
+- v7.0 Go Public: make-public steps 3–5, public polish and IN-03 are in scope (Phases 150–153).
 - The next `Cloud Run CI/CD` dispatch runs `security-scan` on an amd64 build, which re-proves the arch-neutral sqlite-libs ignore entry (quick task 261216-vov proved it on arm64 locally). A push alone runs no workflow.
 
 

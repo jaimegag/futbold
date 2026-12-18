@@ -406,16 +406,16 @@ Plans:
 **Wave 1**
 - [ ] 150-01-PLAN.md — PUB-01: tracer copies `136-probe.py`'s probe into untracked `local/150-sweep.py` (unedited original, sha256-checked map, deduplicated rewritten ids, both controls, one retry pass, D-01, D-04) and runs every id; `150-SWEEP.md` by counts; the D-02 split recorded as dropped and the SC1 wording fixed (D-05); any 200 stops the milestone at a blocking-human checkpoint (D-03)
 
-**Wave 2**
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 150-02-PLAN.md — PUB-03: tracer scans tracked .planning/, CLAUDE.md and mockup/ at HEAD for the four D-14 categories with lists and patterns in local/150/, counts only, and stops on a minor's name or a credential (D-07); blocking-human disposition per category (D-13, D-15 to D-17); fixes and untracks applied with doc-links handling, a disposition re-scan and a clean-checkout doc-links run; `150-EXPOSURE-REVIEW.md` says history keeps the old text (D-06, D-18)
 
-**Wave 3**
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 150-03-PLAN.md — PUB-02 (D-11): pre-scan of the newest deploy log with the v6.2 engine, the four VITE branding values read from repository secrets (seven workflow references, three messages), a host mask step only if the pre-scan needs one, docs and comments say secret; blocking-human: the interactive session sets the secrets, pushes main and dispatches one green proof run
 
-**Wave 4**
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 150-04-PLAN.md — PUB-02: the proof run's log is shown masked (no VITE or v6.2 value, 0 trivy findings); blocking-human approval, then every older run and the four VITE variables are deleted (D-10, one-way), with run counts before and after (D-12)
 
-**Wave 5**
+**Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 150-05-PLAN.md — PUB-02: SEED-001 preconditions 1 to 5 re-run at the then-current HEAD from the v6.2 record (13-label counts, P1-P8 discovery, the 42-cell all-objects measurement with its kept-label control, trivy over HEAD and all reachable blobs, read-only gcloud WIF/keys/Cloud SQL reads, GitHub counts) and recorded as the seed's precondition 7 entry by counts only (D-08, D-09, D-12)
 
 **UI hint**: no

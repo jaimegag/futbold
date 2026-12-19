@@ -74,6 +74,9 @@ GitHub, 19 of them name commits).
    is in `local/136/commit-map.sha256`), reusing `local/136-probe.py --all` (same controls, same
    request and the same 200 / 404-422 / error classification), and record the result by counts only.
    Any 200 blocks the flip. Without the commit-map this sweep cannot be run.
+   **Run in Phase 150 (v7.0):** the sweep ran with `local/150-sweep.py` (the Phase 136 script can no
+   longer start). Final line, verbatim: `SWEEP: probed=3600 ok200=0 gone=3600 errors=0 controls=ok`.
+   Precondition 2 is met. Record: `.planning/phases/150-pre-flip-sweep-exposure-review/150-SWEEP.md`.
 
 Phase 136 record: `136-MEASUREMENT.md` in the Phase 136 directory (`136-publish-cleanup-done-docs`,
 archived with the v6.2 phases once v6.2 closes), section "GitHub-side exposure (OPS-28)".

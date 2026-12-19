@@ -12,7 +12,7 @@ the purge (garbage collection done).
 
 ### Publish
 
-- [ ] **PUB-01**: A full sweep of every rewritten commit id in `local/136-commit-map` (old id differs from new) reads 0 fetchable on GitHub, using `local/136-probe.py --all` with the same controls and classification, recorded by counts only. Any 200 blocks the flip and the operator goes back to Support; a served commit's content is not judged.
+- [ ] **PUB-01**: A full sweep of every rewritten commit id in `local/136-commit-map` (old id differs from new) reads 0 fetchable on GitHub, using `local/150-sweep.py`, which copies `local/136-probe.py`'s request, controls and 200 / 404-422 / error classification verbatim (`local/136-probe.py` can no longer start), recorded by counts only. Any 200 blocks the flip and the operator goes back to Support; a served commit's content is not judged.
 - [ ] **PUB-02**: SEED-001's preconditions are re-run against the then-current HEAD and recorded (seed precondition 7), starting from the v6.2 scrub record.
 - [ ] **PUB-03**: The tracked `.planning/`, `CLAUDE.md` and `mockup/` are scanned for content that should not be public beyond the v6.2 scrub list; every hit has an operator disposition (keep, fix or untrack), applied before the flip.
 - [ ] **PUB-04**: The repository's visibility is public, flipped with explicit operator approval at that step, and a logged-out request to the repo URL returns 200.

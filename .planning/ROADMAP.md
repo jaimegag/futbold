@@ -81,7 +81,7 @@ reversible (forks and caches survive a flip back to private), so it carries the 
 calibration rules apply: Phase 151 adds one check and one regression test, not a guard suite.
 
 - [ ] **Phase 150: Pre-Flip Sweep & Exposure Review** - A full sweep of every rewritten commit id reads 0 fetchable, SEED-001's preconditions are recorded at HEAD, and every hit from the review of tracked `.planning/`, `CLAUDE.md` and `mockup/` has an operator disposition, applied
-- [ ] **Phase 151: Skip-Flag CI Check** - CI's `test-backend` job fails when `backend/.mvn/maven.config` carries a test-skipping flag, and CLAUDE.md's cannot-cover item 4 is retired
+- [ ] **Phase 151: Skip-Flag CI Check** - CI's `test-backend` job fails when a `maven.config` file in `backend/.mvn/` carries a test-skipping flag, and CLAUDE.md's cannot-cover item 4 is retired
 - [ ] **Phase 152: Public-Facing Docs** - A root `SECURITY.md` points to GitHub private vulnerability reporting, and the README tells an outsider what the app is and how to try it on synthetic data
 - [ ] **Phase 153: Visibility Flip & Public Settings** - The repository is public with the operator's approval, the fork-PR, `main`, issues and vulnerability-reporting settings are in place, and no live doc calls the purge pending
 
@@ -386,8 +386,8 @@ neither a pre-rewrite commit GitHub still serves nor tracked content they decide
 
 **Success Criteria** (what must be TRUE):
   1. A full sweep of every old commit id in `local/136-commit-map` whose new id differs reads 0
-     fetchable, run with `local/136-probe.py --all` under the same controls, request and 200 / 404-422 /
-     error classification as Phase 136, and recorded by counts only. Any 200 stops the milestone before
+     fetchable, run with `local/150-sweep.py`, which reuses Phase 136's request, controls and 200 / 404-422 /
+     error classification verbatim (`local/136-probe.py` can no longer start), and recorded by counts only. Any 200 stops the milestone before
      the flip and sends the operator back to GitHub Support; a served commit's content is not judged
      (PUB-01).
   2. SEED-001's preconditions are re-run against the then-current HEAD, starting from the v6.2 scrub
@@ -422,7 +422,7 @@ Plans:
 **Human checkpoints**: yes, the operator names a disposition for every PUB-03 hit, and a sweep 200 sends the operator back to GitHub Support
 
 _The sweep goes first inside the phase: a 200 costs a Support round trip that the rest can only wait
-out. It reuses the untracked `local/` tooling (`136-probe.py`, `136-commit-map`, whose sha256 is in
+out. It reuses the untracked `local/` tooling (`local/150-sweep.py`, built from `136-probe.py`'s request and controls, and `136-commit-map`, whose sha256 is in
 `local/136/commit-map.sha256`) and, like Phase 136, records counts only, never a name, a value or a
 served commit's content. The seed is `.planning/milestones/seeds/SEED-001-gcp-identity-history-scrub.md`;
 its precondition 7 and Phase 129's go/no-go (`129-SEED-001-ASSESSMENT.md`) are the criteria to re-run,
@@ -435,7 +435,7 @@ all of it. Because untracking a path that live docs cite reddens the doc-link ga
 
 ### Phase 151: Skip-Flag CI Check
 
-**Goal**: A test-skipping flag written into `backend/.mvn/maven.config` turns CI red instead of
+**Goal**: A test-skipping flag written into a `maven.config` file in `backend/.mvn/` turns CI red instead of
 quietly turning `verify` into a green run over zero tests, so a change merged from outside, or a hurried
 edit, cannot hide a skipped suite.
 
@@ -444,7 +444,7 @@ edit, cannot hide a skipped suite.
 **Requirements**: TEST-31
 
 **Success Criteria** (what must be TRUE):
-  1. With a test-skipping flag (for example `-DskipTests`) added to `backend/.mvn/maven.config`, the
+  1. With a test-skipping flag (for example `-DskipTests`) added to a `maven.config` file in `backend/.mvn/`, the
      `test-backend` job in both `ci-cloudrun.yml` and `ci-railway.yml` fails with a message naming the
      file and the flag; with a flag-free or absent `maven.config` the job is unchanged (TEST-31).
   2. One regression test proves the check: red on a `maven.config` carrying a skip flag, green on the

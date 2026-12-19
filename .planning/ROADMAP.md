@@ -401,10 +401,10 @@ neither a pre-rewrite commit GitHub still serves nor tracked content they decide
      `bash scripts/__tests__/doc-links.test.sh` stays green in a clean checkout after those changes
      (PUB-03).
 
-**Plans**: 5 plans
+**Plans**: 1/5 plans executed
 Plans:
 **Wave 1**
-- [ ] 150-01-PLAN.md — PUB-01: tracer copies `136-probe.py`'s probe into untracked `local/150-sweep.py` (unedited original, sha256-checked map, deduplicated rewritten ids, both controls, one retry pass, D-01, D-04) and runs every id; `150-SWEEP.md` by counts; the D-02 split recorded as dropped and the SC1 wording fixed (D-05); any 200 stops the milestone at a blocking-human checkpoint (D-03)
+- [x] 150-01-PLAN.md — PUB-01: tracer copies `136-probe.py`'s probe into untracked `local/150-sweep.py` (unedited original, sha256-checked map, deduplicated rewritten ids, both controls, one retry pass, D-01, D-04) and runs every id; `150-SWEEP.md` by counts; the D-02 split recorded as dropped and the SC1 wording fixed (D-05); any 200 stops the milestone at a blocking-human checkpoint (D-03)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 150-02-PLAN.md — PUB-03: tracer scans tracked .planning/, CLAUDE.md and mockup/ at HEAD for the four D-14 categories with lists and patterns in local/150/, counts only, and stops on a minor's name or a credential (D-07); blocking-human disposition per category (D-13, D-15 to D-17); fixes and untracks applied with doc-links handling, a disposition re-scan and a clean-checkout doc-links run; `150-EXPOSURE-REVIEW.md` says history keeps the old text (D-06, D-18)
@@ -548,7 +548,7 @@ recorded PUB-02._
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 150 — Pre-Flip Sweep & Exposure Review | 0/0 | Not started | - |
+| 150 — Pre-Flip Sweep & Exposure Review | 1/5 | In Progress | - |
 | 151 — Skip-Flag CI Check | 0/0 | Not started | - |
 | 152 — Public-Facing Docs | 0/0 | Not started | - |
 | 153 — Visibility Flip & Public Settings | 0/0 | Not started | - |

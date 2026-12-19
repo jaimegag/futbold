@@ -4,17 +4,17 @@ milestone: v7.0
 milestone_name: Go Public
 current_phase: 150
 current_phase_name: Pre-Flip Sweep & Exposure Review
-status: planning
-stopped_at: Phase 150 planned, ready to execute
-last_updated: "2026-12-18T20:15:47.375Z"
+status: executing
+stopped_at: Completed 150-01-PLAN.md
+last_updated: "2026-12-19T05:04:18.986Z"
 last_activity: 2026-12-18
-last_activity_desc: Phase 150 planned (5 plans; plan check passed)
-state_head: fc6c99ef9d80f8f6ed18e9e6f5d299fe121728ac
+last_activity_desc: Phase 150 execution started
+state_head: b1363fb003f30b9b3902c844cfaf1e4ac3dd2fed
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 5
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v7.0 Go Public — Phase 150 planned (5 plans, 5 waves); next is `/gsd-execute-phase 150` (next Flyway migration V19)
+**Current focus:** Phase 150 — Pre-Flip Sweep & Exposure Review
 
 ---
 
 ## Current Position
 
-Phase: 150 (Pre-Flip Sweep & Exposure Review) — READY TO EXECUTE
-Plan: 0 of 5
+Phase: 150 (Pre-Flip Sweep & Exposure Review) — EXECUTING
+Plan: 2 of 5
 Status: Ready to execute
-Last activity: 2026-12-18 — Phase 150 planned (5 plans; plan check passed)
+Last activity: 2026-12-18 — Phase 150 execution started
 
 
 ## Accumulated Context
@@ -52,9 +52,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-18T12:37:29.528Z
-Stopped at: Phase 150 planned, ready to execute
-Resume file: .planning/phases/150-pre-flip-sweep-exposure-review/150-01-PLAN.md
+Last session: 2026-12-19T05:04:18.959Z
+Stopped at: Completed 150-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -105,6 +105,7 @@ Resume file: .planning/phases/150-pre-flip-sweep-exposure-review/150-01-PLAN.md
 | Phase 148 P01 | 20min | 2 tasks | 2 files |
 | Phase 148 P02 | n/a | 3 tasks | 1 files |
 | Phase 148 P03 | 20min | 2 tasks | 4 files |
+| Phase 150 P01 | 30 min | 2 tasks | 4 files |
 
 ## Decisions
 
@@ -119,6 +120,7 @@ Resume file: .planning/phases/150-pre-flip-sweep-exposure-review/150-01-PLAN.md
 - [Phase 148]: PERF-01: player-view match history fixed (3 statements for any player, was 2 + M); no count assertion committed (D-12)
 - [Phase 148]: D-02/D-03: prod count 0|0 on 2026-12-14 (operator-run); D-03 not triggered, 148-03 may delete the getStats lazy-init branch
 - [Phase 148]: 148-03: ImportLogService owns import-log read-only transaction; getStats read-only with lazy-init branch deleted (prod count 0|0)
+- [Phase 150]: 150-01: sweep 200 control is the remote main tip read at run time; category and PROBE-REMOTE split dropped (D-02); PUB-01 met, 0 of 3600 fetchable
 
 ## Deferred Items — Acknowledged at Milestone Close
 

@@ -5,16 +5,16 @@ milestone_name: Go Public
 current_phase: 151
 current_phase_name: Skip-Flag CI Check
 status: executing
-stopped_at: Phase 151 planned (2 plans, 2 waves); ready to execute
-last_updated: "2026-12-20T20:15:24.404Z"
+stopped_at: Completed 151-01-PLAN.md
+last_updated: "2026-12-20T20:25:31.387Z"
 last_activity: 2026-12-20
-last_activity_desc: Phase 150 complete, transitioned to Phase 151
-state_head: fdcc0eb730ce6fc009f7707b4fa11d390b41be96
+last_activity_desc: Phase 151 execution started
+state_head: 62edd8f5a907e064589803db4933eff03dfe2f89
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 7
-  completed_plans: 5
+  completed_plans: 6
   percent: 25
 ---
 
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 150 — Pre-Flip Sweep & Exposure Review
+**Current focus:** Phase 151 — Skip-Flag CI Check
 
 ---
 
 ## Current Position
 
-Phase: 151 (Skip-Flag CI Check) — READY TO EXECUTE
-Plan: Not started
+Phase: 151 (Skip-Flag CI Check) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-12-20 — Phase 150 complete, transitioned to Phase 151
+Last activity: 2026-12-20 — Phase 151 execution started
 
 
 ## Accumulated Context
@@ -52,9 +52,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-20T19:21:55.755Z
-Stopped at: Phase 151 planned (2 plans, 2 waves); ready to execute
-Resume file: .planning/phases/151-skip-flag-ci-check/151-CONTEXT.md
+Last session: 2026-12-20T20:25:31.271Z
+Stopped at: Completed 151-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -109,6 +109,7 @@ Resume file: .planning/phases/151-skip-flag-ci-check/151-CONTEXT.md
 | Phase 150 P02 | 70min | 3 tasks | 255 files |
 | Phase 150 P03 | 35min | 3 tasks | 8 files |
 | Phase 150 P05 | 40min | 2 tasks | 2 files |
+| Phase 151 P01 | 4min | 3 tasks | 9 files |
 
 ## Decisions
 
@@ -118,6 +119,7 @@ Resume file: .planning/phases/151-skip-flag-ci-check/151-CONTEXT.md
 - [Phase 150]: Operator commit author email accepted as public with history; no author-email rewrite
 - [Phase 150]: 150-03: the four VITE branding values are repository secrets; a Mask Cloud Run service hosts step masks every Cloud Run host before the origin gate
 - [Phase 150]: 150-05: SEED-001 precondition 7 recorded at HEAD b4e75499, preconditions 1-5 pass; two Google-managed system WIF pools noted as counts (left in place, operator decision 2026-12-20)
+- [Phase 151]: Phase 151: new test-backend check step omits shell: bash because failsafe-binding's wf-drop-shell-bash mutation deletes the first literal shell: bash line in the file
 
 ## Deferred Items — Acknowledged at Milestone Close
 

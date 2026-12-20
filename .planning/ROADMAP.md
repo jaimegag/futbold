@@ -555,7 +555,7 @@ recorded PUB-02._
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 150 — Pre-Flip Sweep & Exposure Review | 5/5 | Complete    | 2026-12-20 |
-| 151 — Skip-Flag CI Check | 0/0 | Not started | - |
+| 151 — Skip-Flag CI Check | 0/2 | Planned | - |
 | 152 — Public-Facing Docs | 0/0 | Not started | - |
 | 153 — Visibility Flip & Public Settings | 0/0 | Not started | - |
 

@@ -141,5 +141,5 @@ with the repository; nothing here removed anything from history.
 The operator's commit author email appears in the author metadata of the repository's commits, so it becomes
 public with the history. The operator accepts this. No author-email history rewrite will be done. The three
 scanned surfaces carry that address as text in no file at HEAD. One file outside the scanned surfaces, under
-`docs/`, still carries it as prose; it is outside this plan's file scope and is handed to the operator as a
-finding.
+`docs/`, also carried it as prose; the orchestrator replaced it with a generic description in a follow-up commit
+during this phase, so no tracked file carries the address as text.

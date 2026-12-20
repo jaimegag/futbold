@@ -39,7 +39,7 @@ total: 7
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | fixed | `92921ef6`. The stop callout and the Fresh setup gate now name both `gh secret list` and `gh variable list`. The migration loop lists the variables once and stops on a list or read error instead of reading it as "absent". Exercised against a stubbed `gh`: normal run migrates only present names, a list failure exits 1, a read failure stops the loop. |
+| WR-01 | warning | fixed | `92921ef6`. The stop callout and the Fresh setup gate now name both `gh secret list` and `gh variable list`. The migration loop lists the variables once and stops on a list or read error instead of reading it as "absent". Exercised against a stubbed `gh`: normal run migrates only present names, a list failure migrates nothing and says so, a read failure stops the loop. The list guard is an `if`/`else`, not a top-level `return`/`exit`, so pasting it into an interactive shell neither runs the loop on an empty list nor closes the terminal (verifier gap, Phase 150 verification). |
 | WR-02 | warning | fixed | `92921ef6`. The verify note now says `gh secret list` shows names only and `gh variable list` also prints values. |
 | WR-03 | warning | fixed | `92921ef6`. `frontend/README.md` Cloud Run row marks `VITE_TEAM_LOGO_URL` required, naming the CI preflight and `scripts/deploy-cloudrun.sh`. |
 | IN-01 | info | fixed | `92921ef6`. A-7's closing paragraph says the first deploy runs through `scripts/deploy-cloudrun.sh`, since the mask step describes both services and fails until they exist. Docs-only; the workflow failing closed is the intended behaviour. |

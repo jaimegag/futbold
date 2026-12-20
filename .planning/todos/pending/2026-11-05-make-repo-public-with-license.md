@@ -71,7 +71,7 @@ GitHub, 19 of them name commits).
 
 1. **GitHub Support has confirmed the purge** of cached views and dangling objects requested in
    Phase 136 (filed 2026-11-13 through the Support portal; status purge pending since 2026-11-13;
-   ticket reference saved at `local/<export-file>`, untracked).
+   ticket reference saved in an untracked file under `local/136/`).
 2. **A full sweep reads 0 fetchable.** Probe every old id whose old and new ids differ in the
    untracked commit-map `local/136-commit-map` (kept from `.git/filter-repo/commit-map`; its sha256
    is in `local/136/commit-map.sha256`), reusing `local/136-probe.py --all` (same controls, same

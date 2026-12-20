@@ -403,14 +403,17 @@ deletes the variable. No value is echoed, and a variable that is absent is skipp
 the first deploy on the new workflow, because the deploy job's preflight fails on an empty secret:
 
 ```bash
-# A read error stops the loop instead of reading as "absent".
-have="$(gh variable list --json name --jq '.[].name')" || { echo "could not list variables"; return 1 2>/dev/null || exit 1; }
-for n in VITE_API_URL VITE_TEAM_NAME VITE_TEAM_LOGO_URL VITE_CARD_TEMPLATE_URL; do
-  printf '%s\n' "$have" | grep -qx "$n" || continue
-  v="$(gh variable get "$n")" || { echo "could not read $n; stopping"; break; }
-  [ -n "$v" ] || continue
-  gh secret set "$n" --body "$v" && gh variable delete "$n"
-done
+# A list or read error stops the migration instead of reading as "absent".
+if have="$(gh variable list --json name --jq '.[].name')"; then
+  for n in VITE_API_URL VITE_TEAM_NAME VITE_TEAM_LOGO_URL VITE_CARD_TEMPLATE_URL; do
+    printf '%s\n' "$have" | grep -qx "$n" || continue
+    v="$(gh variable get "$n")" || { echo "could not read $n; stopping"; break; }
+    [ -n "$v" ] || continue
+    gh secret set "$n" --body "$v" && gh variable delete "$n"
+  done
+else
+  echo "could not list variables; nothing migrated"
+fi
 gh secret list   # expect the four VITE_ names beside the five GCP_ names
 ```
 

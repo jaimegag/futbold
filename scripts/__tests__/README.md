@@ -53,6 +53,18 @@ those; this suite proves the resolution/comparison logic fails closed.
 **29 assertions.**
 Run: `bash scripts/__tests__/ci-verify-backend-origin.test.sh`
 
+### `ci-check-maven-config.test.sh`
+
+DB-free fixture suite for `scripts/ci-check-maven-config.sh`, the fail-closed check
+that turns `test-backend` red in both workflows when a `maven.config` or `jvm.config`
+file in `backend/.mvn/` carries a test-skipping flag (IN-03, TEST-31). Covers: a
+`-DskipTests` in a `maven.config` exiting 1 with an output line naming the file and
+the flag, and the committed tree passing from any cwd with a visible `PASSED` line.
+Every fixture directory is built in a `mktemp -d` and removed on exit; nothing is
+committed. Deliberately does **not** verify the workflow wiring (no static pin, by
+design) or any spelling outside the D-04 shape. **6 assertions.**
+Run: `bash scripts/__tests__/ci-check-maven-config.test.sh`
+
 ### `ci-classify-backend-failure.test.sh`
 
 Behavioural suite for `scripts/ci-classify-backend-failure.sh`, the D-06 reporter
@@ -492,6 +504,8 @@ For the rest, briefly, why each needs nothing:
   real classifier over them — no build, no Docker, no network.
 - `ci-verify-backend-origin.test.sh` replaces `gcloud` with a capture-only,
   mode-driven stub on `PATH`.
+- `ci-check-maven-config.test.sh` builds fixture `.mvn` directories in a `mktemp -d` and runs
+  the real script over them.
 
 ## Running them
 
@@ -499,6 +513,7 @@ Each suite runs standalone with no arguments:
 
 ```bash
 bash scripts/__tests__/archive-policy.test.sh
+bash scripts/__tests__/ci-check-maven-config.test.sh
 bash scripts/__tests__/ci-classify-backend-failure.test.sh
 bash scripts/__tests__/ci-verify-backend-origin.test.sh
 bash scripts/__tests__/ci-wiring.test.sh

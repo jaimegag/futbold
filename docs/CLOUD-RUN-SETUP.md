@@ -61,7 +61,7 @@ them alongside `PROJECT_ID` from A-1:
 
 ```bash
 export GITHUB_REPO=<your-github-org>/<your-github-repo>   # gates the WIF trust boundary below
-export APEX_DOMAIN=<your-domain>                          # used in the script's closing DNS reminder
+export APEX_DOMAIN=<your-domain>                          # used in the closing DNS reminder of the script
 
 bash scripts/bootstrap-gcp.sh
 ```
@@ -382,7 +382,7 @@ if [ -n "${PROJECT_ID:-}" ] && [ -n "${REGION:-}" ] && [ -n "${SQL_INSTANCE_CONN
   gh variable set GCP_BACKEND_SERVICE --body "futbold-backend"
   gh variable set GCP_FRONTEND_SERVICE --body "futbold-frontend"
   gh variable set GCP_AR_REPO_NAME --body "futbold"
-  gh secret set VITE_API_URL --body "${BACKEND_URL}"   # same origin as A-1's BACKEND_URL — see note below
+  gh secret set VITE_API_URL --body "${BACKEND_URL}"   # same origin as BACKEND_URL from A-1 — see note below
 else
   echo "Run the A-1 preamble in this shell and 'gh auth login' first; nothing was set."
 fi

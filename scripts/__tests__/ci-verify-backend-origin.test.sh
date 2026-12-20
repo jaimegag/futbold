@@ -43,7 +43,7 @@ source "${SCRIPT_DIR}/_helpers.sh"
 # defines it, so the shared library does not grow a helper for a minority of callers.
 assert_not_contains() {
   local label="$1" needle="$2" haystack="$3"
-  if echo "${haystack}" | grep -qF "${needle}"; then
+  if grep -qF -- "${needle}" <<< "${haystack}"; then
     echo "  FAIL: ${label}"
     echo "        unexpectedly found: $(printf '%q' "${needle}")"
     FAIL_COUNT=$((FAIL_COUNT + 1))

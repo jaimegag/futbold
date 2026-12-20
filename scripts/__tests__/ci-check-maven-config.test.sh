@@ -31,7 +31,7 @@ source "${SCRIPT_DIR}/_helpers.sh"
 # assert_contains; each suite needing one defines it.
 assert_not_contains() {
   local label="$1" needle="$2" haystack="$3"
-  if echo "${haystack}" | grep -qF "${needle}"; then
+  if grep -qF -- "${needle}" <<< "${haystack}"; then
     echo "  FAIL: ${label}"
     echo "        unexpectedly found: $(printf '%q' "${needle}")"
     FAIL_COUNT=$((FAIL_COUNT + 1))
@@ -132,6 +132,18 @@ run_gate "${FX7}"
 assert_eq "[D-07] case 7: missing directory exits 2, never 0" "2" "${GATE_CODE}"
 assert_contains "[D-07] case 7: output says COULD NOT RUN" "MAVEN CONFIG CHECK: COULD NOT RUN" "${GATE_OUT}"
 assert_contains "[D-07] case 7: output names the missing path" "${FX7}" "${GATE_OUT}"
+
+# ── Case 8: a NUL byte in the file still names the flag (Phase 151 IN-02) ────
+FX8="${TMPDIR_ROOT}/case8"
+mkdir -p "${FX8}"
+printf -- '-T 1C\0\n-DskipTests\n' > "${FX8}/maven.config"
+run_gate "${FX8}"
+assert_eq "[IN-02] case 8: maven.config with a NUL byte and -DskipTests exits 1" "1" "${GATE_CODE}"
+assert_contains "[IN-02] case 8: output names the flag, not a binary-file notice" "${FX8}/maven.config: -DskipTests" "${GATE_OUT}"
+
+# ── Case 9: `/` as the argument names `/` in its message (Phase 151 IN-03) ───
+run_gate "/"
+assert_contains "[IN-03] case 9: a directory named / is reported by its name" "(/maven.config" "${GATE_OUT}"
 
 echo ""
 echo "==================================================="

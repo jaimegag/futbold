@@ -64,11 +64,12 @@ any capitalisation, `failIfNoSpecifiedTests`, `-Dtest=` and `-Dit.test=`) in a m
 fixture where harmless tokens (`-T 1C`, `-Xmx1g`) are never reported and the output
 order is fixed (maven.config first, jvm.config second); a `.mvn` with neither file, and
 a flag-free plus a 0-byte file, passing with the exact `PASSED` line; a missing
-directory exiting 2; and the committed tree passing from any cwd. Every fixture
+directory exiting 2; the committed tree passing from any cwd; a file holding a NUL
+byte still naming its flag; and `/` as the argument named as `/` in the output. Every fixture
 directory is built in a `mktemp -d` and removed on exit; nothing is committed. It was
 red-checked at Phase 151 against a stub subject that always exits 0. Deliberately does
 **not** verify the workflow wiring (no static pin, by design) or any spelling outside
-the D-04 shape. **21 assertions.**
+the D-04 shape. **24 assertions.**
 Run: `bash scripts/__tests__/ci-check-maven-config.test.sh`
 
 ### `ci-classify-backend-failure.test.sh`

@@ -20,9 +20,11 @@ set -euo pipefail
 # What this script deliberately does NOT do: read pom.xml (POM-SKIP-PROPERTY in
 # scripts/__tests__/failsafe-binding.test.sh owns that), inspect a local invocation or
 # ~/.m2/settings.xml, strip comments (maven.config has no comment syntax to trust,
-# D-05), or parse argument quoting. It matches by shape, not by a list of spellings,
-# and accepts that a harmless `-Dcheckstyle.skip` also reds: a false reject beats a
-# false accept on this gate (D-04).
+# D-05), or parse argument quoting. The `skip` part matches by shape (any token holding
+# `skip`, so a harmless `-Dcheckstyle.skip` also reds: a false reject beats a false
+# accept on this gate, D-04). The test-selector part is two literal spellings, `-Dtest=`
+# and `-Dit.test=`: `--define=test=...` and a split `-D test=...` are not caught (a
+# recorded residual, CLAUDE.md rule 2(a), Phase 151 WR-01).
 #
 # Implements: D-01, D-04, D-05, D-06 (Phase 151, TEST-31)
 
@@ -40,6 +42,8 @@ fi
 
 if [[ "$#" -eq 1 ]]; then
   MVN_DIR="${1%/}"
+  # `/` stripped of its trailing slash is empty; keep it as `/` so messages name it.
+  [[ -n "${MVN_DIR}" ]] || MVN_DIR="/"
 else
   MVN_DIR="${REPO_ROOT}/backend/.mvn"
 fi
@@ -64,7 +68,7 @@ LAST_STATUS=""
 # file with a match. The whole content is read and no line is skipped.
 check_file() {
   local name="$1" path shown hits rc joined
-  path="${MVN_DIR}/${name}"
+  path="${MVN_DIR%/}/${name}"
   shown="$(display_path "${path}")"
 
   if [[ ! -f "${path}" ]]; then
@@ -76,8 +80,9 @@ check_file() {
     exit 2
   fi
 
-  # grep exit 0 = match, 1 = no match, anything else = error (fail closed).
-  hits="$(grep -oiE -e "${PATTERN}" -- "${path}")" && rc=0 || rc=$?
+  # grep exit 0 = match, 1 = no match, anything else = error (fail closed). `-a` reads a
+  # file holding a NUL byte as text, so the line still names the flag, not "Binary file".
+  hits="$(grep -aoiE -e "${PATTERN}" -- "${path}")" && rc=0 || rc=$?
   if [[ "${rc}" -eq 0 ]]; then
     joined="$(printf '%s\n' "${hits}" | tr '\n' ' ')"
     joined="${joined% }"
@@ -102,5 +107,5 @@ if [[ "${FOUND}" -eq 1 ]]; then
   exit 1
 fi
 
-echo "MAVEN CONFIG CHECK: PASSED ($(display_path "${MVN_DIR}/maven.config") ${MAVEN_STATUS}, $(display_path "${MVN_DIR}/jvm.config") ${JVM_STATUS})"
+echo "MAVEN CONFIG CHECK: PASSED ($(display_path "${MVN_DIR%/}/maven.config") ${MAVEN_STATUS}, $(display_path "${MVN_DIR%/}/jvm.config") ${JVM_STATUS})"
 exit 0

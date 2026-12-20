@@ -43,7 +43,7 @@ assert_file_exists "scripts/deploy-cloudrun.sh exists" "${SUBJECT}"
 # local definition already established in confirm-target.test.sh.
 assert_not_contains() {
   local label="$1" needle="$2" haystack="$3"
-  if echo "${haystack}" | grep -qF "${needle}"; then
+  if grep -qF -- "${needle}" <<< "${haystack}"; then
     echo "  FAIL: ${label}"
     echo "        unexpectedly found: $(printf '%q' "${needle}")"
     FAIL_COUNT=$((FAIL_COUNT + 1))

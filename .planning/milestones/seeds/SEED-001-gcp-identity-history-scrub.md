@@ -121,9 +121,11 @@ D-11 workflow change) and after the D-10 run deletion.
    them), 65 code identifiers named token or password, 0 real. No player access link (`token=` followed
    by a UUID) appears in HEAD or history.
 3. **PASS.** The WIF provider is ACTIVE, its issuer is GitHub Actions and its attribute condition pins this
-   repository. One provider exists on the pool that carries it. Two further pools exist with 0 providers
-   each, and no IAM binding on the project or on any of the three service accounts names a pool member
-   other than the deployer's single binding, so those two cannot federate an identity. The deployer's
+   repository. One provider exists on the pool that carries it. The two other pools are Google-managed
+   system pools (`agents.global.…system.id.goog` and `default.global.…system.id.goog`), which Google
+   creates itself, not this project; they have 0 providers each, and no IAM binding on the project or on
+   any of the three service accounts names a pool member other than the deployer's single binding, so
+   they cannot federate an identity. They stay in place by operator decision (2026-12-20). The deployer's
    `roles/iam.workloadIdentityUser` has 1 member, and it names only this repository (0 other members).
    Deployer, runtime and compute-default accounts each have 0 user-managed keys.
 4. **PASS.** The Cloud SQL instance has 0 authorized networks.

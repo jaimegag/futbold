@@ -149,8 +149,9 @@ backend gates do not apply. Script suites green in a clean worktree, above.
 
 ### Human Verification Required
 
-None for the phase goal. Prior operator calls still stand, not gating: the two empty WIF pools are a
-hygiene choice; precondition 7 is pinned to its recorded HEAD and Phase 153 decides whether to re-run the
+None for the phase goal. Prior operator calls still stand, not gating: the two extra WIF pools are
+Google-managed system pools (`*.system.id.goog`), not created by this project, and stay in place by operator
+decision (2026-12-20); precondition 7 is pinned to its recorded HEAD and Phase 153 decides whether to re-run the
 HEAD-side counts before the flip. The `GCP_*` values staying repository variables is a settled operator
 decision, not an open item.
 

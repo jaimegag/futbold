@@ -117,7 +117,7 @@ Resume file: None
 - [Phase 150]: Non-contact email-shaped matches (coordinates, noreply trailer, github SSH, placeholders) classified out of scope in the scan, not exceptions
 - [Phase 150]: Operator commit author email accepted as public with history; no author-email rewrite
 - [Phase 150]: 150-03: the four VITE branding values are repository secrets; a Mask Cloud Run service hosts step masks every Cloud Run host before the origin gate
-- [Phase 150]: 150-05: SEED-001 precondition 7 recorded at HEAD b4e75499, preconditions 1-5 pass; two empty WIF pools noted as counts (operator may delete)
+- [Phase 150]: 150-05: SEED-001 precondition 7 recorded at HEAD b4e75499, preconditions 1-5 pass; two Google-managed system WIF pools noted as counts (left in place, operator decision 2026-12-20)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

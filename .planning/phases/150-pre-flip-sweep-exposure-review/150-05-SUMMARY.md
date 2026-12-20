@@ -35,7 +35,7 @@ key-files:
 key-decisions:
   - "PUB-02 / D-09: preconditions 1 to 5 pass at HEAD b4e75499; the record is the seed's second precondition section, headed (precondition 7)"
   - "The new section sits after the 2026-11-03 record's minors' data paragraph and before 'What is actually exposed', so that paragraph stays under its own record instead of being re-parented under the new heading"
-  - "Two empty Workload Identity pools (0 providers, named by no IAM binding) are recorded as a count under item 3 and do not fail the precondition; deleting them is an operator choice"
+  - "Two Google-managed system Workload Identity pools (`*.system.id.goog`, 0 providers, named by no IAM binding) are recorded as a count under item 3 and do not fail the precondition; Google creates them, so they stay in place (operator decision 2026-12-20)"
 
 requirements-completed: [PUB-02]
 
@@ -73,7 +73,7 @@ Run counts and the proof-log check lines were copied from Plan 04 (122 before, 1
 
 ## Deviations from Plan
 
-1. **[Plan wording] Pools count.** The plan's `PRECOND-3` line expected `pools=1`. The project has 3 active pools; one carries the provider, two have 0 providers and no IAM binding on the project or on the three service accounts names them. Recorded as counts in the seed; preconditions as defined (provider ACTIVE, condition pins this repository, binding names only this repository, 0 user keys) all pass. The 2026-11-03 record said "one pool"; whether the two empty pools existed then is not known from here. Operator may want to delete them (hygiene, not a precondition).
+1. **[Plan wording] Pools count.** The plan's `PRECOND-3` line expected `pools=1`. The project has 3 active pools; one carries the provider, two have 0 providers and no IAM binding on the project or on the three service accounts names them. Recorded as counts in the seed; preconditions as defined (provider ACTIVE, condition pins this repository, binding names only this repository, 0 user keys) all pass. The 2026-11-03 record said "one pool"; whether the two other pools existed then is not known from here. They are Google-managed system pools (`agents.global.…system.id.goog` and `default.global.…system.id.goog`), created by Google, not by this project; the operator decided on 2026-12-20 to leave them in place.
 2. **[Plan wording] Insertion point.** The plan said to insert directly after "Operator accepted preconditions 1-4 ..." and before the minors' data paragraph. That would have put the minors paragraph under the new heading, so the section went after that paragraph, before "What is actually exposed".
 3. **[Plan wording] Hex/URL/address acceptance gate.** The plan's awk runs from the new heading to end of file, which includes pre-existing seed text with an `@` in a template address. The gate was applied to the new section only (0 matches), plus a check that none of the 13 label values or the repository slug parts appear in it (0).
 4. Doc-links ran in a clean worktree at the pre-commit HEAD with the two edited files copied in, since the check must precede the commit.

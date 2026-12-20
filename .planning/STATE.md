@@ -5,16 +5,16 @@ milestone_name: Go Public
 current_phase: 150
 current_phase_name: Pre-Flip Sweep & Exposure Review
 status: executing
-stopped_at: Completed 150-01-PLAN.md
-last_updated: "2026-12-19T05:04:18.986Z"
+stopped_at: Completed 150-02-PLAN.md
+last_updated: "2026-12-20T06:50:09.378Z"
 last_activity: 2026-12-18
 last_activity_desc: Phase 150 execution started
-state_head: b1363fb003f30b9b3902c844cfaf1e4ac3dd2fed
+state_head: 3df868b4eaed37e856c39714b7d0cdbcb25eab0e
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 5
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
 ## Current Position
 
 Phase: 150 (Pre-Flip Sweep & Exposure Review) — EXECUTING
-Plan: 2 of 5
+Plan: 3 of 5
 Status: Ready to execute
 Last activity: 2026-12-18 — Phase 150 execution started
 
@@ -52,8 +52,8 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-19T05:04:18.959Z
-Stopped at: Completed 150-01-PLAN.md
+Last session: 2026-12-20T06:50:09.350Z
+Stopped at: Completed 150-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -106,6 +106,7 @@ Resume file: None
 | Phase 148 P02 | n/a | 3 tasks | 1 files |
 | Phase 148 P03 | 20min | 2 tasks | 4 files |
 | Phase 150 P01 | 30 min | 2 tasks | 4 files |
+| Phase 150 P02 | 70min | 3 tasks | 255 files |
 
 ## Decisions
 
@@ -121,6 +122,9 @@ Resume file: None
 - [Phase 148]: D-02/D-03: prod count 0|0 on 2026-12-14 (operator-run); D-03 not triggered, 148-03 may delete the getStats lazy-init branch
 - [Phase 148]: 148-03: ImportLogService owns import-log read-only transaction; getStats read-only with lazy-init branch deleted (prod count 0|0)
 - [Phase 150]: 150-01: sweep 200 control is the remote main tip read at run time; category and PROBE-REMOTE split dropped (D-02); PUB-01 met, 0 of 3600 fetchable
+- [Phase 150]: Categories 1, 2 and 3 fix with default methods, category 4 keep; six Trivy dumps the one named category 3 exception
+- [Phase 150]: Non-contact email-shaped matches (coordinates, noreply trailer, github SSH, placeholders) classified out of scope in the scan, not exceptions
+- [Phase 150]: Operator commit author email accepted as public with history; no author-email rewrite
 
 ## Deferred Items — Acknowledged at Milestone Close
 

@@ -5,11 +5,11 @@ milestone_name: Go Public
 current_phase: 150
 current_phase_name: Pre-Flip Sweep & Exposure Review
 status: executing
-stopped_at: "Phase 150 plan 03 at Task 3 checkpoint (human-action, blocking-human): tasks 1-2 committed locally, awaiting secrets, push and proof run"
-last_updated: "2026-12-20T06:56:43.484Z"
+stopped_at: Completed 150-03-PLAN.md
+last_updated: "2026-12-20T07:16:17.018Z"
 last_activity: 2026-12-18
 last_activity_desc: Phase 150 execution started
-state_head: ae1efc839fd02a0fdf3a2fae95a2917464473fb3
+state_head: f6e59087fcc2fd7422627df46160db2eb9c41c9f
 progress:
   total_phases: 4
   completed_phases: 0
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
 ## Current Position
 
 Phase: 150 (Pre-Flip Sweep & Exposure Review) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready to execute
 Last activity: 2026-12-18 — Phase 150 execution started
 
@@ -52,9 +52,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-20T06:56:43.454Z
-Stopped at: Phase 150 plan 03 at Task 3 checkpoint (human-action, blocking-human): tasks 1-2 committed locally, awaiting secrets, push and proof run
-Resume file: .planning/phases/150-pre-flip-sweep-exposure-review/150-03-SUMMARY.md
+Last session: 2026-12-20T07:16:16.991Z
+Stopped at: Completed 150-03-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -107,6 +107,7 @@ Resume file: .planning/phases/150-pre-flip-sweep-exposure-review/150-03-SUMMARY.
 | Phase 148 P03 | 20min | 2 tasks | 4 files |
 | Phase 150 P01 | 30 min | 2 tasks | 4 files |
 | Phase 150 P02 | 70min | 3 tasks | 255 files |
+| Phase 150 P03 | 35min | 3 tasks | 8 files |
 
 ## Decisions
 
@@ -125,6 +126,7 @@ Resume file: .planning/phases/150-pre-flip-sweep-exposure-review/150-03-SUMMARY.
 - [Phase 150]: Categories 1, 2 and 3 fix with default methods, category 4 keep; six Trivy dumps the one named category 3 exception
 - [Phase 150]: Non-contact email-shaped matches (coordinates, noreply trailer, github SSH, placeholders) classified out of scope in the scan, not exceptions
 - [Phase 150]: Operator commit author email accepted as public with history; no author-email rewrite
+- [Phase 150]: 150-03: the four VITE branding values are repository secrets; a Mask Cloud Run service hosts step masks every Cloud Run host before the origin gate
 
 ## Deferred Items — Acknowledged at Milestone Close
 

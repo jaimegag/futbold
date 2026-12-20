@@ -8,33 +8,61 @@ requires:
   - phase: 150-pre-flip-sweep-exposure-review
     provides: Plan 01 sweep and Plan 02 PUB-03 dispositions (SCAN-ESCALATE minor_names=0 credentials=0)
 provides:
-  - ci-cloudrun.yml reads the four VITE branding values from repository secrets and masks every Cloud Run host before a step prints it (committed, not pushed)
+  - ci-cloudrun.yml reads the four VITE branding values from repository secrets and masks every Cloud Run host before a step prints it (pushed, proved by run 50594564365)
   - docs and READMEs that say the four values are secrets, with the reason and a variable-to-secret migration loop
   - untracked local/150-logcheck.py, the counts-only run-log check Plan 150-04 reuses
 
+affects: [150-04, 150-05]
+
 actuals:
-  tokens: 4900
-  tasks: 2
-  commits: 2
+  tokens: 6100
+  tasks: 3
+  commits: 3
 plan_head_before: 926e51e7df6423bf82b6f6cf44a28368a3e1a61d
-plan_head_after: ae1efc839fd02a0fdf3a2fae95a2917464473fb3
+plan_head_after: f6e59087fcc2fd7422627df46160db2eb9c41c9f
+
+tech-stack:
+  added: []
+  patterns:
+    - "Branding values live as repository secrets so run logs print *** for them; Cloud Run service hosts are masked by a dedicated deploy step before any later step prints them"
+    - "Counts-only run-log check (local/150-logcheck.py) shared between the pre-scan and the proof-run check"
+
+key-files:
+  created: []
+  modified:
+    - .github/workflows/ci-cloudrun.yml
+    - scripts/ci-verify-backend-origin.sh
+    - scripts/__tests__/ci-verify-backend-origin.test.sh
+    - scripts/__tests__/identity-scrub.test.sh
+    - docs/CLOUD-RUN-SETUP.md
+    - docs/RAILWAY-TEARDOWN.md
+    - frontend/README.md
+    - scripts/__tests__/README.md
+
+key-decisions:
+  - "D-11: VITE_API_URL, VITE_TEAM_NAME, VITE_TEAM_LOGO_URL and VITE_CARD_TEMPLATE_URL are repository secrets read by ci-cloudrun.yml; ci-railway.yml is unchanged"
+  - "Rule 2(b): the pre-scan found v6.2 team and GCP values printed by the origin-gate step, so a Mask Cloud Run service hosts step registers every Cloud Run URL host and domain-mapping host as a mask before it"
+  - "The four repository variables stay until Plan 150-04 deletes them, after the proof log is checked"
+  - "The teardown runbook reads the backend origin from gcloud run services describe, since a secret cannot be read back"
+
+requirements-completed: [PUB-02]
 
 duration: 35min
 completed: 2026-12-20
-status: checkpoint
+status: complete
 ---
 
 # Phase 150 Plan 03: Branding values as repository secrets Summary
 
-**Tasks 1 and 2 are committed locally and unpushed; the plan stops at Task 3 (checkpoint:human-action, gate blocking-human), where the interactive session sets the four secrets, pushes main and dispatches the proof run after operator approval.**
+**ci-cloudrun.yml reads the four VITE branding values from repository secrets and masks Cloud Run hosts before any step prints them; the push and one dispatched `Cloud Run CI/CD` proof run (50594564365) went green through deploy.**
 
-Status is `checkpoint`: `requirements-completed`, `key-files` and `key-decisions` are left out on purpose, and whoever finishes Task 3 adds them when flipping `status: complete` (CLAUDE.md, "A plan finished after a checkpoint still needs its completion fields"). PUB-02 is not complete until the proof run is green.
+PUB-02 is listed in `requirements-completed` as this plan's contribution (the D-11 workflow change and its proof run). Plans 150-04 and 150-05 also carry PUB-02, so the ready-ids gate decides whether REQUIREMENTS.md flips.
 
 ## Task Commits
 
 1. **Task 1: pre-scan, workflow switch to secrets, mask step** - `686f9b73` (ci)
 2. **Task 2: docs and READMEs say secrets** - `ae1efc83` (docs)
-3. **Task 3: secrets, push, proof run** - not started (checkpoint)
+3. **Task 3: secrets, push, proof run** - performed by the interactive session after operator approval (checkpoint:human-action, blocking-human); no code commit, evidence below
 
 ## Pre-scan result (Task 1, newest readable successful Cloud Run CI/CD log)
 
@@ -79,40 +107,21 @@ Reading: all four VITE variables printed in clear (VITE_API_URL with an older ma
 
 **Total deviations:** 1 auto-fixed (Rule 1, untracked tooling only). **Impact:** none on tracked files.
 
-## Checkpoint: what the interactive session runs (Task 3)
+## Task 3: secrets, push, proof run (performed by the interactive session)
 
-State at the stop: branch `main`, working tree clean, HEAD `ae1efc839fd02a0fdf3a2fae95a2917464473fb3`, **17 commits ahead of `origin/main`** (the whole of Phase 150's planning and Plans 01 to 03, not just this plan). The push publishes all 17 to the still-private repository. `gh` read access to variables was confirmed (the four variables exist; the five `GCP_` secrets exist).
+The operator approved (a) creating the four secrets from the existing variables, (b) pushing main (17 commits) and (c) one `Cloud Run CI/CD` dispatch that deploys to production. The interactive session then did, with no value echoed:
 
-The operator approves: (a) creating the four secrets from the existing variables, (b) pushing main (17 commits), (c) dispatching one `Cloud Run CI/CD` run, which deploys to production, and approving the `production` environment in the GitHub UI if it asks. The variables stay until Plan 150-04.
+- Four repository secrets `VITE_API_URL`, `VITE_TEAM_NAME`, `VITE_TEAM_LOGO_URL`, `VITE_CARD_TEMPLATE_URL`, copied from the existing variables. The four variables still exist; Plan 150-04 deletes them.
+- `git push origin main`: `origin/main` equals HEAD, `f6e59087fcc2fd7422627df46160db2eb9c41c9f`.
+- One `workflow_dispatch` of `Cloud Run CI/CD`: **run 50594564365**, conclusion `success`, `headSha` `f6e59087fcc2fd7422627df46160db2eb9c41c9f`, all five jobs `success` (test-backend, test-scripts, test-frontend, security-scan, deploy). The new `Mask Cloud Run service hosts` step passed. No red run preceded it, so no defect was found or fixed in the proof.
+- `local/150/proof-run-id.txt` (untracked) holds `50594564365`.
 
-Steps, in order, from the repo root. No value is echoed.
+Read-only re-verification by the closing executor: `gh run view 50594564365 --json conclusion,headSha,jobs` shows the above; `gh secret list --json name` lists the five `GCP_` names and the four `VITE_` names; `git rev-parse origin/main HEAD` returns the same SHA twice.
 
-1. Secrets (skipping a name whose variable is absent):
-   ```bash
-   for n in VITE_API_URL VITE_TEAM_NAME VITE_TEAM_LOGO_URL VITE_CARD_TEMPLATE_URL; do
-     v="$(gh variable get "$n" 2>/dev/null)" || continue
-     [ -n "$v" ] || continue
-     gh secret set "$n" --body "$v"
-   done
-   gh secret list --json name --jq '[.[].name]'
-   ```
-   Expect the five `GCP_` names and the four `VITE_` names. Secrets go first: the deploy preflight fails on an empty secret.
-2. `git push origin main` (then `test "$(git rev-parse origin/main)" = "$(git rev-parse HEAD)"`).
-3. `gh workflow run ci-cloudrun.yml --ref main`, then
-   `gh run list --workflow ci-cloudrun.yml --limit 1 --json databaseId,headSha,event` and confirm `headSha` equals `git rev-parse HEAD` and `event` is `workflow_dispatch`.
-4. `gh run watch <id> --exit-status`.
-5. On green, `printf '%s\n' <id> > local/150/proof-run-id.txt`. On red, read the `test-backend` classification banner first (CLAUDE.md). A found defect is fixed in this phase (rule 2(b)) and the run re-dispatched; record only the final green run's id.
-6. Verification: `gh run view "$(cat local/150/proof-run-id.txt)" --json conclusion,headSha,jobs` shows `success`, all five jobs `success`, and `headSha` equal to pushed main.
-
-Things to watch in the proof run: the new `Mask Cloud Run service hosts` step runs `gcloud beta run domain-mappings list`, which needs the same `roles/run.viewer` the origin gate already needs; if it fails, the failure is the step's own message. Plan 150-04 then runs `python3 -I local/150-logcheck.py` over the proof log and expects `LOGCHECK-V62 NAME=0 TEAM=0 GCP=0`.
-
-Resume signal: "done" once `local/150/proof-run-id.txt` holds the green run's id, or the failure.
-
-## Next steps after the checkpoint
-
-Finish Task 3, then flip this file to `status: complete` and add `requirements-completed: [PUB-02]`, `key-files`, `key-decisions`, the final `actuals` and `plan_head_after`; run the ready-ids gate, `roadmap.update-plan-progress` and `state.advance-plan` (not run here, so the plan is not counted as finished early).
+Plan 150-04 runs `python3 -I local/150-logcheck.py` over the proof log and expects `LOGCHECK-V62 NAME=0 TEAM=0 GCP=0`; this plan does not claim that result.
 
 ## Self-Check: PASSED
 
 - `local/150-logcheck.py`, `local/150/prescan-check.txt`, `local/150/vite-values.txt` (mode 600) exist and are gitignored.
-- Commits `686f9b73` and `ae1efc83` are ancestors of HEAD.
+- Commits `686f9b73`, `ae1efc83` and `f6e59087` are ancestors of HEAD; `origin/main` equals `f6e59087`.
+- Proof run 50594564365 re-read: success, headSha `f6e59087`, five of five jobs success.

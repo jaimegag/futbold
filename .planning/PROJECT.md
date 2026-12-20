@@ -1151,6 +1151,7 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ R2 storage, manager/viewer credentials with the allowed origin, and `app.upload.dir` are bound through `@ConfigurationProperties` records (env var names unchanged, the all-five-or-none R2 fail-fast keeps its message, no `@Value` left in any config class, `WebConfig` uses constructor injection), and every key in `application.yml`/`application-prod.yml` is read by code (`app.team.*` deleted); manager login and an R2 photo upload checked on Cloud Run. UAT also closed the stale-cache defect class (a save leaving a page stale for up to 60s) in gap plans 147-03..05 — v6.6 Phase 147 (CONF-04, CONF-05, CONF-06, CONF-07)
 - ✓ `StatsService.getStats` and the import-log list (through a new `ImportLogService`) run in read-only transactions owned by services, with no controller carrying `@Transactional`; the lazy-init branch in `getStats` was deleted after a read-only prod count of `0|0`; the player-view match history's statement count was measured (player 4, 7 matches: 9 → 3) and events now load in one query per request, `PlayerViewControllerIT` unchanged — v6.6 Phase 148 (BE-01, BE-02, PERF-01)
 - ✓ The Top Performers "+N more" / "Show less" toggle has a 24px tap box from `py-1 -my-1` alone (cancelled in layout, as wide as its text, accessible name and description unchanged), pinned by one red-checked regression test over both variants and measured in a browser at 390 and 360 on `/stats` and `/tournaments/2` against synthetic `futbold_demo`; closes R-143-01 — v6.6 Phase 149 (A11Y-02)
+- ✓ CI's `test-backend` job in both workflows fails, naming the file and the flag, when a `maven.config` or `jvm.config` file in `backend/.mvn/` carries a skip-shaped flag (`scripts/ci-check-maven-config.sh`, its first step after checkout), proved by one red-checked suite (`scripts/__tests__/ci-check-maven-config.test.sh`); CLAUDE.md's cannot-cover item 4 retired and IN-03 closed (green Cloud Run CI/CD run on `f1033704`) — v7.0 Phase 151 (TEST-31)
 
 ### Active
 
@@ -1160,7 +1161,6 @@ v7.0 Go Public (started 2026-12-17, Phases 150 onward). Scope is make-public tod
 
 - [ ] Full sweep of rewritten commit ids reads 0 fetchable; SEED-001 preconditions recorded at HEAD
 - [ ] Tracked `.planning/`, `CLAUDE.md` and `mockup/` reviewed for public exposure, then kept, fixed or untracked
-- [ ] CI fails on a test-skipping flag in `backend/.mvn/maven.config` (IN-03)
 - [ ] `SECURITY.md`, an outsider-ready README, and GitHub description/topics/homepage
 - [ ] Repo visibility flipped to public (operator-approved at the step)
 - [ ] Public-repo settings checked: fork-PR Actions, secrets exposure, branch protection, issues/discussions

@@ -20,7 +20,7 @@ different project.
 
 The shell blocks below are written for bash. Pasting them into zsh, the macOS default, works too once
 you run `setopt interactivecomments` in that shell: without it, zsh runs each `#` comment line as a
-command and prints `command not found: #`.
+command and prints an error for it (usually `command not found: #`) before going on to the next line.
 
 ---
 
@@ -130,7 +130,7 @@ PW=$(openssl rand -base64 32)
 echo "$PW"
 
 # Create the database user WITH the generated password.
-# NOTE: `gcloud sql users create` does NOT prompt for a password — you MUST pass
+# NOTE: gcloud sql users create does NOT prompt for a password — you MUST pass
 # --password explicitly, or the user is created with an EMPTY password and every
 # backend connection will fail authentication.
 gcloud sql users create futbold \

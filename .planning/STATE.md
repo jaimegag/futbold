@@ -4,18 +4,18 @@ milestone: v7.0
 milestone_name: Go Public
 current_phase: 150
 current_phase_name: Pre-Flip Sweep & Exposure Review
-status: executing
-stopped_at: Completed 150-04-PLAN.md
-last_updated: "2026-12-20T14:39:20.298Z"
+status: verifying
+stopped_at: Completed 150-05-PLAN.md
+last_updated: "2026-12-20T14:45:48.283Z"
 last_activity: 2026-12-20
-last_activity_desc: Plan 150-04 complete (121 runs and 4 VITE variables deleted)
-state_head: ad523c523d14d7a237026a17aff670aaf59d2aa1
+last_activity_desc: Plan 150-05 complete (SEED-001 precondition 7 recorded)
+state_head: a25314b4ffb6a02a36c17e36d253d2064253f29a
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 5
-  completed_plans: 4
-  percent: 80
+  completed_plans: 5
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -33,7 +33,7 @@ See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
 
 Phase: 150 (Pre-Flip Sweep & Exposure Review) — EXECUTING
 Plan: 5 of 5
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-20 — Plan 150-04 complete
 
 
@@ -52,8 +52,8 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-20T07:16:16.991Z
-Stopped at: Completed 150-03-PLAN.md
+Last session: 2026-12-20T14:45:48.255Z
+Stopped at: Completed 150-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -108,6 +108,7 @@ Resume file: None
 | Phase 150 P01 | 30 min | 2 tasks | 4 files |
 | Phase 150 P02 | 70min | 3 tasks | 255 files |
 | Phase 150 P03 | 35min | 3 tasks | 8 files |
+| Phase 150 P05 | 40min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -127,6 +128,7 @@ Resume file: None
 - [Phase 150]: Non-contact email-shaped matches (coordinates, noreply trailer, github SSH, placeholders) classified out of scope in the scan, not exceptions
 - [Phase 150]: Operator commit author email accepted as public with history; no author-email rewrite
 - [Phase 150]: 150-03: the four VITE branding values are repository secrets; a Mask Cloud Run service hosts step masks every Cloud Run host before the origin gate
+- [Phase 150]: 150-05: SEED-001 precondition 7 recorded at HEAD b4e75499, preconditions 1-5 pass; two empty WIF pools noted as counts (operator may delete)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

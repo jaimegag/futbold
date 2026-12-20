@@ -401,7 +401,7 @@ neither a pre-rewrite commit GitHub still serves nor tracked content they decide
      `bash scripts/__tests__/doc-links.test.sh` stays green in a clean checkout after those changes
      (PUB-03).
 
-**Plans**: 4/5 plans executed
+**Plans**: 5/5 plans executed
 Plans:
 **Wave 1**
 - [x] 150-01-PLAN.md — PUB-01: tracer copies `136-probe.py`'s probe into untracked `local/150-sweep.py` (unedited original, sha256-checked map, deduplicated rewritten ids, both controls, one retry pass, D-01, D-04) and runs every id; `150-SWEEP.md` by counts; the D-02 split recorded as dropped and the SC1 wording fixed (D-05); any 200 stops the milestone at a blocking-human checkpoint (D-03)
@@ -416,7 +416,7 @@ Plans:
 - [x] 150-04-PLAN.md — PUB-02: the proof run's log is shown masked (no VITE or v6.2 value, 0 trivy findings); blocking-human approval, then every older run and the four VITE variables are deleted (D-10, one-way), with run counts before and after (D-12)
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 150-05-PLAN.md — PUB-02: SEED-001 preconditions 1 to 5 re-run at the then-current HEAD from the v6.2 record (13-label counts, P1-P8 discovery, the 42-cell all-objects measurement with its kept-label control, trivy over HEAD and all reachable blobs, read-only gcloud WIF/keys/Cloud SQL reads, GitHub counts) and recorded as the seed's precondition 7 entry by counts only (D-08, D-09, D-12)
+- [x] 150-05-PLAN.md — PUB-02: SEED-001 preconditions 1 to 5 re-run at the then-current HEAD from the v6.2 record (13-label counts, P1-P8 discovery, the 42-cell all-objects measurement with its kept-label control, trivy over HEAD and all reachable blobs, read-only gcloud WIF/keys/Cloud SQL reads, GitHub counts) and recorded as the seed's precondition 7 entry by counts only (D-08, D-09, D-12)
 
 **UI hint**: no
 **Human checkpoints**: yes, the operator names a disposition for every PUB-03 hit, and a sweep 200 sends the operator back to GitHub Support
@@ -548,7 +548,7 @@ recorded PUB-02._
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 150 — Pre-Flip Sweep & Exposure Review | 4/5 | In Progress | - |
+| 150 — Pre-Flip Sweep & Exposure Review | 5/5 | In Progress | - |
 | 151 — Skip-Flag CI Check | 0/0 | Not started | - |
 | 152 — Public-Facing Docs | 0/0 | Not started | - |
 | 153 — Visibility Flip & Public Settings | 0/0 | Not started | - |

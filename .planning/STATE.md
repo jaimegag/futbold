@@ -5,11 +5,11 @@ milestone_name: Go Public
 current_phase: 151
 current_phase_name: Skip-Flag CI Check
 status: planning
-stopped_at: Phase 150 complete; Phase 151 not yet discussed (no 151-CONTEXT.md, no 151-UI-SPEC.md)
-last_updated: "2026-12-20T15:24:36.161Z"
+stopped_at: Phase 151 context gathered
+last_updated: "2026-12-20T19:21:55.800Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 150 complete, transitioned to Phase 151
-state_head: 47b9cebb1641fb20ac857d26c0ed27cfae4c1a88
+state_head: 29bc093a864ac6e2eb5ff143ad646a441edcbe7a
 progress:
   total_phases: 4
   completed_phases: 1
@@ -52,9 +52,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-20T14:45:48.255Z
-Stopped at: Phase 150 complete; Phase 151 not yet discussed (no 151-CONTEXT.md, no 151-UI-SPEC.md)
-Resume file: None
+Last session: 2026-12-20T19:21:55.755Z
+Stopped at: Phase 151 context gathered
+Resume file: .planning/phases/151-skip-flag-ci-check/151-CONTEXT.md
 
 ## Operator Next Steps
 

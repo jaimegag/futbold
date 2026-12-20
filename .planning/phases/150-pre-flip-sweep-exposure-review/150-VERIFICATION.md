@@ -1,6 +1,6 @@
 ---
 phase: 150-pre-flip-sweep-exposure-review
-verified: 2026-12-20T15:23:40Z
+verified: 2026-12-20T16:21:52Z
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -30,8 +30,8 @@ covered_files:
   - scripts/__tests__/ci-verify-backend-origin.test.sh
   - scripts/__tests__/identity-scrub.test.sh
   - scripts/ci-verify-backend-origin.sh
-covered_digest: "v4:sha256:84a2c6a531c158e82a1f33a90068daafcb9642069f9094a56eb762bc4754cf7d"
-covered_files_note: "Same covered set as the fourth re-verification (b1e92811), recomputed with verification.fingerprint at 0338fa02. Root README.md, edited by 0338fa02, was never in the set; its one-line change is verified in the body below."
+covered_digest: "v4:sha256:6bbc17dc99225c7d87418d6fe91c75d292b3f09e7388856eca0e30b3b7ae2c9f"
+covered_files_note: "Same covered set as the fourth and fifth re-verifications, recomputed with verification.fingerprint at 9c99a6c1. STATE.md, edited by 9c99a6c1, is a milestone-wide planning file and stays out of the set; its one-line change is verified in the body below."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -47,26 +47,31 @@ re_verification:
 **Phase Goal:** The operator has counted evidence, and a reviewed tree, that publishing the repository
 exposes neither a pre-rewrite commit GitHub still serves nor tracked content they decided against
 publishing.
-**Verified:** 2026-12-20T15:23:40Z
+**Verified:** 2026-12-20T16:21:52Z
 **Status:** passed
-**Re-verification:** Yes, fifth, narrow: Info-item wording fixes in commit `0338fa02` only. No gap was
-open; the prior report (`b1e92811`, passed 5/5) read `stale` only because `docs/CLOUD-RUN-SETUP.md` is
-a covered file. Earlier evidence is not re-audited.
+**Re-verification:** Yes, sixth, narrow: the Workload Identity pool wording in commit `9c99a6c1` only.
+No gap was open; the prior report (passed 5/5) read `stale` only because SEED-001 and `150-05-SUMMARY.md`
+are covered files. Earlier evidence is not re-audited.
 
 This report holds counts and labels only. Values, the repository owner/name, project identifiers,
 hostnames, file names under `local/`, and SHA lists stay in `local/150/`.
 
-## Re-verification of `0338fa02`
+## Re-verification of `9c99a6c1`
 
-`b1e92811..HEAD` is this one commit: 2 files, 3 changed lines, docs only.
+Since the fifth report's base, the commits are that report itself, the phase-complete and state-prune
+commits (ROADMAP, STATE, STATE-ARCHIVE only, none covered), and `9c99a6c1`: 4 files, 11 insertions,
+8 deletions, prose only. It changes no count: pools 3, pools with a provider 1, providers 1, other WIF
+members 0, user-managed keys 0 all read the same before and after; the only added digits are the
+decision date.
 
-| # | Change | Kind | Check | Status |
-|---|--------|------|-------|--------|
-| 1 | `docs/CLOUD-RUN-SETUP.md` 21-23, zsh note: "prints `command not found: #`" becomes "prints an error for it (usually `command not found: #`) before going on to the next line" | Prose, outside any fence | Each of the 34 full-line comments in the runbook's shell fences pasted alone into stock `zsh -f -i`, followed by a sentinel `echo`: 34 of 34 print an error and the sentinel runs; 29 of 34 print `command not found: #`, the other 5 print `no matches found` (44, 357), `parse error near ')'` (127), `number expected` (158) or `bad pattern` (378). The sentence is now accurate, and "usually" is a true majority. | VERIFIED |
-| 2 | `docs/CLOUD-RUN-SETUP.md` 133, A-3 `NOTE:` comment drops the backticks around `gcloud sql users create` | Comment text only; the `gcloud sql users create futbold \` command at 137 and its continuation lines are byte-identical | Line 133 in stock zsh now prints `command not found: #` and runs nothing (before: the backticks ran `gcloud sql users create` with no arguments). Scan of every full-line comment in all 62 `bash` fences of `docs/*.md`, `README.md`, `frontend/README.md`, `scripts/__tests__/README.md` (42 lines): 0 hold a backtick, 0 hold `$(`. The untagged fences hold no comment line with a backtick either. | VERIFIED |
-| 3 | `README.md` 117: `# then edit VITE_TEAM_NAME and VITE_TEAM_LOGO_URL` becomes `# copy the template, then edit VITE_TEAM_NAME and VITE_TEAM_LOGO_URL in .env.local` | Comment text only; `cd frontend`, `cp .env.example .env.local`, `npm install`, `npm run dev` unchanged, same indent | Now reads in the order of the `cp` below it. True: `frontend/.env.example` carries both named keys, so the copied `.env.local` holds them to edit. Line is a comment in bash; in stock zsh it prints `command not found: #` and the next line runs. | VERIFIED |
+| # | Change | Check | Status |
+|---|--------|-------|--------|
+| 1 | SEED-001 precondition 7, item 3: "Two further pools exist with 0 providers each" becomes "The two other pools are Google-managed system pools (`agents.global.…system.id.goog` and `default.global.…system.id.goog`), which Google creates itself … They stay in place by operator decision (2026-12-20)" | Read-only gcloud, 2026-12-20: 3 pools, all ACTIVE. One custom pool carries 1 provider. The other two are named `agents.global.proj-<n>.system.id.goog` and `default.global.proj-<n>.system.id.goog`, 0 providers each, and `describe` reports `mode: SYSTEM_TRUST_DOMAIN` for both, the Google-managed pool mode. IAM members naming a WIF pool: 0 on the project, 1 on one service account (the deployer binding), 0 on the other two; members naming a `system.id.goog` pool: 0 everywhere. The text elides the project number with `…`. | VERIFIED |
+| 2 | `150-05-SUMMARY.md` key-decision and deviation 1: "empty" / "operator may delete" become the same system-pool description and the 2026-12-20 decision | Same evidence as row 1. The deviation keeps "3 active pools; one carries the provider, two have 0 providers" unchanged. | VERIFIED |
+| 3 | `STATE.md` Phase 150 decision line: "two empty WIF pools noted as counts (operator may delete)" becomes "two Google-managed system WIF pools noted as counts (left in place, operator decision 2026-12-20)" | Same evidence as row 1; not a covered file. | VERIFIED |
+| 4 | This report's Human Verification paragraph | Carried into the section below, same meaning. | VERIFIED |
 
-No command text changed in either file. No heading, anchor, link, path or identifier was added.
+No project id or number, hostname, name or email was added by `9c99a6c1`.
 
 ## Goal Achievement
 
@@ -74,11 +79,11 @@ No command text changed in either file. No heading, anchor, link, path or identi
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | SC1 / PUB-01: a full sweep of every rewritten old id in the commit map reads 0 fetchable, with `local/150-sweep.py` reusing Phase 136's request, controls and classification, counts only | VERIFIED | Regression only: `0338fa02` touches `README.md` and `docs/CLOUD-RUN-SETUP.md`; `150-SWEEP.md` unchanged. Earlier independent re-derivation stands (3,600 probed, 0 ok200, 3,600 gone, 0 errors, controls ok). |
-| 2 | SC2 / PUB-02: SEED-001's preconditions re-run at the then-current HEAD and recorded as precondition 7, counts only | VERIFIED | Regression only: SEED-001 unchanged. |
+| 1 | SC1 / PUB-01: a full sweep of every rewritten old id in the commit map reads 0 fetchable, with `local/150-sweep.py` reusing Phase 136's request, controls and classification, counts only | VERIFIED | Regression only: `150-SWEEP.md` unchanged. Earlier independent re-derivation stands (3,600 probed, 0 ok200, 3,600 gone, 0 errors, controls ok). |
+| 2 | SC2 / PUB-02: SEED-001's preconditions re-run at the then-current HEAD and recorded as precondition 7, counts only | VERIFIED | Item 3 reworded only; its pass verdict, counts and the provider/binding evidence are unchanged and re-confirmed live (row 1 above). |
 | 3 | SC3 / PUB-03: tracked `.planning/`, `CLAUDE.md`, `mockup/` scanned beyond the v6.2 list; every hit has a keep/fix/untrack disposition, recorded | VERIFIED | Regression only: `150-EXPOSURE-REVIEW.md` unchanged. |
-| 4 | SC4 / PUB-03: every fix/untrack applied before close; doc-links green in a clean checkout | VERIFIED | Clean worktree at `0338fa02` (`git worktree add --detach`, removed after): doc-links `Results: 7 passed, 0 failed`, identity-scrub `Results: 45 passed, 0 failed`, exit 0. |
-| 5 | Rule 2(b): the phase's records and the live docs it changed are correct at HEAD | VERIFIED | The three wording fixes above are accurate; no documented command changed, so the fourth report's paste runs (stock zsh and bash, identical arguments) still hold. |
+| 4 | SC4 / PUB-03: every fix/untrack applied before close; doc-links green in a clean checkout | VERIFIED | Clean worktree at `9c99a6c1` (`git worktree add --detach`, removed after): doc-links `Results: 7 passed, 0 failed`, identity-scrub `Results: 45 passed, 0 failed`, exit 0. |
+| 5 | Rule 2(b): the phase's records and the live docs it changed are correct at HEAD | VERIFIED | The reworded pool sentences match the live project (rows 1 to 3); no documented command changed. |
 
 **Score:** 5/5 truths verified (0 present, behavior-unverified)
 
@@ -90,9 +95,9 @@ No command text changed in either file. No heading, anchor, link, path or identi
 | `150-SWEEP.md` | counts-only PUB-01 record | VERIFIED | Unchanged |
 | `150-EXPOSURE-REVIEW.md` | counts-only PUB-03 record | VERIFIED | Unchanged |
 | `.github/workflows/ci-cloudrun.yml` | VITE values from secrets, host mask step | VERIFIED | Unchanged |
-| SEED-001 precondition 7 section | PUB-02 record | VERIFIED | Unchanged |
+| SEED-001 precondition 7 section | PUB-02 record | VERIFIED | Item 3 wording only, counts unchanged |
 | Make-public todo | preconditions 1 and 2, step 3 pointer | VERIFIED | Unchanged |
-| `docs/CLOUD-RUN-SETUP.md` | secrets, migration path, A-8 set block | VERIFIED | Note wording and one comment changed; commands unchanged |
+| `docs/CLOUD-RUN-SETUP.md` | secrets, migration path, A-8 set block | VERIFIED | Unchanged |
 | `150-REVIEW-DISPOSITION.md` | one row per finding | VERIFIED | Unchanged |
 
 ### Key Link Verification
@@ -112,9 +117,9 @@ Not applicable: no rendered dynamic data.
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
-| Every runbook comment line in stock zsh | each line alone in `zsh -f -i`, then a sentinel `echo` | 34/34 error then continue; 29/34 `command not found: #` | PASS |
-| Backticks in full-line shell comments | scan of 42 comment lines in 62 `bash` fences | 0 | PASS |
-| `README.md` 117 in both shells | line plus sentinel in `zsh -f -i` and bash | zsh: `command not found: #`, sentinel runs; bash: sentinel only | PASS |
+| Pool count and modes | `gcloud iam workload-identity-pools list` / `describe` (read-only) | 3 ACTIVE; 2 named `*.system.id.goog`, `mode: SYSTEM_TRUST_DOMAIN` | PASS |
+| Providers per pool | `gcloud iam workload-identity-pools providers list` per pool | 1, 0, 0 | PASS |
+| IAM members naming a system pool | project and three service-account policies | 0 | PASS |
 | Clean-worktree suites at HEAD | doc-links, identity-scrub | 7/0, 45/0 | PASS |
 
 ### Probe Execution
@@ -135,17 +140,14 @@ No orphaned requirement.
 
 | File | Line | Pattern | Severity | Impact |
 |------|------|---------|----------|--------|
-| `0338fa02` diff (2 files) | - | TBD / FIXME / XXX | none | 0 added markers |
-| `frontend/README.md` | 34, 36, 38 | Full-line comments with parentheses | Info | Unchanged from the prior report. Stock zsh prints `number expected` / `unknown file attribute` for the comment lines; every `npm` command runs. Harmless noise; this file carries no zsh note. |
-| `docs/CLOUD-RUN-SETUP.md` | 383 | `$(gcloud projects describe ...)` inside the A-8 if-branch | Info | Pre-existing Info from earlier reports, unchanged |
-
-Closed since the prior report, by `0338fa02`: the line 133 backtick comment, the zsh note's
-"prints `command not found: #`" wording, and the `README.md` 117 comment order.
+| `9c99a6c1` diff (4 files) | - | TBD / FIXME / XXX | none | 0 added markers |
+| `frontend/README.md` | 34, 36, 38 | Full-line comments with parentheses | Info | Unchanged from prior reports. Stock zsh prints `number expected` / `unknown file attribute` for the comment lines; every `npm` command runs. |
+| `docs/CLOUD-RUN-SETUP.md` | 383 | `$(gcloud projects describe ...)` inside the A-8 if-branch | Info | Pre-existing, unchanged |
 
 ### Test gates
 
-`0338fa02` is docs only (no `frontend/` code, backend, workflow or script change), so the frontend and
-backend gates do not apply. Script suites green in a clean worktree, above.
+`9c99a6c1` is planning prose only (no `frontend/`, backend, workflow or script change), so the frontend
+and backend gates do not apply. Script suites green in a clean worktree, above.
 
 ### Human Verification Required
 
@@ -157,13 +159,13 @@ decision, not an open item.
 
 ### Gaps Summary
 
-None. `0338fa02` changes only comment and prose text, alters no command, and each changed sentence is
-now accurate: the zsh note matches what stock zsh does on all 34 runbook comment lines, no full-line
-shell comment in the live docs holds a backtick, and the `README.md` setup comment reads in command
-order. Doc-links and identity-scrub stay green in a clean worktree. Two Info rows remain, both
-pre-existing and neither making a documented command fail.
+None. `9c99a6c1` rewords how the two extra Workload Identity pools are described and changes no count.
+The new description is accurate: both pools carry Google's `*.system.id.goog` names and the
+`SYSTEM_TRUST_DOMAIN` mode, have 0 providers, and no IAM member on the project or the three service
+accounts names them. Doc-links and identity-scrub stay green in a clean worktree. The two Info rows are
+pre-existing and make no documented command fail.
 
 ---
 
-_Verified: 2026-12-20T15:23:40Z_
+_Verified: 2026-12-20T16:21:52Z_
 _Verifier: Claude (gsd-verifier)_

@@ -74,6 +74,65 @@ assert_eq "[D-07] case 2: committed backend/.mvn passes (exit 0)" "0" "${GATE_CO
 assert_contains "[D-07] case 2: output is a PASSED line" "MAVEN CONFIG CHECK: PASSED" "${GATE_OUT}"
 assert_contains "[D-07] case 2: output names backend/.mvn/maven.config" "backend/.mvn/maven.config" "${GATE_OUT}"
 
+# ── Case 3: a skip flag in jvm.config alone is red (D-05) ────────────────────
+FX3="${TMPDIR_ROOT}/case3"
+mkdir -p "${FX3}"
+printf '%s\n' '-DskipTests=true' > "${FX3}/jvm.config"
+run_gate "${FX3}"
+assert_eq "[D-07] case 3: jvm.config with -DskipTests=true exits 1" "1" "${GATE_CODE}"
+assert_contains "[D-07] case 3: output names jvm.config and the flag" "${FX3}/jvm.config: -DskipTests=true" "${GATE_OUT}"
+assert_not_contains "[D-07] case 3: only the offending file is reported (no maven.config line)" "${FX3}/maven.config:" "${GATE_OUT}"
+
+# ── Case 4: D-04's three shapes and capitalisation, ordering and adjacency ───
+# maven.config carries a harmless `-T 1C` plus three offenders; jvm.config carries a
+# harmless `-Xmx1g` plus one. Exact lines and the line count prove the harmless tokens
+# are never reported, without a substring test a random mktemp path could trip.
+FX4="${TMPDIR_ROOT}/case4"
+mkdir -p "${FX4}"
+printf '%s\n' '-T 1C' '-Dit.test=SomeIT' '-Dsurefire.failIfNoSpecifiedTests=false' '-DSkipITs' > "${FX4}/maven.config"
+printf '%s\n' '-Xmx1g -Dtest=SomeTest' > "${FX4}/jvm.config"
+run_gate "${FX4}"
+assert_eq "[D-07] case 4: mixed shapes exit 1" "1" "${GATE_CODE}"
+assert_eq "[D-07] case 4: line 1 is maven.config with its tokens in file order" \
+  "${FX4}/maven.config: -Dit.test=SomeIT -Dsurefire.failIfNoSpecifiedTests=false -DSkipITs" \
+  "$(head -n 1 <<< "${GATE_OUT}")"
+assert_eq "[D-07] case 4: line 2 is jvm.config with its one token" \
+  "${FX4}/jvm.config: -Dtest=SomeTest" \
+  "$(sed -n 2p <<< "${GATE_OUT}")"
+assert_eq "[D-07] case 4: line 3 is the FOUND summary" \
+  "MAVEN CONFIG CHECK: FOUND" \
+  "$(sed -n 3p <<< "${GATE_OUT}" | cut -c1-25)"
+assert_eq "[D-07] case 4: exactly three output lines (two files merged or a harmless token reported would change this)" \
+  "3" "$(grep -c '' <<< "${GATE_OUT}")"
+
+# ── Case 5: a .mvn holding only the wrapper properties passes as absent ──────
+FX5="${TMPDIR_ROOT}/case5"
+mkdir -p "${FX5}/wrapper"
+cp "${REPO_ROOT}/backend/.mvn/wrapper/maven-wrapper.properties" "${FX5}/wrapper/maven-wrapper.properties"
+run_gate "${FX5}"
+assert_eq "[D-07] case 5: no config files exits 0" "0" "${GATE_CODE}"
+assert_eq "[D-07] case 5: output is the exact PASSED line with both files absent" \
+  "MAVEN CONFIG CHECK: PASSED (${FX5}/maven.config absent, ${FX5}/jvm.config absent)" \
+  "${GATE_OUT}"
+
+# ── Case 6: a flag-free maven.config and a 0-byte jvm.config pass as clean ───
+FX6="${TMPDIR_ROOT}/case6"
+mkdir -p "${FX6}"
+printf '%s\n' '-T 1C' > "${FX6}/maven.config"
+: > "${FX6}/jvm.config"
+run_gate "${FX6}"
+assert_eq "[D-07] case 6: flag-free and 0-byte files exit 0" "0" "${GATE_CODE}"
+assert_eq "[D-07] case 6: output is the exact PASSED line with both files clean" \
+  "MAVEN CONFIG CHECK: PASSED (${FX6}/maven.config clean, ${FX6}/jvm.config clean)" \
+  "${GATE_OUT}"
+
+# ── Case 7: a directory that does not exist fails closed (D-01) ──────────────
+FX7="${TMPDIR_ROOT}/case7-does-not-exist"
+run_gate "${FX7}"
+assert_eq "[D-07] case 7: missing directory exits 2, never 0" "2" "${GATE_CODE}"
+assert_contains "[D-07] case 7: output says COULD NOT RUN" "MAVEN CONFIG CHECK: COULD NOT RUN" "${GATE_OUT}"
+assert_contains "[D-07] case 7: output names the missing path" "${FX7}" "${GATE_OUT}"
+
 echo ""
 echo "==================================================="
 print_results

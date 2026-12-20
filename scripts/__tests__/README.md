@@ -58,11 +58,17 @@ Run: `bash scripts/__tests__/ci-verify-backend-origin.test.sh`
 DB-free fixture suite for `scripts/ci-check-maven-config.sh`, the fail-closed check
 that turns `test-backend` red in both workflows when a `maven.config` or `jvm.config`
 file in `backend/.mvn/` carries a test-skipping flag (IN-03, TEST-31). Covers: a
-`-DskipTests` in a `maven.config` exiting 1 with an output line naming the file and
-the flag, and the committed tree passing from any cwd with a visible `PASSED` line.
-Every fixture directory is built in a `mktemp -d` and removed on exit; nothing is
-committed. Deliberately does **not** verify the workflow wiring (no static pin, by
-design) or any spelling outside the D-04 shape. **6 assertions.**
+`-DskipTests` in a `maven.config` and `-DskipTests=true` in a `jvm.config` each exiting
+1 with an output line naming the file and the flag; D-04's three shapes (any `skip` in
+any capitalisation, `failIfNoSpecifiedTests`, `-Dtest=` and `-Dit.test=`) in a mixed
+fixture where harmless tokens (`-T 1C`, `-Xmx1g`) are never reported and the output
+order is fixed (maven.config first, jvm.config second); a `.mvn` with neither file, and
+a flag-free plus a 0-byte file, passing with the exact `PASSED` line; a missing
+directory exiting 2; and the committed tree passing from any cwd. Every fixture
+directory is built in a `mktemp -d` and removed on exit; nothing is committed. It was
+red-checked at Phase 151 against a stub subject that always exits 0. Deliberately does
+**not** verify the workflow wiring (no static pin, by design) or any spelling outside
+the D-04 shape. **21 assertions.**
 Run: `bash scripts/__tests__/ci-check-maven-config.test.sh`
 
 ### `ci-classify-backend-failure.test.sh`

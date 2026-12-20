@@ -378,7 +378,7 @@ bash scripts/__tests__/confirm-target.test.sh
 **Date:** 2026-08-02, 18:07–18:08 local.
 **Instance:** `${SQL_INSTANCE_CONN}`. **Target:** throwaway `futbold_import_test`
 database. **Source dump:** `local/railway-export-20260619.sql`. **Proxy:** a real
-`cloud-sql-proxy`, authenticated via ADC as `jaimegag@gmail.com`.
+`cloud-sql-proxy`, authenticated via ADC as the operator's gcloud account.
 
 **Preliminary finding — a guard branch nothing else exercises.** The first attempt aborted
 before the DESTRUCTIVE WARNING banner with:

@@ -299,7 +299,7 @@ workflow, and it runs in the `test-scripts` job that gates both deploys — a co
 than a shared config source, so a bash/YAML config file's own drift risk is never introduced (Phase
 86 D-07). For the full cost analysis and rationale, see [docs/CLOUD-RUN-COST.md](./CLOUD-RUN-COST.md).
 
-After the first deploy, subsequent deploys can use the `ci-cloudrun.yml` GitHub Actions workflow (`workflow_dispatch`). The workflow authenticates via Workload Identity Federation (no long-lived service account keys stored in GitHub), builds and pushes images, and deploys both services. Before that workflow can run, configure the repository Variables and Secret it reads (next step).
+After the first deploy, subsequent deploys can use the `ci-cloudrun.yml` GitHub Actions workflow (`workflow_dispatch`). The workflow authenticates via Workload Identity Federation (no long-lived service account keys stored in GitHub), builds and pushes images, and deploys both services. Before that workflow can run, configure the repository Variables and Secrets it reads (next step). Run the first deploy with `scripts/deploy-cloudrun.sh`, not the workflow: the workflow's `Mask Cloud Run service hosts` step describes both services, so it fails until they exist.
 
 ### A-8. Configure GitHub Actions repository Variables & Secrets
 
@@ -335,6 +335,11 @@ means one of these was missed or misnamed, not a bug in the workflow.
 | `GCP_BACKEND_SERVICE` | Backend Cloud Run service name |
 | `GCP_FRONTEND_SERVICE` | Frontend Cloud Run service name |
 | `GCP_AR_REPO_NAME` | Artifact Registry repository **name only** — e.g. `futbold`, **not** the full registry path. The full path embeds the project id, which is a secret; the workflow derives the path from this name plus `GCP_REGION` and `GCP_PROJECT_ID` at use time. This is the single most likely value to get wrong — do not paste a full `<region>-docker.pkg.dev/<project>/<repo>` path here |
+
+These four stay variables, so run logs print them in clear. That exposes nothing: each value already
+appears in this repository's docs and scripts, none identifies the project on its own, and the two log
+values that combine them with the project id are hidden (the registry path prints with the project id
+masked, and the `Mask Cloud Run service hosts` step masks every `run.app` host whole).
 
 **Prerequisite — the GitHub CLI, authenticated.** `gcloud auth login` in A-1 does not cover this;
 `gh` is a separate tool with its own credentials. Writing repository secrets and variables also
@@ -379,17 +384,18 @@ gh variable set GCP_AR_REPO_NAME --body "futbold"
 gh secret set VITE_API_URL --body "${BACKEND_URL}"   # same origin as A-1's BACKEND_URL — see note below
 ```
 
-> **⚠ Existing deployment: stop here.** Everything above this line is new configuration introduced
-> in v4.2 and is safe to run. The branding values below **already exist** on any repository that
+> **⚠ Existing deployment: stop here.** Everything above this line is safe to re-run: it rewrites
+> each name with the value derived from the A-1 preamble. The branding values below **already exist** on any repository that
 > has deployed before — `VITE_TEAM_NAME`, `VITE_TEAM_LOGO_URL` and `VITE_CARD_TEMPLATE_URL` predate
 > this phase and hold your real values. Running the block below on an existing deployment
 > **overwrites them with the placeholders shown**, and the next deploy ships a frontend branded
 > with them. There is no error and no warning — the deploy succeeds and the wrong name appears in
 > the browser.
 >
-> Check what is already set before running anything below: `gh secret list`. A repository
-> deployed before Phase 150 holds the four `VITE_*` values as **variables** instead: migrate them
-> with the loop below, not with the placeholders.
+> Check what is already set before running anything below: `gh secret list` **and**
+> `gh variable list`. A repository deployed before Phase 150 holds the four `VITE_*` values as
+> **variables** instead, so they are absent from the secret list: migrate them with the loop below,
+> not with the placeholders.
 
 **Migrating a repository that still holds the four `VITE_*` values as variables** (deployed before
 Phase 150). The loop copies each value from the variable into a secret of the same name, then
@@ -397,15 +403,19 @@ deletes the variable. No value is echoed, and a variable that is absent is skipp
 the first deploy on the new workflow, because the deploy job's preflight fails on an empty secret:
 
 ```bash
+# A read error stops the loop instead of reading as "absent".
+have="$(gh variable list --json name --jq '.[].name')" || { echo "could not list variables"; return 1 2>/dev/null || exit 1; }
 for n in VITE_API_URL VITE_TEAM_NAME VITE_TEAM_LOGO_URL VITE_CARD_TEMPLATE_URL; do
-  v="$(gh variable get "$n" 2>/dev/null)" || continue
+  printf '%s\n' "$have" | grep -qx "$n" || continue
+  v="$(gh variable get "$n")" || { echo "could not read $n; stopping"; break; }
   [ -n "$v" ] || continue
   gh secret set "$n" --body "$v" && gh variable delete "$n"
 done
 gh secret list   # expect the four VITE_ names beside the five GCP_ names
 ```
 
-**Fresh setup only** — run this block only when `gh secret list` shows these are absent. Substitute
+**Fresh setup only** — run this block only when neither `gh secret list` nor `gh variable list`
+shows these names. Substitute
 your own values; the strings below are placeholders, not defaults:
 
 ```bash
@@ -447,8 +457,9 @@ five identity names (`GCP_PROJECT_ID`, `GCP_PROJECT_NUMBER`, `GCP_RUNTIME_SA`, `
 (`GCP_REGION`, `GCP_BACKEND_SERVICE`, `GCP_FRONTEND_SERVICE`, `GCP_AR_REPO_NAME`) under the
 **Variables** tab.
 
-> Verify with `gh variable list` and `gh secret list` — both list names only. Secret values are
-> never readable back once set, by design.
+> Verify with `gh secret list` and `gh variable list`. `gh secret list` shows names only: secret
+> values are never readable back once set, by design. `gh variable list` also prints each value,
+> which is why the branding values are secrets.
 
 ---
 

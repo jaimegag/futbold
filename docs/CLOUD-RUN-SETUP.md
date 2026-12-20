@@ -366,22 +366,26 @@ these commands read the values you exported there, so there is nothing to retype
 restated literal to drift out of sync with it):
 
 ```bash
-# Requires the A-1 preamble to be exported in this shell, and an authenticated gh. Verify both:
-: "${PROJECT_ID:?run the A-1 preamble in this shell first}" \
-  "${REGION:?}" "${SQL_INSTANCE_CONN:?}" "${RUNTIME_SA:?}" "${DEPLOYER_SA:?}" "${BACKEND_URL:?}"
-gh auth status >/dev/null || { echo "gh is not authenticated — run 'gh auth login' first"; return 1 2>/dev/null || exit 1; }
+# Requires the A-1 preamble to be exported in this shell, and an authenticated gh.
+# The if/else checks both and sets nothing when either is missing, whether the block is pasted
+# into an interactive shell or run as a script (no top-level return/exit to close the terminal).
+if [ -n "${PROJECT_ID:-}" ] && [ -n "${REGION:-}" ] && [ -n "${SQL_INSTANCE_CONN:-}" ] \
+   && [ -n "${RUNTIME_SA:-}" ] && [ -n "${DEPLOYER_SA:-}" ] && [ -n "${BACKEND_URL:-}" ] \
+   && gh auth status >/dev/null; then
+  gh secret set GCP_PROJECT_ID --body "${PROJECT_ID}"
+  gh secret set GCP_PROJECT_NUMBER --body "$(gcloud projects describe "${PROJECT_ID}" --format='value(projectNumber)')"
+  gh secret set GCP_RUNTIME_SA --body "${RUNTIME_SA}"
+  gh secret set GCP_DEPLOYER_SA --body "${DEPLOYER_SA}"
+  gh secret set GCP_SQL_INSTANCE_CONN --body "${SQL_INSTANCE_CONN}"
 
-gh secret set GCP_PROJECT_ID --body "${PROJECT_ID}"
-gh secret set GCP_PROJECT_NUMBER --body "$(gcloud projects describe "${PROJECT_ID}" --format='value(projectNumber)')"
-gh secret set GCP_RUNTIME_SA --body "${RUNTIME_SA}"
-gh secret set GCP_DEPLOYER_SA --body "${DEPLOYER_SA}"
-gh secret set GCP_SQL_INSTANCE_CONN --body "${SQL_INSTANCE_CONN}"
-
-gh variable set GCP_REGION --body "${REGION}"
-gh variable set GCP_BACKEND_SERVICE --body "futbold-backend"
-gh variable set GCP_FRONTEND_SERVICE --body "futbold-frontend"
-gh variable set GCP_AR_REPO_NAME --body "futbold"
-gh secret set VITE_API_URL --body "${BACKEND_URL}"   # same origin as A-1's BACKEND_URL — see note below
+  gh variable set GCP_REGION --body "${REGION}"
+  gh variable set GCP_BACKEND_SERVICE --body "futbold-backend"
+  gh variable set GCP_FRONTEND_SERVICE --body "futbold-frontend"
+  gh variable set GCP_AR_REPO_NAME --body "futbold"
+  gh secret set VITE_API_URL --body "${BACKEND_URL}"   # same origin as A-1's BACKEND_URL — see note below
+else
+  echo "Run the A-1 preamble in this shell and 'gh auth login' first; nothing was set."
+fi
 ```
 
 > **⚠ Existing deployment: stop here.** Everything above this line is safe to re-run: it rewrites

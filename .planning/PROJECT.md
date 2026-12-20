@@ -112,7 +112,7 @@ acknowledged at earlier closes still suppressed.
 - **Maven wrapper (BLD-01, BLD-02, BLD-03, DOC-36).** A script-only wrapper pins Maven 3.9.16 by URL
   and `distributionSha256Sum`; both deploy workflows run `./mvnw --batch-mode verify`, the backend
   image builds through the wrapper on `eclipse-temurin:21-jdk-alpine`, and docs, scripts and CLAUDE.md
-  say `./mvnw`. IN-03 (a skip flag in `backend/.mvn/maven.config`) is a named residual. Phase 146
+  say `./mvnw`. IN-03 (a skip flag in `backend/.mvn/maven.config`) was a named residual until v7.0 Phase 151 closed it with a CI check (TEST-31). Phase 146
 - **Config binding (CONF-04..07).** R2, manager/viewer credentials with the allowed origin, and the
   upload dir bind through records next to their consumers; required values fail startup by key name,
   the all-five-or-none R2 check lives in `R2Properties`, and the dead `app.r2` prod block and

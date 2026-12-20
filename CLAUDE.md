@@ -159,9 +159,8 @@ down rather than executing it as scoped.
   3. **A third-party Action exporting a variable into the job env** from inside the Action, and an
      image's baked-in `ENV`, are invisible to any rule over the workflow document. The `container`
      route is reached by forbidding a `container` node outright, not by reading `container.env`.
-  4. **A `maven.config` file in `backend/.mvn/`** (that directory arrived in Phase 146): Maven reads extra CLI flags from it, so a
-     skip flag written there would apply to CI's pinned `verify` too. No rule reads it; only a deliberate edit can add one
-     (rule 1), so it is recorded, not guarded (Phase 146 IN-03).
+
+- **`test-backend` in both workflows fails on a skip-shaped flag in a `maven.config` or `jvm.config` file in `backend/.mvn/`** (any `skip` in any case, `failIfNoSpecifiedTests`, `-Dtest=` or `-Dit.test=`), naming the file and the flag, through `scripts/ci-check-maven-config.sh`, proved by `scripts/__tests__/ci-check-maven-config.test.sh` (TEST-31, Phase 151).
 
 - **Reaper disabled in CI only (D-05).** `TESTCONTAINERS_RYUK_DISABLED=true` is set in the
   `test-backend` job of both workflows and *only* there — local runs keep ryuk. Runners discard the

@@ -26,8 +26,8 @@ plan should copy its diff shape almost verbatim.
 | `frontend/src/features/match/PlayerStatsTable.tsx` | component (order-sensitive consumer) | request-response | no change needed — reads `POSITIONS` directly | n/a — verify-only |
 | `backend/src/main/java/com/futbold/csvimport/CsvImportService.java` | service | transform (CSV row → DTO) | same file, `matchNames()` method (translation site is a new 2-line addition inside an existing loop) | exact (same method, new logic) |
 | `backend/src/test/java/com/futbold/csvimport/CsvParserTest.java` | test | file-I/O | same file (fixture-keyed tests move with refreshed `test-game.csv`) | exact |
-| `backend/src/test/resources/csvimport/test-game.csv` | fixture | file-I/O | same file, refreshed in place from `local/GreenAsphalt.csv` | exact |
-| `backend/src/test/resources/csvimport/<new-9v9-fixture>.csv` (new) | fixture | file-I/O | `test-game.csv`'s existing shape, derived from `local/Home-Ironbound-09132026_2.csv` | role-match (new file, same shape as the existing fixture) |
+| `backend/src/test/resources/csvimport/test-game.csv` | fixture | file-I/O | same file, refreshed in place from `local/<export-file>` | exact |
+| `backend/src/test/resources/csvimport/<new-9v9-fixture>.csv` (new) | fixture | file-I/O | `test-game.csv`'s existing shape, derived from `local/Home-Opponent-01-09132026_2.csv` | role-match (new file, same shape as the existing fixture) |
 | `backend/src/test/java/com/futbold/csvimport/CsvImportServiceTest.java` (new, likely name) | test (service, unit) | transform | `backend/src/test/java/com/futbold/storage/LocalStorageServiceTest.java` (plain-constructor unit test, no Spring context) | role-match — no CsvImportService test exists yet; closest shape is the storage service's non-Mockito constructor-injection unit test |
 
 ## Pattern Assignments
@@ -393,7 +393,7 @@ seen on the frontend side — no backend precedent exists, so this is the natura
 ### `backend/src/test/java/com/futbold/csvimport/CsvParserTest.java` (test, file-I/O)
 
 **Analog:** same file — refreshed fixture-keyed assertions follow the existing test shape exactly,
-just with new values from the anonymized `GreenAsphalt.csv`-derived fixture.
+just with new values from the anonymized `local/<export-file>`-derived fixture.
 
 **Current fixture-keyed tests (lines 26-141, `@BeforeAll` loader at 19-24):**
 ```java
@@ -427,7 +427,7 @@ reference player names by value) move with the refreshed `test-game.csv` data. E
 `:144` onward (`missingDateThrowsIllegalArgument` and later) builds **inline synthetic CSV
 strings** and is unaffected — do not touch those. Names, opponent, date, and exact
 minute/position values in the assertions above must be updated to match whatever fabricated data
-replaces `GreenAsphalt.csv`'s content in the refreshed `test-game.csv`.
+replaces `local/<export-file>`'s content in the refreshed `test-game.csv`.
 
 A **new test class** (or a new `@Nested`/separate `@BeforeAll`-loaded block) is needed for the
 9v9 fixture — no existing test loads a second CSV resource in this file, so the cleanest shape is
@@ -440,7 +440,7 @@ either a second top-level test class (`CsvParser9v9Test` or similar) mirroring t
 ### `backend/src/test/resources/csvimport/test-game.csv` (fixture, file-I/O)
 
 **Analog:** same file, refreshed in place — structure preserved, content replaced with anonymized
-data derived from `local/GreenAsphalt.csv` (gitignored source, never committed itself).
+data derived from `local/<export-file>` (gitignored source, never committed itself).
 
 **Current structure (verbatim shape to preserve — header formats, indentation, trailing commas,
 blank-field patterns):**
@@ -467,7 +467,7 @@ LM,Archie, GK,Caspian, ST,Otto, RM,Rowan, CB,Silas
 ...
 ```
 
-**Per D-96-09/D-96-10:** replace with the anonymized `GreenAsphalt.csv` content — fabricated
+**Per D-96-09/D-96-10:** replace with the anonymized `local/<export-file>` content — fabricated
 names, fictional opponent/date, scrubbed jersey numbers — while preserving every structural quirk
 (the empty-`Number`-cell pattern, trailing spaces, block shapes, verbose vs. canonical header
 distinction, the `Jasper. S`/`Jasper.S` name-format inconsistency **decided deliberately, not by
@@ -479,7 +479,7 @@ CONTEXT.md flags as must-preserve).
 
 ### New 9v9 fixture (new file, `backend/src/test/resources/csvimport/`)
 
-**Analog:** `test-game.csv`'s own shape (above), derived from `local/Home-Ironbound-09132026_2.csv`
+**Analog:** `test-game.csv`'s own shape (above), derived from `local/Home-Opponent-01-09132026_2.csv`
 (gitignored source).
 
 **Key structural difference to encode:** the canonical stats header carries a `Number` column and

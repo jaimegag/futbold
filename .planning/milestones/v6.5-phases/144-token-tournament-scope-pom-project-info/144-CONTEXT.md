@@ -17,7 +17,7 @@ Two backend-only changes, no new capability:
 - **LIC-4:** `backend/pom.xml` declares its own `<url>`, `<scm>` and `<developers>`, so
   `mvn -B help:effective-pom` no longer shows the values inherited from `spring-boot-starter-parent`
   (today it shows `https://spring.io/projects/spring-boot/futbold`, developer
-  `Spring <ask@spring.io>` / `VMware, Inc.`, and scm url
+  `Spring <email>` / `VMware, Inc.`, and scm url
   `https://github.com/spring-projects/spring-boot/futbold`). Make-public todo step 6 is marked done,
   and steps 3 to 5 stay open.
 

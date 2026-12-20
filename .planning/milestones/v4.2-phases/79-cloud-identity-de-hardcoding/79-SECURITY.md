@@ -127,7 +127,7 @@ catch the most likely future regression is worth stating rather than assuming.
 verification transcript:
 
 ```
-`cloud-sql-proxy`, authenticated via ADC as `jaimegag@gmail.com`.
+`cloud-sql-proxy`, authenticated via ADC as `<email>`.
 ```
 
 This **predates Phase 79** and is not an OPS-16 violation — that requirement enumerates project id,

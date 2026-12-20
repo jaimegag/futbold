@@ -369,7 +369,7 @@ populated straight from `existingEvents` with no filtering, so an imported OUT-o
 
 **Action:** insert `53:49,  Sub: Bruno OUT` **between** these two lines (i.e. as the new line 85,
 pushing the current line 85 to 86), per D-97-09's verified derivation from the real
-`local/Home-Ironbound-09132026.csv:85` capture (Caspian→Caleb, Archie→Bruno, Elias→Dario
+`local/Home-Opponent-01-09132026.csv:85` capture (Caspian→Caleb, Archie→Bruno, Elias→Dario
 anonymization mapping already established by Phase 96). Two-space gap after the comma, matching
 every other Subs line in this file (compare line 58: `7:55,  Sub: Dario IN Alvaro OUT`).
 

@@ -72,7 +72,7 @@ None. The application.yml file contains no TODO/FIXME/placeholder comments, no e
 
 #### 1. Runtime startup log check
 
-**Test:** Start the backend with `cd /Users/jaime/workspace/futbold/backend && mvn spring-boot:run` and observe logs for 30 seconds.
+**Test:** Start the backend with `cd backend && mvn spring-boot:run` and observe logs for 30 seconds.
 **Expected:** No "Thread starvation or clock leap detected" warning from HikariPool-1. Pool should log "HikariPool-1 - Start completed" with pool size 5.
 **Why human:** Cannot verify runtime log output programmatically without starting the application against a live Postgres instance.
 

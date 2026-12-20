@@ -323,7 +323,7 @@ Cleanup:
 $ git worktree remove --force "$W"
 $ git worktree prune
 $ git worktree list
-/Users/jaime/workspace/futbold ba635e14 [main]
+. ba635e14 [main]
 ```
 
 Live baseline re-confirmed unchanged after cleanup:
@@ -452,7 +452,7 @@ holds).
 $ node ~/.claude/gsd-core/bin/gsd-tools.cjs query config-get mode
 "interactive"
 $ wc -l ~/.claude/gsd-core/workflows/transition.md
-718 /Users/jaime/.claude/gsd-core/workflows/transition.md
+718 ~/.claude/gsd-core/workflows/transition.md
 ```
 
 C2 (all of C2a-C2e) holds on 1.14.0. Per D-07, the upgrade-chain count is recounted: SIX consecutive

@@ -91,7 +91,7 @@ change the Flyway checksum and fail `validate` at the next boot.
 call, then replay the data-only dump in a second `psql -f` call with `ON_ERROR_STOP=1` and no
 `--single-transaction`. Each `COPY` commits as it goes. Every logical export taken before V18
 contains a `COPY public.player_positions`. Verified against the newest one on disk,
-`local/cloudsql-export-20261004.sql`:
+`local/<export-file>`:
 
 - `COPY public.player_positions` sits at line 2569. Before it come tournaments, matches,
   players, match_events, match_squads, player_access_tokens, player_match_stats and

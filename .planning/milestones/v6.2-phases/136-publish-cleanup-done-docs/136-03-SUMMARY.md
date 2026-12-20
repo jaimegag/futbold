@@ -70,8 +70,8 @@ completed: 2026-11-13
     ```
 
   - The 2 `gone` are name commits that were never pushed. GitHub state after the push: `GH: private=true forks=0 prs=0 main_protected=false rulesets=unavailable`.
-  - The Support draft is in untracked `local/136/support-request.txt`, carrying the fields GitHub's docs ask for. Its content is not reproduced here.
-- **Task 2 (checkpoint, D-01).** Operator's reply, verbatim: `filed`. The request was filed 2026-11-13 through the GitHub Support portal (category Repositories > Repository features > Branches, judged in scope by GitHub's triage assistant). The ticket reference was supplied later and saved at `local/136/support-ticket.txt` (untracked, gitignored). It is not copied into any tracked file. Per D-01 the phase does not wait for the reply.
+  - The Support draft is in untracked `local/<export-file>`, carrying the fields GitHub's docs ask for. Its content is not reproduced here.
+- **Task 2 (checkpoint, D-01).** Operator's reply, verbatim: `filed`. The request was filed 2026-11-13 through the GitHub Support portal (category Repositories > Repository features > Branches, judged in scope by GitHub's triage assistant). The ticket reference was supplied later and saved at `local/<export-file>` (untracked, gitignored). It is not copied into any tracked file. Per D-01 the phase does not wait for the reply.
 - **Task 3: T3-EXPOSURE-OK.**
   - Appended `## GitHub-side exposure (OPS-28)` to `136-MEASUREMENT.md`. It holds the GH line, the probe lines verbatim, the sample design, the operator's whole-repository sentence, the request (filed 2026-11-13, **purge pending**, fields named by label) and the pointer to the make-public todo.
   - Added `## Preconditions (OPS-28, v6.2 Phase 136)` after `## Depends on` in the make-public todo, with two blocking preconditions: (1) Support confirms the purge; (2) a `local/136-probe.py --all` sweep over `local/136-commit-map` reads 0 fetchable. The frontmatter (including `resolves_phase: null`) is unchanged.
@@ -92,7 +92,7 @@ completed: 2026-11-13
 - **Files modified:** `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md` (before the commit)
 - **Commit:** `f21ad039`
 
-**2. Ticket reference.** The plan's Task 3 step 1 writes the reference to `local/136/support-ticket.txt`. The orchestrator wrote that file. This executor checked that the reference line appears in neither tracked file.
+**2. Ticket reference.** The plan's Task 3 step 1 writes the reference to `local/<export-file>`. The orchestrator wrote that file. This executor checked that the reference line appears in neither tracked file.
 
 ## Known Stubs
 

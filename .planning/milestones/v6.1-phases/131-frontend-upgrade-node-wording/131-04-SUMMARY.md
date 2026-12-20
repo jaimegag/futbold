@@ -185,7 +185,7 @@ DOC-31 (`.planning/REQUIREMENTS.md`) and Phase 131 success criterion 4 (`.planni
 
 ## Issues Encountered
 
-- **Open item for the orchestrator to raise with the user (pre-existing, not caused by this phase, not fixed):** `/matches/17` at 390px overflows horizontally by 17px (scrollWidth 407). The cause is the header's tournament Badge container (`DIV.flex items-center gap-2 shrink-0` holding "EDP Futures Spring 2026"). It is present in both the baseline and the post-upgrade check, so the dependency upgrade neither introduced nor fixed it. It matches the CLAUDE.md "flex container, not the tag" truncation trap family (the Badge is `inline-flex` and the container is `shrink-0`). Left alone per instruction.
+- **Open item for the orchestrator to raise with the user (pre-existing, not caused by this phase, not fixed):** `/matches/17` at 390px overflows horizontally by 17px (scrollWidth 407). The cause is the header's tournament Badge container (`DIV.flex items-center gap-2 shrink-0` holding "Tournament 01"). It is present in both the baseline and the post-upgrade check, so the dependency upgrade neither introduced nor fixed it. It matches the CLAUDE.md "flex container, not the tag" truncation trap family (the Badge is `inline-flex` and the container is `shrink-0`). Left alone per instruction.
 - **Open item (derivation scope):** the optional-entry decision under Deviations 1, awaiting the user's confirmation.
 
 ## User Setup Required

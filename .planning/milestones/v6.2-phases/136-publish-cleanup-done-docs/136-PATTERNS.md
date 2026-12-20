@@ -25,12 +25,12 @@ No real names, team names or GCP values appear here: labels, counts and paths on
 
 ### Push step and checkpoint (ops-step)
 
-**Analog:** `/Users/jaime/workspace/futbold/.planning/phases/135-history-rewrite-reference-repoint/135-02-PLAN.md`. The Task 1 `<verify>` block is at lines 162-167. It is a single `&&` chain that ends in a sentinel echo (`T1-BACKUP-OK`), with a `<fails_when>` line spelling out each failure.
+**Analog:** `.planning/phases/135-history-rewrite-reference-repoint/135-02-PLAN.md`. The Task 1 `<verify>` block is at lines 162-167. It is a single `&&` chain that ends in a sentinel echo (`T1-BACKUP-OK`), with a `<fails_when>` line spelling out each failure.
 
 Copy this shape for each Phase 136 gate. Each gate gets one sentinel: `T-PUSH-OK`, `T-REFS-OK`, `T-DEPLOY-OK`, `T-CLEAN-OK`, `T-MEASURE-OK`, `T-DOCS-OK`.
 
 ```
-cd /Users/jaime/workspace/futbold && L=local/135 && ... && test "$(... | awk 'END {print NR}')" = 43 ... && echo T1-STATE-OK
+cd . && L=local/135 && ... && test "$(... | awk 'END {print NR}')" = 43 ... && echo T1-STATE-OK
 ```
 
 Concrete Phase 136 checks:
@@ -48,7 +48,7 @@ Concrete Phase 136 checks:
 
 ### Probe script (`local/136-probe.*`, untracked) (utility, batch)
 
-**Analog:** `/Users/jaime/workspace/futbold/local/134-measure.sh` (thin wrapper) with its engine `134-measure.py`. The wrapper is 7 lines:
+**Analog:** `local/134-measure.sh` (thin wrapper) with its engine `134-measure.py`. The wrapper is 7 lines:
 
 ```bash
 set -euo pipefail
@@ -67,7 +67,7 @@ Probe design (from D-02):
 
 ### All-objects measurement (`local/134-measure.py`, untracked, modified)
 
-**Analog:** `/Users/jaime/workspace/futbold/local/134-measure.py`. `measure(model, scope, jobs)` is at line 490 and the scope validation at line 1239 (`('head','worktree','all')`). `--scope all` walks reachable refs only (`r.history = scope == 'all'`, line 559).
+**Analog:** `local/134-measure.py`. `measure(model, scope, jobs)` is at line 490 and the scope validation at line 1239 (`('head','worktree','all')`). `--scope all` walks reachable refs only (`r.history = scope == 'all'`, line 559).
 
 Add a fourth scope, `objects`, driven by `git cat-file --batch-all-objects --batch-check`, so unreachable objects are included. Keep the same category and scope tallies (lines 615-625) and the same TSV formats (`META scope ...`, line 681, and the `SCOPE\t...` rows, line 688). Expect-zero is per label: all categories 0 for the ten rewritten GCP labels and the real-name and team-form lists; the 3 kept labels (`SQL_INSTANCE`, `WIF_POOL`, `WIF_PROVIDER`) stay nonzero by design.
 
@@ -82,7 +82,7 @@ Add `--scope objects`. The exact new flag and engine change are the planner's ch
 
 ### Measurement record (`136-MEASUREMENT.md`) (doc)
 
-**Analog:** `/Users/jaime/workspace/futbold/.planning/phases/135-history-rewrite-reference-repoint/135-MEASUREMENT.md`.
+**Analog:** `.planning/phases/135-history-rewrite-reference-repoint/135-MEASUREMENT.md`.
 
 - **Header paragraph:** "holds labels, counts, paths and synthetic strings only... SELF-LEAK scan". Reuse it.
 - **Sections:** `## Setup` (commit, refs measured, list sizes, re-run commands), then category-by-scope tables with the column set `head_files | head_binary_files | blobs | blobs_binary | commits | messages | tag_messages | ref_names | paths | stash_notes`. Add an `objects` row or a column for the all-objects pass.
@@ -94,7 +94,7 @@ Add `--scope objects`. The exact new flag and engine change are the planner's ch
 Order and commands (D-06 to D-08). Copy these sequencing rules from 135-02:
 
 1. Copy `.git/filter-repo/commit-map` to `local/136-commit-map`, check the row count, then `rm -rf .git/filter-repo`. The 135-02 verify reads `awk 'NR>1 {n++}'` to count rows; the kept copy's count must equal the pre-run reachable count, `local/135/pre-reachable.txt`.
-2. Delete the backup (`/Users/jaime/futbold-pre-135.git`, from `local/135/backup-path.txt`) only after T-REFS-OK, T-DEPLOY-OK and the operator's `/roster` confirmation.
+2. Delete the backup (`~/futbold-pre-135.git`, from `local/135/backup-path.txt`) only after T-REFS-OK, T-DEPLOY-OK and the operator's `/roster` confirmation.
 3. `git reflog expire --expire=now --all && git gc --prune=now`.
 4. Assert `git for-each-ref refs/heads --format='%(refname)'` equals `refs/heads/main`. This is the same assertion style as T1-STATE-OK.
 5. Run `git fsck --no-progress` and the all-objects measurement.
@@ -116,19 +116,19 @@ CLAUDE.md edits trigger the doc-links gate: `bash scripts/__tests__/doc-links.te
 
 ### SEED-001 assessment Outcome (doc)
 
-**Analog:** `/Users/jaime/workspace/futbold/.planning/milestones/v6.1-phases/129-security-baseline-review-policy/129-SEED-001-ASSESSMENT.md`. It ends with `## No history rewrite (SEC-04)`, a short prose paragraph, a table and a fenced bash block. Append a new `## Outcome (v6.2, Phases 134-136)` section (dated) after it and leave the original text untouched. Reference the CLAUDE.md section by name, and the OPS-28 status as "purge pending". This file lives under `.planning/milestones/`, which doc-links excludes by design.
+**Analog:** `.planning/milestones/v6.1-phases/129-security-baseline-review-policy/129-SEED-001-ASSESSMENT.md`. It ends with `## No history rewrite (SEC-04)`, a short prose paragraph, a table and a fenced bash block. Append a new `## Outcome (v6.2, Phases 134-136)` section (dated) after it and leave the original text untouched. Reference the CLAUDE.md section by name, and the OPS-28 status as "purge pending". This file lives under `.planning/milestones/`, which doc-links excludes by design.
 
 ### Todo edits (doc)
 
 **Analogs:**
 
-- `/Users/jaime/workspace/futbold/.planning/todos/pending/2026-11-05-make-repo-public-with-license.md`. Add a `## Preconditions (OPS-28)` section (or extend `## Depends on`, the last section) with the two preconditions from D-03: Support has confirmed the purge, and a full sweep of every old SHA in `local/136-commit-map` reads 0 fetchable. Keep the existing frontmatter and `resolves_phase: null`.
-- `/Users/jaime/workspace/futbold/.planning/todos/pending/2026-11-03-scrub-minors-names-from-head-and-history.md`. Frontmatter is `created / title / area / resolves_phase: 136`. Append a short `## Done` note (counts only), then `git mv` to `.planning/todos/completed/`. Commit with `--files-removed` for the old path (CLAUDE.md "`gsd commit --files` drops deletions"), then confirm with `git show --stat HEAD`.
+- `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md`. Add a `## Preconditions (OPS-28)` section (or extend `## Depends on`, the last section) with the two preconditions from D-03: Support has confirmed the purge, and a full sweep of every old SHA in `local/136-commit-map` reads 0 fetchable. Keep the existing frontmatter and `resolves_phase: null`.
+- `.planning/todos/pending/2026-11-03-scrub-minors-names-from-head-and-history.md`. Frontmatter is `created / title / area / resolves_phase: 136`. Append a short `## Done` note (counts only), then `git mv` to `.planning/todos/completed/`. Commit with `--files-removed` for the old path (CLAUDE.md "`gsd commit --files` drops deletions"), then confirm with `git show --stat HEAD`.
 
 ## Shared Patterns
 
 ### Value gate on every tracked commit
-**Source:** `/Users/jaime/workspace/futbold/local/134-value-gate.sh` (`--last-commit`; exit 0 clean, 1 hit, 2 setup error).
+**Source:** `local/134-value-gate.sh` (`--last-commit`; exit 0 clean, 1 hit, 2 setup error).
 **Apply to:** every Phase 136 commit (record, done-docs) and before the final push. Pair it with `bash local/134-measure.sh --scope head --where <file>`, which must print nothing.
 
 ### Counts-only records

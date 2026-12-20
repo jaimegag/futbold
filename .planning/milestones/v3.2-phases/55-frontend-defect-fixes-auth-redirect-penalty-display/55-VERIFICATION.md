@@ -73,10 +73,10 @@ REQUIREMENTS.md CUP-06 describes the notation as `2 (4) – 2 (3)` (with an en-d
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
-| `shouldRedirectOn401` exports correctly | `grep -n "export function shouldRedirectOn401" /Users/jaime/workspace/futbold/frontend/src/lib/queryClient.ts` | Line 19: `export function shouldRedirectOn401(error: unknown): boolean` | ✓ PASS |
-| `formatMatchScore` exports correctly | `grep -n "export function formatMatchScore" /Users/jaime/workspace/futbold/frontend/src/types/match.ts` | Line 42: `export function formatMatchScore(...)` | ✓ PASS |
-| Backend SecurityConfig contains HttpStatusEntryPoint | `grep -n "HttpStatusEntryPoint" /Users/jaime/workspace/futbold/backend/src/main/java/com/futbold/config/SecurityConfig.java` | Line 23 (import), line 83 (usage with UNAUTHORIZED) | ✓ PASS |
-| TournamentDetailPage uses shared formatter, not old inline | `grep -n "goalsFor.*goalsAgainst\|formatMatchScore" /Users/jaime/workspace/futbold/frontend/src/features/tournament/TournamentDetailPage.tsx` | Only `formatMatchScore` at line 145; old conditional expression gone | ✓ PASS |
+| `shouldRedirectOn401` exports correctly | `grep -n "export function shouldRedirectOn401" frontend/src/lib/queryClient.ts` | Line 19: `export function shouldRedirectOn401(error: unknown): boolean` | ✓ PASS |
+| `formatMatchScore` exports correctly | `grep -n "export function formatMatchScore" frontend/src/types/match.ts` | Line 42: `export function formatMatchScore(...)` | ✓ PASS |
+| Backend SecurityConfig contains HttpStatusEntryPoint | `grep -n "HttpStatusEntryPoint" backend/src/main/java/com/futbold/config/SecurityConfig.java` | Line 23 (import), line 83 (usage with UNAUTHORIZED) | ✓ PASS |
+| TournamentDetailPage uses shared formatter, not old inline | `grep -n "goalsFor.*goalsAgainst\|formatMatchScore" frontend/src/features/tournament/TournamentDetailPage.tsx` | Only `formatMatchScore` at line 145; old conditional expression gone | ✓ PASS |
 | No placeholder/stub returns in modified files | `grep -n "return null\|return \[\]\|Not implemented" <modified files>` | No matches | ✓ PASS |
 
 ### Probe Execution

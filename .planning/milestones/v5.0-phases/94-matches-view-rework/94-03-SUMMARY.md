@@ -209,7 +209,7 @@ no additional setup to resume from.
 
 ## Frontend Gate (CLAUDE.md mandatory)
 
-Run from `/Users/jaime/workspace/futbold/frontend`, ordinary one-shot `vitest run` form (full
+Run from `frontend`, ordinary one-shot `vitest run` form (full
 suite green on the first attempt, no cross-file interference observed):
 
 ```

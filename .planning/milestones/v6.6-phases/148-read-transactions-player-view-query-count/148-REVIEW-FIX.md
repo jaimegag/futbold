@@ -97,7 +97,7 @@ failures).
 
 ## Verification
 
-All of this ran in the **main checkout** (`/Users/jaime/workspace/futbold`, branch `main`), with Docker
+All of this ran in the **main checkout** (`.`, branch `main`), with Docker
 running.
 
 - The targeted per-fix runs are listed under each finding above.

@@ -81,7 +81,7 @@ Undated". It passes after the fix, and the existing null-last test still passes.
 
 ## Verification
 
-Run in the main checkout (no worktree was used), from `/Users/jaime/workspace/futbold/frontend`:
+Run in the main checkout (no worktree was used), from `frontend`:
 `npm run lint && npm run build && npm run test -- --no-file-parallelism` exited 0. Build (`tsc -b &&
 vite build`) was clean, and vitest reported 53 files and 673 tests passed. No backend file was changed
 by these fixes, so `mvn -B test` was not run. The working tree was clean after the gate.

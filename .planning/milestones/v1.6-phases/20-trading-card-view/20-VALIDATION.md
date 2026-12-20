@@ -19,16 +19,16 @@ created: 2026-03-31
 |----------|-------|
 | **Framework** | JUnit 5 + Testcontainers (backend); no frontend test framework configured |
 | **Config file** | `backend/src/test/` (JUnit auto-discovered) |
-| **Quick run command** | `cd /Users/jaime/workspace/futbold/backend && mvn test -Dtest=PlayerViewControllerIT -q` |
-| **Full suite command** | `cd /Users/jaime/workspace/futbold/backend && mvn test` |
+| **Quick run command** | `cd backend && mvn test -Dtest=PlayerViewControllerIT -q` |
+| **Full suite command** | `cd backend && mvn test` |
 | **Estimated runtime** | ~30 seconds (skips gracefully without Docker) |
 
 ---
 
 ## Sampling Rate
 
-- **After every task commit:** Run `cd /Users/jaime/workspace/futbold/backend && mvn test -Dtest=PlayerViewControllerIT -q`
-- **After every plan wave:** Run `cd /Users/jaime/workspace/futbold/backend && mvn test`
+- **After every task commit:** Run `cd backend && mvn test -Dtest=PlayerViewControllerIT -q`
+- **After every plan wave:** Run `cd backend && mvn test`
 - **Before `/gsd:verify-work`:** Full suite must be green + manual browser UAT
 - **Max feedback latency:** ~30 seconds
 

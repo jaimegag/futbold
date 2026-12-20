@@ -125,15 +125,15 @@ None — all behaviors are fully wired with real data.
 ## Self-Check: PASSED
 
 Files verified:
-- `/Users/jaime/workspace/futbold/frontend/src/lib/utils.ts` — FOUND
-- `/Users/jaime/workspace/futbold/frontend/src/features/roster/PlayerForm.tsx` — FOUND
-- `/Users/jaime/workspace/futbold/frontend/src/features/match/MatchDetailPage.tsx` — FOUND
-- `/Users/jaime/workspace/futbold/frontend/src/features/match/MatchEventTable.tsx` — FOUND
-- `/Users/jaime/workspace/futbold/frontend/src/features/match/PlayerStatsTable.tsx` — FOUND
-- `/Users/jaime/workspace/futbold/frontend/src/features/tournament/LeagueStandingsTable.tsx` — FOUND
-- `/Users/jaime/workspace/futbold/frontend/src/features/tournament/TournamentForm.tsx` — FOUND
-- `/Users/jaime/workspace/futbold/frontend/src/features/tournament/CupBracketSection.tsx` — FOUND
-- `/Users/jaime/workspace/futbold/frontend/src/components/layout/AppNav.tsx` — FOUND
+- `frontend/src/lib/utils.ts` — FOUND
+- `frontend/src/features/roster/PlayerForm.tsx` — FOUND
+- `frontend/src/features/match/MatchDetailPage.tsx` — FOUND
+- `frontend/src/features/match/MatchEventTable.tsx` — FOUND
+- `frontend/src/features/match/PlayerStatsTable.tsx` — FOUND
+- `frontend/src/features/tournament/LeagueStandingsTable.tsx` — FOUND
+- `frontend/src/features/tournament/TournamentForm.tsx` — FOUND
+- `frontend/src/features/tournament/CupBracketSection.tsx` — FOUND
+- `frontend/src/components/layout/AppNav.tsx` — FOUND
 
 Commits verified: 8a32f46, a0ae830, 7f89036 (all present in git log)
 

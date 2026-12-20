@@ -47,16 +47,16 @@ Verbatim from `local/phase113/pre-phase-servers.txt`. The backend classpath is e
 ```
 == port 8080
 listener: 98910
-98910 98892 /Users/jaime/.sdkman/candidates/java/21.0.9-librca/bin/java -XX:TieredStopAtLevel=1 -cp <backend/target/classes + ~/.m2 classpath elided> com.futbold.FutboldApplication
-98892 32279 /Users/jaime/.sdkman/candidates/java/current/bin/java -classpath /Users/jaime/.sdkman/candidates/maven/current/boot/plexus-classworlds-2.8.0.jar -Dclassworlds.conf=/Users/jaime/.sdkman/candidates/maven/current/bin/m2.conf -Dmaven.home=/Users/jaime/.sdkman/candidates/maven/current -Dlibrary.jansi.path=/Users/jaime/.sdkman/candidates/maven/current/lib/jansi-native -Dmaven.multiModuleProjectDirectory=/Users/jaime/workspace/futbold/backend org.codehaus.plexus.classworlds.launcher.Launcher spring-boot:run
-launcher cwd: n/Users/jaime/workspace/futbold/backend
+98910 98892 ~/.sdkman/candidates/java/21.0.9-librca/bin/java -XX:TieredStopAtLevel=1 -cp <backend/target/classes + ~/.m2 classpath elided> com.futbold.FutboldApplication
+98892 32279 ~/.sdkman/candidates/java/current/bin/java -classpath ~/.sdkman/candidates/maven/current/boot/plexus-classworlds-2.8.0.jar -Dclassworlds.conf=~/.sdkman/candidates/maven/current/bin/m2.conf -Dmaven.home=~/.sdkman/candidates/maven/current -Dlibrary.jansi.path=~/.sdkman/candidates/maven/current/lib/jansi-native -Dmaven.multiModuleProjectDirectory=backend org.codehaus.plexus.classworlds.launcher.Launcher spring-boot:run
+launcher cwd: nbackend
 env:
 (no SPRING_/VITE_ vars)
 == port 5173
 listener: 98882
-98882 98864 node /Users/jaime/workspace/futbold/frontend/node_modules/.bin/vite
+98882 98864 node frontend/node_modules/.bin/vite
 98864 56729 npm run dev
-launcher cwd: n/Users/jaime/workspace/futbold/frontend
+launcher cwd: nfrontend
 env:
 (no SPRING_/VITE_ vars)
 futbold_demo pre-existed: 1

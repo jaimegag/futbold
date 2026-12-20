@@ -180,7 +180,7 @@ claim appeared in CLAUDE.md's "REQUIREMENTS.md's Status column is an enum" secti
 ### Probe 3 — managed-hook hash comparison vs `gsd-file-manifest.json`
 
 Helper script written to the session scratchpad (never the repo root or `.planning/`):
-`/private/tmp/claude-501/-Users-jaime-workspace-futbold/8e6a4db3-d255-47c5-8c79-bc09828b81cb/scratchpad/hash-hooks.js`.
+`<session-scratchpad>/hash-hooks.js`.
 It sha256-hashes every file under `~/.claude/hooks/` (recursively) and compares against the
 `files["hooks/<path>"]` entries in `~/.claude/gsd-file-manifest.json`.
 
@@ -247,7 +247,7 @@ $ node ~/.claude/gsd-core/bin/gsd-tools.cjs query init.phase-op 87 --raw
 {
   ...
   "phase_found": true,
-  "phase_dir": "/Users/jaime/workspace/futbold/.planning/milestones/v4.3-phases/87-frontend-fixes",
+  "phase_dir": ".planning/milestones/v4.3-phases/87-frontend-fixes",
   "phase_number": "87",
   "phase_name": "frontend-fixes",
   "has_context": true,

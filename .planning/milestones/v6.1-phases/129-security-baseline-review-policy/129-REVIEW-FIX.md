@@ -47,7 +47,7 @@ greens the regression in that spelling and the original would have sent guard-mi
 
 #### WR-01: The mirrored user memory `feedback-test-guard-calibration.md` now contradicts rule 2(b)
 
-**Files modified:** `/Users/jaime/.claude/projects/-Users-jaime-workspace-futbold/memory/feedback-test-guard-calibration.md`, `/Users/jaime/.claude/projects/-Users-jaime-workspace-futbold/memory/MEMORY.md`
+**Files modified:** `~/.claude/projects/<project-dir>/memory/feedback-test-guard-calibration.md`, `~/.claude/projects/<project-dir>/memory/MEMORY.md`
 **Commit:** none (out-of-repo memory files, edited not committed; the memory directory is not a git repository)
 **Applied fix:** The memory note's description, its How-to-apply rule-2 item and the "Amended 2026-10-08" paragraph (now ending "(Narrowed on 2026-10-24, below.)") no longer say the one-round limit bounds anything needing code. A new final paragraph, "Amended 2026-10-24 (Phase 129, DOC-32 and gap-closure plan 129-05)", restates the dividing line and points to CLAUDE.md rule 2 as the authority. Only the one MEMORY.md index line that links the note changed. `feedback-milestone-clean-slate.md` is byte-identical (D-15). Pre-edit copies sit in the untracked, gitignored `local/129-05/` until the checkpoint is approved.
 
@@ -135,7 +135,7 @@ to its text at `ec6164df`. The lead-in, the cheap-prose bullet and rules 1, 3, 4
 All five rows hold. Only the last row's deciding sentence changed, and it still routes to (b).
 
 **Memory mirror (out of repo, edited, not committed):**
-`/Users/jaime/.claude/projects/-Users-jaime-workspace-futbold/memory/feedback-test-guard-calibration.md`.
+`~/.claude/projects/<project-dir>/memory/feedback-test-guard-calibration.md`.
 The final amendment paragraph now carries CR-01's test-side guard scope and application-control
 sentence, and WR-03 / IN-02's route. Its header reads "Amended 2026-10-24, revised 2026-10-25". Its
 description's "(guard-miss review findings included)" now reads "(test-guard-miss review findings

@@ -82,7 +82,7 @@ Issues:
 ---
 
 ## Files Audited
-- /Users/jaime/workspace/futbold/frontend/src/features/roster/GetLinkDialog.tsx
-- /Users/jaime/workspace/futbold/frontend/src/features/roster/PlayerAvatarLink.tsx
-- /Users/jaime/workspace/futbold/.planning/phases/119-residuals-paydown/119-UI-SPEC.md
-- /Users/jaime/workspace/futbold/.planning/phases/119-residuals-paydown/119-01-SUMMARY.md
+- frontend/src/features/roster/GetLinkDialog.tsx
+- frontend/src/features/roster/PlayerAvatarLink.tsx
+- .planning/phases/119-residuals-paydown/119-UI-SPEC.md
+- .planning/phases/119-residuals-paydown/119-01-SUMMARY.md

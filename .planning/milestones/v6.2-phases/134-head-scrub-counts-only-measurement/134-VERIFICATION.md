@@ -146,7 +146,7 @@ Not applicable: no rendered dynamic data. The measurement itself was re-run inst
 | Doc links, archive policy | both suites in a clean worktree at HEAD | PASSED / PASSED | ✓ PASS |
 | Untracked | `git ls-files local` | empty | ✓ PASS |
 
-Logs are under `/private/tmp/claude-501/-Users-jaime-workspace-futbold/5d66afb5-f2e6-4d6c-a453-a13aa4c81fb3/scratchpad/`
+Logs are under `<session-scratchpad>/`
 (counts and labels only).
 
 ### Probe Execution

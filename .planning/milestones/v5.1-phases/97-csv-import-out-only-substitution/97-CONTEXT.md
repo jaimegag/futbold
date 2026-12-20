@@ -101,7 +101,7 @@ folded in deliberately; the planner should treat it as gated work, not optional 
   data. — **Reversibility:** reversible.
 
   **Derived value the planner needs — verified, not guessed.** In the real export
-  (`local/Home-Ironbound-09132026.csv:85`) the line sits between two `53:49` Swap lines:
+  (`local/Home-Opponent-01-09132026.csv:85`) the line sits between two `53:49` Swap lines:
 
   ```
   53:49,  Swap: Caspian <-> Archie
@@ -257,10 +257,10 @@ folded in deliberately; the planner should treat it as gated work, not optional 
 <specifics>
 ## Specific Ideas
 
-- **The real line, verbatim, from the operator's own export** — `local/Home-Ironbound-09132026.csv:85`:
+- **The real line, verbatim, from the operator's own export** — `local/Home-Opponent-01-09132026.csv:85`:
   `53:49,  Sub: Archie OUT`. Note the two-space gap after the comma, matching every other Subs line.
 - **It appears in exactly one of the two real captures.** The operator's re-export
-  (`local/Home-Ironbound-09132026_2.csv`) **dropped that line** — a `diff` of the two files' Subs
+  (`local/Home-Opponent-01-09132026_2.csv`) **dropped that line** — a `diff` of the two files' Subs
   blocks shows it as the single difference. Since Phase 96's fixture was derived from `_2.csv`, the
   committed fixture inherited the gap. This is why D-97-09 adds it back rather than assuming it is
   already covered.

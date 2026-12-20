@@ -23,7 +23,7 @@ lane_caveats:
 
 # Cross-AI Plan Review — Phase 86: Deploy Path Consistency
 
-Reviewed against the live repo at `/Users/jaime/workspace/futbold`. All source claims below were checked by opening the cited files; baselines were re-run.
+Reviewed against the live repo at `.`. All source claims below were checked by opening the cited files; baselines were re-run.
 
 ---
 

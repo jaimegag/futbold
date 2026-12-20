@@ -191,7 +191,7 @@ All 5 Phase 36 success criteria met. Image round-trip test confirmed after Docke
 **1. [Rule 3 - Blocking] gcloud binary not on PATH**
 - **Found during:** Step 2 (Cloud SQL creation)
 - **Issue:** Shell environment had no `gcloud` on PATH; `command not found: gcloud`
-- **Fix:** Used full path `/Users/jaime/workspace/gcp/google-cloud-sdk/bin/gcloud` for all subsequent commands
+- **Fix:** Used full path `~/workspace/gcp/google-cloud-sdk/bin/gcloud` for all subsequent commands
 - **Files modified:** None (runtime fix only)
 
 ### Plan Deviations

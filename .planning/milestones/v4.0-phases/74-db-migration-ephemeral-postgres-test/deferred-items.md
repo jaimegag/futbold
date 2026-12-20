@@ -18,14 +18,14 @@ buffer files there and never cleaned up.
 **Not deleted by this executor.** Per the destructive-git/scratch-file rule ("Only ever rm a path
 you created in this session — never a pre-existing directory you did not write"), this executor
 left it untouched. Recommend a human or a future session clean up
-`/Users/jaime/workspace/futbold/scratchpad/` directly (it is safe to delete — all three files are
+`scratchpad/` directly (it is safe to delete — all three files are
 plain-text ROADMAP edit buffers, already gitignored, superseded by the committed ROADMAP.md).
 
 ## 2. Stray `railway-export-*.sql` dump files at repo root (pre-existing, not created by this phase)
 
 **Found during:** 74-05 Task 3 residue check.
 
-`railway-export-20260611.sql` and `railway-export-20260619.sql` exist at the repo root, dated
+`local/<export-file>` and `local/<export-file>` exist at the repo root, dated
 well before Phase 74 (June 2026). They are gitignored and untracked
 (`git check-ignore -v` confirms both match `.gitignore:38:railway-export-*.sql`). This is the
 same pre-existing debris already documented in `74-04-SUMMARY.md`'s Deviations section — not

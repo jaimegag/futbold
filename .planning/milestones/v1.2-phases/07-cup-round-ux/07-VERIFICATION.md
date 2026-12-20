@@ -182,7 +182,7 @@ Both items tested live in the match create dialog on `/matches`. Status moved `h
 `passed`.
 
 **1. CUP tournament → round dropdown visible — PASS, with a documented divergence.**
-Selecting "EDP Spring Classic" (format `CUP`) makes a **Round (optional)** field appear. The
+Selecting "Tournament 02" (format `CUP`) makes a **Round (optional)** field appear. The
 dropdown renders in bracket order — but with **five** options, not the four this report predicted:
 
 `Round of 16 · Quarter-Final · Semi-Final · 3rd Place · Final`
@@ -194,5 +194,5 @@ applies `disabled={isRoundAtCapacity(r)}`, and `CUP_ROUND_CAPACITY` caps both at
 already has them filled.
 
 **2. LEAGUE tournament → no round field — PASS.**
-Switching to "EDP Futures Spring 2026" (format `LEAGUE`) removes the Round field entirely; the form
+Switching to "Tournament 01" (format `LEAGUE`) removes the Round field entirely; the form
 ends at Home / Away. Conditional rendering verified in both directions within one dialog session.

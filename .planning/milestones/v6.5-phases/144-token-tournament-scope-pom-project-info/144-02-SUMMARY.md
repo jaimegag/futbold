@@ -77,7 +77,7 @@ None - plan executed exactly as written.
 ## Notes for the Orchestrator
 
 - Editing the acknowledged make-public todo makes `audit-open` resurface it at the next scan; re-acknowledge it at the v6.5 close.
-- The `<automated>` gates were run from the repo root (the pin guard was run as a root-equality check against `/Users/jaime/workspace/futbold` before each commit).
+- The `<automated>` gates were run from the repo root (the pin guard was run as a root-equality check against `.` before each commit).
 
 ## Known Stubs
 

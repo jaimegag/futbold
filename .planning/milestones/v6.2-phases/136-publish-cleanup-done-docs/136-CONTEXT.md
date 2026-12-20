@@ -78,7 +78,7 @@ file, commit message or planning artifact, including this file. Counts, paths an
 ### Cleanup reach (OPS-24, OPS-26)
 - **D-06:** **The old history has no copies anywhere else.** The operator confirmed on 2026-11-10 that
   no other machine, clone or backup holds it. The OPS-26 "other clones" item records "none, operator
-  statement 2026-11-10". The local copies are this repo and `/Users/jaime/futbold-pre-135.git`. No
+  statement 2026-11-10". The local copies are this repo and `~/futbold-pre-135.git`. No
   worktree exists, and `local/` holds no git clone (checked 2026-11-10). Delete the backup only after
   D-04's ref check and D-05's green deploy and `/roster` check both hold. After the backup is gone
   there is no rollback. — **Reversibility:** one-way — deleting the mirror removes the only copy of
@@ -200,7 +200,7 @@ file, commit message or planning artifact, including this file. Counts, paths an
 ### Integration Points
 - Repo state on 2026-11-10: no remote (filter-repo removed `origin`); local has `main` only, 43 tags
   and 17 reflog entries (all after the rewrite); no worktree; the backup is at
-  `/Users/jaime/futbold-pre-135.git` (mode 700).
+  `~/futbold-pre-135.git` (mode 700).
 - GitHub on 2026-11-10: private, 0 forks, default branch `main` unprotected, no rulesets (free plan),
   remote refs are 1 head and 35 tags.
 

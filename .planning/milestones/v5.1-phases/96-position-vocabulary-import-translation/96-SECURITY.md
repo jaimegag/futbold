@@ -56,7 +56,7 @@ Each closure below was verified directly during the Phase 96 execute/verify run,
 the plan text.
 
 **T-96-02 (high — the one that mattered).** A repo-wide PII sweep compared every capitalized token
-in both gitignored source exports (`local/GreenAsphalt.csv`, `local/Home-Ironbound-09132026_2.csv`)
+in both gitignored source exports (`local/<export-file>`, `local/Home-Opponent-01-09132026_2.csv`)
 against all tracked files. Final result: **clean** — no real player name from either export appears
 in any tracked file. `git ls-files local/` is empty and `git check-ignore` confirms `local/` is
 ignored.

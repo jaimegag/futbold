@@ -63,12 +63,12 @@ blocked: 0
 - gap_id: G-82-B
   truth: "A long tournament name at /tournaments never collides with the Edit/Delete row actions."
   status: resolved
-  reason: "User reported while testing test 1: at /tournaments with a narrow viewport, the tournament name 'Test T with a really long name to test phase 82 a bit more' overlaps the edit and delete icons."
+  reason: "User reported while testing test 1: at /tournaments with a narrow viewport, the tournament name 'Tournament 03' overlaps the edit and delete icons."
   severity: major
   test: 1
   surfaced_during: test 1 (adjacent surface, not the tested one)
   regression: false
-  repro: "Viewport width < 486px, tournament named 'Test T with a really long name to test phase 82 a bit more'. Confirmed by user 2026-08-18."
+  repro: "Viewport width < 486px, tournament named 'Tournament 03'. Confirmed by user 2026-08-18."
   diagnosis: "CONFIRMED (first hypothesis — desktop-table shrink-0 — was FALSIFIED by the user's <486px measurement, which is well below the md/768px breakpoint; the affected surface is the MOBILE CARD STACK). Root cause: `TournamentTable.tsx:128` is the only card-stack name element rendered as a `<button>`. Browsers lay out a button's children in an anonymous inner box, so `overflow:hidden` / `text-overflow:ellipsis` applied TO the button does not clip that inner box, and the button retains an intrinsic content-derived minimum width that `min-w-0` on its parent div cannot override. It therefore shrinks normally until the name's intrinsic width exceeds the available space, then stops and slides under the `shrink-0` TournamentRowActions — matching the observed ~486px threshold exactly. Discriminator: the two card stacks that behave correctly use non-button elements — `MatchTable.tsx:187` `<span … truncate block>` and `PlayerTable.tsx:95` `<Link … block truncate>`."
   fix_shape: "Mirror the working pattern — move `truncate` onto an inner `<span>` inside the button (and/or add `min-w-0` to the button itself). One file, one element: frontend/src/features/tournament/TournamentTable.tsx:126-133."
   scope_note: "IN SCOPE for UX-09 as written — the requirement names long names distorting 'the mobile card-stacks on /matches and /tournaments', and this is the /tournaments mobile card stack. D-09 declared it already handled by checking that a `truncate` class was PRESENT, without establishing that truncate actually functions on a `<button>`. D-01's evidence test asserted the tournament card's height stays bounded and PASSED — it could not have caught this, because jsdom has no layout engine. This is precisely the blind spot the verifier flagged as a `backstop` truth requiring human eyes, and human eyes found it."

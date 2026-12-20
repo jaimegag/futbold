@@ -62,8 +62,8 @@ No font size/weight classes added in the phase's diff. Initials styling untouche
 ---
 
 ## Files Audited
-- /Users/jaime/workspace/futbold/frontend/src/features/roster/PlayerAvatarLink.tsx
-- /Users/jaime/workspace/futbold/frontend/src/features/roster/PlayerAvatar.tsx (ring classes only)
-- /Users/jaime/workspace/futbold/frontend/src/features/roster/columns.tsx
-- /Users/jaime/workspace/futbold/frontend/src/features/roster/PlayerTable.tsx
+- frontend/src/features/roster/PlayerAvatarLink.tsx
+- frontend/src/features/roster/PlayerAvatar.tsx (ring classes only)
+- frontend/src/features/roster/columns.tsx
+- frontend/src/features/roster/PlayerTable.tsx
 - 112-UI-SPEC.md, 112-01-SUMMARY.md

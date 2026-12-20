@@ -61,7 +61,7 @@ Listeners at the start. Neither was started or restarted.
 
 | Port | PID | Started | Command | Env |
 |------|-----|---------|---------|-----|
-| 8080 | 84446 | Wed Oct 7 11:26:16 2026 | `java -XX:TieredStopAtLevel=1 -cp /Users/jaime/workspace/futbold/backend/target/classes:...` (devtools) | `SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/futbold_demo` |
+| 8080 | 84446 | Wed Oct 7 11:26:16 2026 | `java -XX:TieredStopAtLevel=1 -cp backend/target/classes:...` (devtools) | `SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/futbold_demo` |
 | 5173 | 84370 | Wed Oct 7 11:26:15 2026 | `node .../frontend/node_modules/.bin/vite` | no VITE_ overrides |
 
 - Real dev database (`futbold`) Flyway version, read-only: **15**. Nothing in this plan touched it.

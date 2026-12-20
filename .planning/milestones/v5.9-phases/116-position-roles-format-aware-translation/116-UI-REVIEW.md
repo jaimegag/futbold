@@ -66,10 +66,10 @@ No BLOCKERs. All items below are WARNINGs and are optional.
 ---
 
 ## Files Audited
-- /Users/jaime/workspace/futbold/frontend/src/features/roster/PositionBadge.tsx
-- /Users/jaime/workspace/futbold/frontend/src/features/stats/PositionBreakdownTable.tsx
-- /Users/jaime/workspace/futbold/frontend/src/types/player.ts
-- /Users/jaime/workspace/futbold/frontend/src/features/import/ImportDialog.tsx
+- frontend/src/features/roster/PositionBadge.tsx
+- frontend/src/features/stats/PositionBreakdownTable.tsx
+- frontend/src/types/player.ts
+- frontend/src/features/import/ImportDialog.tsx
 - 116-UI-SPEC.md, 116-UAT.md (baseline and operator evidence)
 
 Registry audit: skipped, no third-party registries.

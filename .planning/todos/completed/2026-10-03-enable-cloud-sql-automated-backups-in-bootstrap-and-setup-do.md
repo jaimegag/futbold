@@ -54,7 +54,7 @@ copy with `bash scripts/db-export-cloudsql.sh`, then run
 `gcloud sql instances patch futbold-db --backup-start-time=10:00`.
 
 **Live remediation DONE 2026-10-04 (operator-run).** Pre-patch export:
-`local/cloudsql-export-20261004.sql` (12 tables, complete). After the patch, `describe` reads
+`local/<export-file>` (12 tables, complete). After the patch, `describe` reads
 `enabled: true`, `retainedBackups: 7`, `startTime: 10:00`. Only the script and doc fix remain.
 
 Verification: `bash scripts/__tests__/doc-links.test.sh` should stay green if any cited paths

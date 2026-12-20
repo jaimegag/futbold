@@ -403,8 +403,8 @@ Step 2.6: SKIPPED (no external tool dependencies — this phase is frontend refa
 |----------|-------|
 | Framework | Vitest 4.0.18 |
 | Config file | none — configured inline via vite.config.ts (no separate vitest.config.ts found) |
-| Quick run command | `cd /Users/jaime/workspace/futbold/frontend && npm test` |
-| Full suite command | `cd /Users/jaime/workspace/futbold/frontend && npm test` |
+| Quick run command | `cd frontend && npm test` |
+| Full suite command | `cd frontend && npm test` |
 
 ### Phase Requirements → Test Map
 | Req ID | Behavior | Test Type | Automated Command | File Exists? |
@@ -417,8 +417,8 @@ Step 2.6: SKIPPED (no external tool dependencies — this phase is frontend refa
 | STAT-10 | TopPerformersTable returns null when data empty | unit | `npm test` → test empty state | ❌ Wave 0 |
 
 ### Sampling Rate
-- **Per task commit:** `cd /Users/jaime/workspace/futbold/frontend && npm test`
-- **Per wave merge:** `cd /Users/jaime/workspace/futbold/frontend && npm test`
+- **Per task commit:** `cd frontend && npm test`
+- **Per wave merge:** `cd frontend && npm test`
 - **Phase gate:** Full suite green before `/gsd:verify-work`
 
 ### Wave 0 Gaps

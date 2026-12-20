@@ -134,7 +134,7 @@ Worktree removed; `git worktree list` shows only the main worktree.
 
 ## Memory note changes
 
-Memory edits live in `~/.claude/projects/-Users-jaime-workspace-futbold/memory/`, outside git, so this table is their only record.
+Memory edits live in `~/.claude/projects/<project-dir>/memory/`, outside git, so this table is their only record.
 
 | Memory note | Verdict | Claim before | Claim after |
 |---|---|---|---|

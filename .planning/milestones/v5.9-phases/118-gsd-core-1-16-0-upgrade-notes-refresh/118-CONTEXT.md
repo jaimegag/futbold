@@ -91,7 +91,7 @@ guards (CLAUDE.md calibration rules 1 and 5), no application code.
 - **D-17: Record memory-note changes as a table in the SUMMARY.** One row per touched note:
   filename, verdict (updated / shrunk / retired), and one-line claim before and after. Retired
   notes are deleted, and their `MEMORY.md` index line is removed. Memory contents are not copied
-  into git. Memory dir: `~/.claude/projects/-Users-jaime-workspace-futbold/memory/`.
+  into git. Memory dir: `~/.claude/projects/<project-dir>/memory/`.
 - **D-18: CLAUDE.md owns a fact, memory points at it.** Where a memory note duplicates a CLAUDE.md
   section (e.g. `gsd-phase-completion-not-automatic.md`, `gsd-verification-stale-from-requirements-md.md`,
   `gsd-commit-files-drops-deletions.md`), the verified claim lives in CLAUDE.md. The memory note
@@ -143,7 +143,7 @@ guards (CLAUDE.md calibration rules 1 and 5), no application code.
 ### Claims under re-check
 - `CLAUDE.md` § "Claude Code / GSD Setup" and all its subsections (phase completion wall, discuss-vs-plan routing, planning tables, REQUIREMENTS Status enum, verification fingerprints, `gsd commit --files`, retired `audit.cjs` patch + defect 2 + 33-hook check)
 - `CLAUDE.md` § "Planning Directory Archive Policy" — `.planning/debug/` rows (audit-open knowledge-base change)
-- `~/.claude/projects/-Users-jaime-workspace-futbold/memory/` — the `gsd-*.md` and `feedback-*` notes indexed under "GSD Workflow Notes" in `MEMORY.md`
+- `~/.claude/projects/<project-dir>/memory/` — the `gsd-*.md` and `feedback-*` notes indexed under "GSD Workflow Notes" in `MEMORY.md`
 
 ### Standing probes
 - `.planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh` — expect 10/10

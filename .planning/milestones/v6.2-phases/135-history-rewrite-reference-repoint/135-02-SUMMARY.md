@@ -9,7 +9,7 @@ requires:
   - phase: 135-01
     provides: untracked rewrite inputs under local/, the HEAD tree prediction, the Setup and Before record
 provides:
-  - a mirror backup at /Users/jaime/futbold-pre-135.git with a proven restore (kept until Phase 136)
+  - a mirror backup at ~/futbold-pre-135.git with a proven restore (kept until Phase 136)
   - the single in-place filter-repo rewrite of main and the 43 tags, with .git/filter-repo/commit-map
   - a committed record (Backup and rewrite, HEAD tree comparison) showing only history changed
 affects: [135-03, 135-04, 135-05, 136]
@@ -49,7 +49,7 @@ backup; the rewritten HEAD tree equals the Plan 01 prediction line for line.
 
 ## What was done
 
-- **Task 1 (tracer, earlier agent):** mirror backup `/Users/jaime/futbold-pre-135.git` (mode 700, outside the
+- **Task 1 (tracer, earlier agent):** mirror backup `~/futbold-pre-135.git` (mode 700, outside the
   repo and the scratchpads). `RESTORE-PROOF: ok refs=67 heads=22 tags=43 commits=3710`. 21 branches deleted
   (19 merged, 2 unmerged `worktree-agent-*` branches that now exist only in the backup). Pre-run HEAD
   `a720573c`. T1-BACKUP-OK, T1-STATE-OK.

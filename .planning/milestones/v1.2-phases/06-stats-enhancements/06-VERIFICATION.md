@@ -191,7 +191,7 @@ _Verifier: Claude (gsd-verifier)_
 Both items tested live on `/stats`. Status moved `human_needed` → `passed`.
 
 **1. Min/Game column visible only in the By Tournament tab — PASS.**
-- **By Tournament** (EDP Futures Spring 2026): columns are Player, Games, Goals, Assists, Minutes,
+- **By Tournament** (Tournament 01): columns are Player, Games, Goals, Assists, Minutes,
   **Min/Game**, **% Min**.
 - **By Season** (2025-26): columns stop at Minutes — no Min/Game, no % Min.
 - **All Time**: columns stop at Minutes — no Min/Game, no % Min.
@@ -199,7 +199,7 @@ Both items tested live on `/stats`. Status moved `human_needed` → `passed`.
 Tab-switching behaviour confirmed in all three directions.
 
 **2. % Min shows correct values when the tournament has gameDuration set — PASS.**
-EDP Futures Spring 2026 has `game_duration = 60`. Rendered values check out arithmetically, and
+Tournament 01 has `game_duration = 60`. Rendered values check out arithmetically, and
 critically each row divides by *that player's own* game count, not a global maximum:
 
 | Player | Minutes | Games | Min/Game rendered | % Min rendered | Expected |

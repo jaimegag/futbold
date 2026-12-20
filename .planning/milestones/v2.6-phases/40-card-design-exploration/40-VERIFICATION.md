@@ -83,7 +83,7 @@ No blockers. The 40-REVIEW.md identified 4 warnings (missing `line-height` on pl
 
 #### 1. User Approval of Card Design Direction (CARD-15 Gate)
 
-**Test:** Open `mockup/card-design-phase40.html` in a browser (`open /Users/jaime/workspace/futbold/mockup/card-design-phase40.html`). Confirm you previously reviewed both card states and explicitly approved the design direction for Phase 41 to proceed.
+**Test:** Open `mockup/card-design-phase40.html` in a browser (`open mockup/card-design-phase40.html`). Confirm you previously reviewed both card states and explicitly approved the design direction for Phase 41 to proceed.
 
 **Expected:** Both cards render correctly — left card shows a simulated stadium background with bottom-up legibility overlay; right card shows dark maroon radial gradient with crosshatch; both have 4px platinum silver border, frosted stats panel (GLS/AST/GP), three-tier position badges (CF/ST/RW), no yellow-gold, no SVG wave divider. User typed "approved" (or requested tweaks that were applied and re-approved) before Phase 41 was unblocked.
 

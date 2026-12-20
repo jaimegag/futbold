@@ -120,7 +120,7 @@ T-94-04) — no new surface was introduced beyond what those entries anticipated
 
 ## Frontend Gate (CLAUDE.md mandatory)
 
-Run from `/Users/jaime/workspace/futbold/frontend`, in this order, all green:
+Run from `frontend`, in this order, all green:
 
 ```
 $ npm run lint

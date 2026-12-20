@@ -118,7 +118,7 @@ Asked which gray areas remained unclear, with the alternative of exploring furth
 
 ## Post-discussion: CSV fixture (prerequisite resolution)
 
-The operator supplied the real 9v9 export (`local/Home-Ironbound-09132026_2.csv`), discharging the
+The operator supplied the real 9v9 export (`local/Home-Opponent-01-09132026_2.csv`), discharging the
 open prerequisite. Its canonical header carries `GK,LB,RB,LM,CM,RM,LF,RF,ST` — confirming `LF`/`RF`
 as the only out-of-vocabulary codes, so the two-entry mapping stood unchanged.
 
@@ -126,7 +126,7 @@ as the only out-of-vocabulary codes, so the two-entry mapping stood unchanged.
 column in the detail-block header as a 9v9-vs-7v7 structural difference and flagged it as a parsing
 risk. The operator corrected this: the `Number` column is a **SubTime version** difference,
 orthogonal to squad size, and they had already imported 7v7 files carrying it. They supplied
-`local/GreenAsphalt.csv` (7v7, current format, `Number` present) as evidence. Claude had reached the
+`local/<export-file>` (7v7, current format, `Number` present) as evidence. Claude had reached the
 wrong conclusion by comparing against the only available sample — the committed `test-game.csv` —
 without a second data point. The correction surfaced a finding neither party started with: the
 committed fixture is an **older SubTime format**, so the repo had **zero** coverage of the format

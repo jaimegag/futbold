@@ -359,8 +359,8 @@ No new files. No database migrations. No API endpoint changes.
 |----------|-------|
 | Framework | Vitest (frontend) + JUnit 5 / Testcontainers (backend) |
 | Config file | `frontend/vitest.config.ts` |
-| Quick run command | `cd /Users/jaime/workspace/futbold/frontend && npx vitest run` |
-| Full suite command | `cd /Users/jaime/workspace/futbold/frontend && npx vitest run` |
+| Quick run command | `cd frontend && npx vitest run` |
+| Full suite command | `cd frontend && npx vitest run` |
 | Backend integration tests | `mvn test -pl backend` (skips if Docker absent) |
 
 ### Phase Requirements → Test Map
@@ -375,7 +375,7 @@ No new files. No database migrations. No API endpoint changes.
 
 ### Sampling Rate
 
-- Per task commit: `cd /Users/jaime/workspace/futbold/frontend && npx vitest run`
+- Per task commit: `cd frontend && npx vitest run`
 - Per wave merge: same + manual smoke test in browser
 - Phase gate: All unit tests green + manual smoke test passed before `/gsd:verify-work`
 

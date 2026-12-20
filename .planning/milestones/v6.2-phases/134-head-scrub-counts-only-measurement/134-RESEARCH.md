@@ -199,7 +199,7 @@ The measurement is best built as **one Python 3 engine (`python3 -I`) behind a t
 
 Three findings change the plan's shape. (1) **filter-repo's expressions file has no comment syntax** (every line, including one starting `#`, is an expression, and a trailing comment would become part of the replacement), so labels MUST live in a sidecar file keyed by line number. (2) **All 42 fingerprinted archived VERIFICATION reports are already `stale`** at HEAD `6cb829a5`, each for non-mechanical reasons from later phases, so D-16's re-fingerprint step has nothing it may legitimately rescue today; the carve-out text is still worth adding for Phases 134-136's own reports. (3) **D-05 resolves cleanly:** no live tracked file carries a custom-domain literal; CORS, the frontend API URL and the team name all arrive through variables (`ALLOWED_ORIGIN`, `vars.VITE_API_URL`, `vars.VITE_TEAM_NAME`).
 
-The agent could not read the real roster (the PII classifier denied `local/roster_export.sql` and a local DB query, and no workaround was attempted), so name counts at HEAD, the concrete real-to-synthetic map and the per-test name classification are specified as **procedures with exact commands** for the plan to run once the operator writes `local/134-expressions.txt`. Everything not needing a real name was measured here.
+The agent could not read the real roster (the PII classifier denied `local/<export-file>` and a local DB query, and no workaround was attempted), so name counts at HEAD, the concrete real-to-synthetic map and the per-test name classification are specified as **procedures with exact commands** for the plan to run once the operator writes `local/134-expressions.txt`. Everything not needing a real name was measured here.
 
 **Primary recommendation:** Wave 0 = operator checkpoint (writes expressions file + label sidecar) then build `local/134-measure.py` (+ `.sh` wrapper), `local/134-apply.py`, extend the value gate; baseline and commit `134-MEASUREMENT.md`; then scrub with `134-apply.py` (global, filter-repo semantics) plus listed hand rewords; re-measure; run all gates.
 
@@ -451,7 +451,7 @@ Reworded (not swapped) live text per D-15: CLAUDE.md branding-drift bullet (UI C
 
 | Category | Items Found | Action Required |
 |----------|-------------|------------------|
-| Stored data | Local dev DB `futbold` holds the real 12-player roster (source of the todo's measurement; the agent was denied access). `local/roster_export.sql`, `local/*.csv` (SubTime exports) and `local/cloudsql-export-*.sql` hold real names. All under gitignored `local/` | None for tracked scrub. Operator must not paste any of it into tracked files. Not scrubbed by this phase |
+| Stored data | Local dev DB `futbold` holds the real 12-player roster (source of the todo's measurement; the agent was denied access). `local/<export-file>`, `local/*.csv` (SubTime exports) and `local/cloudsql-export-*.sql` hold real names. All under gitignored `local/` | None for tracked scrub. Operator must not paste any of it into tracked files. Not scrubbed by this phase |
 | Live service config | GitHub repo variable `VITE_TEAM_NAME` (and `VITE_TEAM_LOGO_URL`) carries the real team name; ci-cloudrun.yml reads `${{ vars.VITE_TEAM_NAME }}` (lines 168, 221). Cloud Run `ALLOWED_ORIGIN` and domain mappings live in Secret Manager / Cloud Run, resolved at deploy by `gcloud beta run domain-mappings list` (`scripts/ci-verify-backend-origin.sh:77`). Live site shows the team name publicly | None: the TODO states the live site shows the name anyway; these are not tracked files. Do NOT rewrite the variable |
 | OS-registered state | None found: no cron/launchd/pm2 entries reference names or team (repo has no such registration) | None |
 | Secrets/env vars | `frontend/.env.local` (hook-blocked; do not read) holds `VITE_TEAM_NAME`; the shell env can override it. Tests that read `import.meta.env.VITE_TEAM_NAME` fall back to `'My Team'` | None. After the scrub confirm no frontend test depends on the real value: `LeagueStandingsTable.test.tsx` passes the team name as plain row data and the component renders `VITE_TEAM_NAME` for the our-team row (`LeagueStandingsTable.tsx:40,135`), so the swap is behavior-neutral |
@@ -488,7 +488,7 @@ Part names that are dictionary words (several first names and two surnames per C
 The 10 CSV-import docs with first names only (CONTEXT) and the `frontend` test files show why part forms matter; the engine scans every text blob, so no extension filter.
 
 ### Pitfall 7: Auto-mode PII classifier
-The agent harness here blocked reads of `local/roster_export.sql` and a query of the local `players` table. The executing agent may be blocked from `cat`-ing the expressions file too. Design so the agent never needs to: the script never prints needles; the operator authors the three `local/` files at a `checkpoint:human-action`; run scripts via `bash local/134-measure.sh`, never view `local/134-*.txt|tsv`.
+The agent harness here blocked reads of `local/<export-file>` and a query of the local `players` table. The executing agent may be blocked from `cat`-ing the expressions file too. Design so the agent never needs to: the script never prints needles; the operator authors the three `local/` files at a `checkpoint:human-action`; run scripts via `bash local/134-measure.sh`, never view `local/134-*.txt|tsv`.
 
 ## Code Examples
 

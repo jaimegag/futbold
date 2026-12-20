@@ -4,7 +4,7 @@
 **Files analyzed:** 14
 **Analogs found:** 4 / 14 (no `@ConfigurationProperties` exists yet; new records follow RESEARCH.md skeletons, which were proven green in a spike)
 
-All paths under `/Users/jaime/workspace/futbold/backend/`. All analog files are git-tracked.
+All paths under `backend/`. All analog files are git-tracked.
 
 ## File Classification
 

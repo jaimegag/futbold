@@ -167,7 +167,7 @@ PROBE-NAMES commits_in_backup=21 in_sample=21
   not leave anything partly purged. The sample size only sets how strong this record is.
 - Purge request (D-01): filed 2026-11-13 by the operator through the GitHub Support portal (category
   Repositories > Repository features > Branches; GitHub's triage assistant judged it in scope). Ticket
-  reference saved at `local/136/support-ticket.txt` (untracked). Fields sent, by label: repository
+  reference saved at `local/<export-file>` (untracked). Fields sent, by label: repository
   owner/name, affected pull requests 0, the first changed commit from filter-repo, no LFS objects, 0 forks
   and a private repository, every branch and tag force-pushed with no other ref on the remote, the reason
   (personal data of minors, which credential rotation cannot mitigate), the ask (remove cached views and
@@ -186,11 +186,11 @@ PROBE-NAMES commits_in_backup=21 in_sample=21
   `main` plus 43 tags, all rewritten), `T1-DEPLOY-OK` and the operator's `roster ok` (Plan 136-02), the
   probe counts and the filed Support request `filed` (Plan 136-03), and this plan's `T1-ENGINE-OK` and
   `T1-CLONES-OK`.
-- Backup deleted (OPS-24): `/Users/jaime/futbold-pre-135.git`, guarded first by
+- Backup deleted (OPS-24): `~/futbold-pre-135.git`, guarded first by
   `local/135/backup-path.txt` holding exactly that path and the directory being a bare repository. At
   deletion it held 3,710 commits (`rev-list --all --count`), 22 heads and 43 tags, about 20 MB, and was
   the only copy of the 2 unmerged `worktree-agent-*` branches, which are gone for good. Command: `rm -rf
-  /Users/jaime/futbold-pre-135.git`. The path no longer exists. The Phase 135 D-13 restore procedure is
+  ~/futbold-pre-135.git`. The path no longer exists. The Phase 135 D-13 restore procedure is
   no longer possible from here on.
 - `.git/filter-repo/` removed (D-07) after `shasum -a 256 local/136-commit-map` matched
   `local/136/commit-map.sha256`; the same match re-checked after the removal. The commit-map is kept
@@ -209,7 +209,7 @@ PROBE-NAMES commits_in_backup=21 in_sample=21
 
   | Root | Depth | Candidates | Holding old | Deleted |
   |---|---|---|---|---|
-  | workspace (`/Users/jaime/workspace`) | 4 | 12 | 0 | 0 |
+  | workspace (`~/workspace`) | 4 | 12 | 0 | 0 |
   | home (`/Users/jaime`) | 2 | 1 | 0 | 0 |
   | `/private/tmp` | 8 | 0 | 0 | 0 |
   | `$TMPDIR` | 6 | 0 | 0 | 0 |

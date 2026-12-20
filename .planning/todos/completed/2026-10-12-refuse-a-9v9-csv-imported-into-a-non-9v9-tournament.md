@@ -12,7 +12,7 @@ files:
 
 ## Problem
 
-On 2026-10-10 a 9v9 1-3-2-3 SubTime export (`EDPFallCup2026-PrincetonSAPSAMonmouthWhite.csv`,
+On 2026-10-10 a 9v9 1-3-2-3 SubTime export (`local/<export-file>`,
 columns `GK,LB,CB,RB,LM,RM,LF,CF,RF`, nine starters) was imported in create mode into a **7v7**
 tournament by mistake. Nothing stopped it:
 

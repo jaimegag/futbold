@@ -14,8 +14,8 @@ updated: 2026-09-17T16:30:00Z
 
 **Subject: match 25** — `http://localhost:5173/matches/25` (route confirmed from `App.tsx:57`,
 `/matches/:id`, inside `ProtectedRoute` so a manager login is required). Match 25 is
-**EDP Spring Classic, 2026-03-21, vs STA MUSC White, 7–2**. Not to be confused with match 23,
-which is in the same tournament one day later (vs Philadelphia Surf Azzuri Rosso, 6–6) and also
+**Tournament 02, 2026-03-21, vs Opponent 03, 7–2**. Not to be confused with match 23,
+which is in the same tournament one day later (vs Opponent 04, 6–6) and also
 holds OUT-only rows, but not the seeded subjects.
 
 Dev servers confirmed running throughout: backend :8080, frontend :5173.

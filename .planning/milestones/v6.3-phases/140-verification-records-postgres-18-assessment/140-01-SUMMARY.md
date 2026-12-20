@@ -75,7 +75,7 @@ d. loop render-hooks execute:post --raw → activeHooks: code-review (step, when
 e. verification.fingerprint over the 32 repointed covered files → v4:sha256:bc166eb8…; copied into W's report; status → passed; phase.complete 124 → {"roadmap_updated":false,"state_updated":true,"requirements_updated":false,"next_phase":"140"}
    (before the fingerprint, phase.complete refused: "Phase 124 verification is incomplete: Verification is stale …")
 f. git status --porcelain in W: " M .planning/STATE.md", " M …/124-VERIFICATION.md"; diff --stat: .planning/STATE.md | 14 +++++++------- (7+/7-); ROADMAP line 115 "- [x] Phase 124 …" unchanged (no checkbox flip); grep resolves_phase: 124 in todos/pending → none
-g. worktree removed; `git worktree list` → only /Users/jaime/workspace/futbold; main `git status --porcelain` empty
+g. worktree removed; `git worktree list` → only .; main `git status --porcelain` empty
 Decision: NOT CLEAN — phase.complete writes the live STATE.md; the route hands the verifier no goal and the live v6.3 REQUIREMENTS.md; the active code-review hook would overwrite covered archived review files. Fallback used: gsd-verifier spawned directly per archived phase dir with the Verifier brief; digest from verification.fingerprint.
 Note: first proof run failed at step e on macOS bash 3.2 (no `mapfile`) and was re-run in a fresh throwaway with a while-read loop; the first run also left main clean.
 

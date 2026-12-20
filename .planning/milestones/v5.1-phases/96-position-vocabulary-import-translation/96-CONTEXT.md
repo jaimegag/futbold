@@ -112,7 +112,7 @@ import UI surface.
 
 - **D-96-10:** The `Number` column is a **SubTime version** axis, not a squad-size one —
   operator-corrected during discussion and verified against both real exports (the 7v7
-  `GreenAsphalt.csv` has it; the committed 7v7 `test-game.csv` does not). Do not treat its presence
+  `local/<export-file>` has it; the committed 7v7 `test-game.csv` does not). Do not treat its presence
   as a 9v9 signal.
 
 **SCOPE NOTE — this widens Phase 96 beyond its ROADMAP wording.** Refreshing `test-game.csv` is not
@@ -254,8 +254,8 @@ fixture). Either is defensible; choosing by accident is not.
 The operator supplied two real SubTime exports (both in gitignored `local/`, **never to be
 committed** — they are the anonymization source, not the fixtures):
 
-- `local/Home-Ironbound-09132026_2.csv` — **9v9**, current format
-- `local/GreenAsphalt.csv` — **7v7**, current format
+- `local/Home-Opponent-01-09132026_2.csv` — **9v9**, current format
+- `local/<export-file>` — **7v7**, current format
 
 **Outcome: D-96-04's two-entry mapping is confirmed sufficient; IMPT-13 needs no rewording.** The
 9v9 canonical stats header reads `Name, Play Time (mins), GK,LB,RB,LM,CM,RM,LF,RF,ST, Bench` —

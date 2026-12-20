@@ -293,7 +293,7 @@ free**); the deactivated-row *styling*, which stays as-is per the REQUIREMENTS s
   unlabeled ghost `Star` icon sitting between Edit and Delete in the `/tournaments` row actions.
   Nothing has ever been flagged active in the dev data. D-100-03 was chosen with that known.
 - **Measured dev-data states, for whoever verifies:** 4 tournaments (none active, newest is id 10
-  `UATourney` / 2026-27), 2 seasons (`2026-27`, `2025-26`), 11 active + 1 inactive player (#6 Dorian
+  `Tournament-04` / 2026-27), 2 seasons (`2026-27`, `2025-26`), 11 active + 1 inactive player (#6 Dorian
   Wells), and **zero** players without a `match_squads` row — which is why D-100-05's empty-list
   case has to be created before it can be seen.
 

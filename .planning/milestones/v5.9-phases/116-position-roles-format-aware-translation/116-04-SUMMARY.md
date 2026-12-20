@@ -48,7 +48,7 @@ status: complete
 |---|---|
 | `pg_isready -h localhost -p 5432` | `localhost:5432 - no response`; `brew services list`: `postgresql@16 none` |
 | :8080 | no listener |
-| :5173 | pid 88800 `node /Users/jaime/workspace/futbold/frontend/node_modules/.bin/vite`, parent 88758 `npm run dev`, cwd `frontend/`, no `VITE_`/`SPRING_` vars in its env. **Stopped by this plan** (restart command: `cd frontend && npm run dev`) |
+| :5173 | pid 88800 `node frontend/node_modules/.bin/vite`, parent 88758 `npm run dev`, cwd `frontend/`, no `VITE_`/`SPRING_` vars in its env. **Stopped by this plan** (restart command: `cd frontend && npm run dev`) |
 | Verifier shell | no `SPRING_*`/`VITE_*` exported |
 | Docker | 29.3.1 |
 

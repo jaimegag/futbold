@@ -802,7 +802,7 @@ scripts, logs, and captured images.
 
 Write scratch to one of these instead:
 1. **The session scratchpad** (preferred) — the absolute path given in your system prompt under
-   "Scratchpad Directory" (`/private/tmp/claude-501/<project>/<session>/scratchpad`). It is
+   "Scratchpad Directory" (`/private/tmp/claude-<uid>/<project>/<session>/scratchpad`). It is
    session-scoped and outside the repo, so it can never be committed or collide with another run.
 2. **`local/`** — already gitignored ("Local-only files") for scratch that must live beside the repo.
 

@@ -113,10 +113,10 @@ Resume signal, verbatim: "approved". No file changes were made after the checkpo
 
 ## Out-of-repo edits (WR-01), not committed
 
-The memory directory `/Users/jaime/.claude/projects/-Users-jaime-workspace-futbold/memory` is not a git repository, so these two edits were made and verified but are not committed:
+The memory directory `~/.claude/projects/<project-dir>/memory` is not a git repository, so these two edits were made and verified but are not committed:
 
-- `/Users/jaime/.claude/projects/-Users-jaime-workspace-futbold/memory/feedback-test-guard-calibration.md` (description, How-to-apply rule-2 item, narrowed 2026-10-08 sentence, new amendment paragraph)
-- `/Users/jaime/.claude/projects/-Users-jaime-workspace-futbold/memory/MEMORY.md` (the one index line linking it)
+- `~/.claude/projects/<project-dir>/memory/feedback-test-guard-calibration.md` (description, How-to-apply rule-2 item, narrowed 2026-10-08 sentence, new amendment paragraph)
+- `~/.claude/projects/<project-dir>/memory/MEMORY.md` (the one index line linking it)
 
 `feedback-milestone-clean-slate.md` was left untouched (D-15). The pre-edit copies in `local/129-05/` were the revert path; with the checkpoint approved, `local/129-05/` has been deleted (it was created by this plan and is gitignored).
 

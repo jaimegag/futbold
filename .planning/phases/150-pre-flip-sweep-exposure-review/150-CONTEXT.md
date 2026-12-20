@@ -93,7 +93,7 @@ README (Phase 152), and the skip-flag CI check (Phase 151).
   operator gives one keep / fix / untrack per category and names any exceptions. The record holds the
   category, counts and disposition, never the values.
 - **D-14:** These categories are scanned, beyond the v6.2 scrub list:
-  1. **Operator machine setup:** `/Users/jaime/...` home paths (197 files on 2026-12-17),
+  1. **Operator machine setup:** `~/...` home paths (197 files on 2026-12-17),
      `/private/tmp/claude-*` session paths, hostnames, local tool layout, and `local/` file names (export
      dumps, CSV exports named after opponents, the Support ticket file).
   2. **Opponent clubs and schedule:** real opponent club and tournament names together with match

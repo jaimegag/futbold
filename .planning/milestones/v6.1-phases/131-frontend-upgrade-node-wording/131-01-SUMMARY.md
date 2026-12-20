@@ -98,7 +98,7 @@ DEP-03 is only partly served here (baseline only). It is not marked complete.
 - **Servers before:** nothing on :8080 or :5173, so there was no dev server to restore. No exported `VITE_` variables. The orchestrator started the backend (`mvn spring-boot:run`, log `local/131/131-backend.log`) and `vite preview` on 5173. Preview was stopped after capture; the backend was left running per the plan.
 - **Widths:** desktop `innerWidth` 1728. 390px via same-origin iframe, measured `innerWidth` 390. A probe `console.warn` inside the iframe reached the tab console, so the 390 console cells come from the tab console.
 - **Stats:** the default tournament shows the empty state ("No stats available for this filter."). This is a baseline fact, not a defect.
-- **Pre-existing layout finding:** `/matches/17` at 390 overflows to `scrollWidth` 407. The cause is the header's tournament Badge container (`flex items-center gap-2 shrink-0`, "EDP Futures Spring 2026"). The `matches` 390 row therefore reads Horizontal scroll = yes. It predates this phase.
+- **Pre-existing layout finding:** `/matches/17` at 390 overflows to `scrollWidth` 407. The cause is the header's tournament Badge container (`flex items-center gap-2 shrink-0`, "Tournament 01"). The `matches` 390 row therefore reads Horizontal scroll = yes. It predates this phase.
 - No token value and no screenshots are in the repo or this record.
 
 ## Decisions Made

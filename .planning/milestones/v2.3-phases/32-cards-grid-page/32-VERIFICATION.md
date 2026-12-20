@@ -95,7 +95,7 @@ human_verification:
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
-| TypeScript compiles cleanly | `npx tsc --noEmit` (run from `/Users/jaime/workspace/futbold/frontend`) | Exit code 0, no errors | PASS |
+| TypeScript compiles cleanly | `npx tsc --noEmit` (run from `frontend`) | Exit code 0, no errors | PASS |
 | CardsPage exports CardsPage function | `grep "export function CardsPage" CardsPage.tsx` | Line 23 match | PASS |
 | Responsive grid class present | `grep "grid-cols-1 md:grid-cols-2 lg:grid-cols-3" CardsPage.tsx` | Line 134 match | PASS |
 | Sticky filter bar class present | `grep "sticky top-0 z-10 bg-background border-b" CardsPage.tsx` | Line 76 match | PASS |

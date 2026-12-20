@@ -160,7 +160,7 @@ None - no external service configuration required.
 
 ## Frontend Gate (CLAUDE.md mandatory)
 
-Run from `/Users/jaime/workspace/futbold/frontend`, ordinary one-shot `vitest run` form (not
+Run from `frontend`, ordinary one-shot `vitest run` form (not
 `--no-file-parallelism` — the full suite was green on the first attempt with no cross-file
 interference observed):
 

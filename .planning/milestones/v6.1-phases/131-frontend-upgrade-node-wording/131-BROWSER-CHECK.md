@@ -39,8 +39,8 @@ Cell rules:
 | roster | desktop | /roster | none | none | no | Table of 12 rows (10 active, 2 inactive dimmed), Actual Positions badges, row actions |
 | roster | 390 | /roster | none | none | no | Card stack with hamburger nav; badges and actions wrap inside each card |
 | matches | desktop | /matches, /matches/17 | none | none | no | List: 7-match table with result and status pills. Detail: scoreboard 4 : 1, match info, score form, locked squad list |
-| matches | 390 | /matches, /matches/17 | none | none | yes | List fits (scrollWidth 390). Detail overflows to scrollWidth 407: the header's tournament Badge (`DIV.flex items-center gap-2 shrink-0` holding "EDP Futures Spring 2026") pushes 17px past the viewport. This is pre-existing. |
-| stats | desktop | /stats | none | none | no | By Tournament tab, default tournament "scratchypatchy" shows the empty-state row "No stats available for this filter." |
+| matches | 390 | /matches, /matches/17 | none | none | yes | List fits (scrollWidth 390). Detail overflows to scrollWidth 407: the header's tournament Badge (`DIV.flex items-center gap-2 shrink-0` holding "Tournament 01") pushes 17px past the viewport. This is pre-existing. |
+| stats | desktop | /stats | none | none | no | By Tournament tab, default tournament "Tournament-05" shows the empty-state row "No stats available for this filter." |
 | stats | 390 | /stats | none | none | no | Same empty state, stacked; scrollWidth 390 |
 | cards | desktop | /cards | none | none | no | Squad Cards grid, 3 per row, trading cards with photo or initials, "Save card" under each |
 | cards | 390 | /cards | none | none | no | Single-column card stack; scrollWidth 390 |
@@ -62,7 +62,7 @@ fetch, logout and iframe method as the baseline.
 | roster | 390 | /roster | none | none | no | Card stack with hamburger nav; badges and actions wrap inside each card; scrollWidth 390 |
 | matches | desktop | /matches, /matches/17 | none | none | no | List: 7-match table with result and status pills. Detail: scoreboard 4 : 1, match info, score form, locked squad list; unchanged |
 | matches | 390 | /matches, /matches/17 | none | none | yes | List fits (scrollWidth 390). Detail still overflows to scrollWidth 407 from the same tournament Badge container (`DIV.flex items-center gap-2 shrink-0`, right edge 407). Identical to the baseline, so not caused by the upgrade |
-| stats | desktop | /stats | none | none | no | By Tournament tab, "scratchypatchy" empty-state row; unchanged |
+| stats | desktop | /stats | none | none | no | By Tournament tab, "Tournament-05" empty-state row; unchanged |
 | stats | 390 | /stats | none | none | no | Same empty state, stacked; scrollWidth 390 |
 | cards | desktop | /cards | none | none | no | Squad Cards grid, 3 per row, photo or initials, "Save card" under each; unchanged |
 | cards | 390 | /cards | none | none | no | Single-column card stack; scrollWidth 390 |

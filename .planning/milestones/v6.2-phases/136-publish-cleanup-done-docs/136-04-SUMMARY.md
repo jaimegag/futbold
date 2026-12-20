@@ -38,7 +38,7 @@ key-files:
     - .planning/phases/136-publish-cleanup-done-docs/136-MEASUREMENT.md
 
 key-decisions:
-  - "Backup /Users/jaime/futbold-pre-135.git deleted at the operator's verbatim `go` (2026-11-13), after the exact-path and bare-repository guards; the 2 unmerged worktree-agent branches it alone held are gone for good"
+  - "Backup ~/futbold-pre-135.git deleted at the operator's verbatim `go` (2026-11-13), after the exact-path and bare-repository guards; the 2 unmerged worktree-agent branches it alone held are gone for good"
   - "No clone deleted: 13 candidates under the searched roots, 0 holding a pre-rewrite commit id"
   - "OPS-26 covers git objects only; the operator's working data in local/ is out of scope and untouched (D-09)"
 
@@ -55,9 +55,9 @@ completed: 2026-11-14
 ## What happened
 
 - **Task 1 (tracer), by the previous executor: T1-ENGINE-OK and T1-CLONES-OK.** `local/134-measure.py` gained `--scope objects` (original kept at `local/136/run/134-measure.py.orig`; `--scope all` byte-identical before and after for both lists). Pre-cleanup store: 26,766 objects, 1 unreachable (a planning-file draft, not an old id); ten-label objects run all zeros; kept-label GCP obj_blobs 436. Clone search: `CLONES: candidates=13 holding_old=0`.
-- **Task 2 (checkpoint, D-06, blocking-human).** Operator's answer, verbatim: `go` (2026-11-13). The approval covered exactly: `rm -rf /Users/jaime/futbold-pre-135.git`, `rm -rf .git/filter-repo` after the commit-map sha256 re-check, `git reflog expire --expire=now --all`, `git gc --prune=now`, `git worktree prune`, and no clone deletion.
+- **Task 2 (checkpoint, D-06, blocking-human).** Operator's answer, verbatim: `go` (2026-11-13). The approval covered exactly: `rm -rf ~/futbold-pre-135.git`, `rm -rf .git/filter-repo` after the commit-map sha256 re-check, `git reflog expire --expire=now --all`, `git gc --prune=now`, `git worktree prune`, and no clone deletion.
 - **Task 3: T3-CLEAN-OK, T3-OBJECTS-OK, T3-RECORD-OK.**
-  - Guards before any deletion: `local/135/backup-path.txt` holds exactly `/Users/jaime/futbold-pre-135.git`, the directory was a bare repository (3,710 commits), and the commit-map sha256 matched. Then the backup was removed.
+  - Guards before any deletion: `local/135/backup-path.txt` holds exactly `~/futbold-pre-135.git`, the directory was a bare repository (3,710 commits), and the commit-map sha256 matched. Then the backup was removed.
   - Commit-map sha256 matched again, `.git/filter-repo` removed, sha256 re-checked after (still matches).
   - Reflog expire, gc with prune and worktree prune all exited 0. Cleanup facts (first line of `local/136/cleanup-facts.txt`): `reflog_head=0 reflog_main=0` (34 each before). `git count-objects -v`: 0 loose, 26,771 in 1 pack, prune-packable 0, garbage 0. `git fsck --unreachable --no-reflogs`: 0 lines. `git fsck`: exit 0. Heads: only `main`. Worktrees 1. Stash 0.
   - All-objects run at `5198f5ea`: objects read = objects listed = store count = 26,771 (7,963 blobs, 3,743 commits, 40 tags, 15,025 trees). Ten-label run: scope objects, 184 expressions, 10 values, 42 of 42 SCOPE cells 0. Kept-label run: GCP obj_blobs 435 (one fewer than before: the pruned unreachable draft), obj_commits 3, obj_tags 1, obj_trees 0; NAME and TEAM 0 in every obj_ row. SELF-LEAK 0 in both.
@@ -85,4 +85,4 @@ None.
 
 - FOUND: .planning/phases/136-publish-cleanup-done-docs/136-MEASUREMENT.md (sections `## Cleanup (OPS-24, OPS-26)` and `## All-objects measurement (OPS-26)`)
 - FOUND: 7f2d5aed is an ancestor of HEAD
-- ABSENT (as required): /Users/jaime/futbold-pre-135.git, .git/filter-repo
+- ABSENT (as required): ~/futbold-pre-135.git, .git/filter-repo

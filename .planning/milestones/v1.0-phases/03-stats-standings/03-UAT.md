@@ -133,7 +133,7 @@ skipped: 0
 
 - truth: "External/additional matches can be added to cup bracket rounds without error"
   status: resolved
-  reason: "User reported: Adding External Match gives 500: ERROR: null value in column \"created_at\" of relation \"external_matches\" violates not-null constraint. Failing row: (1, 3, SemiFinal, Rivals, Ironbound, null, null, null)"
+  reason: "User reported: Adding External Match gives 500: ERROR: null value in column \"created_at\" of relation \"external_matches\" violates not-null constraint. Failing row: (1, 3, SemiFinal, Rivals, Opponent-01, null, null, null)"
   severity: blocker
   test: 13
   root_cause: "Same @Builder.Default issue as TeamStanding — ExternalMatch.createdAt initializer bypassed by Lombok builder in TournamentService.createExternalMatch()."

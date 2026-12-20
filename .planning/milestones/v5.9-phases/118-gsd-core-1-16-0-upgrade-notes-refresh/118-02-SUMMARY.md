@@ -43,12 +43,12 @@ gsd-core 1.16.0 reads `gates.confirm_transition: false` under `mode: interactive
 `grep -rn "confirm_transition" ~/.claude/gsd-core/workflows ~/.claude/gsd-core/bin/lib ~/.claude/gsd-core/bin/gsd-tools.cjs ~/.claude/gsd-core/bin/shared`:
 
 ```
-/Users/jaime/.claude/gsd-core/workflows/transition.md:145:<if mode="interactive" AND="gates.confirm_transition != false">
-/Users/jaime/.claude/gsd-core/workflows/transition.md:502:<if mode="interactive" AND="gates.confirm_transition != false">
-/Users/jaime/.claude/gsd-core/workflows/transition.md:637:<if mode="interactive" AND="gates.confirm_transition != false">
-/Users/jaime/.claude/gsd-core/bin/lib/config.cjs:142:    'gates.confirm_transition': true,
-/Users/jaime/.claude/gsd-core/bin/shared/config-defaults.manifest.json:19:    "confirm_transition": true,
-/Users/jaime/.claude/gsd-core/bin/shared/config-schema.manifest.json:6:    "gates.confirm_transition",
+~/.claude/gsd-core/workflows/transition.md:145:<if mode="interactive" AND="gates.confirm_transition != false">
+~/.claude/gsd-core/workflows/transition.md:502:<if mode="interactive" AND="gates.confirm_transition != false">
+~/.claude/gsd-core/workflows/transition.md:637:<if mode="interactive" AND="gates.confirm_transition != false">
+~/.claude/gsd-core/bin/lib/config.cjs:142:    'gates.confirm_transition': true,
+~/.claude/gsd-core/bin/shared/config-defaults.manifest.json:19:    "confirm_transition": true,
+~/.claude/gsd-core/bin/shared/config-schema.manifest.json:6:    "gates.confirm_transition",
 ```
 
 `node ~/.claude/gsd-core/bin/gsd-tools.cjs query config-get mode` (live tree):
@@ -210,7 +210,7 @@ Frontmatter and body deltas in STATE.md: `current_phase: 118` to `119`, `status:
 Worktree removal: `git worktree remove --force "$W"`, `git worktree prune`, then `git worktree list`:
 
 ```
-/Users/jaime/workspace/futbold 7a8b3790 [main]
+. 7a8b3790 [main]
 ```
 
 ### Step 3: close_phase_todos grep
@@ -218,7 +218,7 @@ Worktree removal: `git worktree remove --force "$W"`, `git worktree prune`, then
 `grep -rn "close_phase_todos" ~/.claude/gsd-core/workflows`:
 
 ```
-/Users/jaime/.claude/gsd-core/workflows/execute-phase.md:1306:<step name="close_phase_todos">
+~/.claude/gsd-core/workflows/execute-phase.md:1306:<step name="close_phase_todos">
 ```
 
 `grep -rln "close_phase_todos" ~/.claude/gsd-core/` returns only `workflows/execute-phase.md`. `verify-work.md` and `transition.md` still have no `todos` or `resolves_phase` text; `complete-milestone.md` has 0 matches; `new-milestone.md` lines 625-654 only tag `resolves_phase: [N]`. Position in `execute-phase.md`: `verify_phase_goal` at 1126, the `**If human_needed:**` branch at 1144, its exit line at 1210:
@@ -315,12 +315,12 @@ CL-49 — The codebase-drift gate now flags a map made stale by edits or deletio
 
 ## Grep list
 
-Taken at commit 72bd3b0e (after Task 1, before the Task 2 CLAUDE.md edits), so CLAUDE.md line numbers below are pre-Task-2. Memory dir `~/.claude/projects/-Users-jaime-workspace-futbold/memory/` is shown as `memory/`; text truncated to 170 characters.
+Taken at commit 72bd3b0e (after Task 1, before the Task 2 CLAUDE.md edits), so CLAUDE.md line numbers below are pre-Task-2. Memory dir `~/.claude/projects/<project-dir>/memory/` is shown as `memory/`; text truncated to 170 characters.
 
 Command (one `grep -n -E`):
 
 ```
-M=~/.claude/projects/-Users-jaime-workspace-futbold/memory
+M=~/.claude/projects/<project-dir>/memory
 PAT='1\.1[0-9]\.[0-9]+|[Ss]till broken|[Vv]erified against|[Rr]e-checked|[Rr]e-verified|[Rr]e-probed|[Rr]e-grepped|[Rr]e-read|[Rr]e-run|[A-Za-z-]+\.cjs|(verify-work|transition|execute-phase|next|quick|fast|complete-milestone|new-milestone|update|plan-phase|debug)\.md|gsd_run query [a-z.-]+|gsd-tools(\.cjs)? (query )?[a-z.-]+|#[0-9]{4}'
 grep -n -E "$PAT" CLAUDE.md $M/*.md
 ```
@@ -627,7 +627,7 @@ None. No new endpoint, auth path or schema change. The one live behaviour change
 
 ## Self-Check: PASSED
 
-- FOUND: `/Users/jaime/workspace/futbold/CLAUDE.md`, `/Users/jaime/workspace/futbold/.planning/config.json`, this SUMMARY.
+- FOUND: `CLAUDE.md`, `.planning/config.json`, this SUMMARY.
 - FOUND commits: 72bd3b0e, 52108e25 (`git merge-base --is-ancestor` against HEAD).
 - `config-get gates.confirm_transition` prints `false`; `config-get mode` prints `"interactive"`.
 - Live ROADMAP Phase 118 row and the DOC-25 row still unchecked; only the main worktree is registered.

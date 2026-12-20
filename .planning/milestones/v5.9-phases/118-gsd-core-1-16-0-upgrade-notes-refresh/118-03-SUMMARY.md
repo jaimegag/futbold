@@ -33,7 +33,7 @@ Ten memory entries brought in line with the final CLAUDE.md (five updated, five 
 
 ## Memory note changes
 
-Memory edits live in `~/.claude/projects/-Users-jaime-workspace-futbold/memory/`, outside git, so this table is their only record (D-17). Notes outside this list are untouched (D-15).
+Memory edits live in `~/.claude/projects/<project-dir>/memory/`, outside git, so this table is their only record (D-17). Notes outside this list are untouched (D-15).
 
 | Memory note | Verdict | Claim before | Claim after |
 |---|---|---|---|
@@ -132,7 +132,7 @@ Verdict: still wrong. `total_plans` went 9 to 3 (the phase's own plan count repl
 
 Roadmap probe for the premature-checkbox note, same second worktree: `query roadmap.update-plan-progress 118` with a stub `118-03-SUMMARY.md` returned `"updated": true, "plan_count": 3, "summary_count": 3, "status": "In Progress", "complete": false`; the ROADMAP diff changed only `**Plans**: 2/3 plans executed` to `3/3 plans executed`, the `118-03-PLAN.md` bullet to `[x]`, and the progress row's `2/3` to `3/3` with `In Progress` kept. The Phase 118 checkbox did not flip. Source read of `roadmap.cjs`: "Verification gate (#2022): do NOT check the phase checkbox or stamp a completion date until the phase's verification status is 'passed'".
 
-Per-verb verdicts: record-session correct; begin-phase correct on counters, drops `percent`; planned-phase still wrong; phase.complete correct on phase counters, stale on plan counters. Not re-probed (kept in the note and listed there): the multi-line `Stopped at:` orphaning, begin-phase's body half-sentence mangling, stale Operator Next Steps, the body-scrape of `current_phase_name`, the last-phase close that once deleted `current_phase_name`, and the sequential executor's own `state.advance-plan` / `state.update-progress` write. Both probe worktrees were removed (`git worktree remove --force`, `git worktree prune`); `git worktree list` showed only `/Users/jaime/workspace/futbold a839307e [main]`.
+Per-verb verdicts: record-session correct; begin-phase correct on counters, drops `percent`; planned-phase still wrong; phase.complete correct on phase counters, stale on plan counters. Not re-probed (kept in the note and listed there): the multi-line `Stopped at:` orphaning, begin-phase's body half-sentence mangling, stale Operator Next Steps, the body-scrape of `current_phase_name`, the last-phase close that once deleted `current_phase_name`, and the sequential executor's own `state.advance-plan` / `state.update-progress` write. Both probe worktrees were removed (`git worktree remove --force`, `git worktree prune`); `git worktree list` showed only `. a839307e [main]`.
 
 ## Verification of the tracer slice and Task 2
 
@@ -173,7 +173,7 @@ Results: 6 passed, 0 failed
 === DOC-LINKS PASSED ===
 ```
 
-The worktree was removed (`git worktree remove --force`, `git worktree prune`); `git worktree list` shows only `/Users/jaime/workspace/futbold 18237df3 [main]`. The metadata commit that follows (this SUMMARY, STATE.md, ROADMAP.md) touches no cited path; its own clean-HEAD run is reported in the executor's return message.
+The worktree was removed (`git worktree remove --force`, `git worktree prune`); `git worktree list` shows only `. 18237df3 [main]`. The metadata commit that follows (this SUMMARY, STATE.md, ROADMAP.md) touches no cited path; its own clean-HEAD run is reported in the executor's return message.
 
 ## State updates
 
@@ -221,7 +221,7 @@ None. No new endpoint, auth path or schema change; nothing was installed. The on
 
 ## Self-Check: PASSED
 
-- FOUND: this SUMMARY, `/Users/jaime/workspace/futbold/.planning/todos/completed/2026-10-05-upgrade-gsd-core-to-1-16-0-and-re-check-claude-md-claims.md`; the pending path is absent from `git ls-files`.
+- FOUND: this SUMMARY, `.planning/todos/completed/2026-10-05-upgrade-gsd-core-to-1-16-0-and-re-check-claude-md-claims.md`; the pending path is absent from `git ls-files`.
 - FOUND commits: 14c9a920, 18237df3 (`git merge-base --is-ancestor` against HEAD).
 - Memory: every `](file.md)` link in MEMORY.md resolves; all ten D-17 rows carry verdict `updated` or `shrunk`; the contradicting inline archival block is gone.
 - Live ROADMAP Phase 118 row and the TOOL-03, TOOL-04 and DOC-25 rows still unchecked; only the main worktree is registered.

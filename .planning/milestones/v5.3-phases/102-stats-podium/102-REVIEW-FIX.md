@@ -43,7 +43,7 @@ After the red-check I reverted the component with `git checkout --`. `git diff -
 
 **False-positive exclusions:** The card titles ("Top Scorers"/"Top Assisters") and the section heading are outside the rank-row grid divs, so they are never checked. The fixture player name is "Alice". The empty-state copy is not rendered by this test, since the fixture has non-zero goals and assists.
 
-**Verification (run in the main checkout, `/Users/jaime/workspace/futbold`; `workflow.use_worktrees: false`, so no worktree was used):**
+**Verification (run in the main checkout, `.`; `workflow.use_worktrees: false`, so no worktree was used):**
 - `npm run lint`: clean (exit 0)
 - `npm run test -- src/features/stats/TopPerformersTable.test.tsx`: 25/25 passed
 - `npm run build`: built successfully. The only output was the existing chunk-size advisory.

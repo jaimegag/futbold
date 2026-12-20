@@ -67,7 +67,7 @@ completed: 2026-06-18
 
 ## Files Created/Modified
 
-- `/Users/jaime/workspace/futbold/docs/CLOUD-RUN-COST.md` - Added §6 Scenario D, renumbered §7-§9, updated §8 revisit condition, added experiment appendix
+- `docs/CLOUD-RUN-COST.md` - Added §6 Scenario D, renumbered §7-§9, updated §8 revisit condition, added experiment appendix
 
 ## Decisions Made
 

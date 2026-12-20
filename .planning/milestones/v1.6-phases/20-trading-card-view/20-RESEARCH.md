@@ -364,8 +364,8 @@ Step 2.6: SKIPPED — this phase is code/config changes only. No external tools,
 |----------|-------|
 | Framework | JUnit 5 + Testcontainers (backend); no frontend test framework configured |
 | Config file | `backend/src/test/` (JUnit auto-discovered) |
-| Quick run command | `cd /Users/jaime/workspace/futbold/backend && mvn test -pl . -Dtest=PlayerViewControllerIT -q` (skips if no Docker) |
-| Full suite command | `cd /Users/jaime/workspace/futbold/backend && mvn test` |
+| Quick run command | `cd backend && mvn test -pl . -Dtest=PlayerViewControllerIT -q` (skips if no Docker) |
+| Full suite command | `cd backend && mvn test` |
 
 ### Phase Requirements → Test Map
 | Req ID | Behavior | Test Type | Automated Command | File Exists? |
@@ -378,8 +378,8 @@ Step 2.6: SKIPPED — this phase is code/config changes only. No external tools,
 **Manual-only justification:** Frontend visual requirements (CARD-04, CARD-05, CARD-07) require browser rendering to verify. No frontend test framework is configured in the project (confirmed: no `vitest.config.*`, `jest.config.*`, or `*.test.*` files outside `node_modules`).
 
 ### Sampling Rate
-- **Per task commit:** `cd /Users/jaime/workspace/futbold/backend && mvn test -Dtest=PlayerViewControllerIT -q` (skips gracefully without Docker)
-- **Per wave merge:** `cd /Users/jaime/workspace/futbold/backend && mvn test`
+- **Per task commit:** `cd backend && mvn test -Dtest=PlayerViewControllerIT -q` (skips gracefully without Docker)
+- **Per wave merge:** `cd backend && mvn test`
 - **Phase gate:** Backend tests green + manual browser UAT before `/gsd:verify-work`
 
 ### Wave 0 Gaps

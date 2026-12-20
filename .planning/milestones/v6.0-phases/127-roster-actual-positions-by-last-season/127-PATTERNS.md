@@ -27,7 +27,7 @@
 
 ### `PlayerRepository.java` - new "last season position minutes" query (repository, aggregate)
 
-**Analog:** `/Users/jaime/workspace/futbold/backend/src/main/java/com/futbold/player/PlayerRepository.java`
+**Analog:** `backend/src/main/java/com/futbold/player/PlayerRepository.java`
 
 Existing aggregate shapes (lines 20-49), returns `List<Object[]>` keyed by player id, absent id == no data:
 ```java
@@ -52,7 +52,7 @@ Existing aggregate shapes (lines 20-49), returns `List<Object[]>` keyed by playe
     List<Object[]> findJoinedSeasons();
 ```
 
-Position-minutes join to reuse, from `/Users/jaime/workspace/futbold/backend/src/main/java/com/futbold/stats/PlayerMatchStatRepository.java` 69-84:
+Position-minutes join to reuse, from `backend/src/main/java/com/futbold/stats/PlayerMatchStatRepository.java` 69-84:
 ```java
             SELECT pmpm.stat.player.id, pmpm.stat.player.name, pmpm.position, SUM(pmpm.minutes)
             FROM PlayerMatchPositionMinute pmpm
@@ -70,7 +70,7 @@ Recommended approach (planner's call per CONTEXT discretion): a single new query
 
 ### `PlayerService.java` - activity record and assembly (service)
 
-**Analog:** `/Users/jaime/workspace/futbold/backend/src/main/java/com/futbold/player/PlayerService.java`
+**Analog:** `backend/src/main/java/com/futbold/player/PlayerService.java`
 
 Imports present: `java.time.LocalDate, HashMap, List, Map, UUID, Collectors`; add `com.futbold.stats.StatsDto` (cross-feature import; `StatsService` already uses `StatsDto.PositionMinuteResponse`) and `ArrayList` if needed.
 
@@ -106,7 +106,7 @@ Add a third map `Map<Long, List<StatsDto.PositionMinuteResponse>> lastSeasonPosi
 
 ### `PlayerDto.java` - `PlayerResponse` (DTO)
 
-**Analog:** `/Users/jaime/workspace/futbold/backend/src/main/java/com/futbold/player/PlayerDto.java` 10-18, and `/Users/jaime/workspace/futbold/backend/src/main/java/com/futbold/stats/StatsDto.java:7`
+**Analog:** `backend/src/main/java/com/futbold/player/PlayerDto.java` 10-18, and `backend/src/main/java/com/futbold/stats/StatsDto.java:7`
 ```java
     public record PlayerResponse(
         Long id, String name, Integer jerseyNumber, String photoUrl, boolean active,
@@ -123,7 +123,7 @@ Append e.g. `List<StatsDto.PositionMinuteResponse> lastSeasonPositionMinutes` as
 
 ### `PlayerControllerIT.java` - multi-season fixture + tests
 
-**Analog:** `/Users/jaime/workspace/futbold/backend/src/test/java/com/futbold/player/PlayerControllerIT.java`
+**Analog:** `backend/src/test/java/com/futbold/player/PlayerControllerIT.java`
 
 Reset (52-58): `jdbcTemplate.execute("TRUNCATE player_match_stats, match_squads, matches, tournaments, players CASCADE");` (CASCADE also clears `player_match_position_minutes` via its FK to stats; no change needed).
 
@@ -149,7 +149,7 @@ Assertion helpers/style (100-108, 216-246): `getAllByName()` returns `Map<String
 
 ### `PlayerViewControllerIT.java` - extend no-key assertion
 
-**Analog:** `/Users/jaime/workspace/futbold/backend/src/test/java/com/futbold/playerview/PlayerViewControllerIT.java` 205-212 (test `getStats_validToken_returns200WithAggregates`)
+**Analog:** `backend/src/test/java/com/futbold/playerview/PlayerViewControllerIT.java` 205-212 (test `getStats_validToken_returns200WithAggregates`)
 ```java
         var raw = restTemplate.getForEntity(playerStatsUrl(token), Map.class);
         assertThat((Map<String, Object>) raw.getBody().get("player")).doesNotContainKey("positions");
@@ -177,7 +177,7 @@ Add a required field with JSDoc, e.g. `lastSeasonPositionMinutes: { position: st
 
 ### `RosterPage.tsx` - lines 22-54 (component)
 
-**Analog:** `/Users/jaime/workspace/futbold/frontend/src/features/roster/RosterPage.tsx`
+**Analog:** `frontend/src/features/roster/RosterPage.tsx`
 
 Remove lines 27-46 (the `positionBreakdown` `useQuery`, its comment, and the `positionBreakdownError` `useEffect`), plus now-unused imports: `useEffect` (line 1; check no other use in file), `statsApi` (line 11). `queryKeys` stays (players query). Rewrite the memo (48-54):
 ```tsx
@@ -196,11 +196,11 @@ to iterate `players` and `map.set(p.id, deriveActualRoles(p.lastSeasonPositionMi
 ### Frontend `Player` literal fixtures (all must gain the new field)
 
 Complete list (grep `lastAppeared`/`joinedSeason`; nothing else builds a `Player`):
-- `/Users/jaime/workspace/futbold/frontend/src/features/roster/PlayerTable.test.tsx` `makePlayer` defaults (lines 9-17) - fixing the default covers all `makePlayer` calls (e.g. 380, 632-637, 756)
-- `/Users/jaime/workspace/futbold/frontend/src/features/cards/CardsPage.test.tsx` `makePlayer` defaults (lines 28-36)
-- `/Users/jaime/workspace/futbold/frontend/src/features/roster/PlayerForm.test.tsx` line 68 (inline literal)
-- `/Users/jaime/workspace/futbold/frontend/src/features/roster/GetLinkDialog.test.tsx` lines 51, 556, 715, 830 (four inline `Player` literals)
-- `/Users/jaime/workspace/futbold/frontend/src/features/roster/RosterPage.test.tsx` lines 14-17 (`PLAYERS` is untyped JSON served through stubbed `fetch`, so tsc will not flag it, but it should mirror the real shape)
+- `frontend/src/features/roster/PlayerTable.test.tsx` `makePlayer` defaults (lines 9-17) - fixing the default covers all `makePlayer` calls (e.g. 380, 632-637, 756)
+- `frontend/src/features/cards/CardsPage.test.tsx` `makePlayer` defaults (lines 28-36)
+- `frontend/src/features/roster/PlayerForm.test.tsx` line 68 (inline literal)
+- `frontend/src/features/roster/GetLinkDialog.test.tsx` lines 51, 556, 715, 830 (four inline `Player` literals)
+- `frontend/src/features/roster/RosterPage.test.tsx` lines 14-17 (`PLAYERS` is untyped JSON served through stubbed `fetch`, so tsc will not flag it, but it should mirror the real shape)
 
 Default pattern (copy):
 ```ts

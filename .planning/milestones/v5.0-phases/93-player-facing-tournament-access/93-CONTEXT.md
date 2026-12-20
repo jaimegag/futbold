@@ -49,10 +49,10 @@ tournament pages (D-12) and the inert match row (D-16).
 
   | Tournament | Season | Format | Matches | Squad rows |
   |---|---|---|---|---|
-  | id 10 `UATourney` | 2026-27 | LEAGUE | **0** | — |
+  | id 10 `Tournament-04` | 2026-27 | LEAGUE | **0** | — |
   | id 8 | *null* | LEAGUE | 1 | 1 SCHEDULED → **0** |
-  | id 7 `EDP Spring Classic` | 2025-26 | CUP | 3 | 9 / 8 / 8 |
-  | id 4 `EDP Futures Spring 2026` | 2025-26 | LEAGUE | 4 | 12 / 12 / 11, 1 SCHEDULED → **0** |
+  | id 7 `Tournament 02` | 2025-26 | CUP | 3 | 9 / 8 / 8 |
+  | id 4 `Tournament 01` | 2025-26 | LEAGUE | 4 | 12 / 12 / 11, 1 SCHEDULED → **0** |
 
   12 players, every one with squad rows; 9 cover two tournaments, 3 cover one. **Squad rows exist
   only for COMPLETED matches** — both SCHEDULED matches have zero. So scoping shows every player
@@ -97,7 +97,7 @@ tournament pages (D-12) and the inert match row (D-16).
   by construction.
   **Side benefit, not a scoped fix (see Deferred):** the card seeds its filter to `tournaments[0]`
   (`PlayerTradingCard.tsx:169`) off `findAllByOrderByCreatedAtDesc()`. On today's data `[0]` is
-  `UATourney` — zero matches — so a player opening their link lands on a card reading all zeros.
+  `Tournament-04` — zero matches — so a player opening their link lands on a card reading all zeros.
   Scoping the list makes `[0]` a tournament they actually played in.
   **Rejected:** a new scoped endpoint beside the global one (nothing shipped changes behaviour, at
   the cost of two endpoints answering the same token differently and a D-02 that is only half
@@ -508,7 +508,7 @@ tournament pages (D-12) and the inert match row (D-16).
   grounds that the global list is already shipped and cheaper.
 - **Live dev-DB measurement taken 2026-09-11** (aggregates plus one `created_at` column; no player
   names read). Full table in D-01. Two figures matter beyond it: `findAllByOrderByCreatedAtDesc()[0]`
-  is currently `UATourney` (2026-27, **zero matches**, created 2026-09-10 — itself an artifact of
+  is currently `Tournament-04` (2026-27, **zero matches**, created 2026-09-10 — itself an artifact of
   Phase 92's UAT), and squad rows exist only for `COMPLETED` matches, so both SCHEDULED matches
   contribute nothing to any player's scope. **Re-measure before relying on these; the dev DB changes.**
 - **The confusion worth pre-empting for any downstream agent:** `/api/player/{token}/tournaments`

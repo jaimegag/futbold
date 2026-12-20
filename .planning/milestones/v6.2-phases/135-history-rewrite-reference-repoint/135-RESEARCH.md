@@ -357,7 +357,7 @@ Wall time on this repo: 417.9 s for 3,703 commits (rehearsal). The foreground to
 ### Pattern 4: Mirror backup, restore proof, in-place restore (D-05, D-13)
 ```bash
 BK="$HOME/futbold-pre-135.git"        # outside the repo, outside the scratchpad, 700 perms; 438 GiB free
-git clone --mirror --no-local /Users/jaime/workspace/futbold "$BK"   # --no-local = real copy, no hardlinks
+git clone --mirror --no-local . "$BK"   # --no-local = real copy, no hardlinks
 RS=$(mktemp -d)/restore.git ; git clone --mirror "$BK" "$RS"
 fmt='%(objectname) %(objecttype) %(refname)'
 diff <(git for-each-ref --format="$fmt") <(git -C "$BK" for-each-ref --format="$fmt")   # empty

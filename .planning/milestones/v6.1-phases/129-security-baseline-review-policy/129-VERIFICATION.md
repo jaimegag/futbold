@@ -114,7 +114,7 @@ Not applicable. The phase delivers documents and committed tool output, and noth
 | No-rewrite invariant | `comm` on revs, `cmp` on show-ref tags, `merge-base --is-ancestor c7757edc HEAD` | 0 missing; identical; ancestor | PASS |
 | Doc-links and archive policy at HEAD | orchestrator regression gate logs (2026-11-01) | `=== DOC-LINKS PASSED ===`, `=== ARCHIVE-POLICY PASSED ===` | PASS |
 
-Full suites were not re-run here, by instruction. The orchestrator's HEAD gate (2026-11-01) recorded `mvn -B verify` BUILD SUCCESS (119 IT tests, 0 failures/skips), vitest 53 files / 675 tests passed, lint and build OK, and all 13 `scripts/__tests__/*.test.sh` suites passed. The logs are under `/private/tmp/claude-501/-Users-jaime-workspace-futbold/e985b9e8-8e17-4ef3-bfe7-36d7e6624a71/scratchpad/regress/`. The phase itself changed no code.
+Full suites were not re-run here, by instruction. The orchestrator's HEAD gate (2026-11-01) recorded `mvn -B verify` BUILD SUCCESS (119 IT tests, 0 failures/skips), vitest 53 files / 675 tests passed, lint and build OK, and all 13 `scripts/__tests__/*.test.sh` suites passed. The logs are under `<session-scratchpad>/regress/`. The phase itself changed no code.
 
 ### Probe Execution
 

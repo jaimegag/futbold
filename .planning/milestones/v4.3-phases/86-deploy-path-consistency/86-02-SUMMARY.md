@@ -173,7 +173,7 @@ None beyond the deviations above.
 ```
 Resolved deploy target:
   ...
-/Users/jaime/workspace/futbold/scripts/ci-verify-backend-origin.sh: line 27: REGION: must export REGION before running this script (D-13)
+scripts/ci-verify-backend-origin.sh: line 27: REGION: must export REGION before running this script (D-13)
 RC=1
 ```
 

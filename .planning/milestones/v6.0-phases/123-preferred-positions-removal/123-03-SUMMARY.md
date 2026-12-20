@@ -46,14 +46,14 @@ credentials.
 - Export command as run (step 5):
   `psql "$CLOUDSQL_DATABASE_URL" -c "\copy (SELECT p.id, p.name, p.jersey_number, p.active, COALESCE(string_agg(pp.position::text, ';' ORDER BY array_position(ARRAY['GK','LB','LCB','CB','RCB','RB','CDM','LM','CM','RM','LCM','CAM','RCM','LW','ST','RW'], pp.position::text)), '') AS positions FROM players p LEFT JOIN player_positions pp ON pp.player_id = p.id GROUP BY p.id ORDER BY p.id) TO 'local/preferred-positions-$(date +%Y%m%d).csv' WITH (FORMAT csv, HEADER)"`
 - psql printed `COPY 18`.
-- File: `local/preferred-positions-20261017.csv`. It is gitignored by `.gitignore:31:local/`, and
+- File: `local/<export-file>`. It is gitignored by `.gitignore:31:local/`, and
   `git ls-files -- local` is empty.
 - Counts: N=18 players, M=65 position rows, K=18 copied.
 
 The automated verify printed:
 
 ```
-CSV_OK file=local/preferred-positions-20261017.csv rows=18 entries=65 bad=0
+CSV_OK file=local/<export-file> rows=18 entries=65 bad=0
 ```
 
 rows equals N and K, and entries equals M. Every code is in the 16-code vocabulary and each row

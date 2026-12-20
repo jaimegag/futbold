@@ -1,7 +1,7 @@
 ---
 phase: 103-trading-card-filter-consolidation
 fixed_at: 2026-09-23T07:12:08Z
-review_path: /Users/jaime/workspace/futbold/.planning/phases/103-trading-card-filter-consolidation/103-REVIEW.md
+review_path: .planning/phases/103-trading-card-filter-consolidation/103-REVIEW.md
 iteration: 2
 findings_in_scope: 2
 fixed: 2
@@ -12,7 +12,7 @@ status: all_fixed
 # Phase 103: Code Review Fix Report
 
 **Fixed at:** 2026-09-23T07:12:08Z
-**Source review:** /Users/jaime/workspace/futbold/.planning/phases/103-trading-card-filter-consolidation/103-REVIEW.md
+**Source review:** .planning/phases/103-trading-card-filter-consolidation/103-REVIEW.md
 **Iteration:** 2
 
 **Summary:**

@@ -114,7 +114,7 @@ Carried from the previous report and regression-checked:
 
 | Artifact | Expected | Status | Details |
 |---|---|---|---|
-| `/Users/jaime/futbold-pre-135.git` | mirror backup kept until Phase 136 | ✓ VERIFIED (superseded) | Kept through Phase 136 as required; deleted in 136-04 (OPS-24) |
+| `~/futbold-pre-135.git` | mirror backup kept until Phase 136 | ✓ VERIFIED (superseded) | Kept through Phase 136 as required; deleted in 136-04 (OPS-24) |
 | `.git/filter-repo/commit-map` | old-to-new map | ✓ VERIFIED (superseded) | Removed in 136-04 after a sha256 match; kept untracked at `local/136-commit-map` (not opened) |
 | `135-MEASUREMENT.md` | counts-only record | ✓ VERIFIED | Unchanged since the previous report |
 | `135-SECURITY.md` | threat register | ✓ VERIFIED | 18/18 closed, `threats_open: 0` |

@@ -177,9 +177,9 @@ Each task was committed atomically:
 
 | Tournament id | Name | Season | Matches | Stat rows |
 |---|---|---|---|---|
-| 4 | EDP Futures Spring 2026 | `2025-26` | 4 | 35 |
-| 7 | EDP Spring Classic | `2025-26` | 3 | 25 |
-| 8 | Test T with a really long name to test phase 82 a bit more | *null* | 1 | 0 |
+| 4 | Tournament 01 | `2025-26` | 4 | 35 |
+| 7 | Tournament 02 | `2025-26` | 3 | 25 |
+| 8 | Tournament 03 | *null* | 1 | 0 |
 
 (Matches the CONTEXT's 2026-09-08 measurement in shape; stat-row counts refined to 35/25/0.)
 

@@ -121,7 +121,7 @@ files.
 validation that it's empty, non-existent, or outside version control. The default path
 (`mktemp -d`) is safe and is what both the header comment and the task's own constraints assume
 will be used, but nothing in the script itself prevents `bash 83-audit-count-sweep.sh
-/Users/jaime/workspace/futbold` (or any populated directory) from happily creating
+.` (or any populated directory) from happily creating
 `case-missing/`, `case-1/`, etc. as new subdirectories there. The task's `<constraints>` block
 explicitly warns the operator not to do this — which itself signals the risk is real enough to
 call out, just not currently defended in code.

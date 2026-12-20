@@ -16,7 +16,7 @@ Phase 107 dir (tracked): `.planning/milestones/v5.4-phases/107-gsd-core-notes-re
 | `118-01-SUMMARY.md` (probe evidence + claim ledger) | summary | evidence record | `107-01-SUMMARY.md` | exact |
 | `.planning/todos/pending/2026-10-05-upgrade-...md` -> `completed/` | todo | git mv | 107 todo close, `4c639d20` | exact |
 | `.planning/todos/pending/2026-08-03-gsd-core-audit-open-...md` | todo | close or restamp | same | exact |
-| `~/.claude/projects/-Users-jaime-workspace-futbold/memory/gsd-*.md` + `MEMORY.md` | memory | edit/delete | `gsd-commit-files-drops-deletions.md` | exact |
+| `~/.claude/projects/<project-dir>/memory/gsd-*.md` + `MEMORY.md` | memory | edit/delete | `gsd-commit-files-drops-deletions.md` | exact |
 | `.planning/REQUIREMENTS.md`, `ROADMAP.md` (TOOL-03/DOC-25 text, phase name if version != 1.16.0) | planning doc | edit | prior phase closes | role-match |
 
 ## Pattern Assignments
@@ -88,7 +88,7 @@ git show --stat --name-status HEAD   # confirm R/D rows landed
 (Message is positional; no `-m`.) Edit the todo front matter: `status:` leads with `CLOSED at Phase 118`, keeps `resolves_phase: 118` (107 pattern). The monitor todo `2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md` has `resolves_phase: null`: close it only if defect 2 is fixed, else restamp `status:`/`do_at:` with the installed version. Any other `resolves_phase: 118` todo is handled by the phase-close `close_phase_todos` pass (prior closes: `4c639d20`, `bf64fb04`).
 
 ### Memory notes
-**Analog:** `~/.claude/projects/-Users-jaime-workspace-futbold/memory/gsd-commit-files-drops-deletions.md`. Frontmatter:
+**Analog:** `~/.claude/projects/<project-dir>/memory/gsd-commit-files-drops-deletions.md`. Frontmatter:
 ```yaml
 ---
 name: gsd-commit-files-drops-deletions
@@ -104,7 +104,7 @@ Each note has an index line in `MEMORY.md` under "GSD Workflow Notes" (`- [Title
 
 ## Shared Patterns
 
-- **No scratch in repo:** use `mktemp -d` or `/private/tmp/claude-501/-Users-jaime-workspace-futbold/<session>/scratchpad`. Remove worktrees after use (`git worktree list` must show only main).
+- **No scratch in repo:** use `mktemp -d` or `<session-scratchpad>`. Remove worktrees after use (`git worktree list` must show only main).
 - **Frontend/backend gates do not apply** (no `frontend/` or `backend/` change). The only gate is `doc-links.test.sh` in a clean worktree at HEAD after the commit.
 - **Evidence placement:** raw output in SUMMARY/VERIFICATION, conclusion plus "verified against <ver> on <date>" in CLAUDE.md. Do not list REQUIREMENTS/ROADMAP/STATE in VERIFICATION `covered_files`.
 - **Do not write free text into the REQUIREMENTS Status column.** When amending TOOL-03/DOC-25 text for the real version, touch only the description cells, not the traceability `Status` cell, and leave the 3-column header unchanged. Do not add table columns to any GSD-parsed table.

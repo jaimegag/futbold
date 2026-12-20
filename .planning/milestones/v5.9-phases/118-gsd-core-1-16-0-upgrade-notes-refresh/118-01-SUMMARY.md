@@ -81,9 +81,9 @@ Manifest `version` field of `~/.claude/gsd-file-manifest.json` (read with `node 
 
 ```
 [
-  'trek-e <trekkie@nomorestars.com>',
-  'solvely-colin <colin@solvely.net>',
-  'jeremymcs <jeremy@fluxlabs.net>'
+  'trek-e <email>',
+  'solvely-colin <email>',
+  'jeremymcs <email>'
 ]
 ```
 
@@ -91,9 +91,9 @@ Manifest `version` field of `~/.claude/gsd-file-manifest.json` (read with `node 
 
 ```
 [
-  'trek-e <trekkie@nomorestars.com>',
-  'solvely-colin <colin@solvely.net>',
-  'jeremymcs <jeremy@fluxlabs.net>'
+  'trek-e <email>',
+  'solvely-colin <email>',
+  'jeremymcs <email>'
 ]
 ```
 
@@ -168,7 +168,7 @@ The installer printed no local-patches notice and no `--reapply` suggestion. Its
 1.16.0
 ```
 
-`node ~/.claude/gsd-core/bin/gsd-tools.cjs query init.plan-phase 118`: exit 0, output contains `"phase_found": true`, `"phase_number": "118"`, `"phase_dir": "/Users/jaime/workspace/futbold/.planning/phases/118-gsd-core-1-16-0-upgrade-notes-refresh"`.
+`node ~/.claude/gsd-core/bin/gsd-tools.cjs query init.plan-phase 118`: exit 0, output contains `"phase_found": true`, `"phase_number": "118"`, `"phase_dir": ".planning/phases/118-gsd-core-1-16-0-upgrade-notes-refresh"`.
 
 `node ~/.claude/gsd-core/bin/gsd-tools.cjs query progress`: exit 0, output begins:
 
@@ -218,13 +218,13 @@ exit=0
 
 ```
   "phase_found": true,
-  "phase_dir": "/Users/jaime/workspace/futbold/.planning/milestones/v4.3-phases/87-frontend-fixes",
+  "phase_dir": ".planning/milestones/v4.3-phases/87-frontend-fixes",
   "phase_number": "87",
   "phase_name": "frontend-fixes",
   "has_plans": true,
   "has_verification": true,
   "plan_count": 2,
-  "verification_path": "/Users/jaime/workspace/futbold/.planning/milestones/v4.3-phases/87-frontend-fixes/87-VERIFICATION.md",
+  "verification_path": ".planning/milestones/v4.3-phases/87-frontend-fixes/87-VERIFICATION.md",
 ```
 
 All five conditions hold: `phase_found` true, `phase_dir` ends `.planning/milestones/v4.3-phases/87-frontend-fixes`, `has_plans` true, `plan_count` 2, `has_verification` true.
@@ -410,7 +410,7 @@ None. No new network endpoint, auth path or schema change; the executor wrote no
 
 ## Self-Check: PASSED
 
-- FOUND: `/Users/jaime/workspace/futbold/CLAUDE.md`, the todo file in `.planning/todos/pending/`, this SUMMARY.
+- FOUND: `CLAUDE.md`, the todo file in `.planning/todos/pending/`, this SUMMARY.
 - FOUND commits: 3f3b484d, 0a301d59 (`git merge-base --is-ancestor` against HEAD).
 - Live ROADMAP Phase 118 row and the TOOL-03 / TOOL-04 rows still unchecked (D-01). Only the main worktree is registered.
 - Frontend and backend suites do not apply: nothing under `frontend/` or `backend/` changed.

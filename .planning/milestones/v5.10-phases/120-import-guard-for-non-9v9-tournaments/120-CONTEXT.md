@@ -29,11 +29,11 @@ and the 9v9 path is untouched.
 - **D-120-01:** The 9v9 signature is **non-zero minutes in the LF or RF column** for any player in the
   confirm request. Zero-minute entries are skipped, as `rejectColumnsOfTheOtherFormation` and
   `translatePositionMinutes` already skip them. Evidence from real exports (position-column headers):
-  - 7v7 (`local/GreenAsphalt.csv`, 2026-06-13, the only real 7v7 export; tracked anonymised copy
+  - 7v7 (`local/<export-file>`, 2026-06-13, the only real 7v7 export; tracked anonymised copy
     `backend/src/test/resources/csvimport/test-game.csv`): `GK,LB,RB,LM,CM,RM,ST`. No LF/RF.
-  - 9v9 1-2-1-2-2-1 (`local/Away-SAT-MUSC-Blue-20260919.csv`; tracked `test-game-9v9.csv`):
+  - 9v9 1-2-1-2-2-1 (`local/<export-file>`; tracked `test-game-9v9.csv`):
     `GK,LB,RB,LM,CM,RM,LF,RF,ST`.
-  - 9v9 1-3-2-3 (`local/EDPFallCup2026-PrincetonSAPSAMonmouthWhite.csv`, the incident; tracked
+  - 9v9 1-3-2-3 (`local/<export-file>`, the incident; tracked
     `test-game-9v9-1323.csv`): `GK,LB,CB,RB,LM,RM,LF,CF,RF`.
   - 5v5 futsal (`backend/uploads/Game1769265579865.csv`, Jan 2026): `GK,CB,LM,RM,ST`.
 - **D-120-02:** Rejected alternatives, recorded so they are not re-proposed:
@@ -126,8 +126,8 @@ and the 9v9 path is untouched.
 ### Evidence (CSV exports)
 - Tracked: `backend/src/test/resources/csvimport/test-game.csv` (7v7), `test-game-9v9.csv`
   (1-2-1-2-2-1), `test-game-9v9-1323.csv` (1-3-2-3)
-- Local only, gitignored (absent in a clean checkout): `local/GreenAsphalt.csv`,
-  `local/EDPFallCup2026-PrincetonSAPSAMonmouthWhite.csv`, `local/Away-SAT-MUSC-Blue-20260919.csv`,
+- Local only, gitignored (absent in a clean checkout): `local/<export-file>`,
+  `local/<export-file>`, `local/<export-file>`,
   `backend/uploads/Game1769265579865.csv`
 
 </canonical_refs>

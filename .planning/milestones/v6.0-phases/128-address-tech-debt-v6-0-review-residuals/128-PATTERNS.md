@@ -4,7 +4,7 @@
 **Files analyzed:** 17 (all modifications; no new source files except one new test file)
 **Analogs found:** 17 / 17 (every file is its own best analog, or has an in-repo sibling)
 
-All paths are under `/Users/jaime/workspace/futbold`. All analogs are git-tracked source.
+All paths are under `.`. All analogs are git-tracked source.
 
 ## File Classification
 

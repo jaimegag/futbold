@@ -83,7 +83,7 @@ coverage:
     description: "CARD-22 confirmed under both a token URL and a manager session; ROST-11 grouping confirmed in a real browser below 768px; the D-100-03/D-100-05 dev-database branches exercised and reverted — ROADMAP criterion 4 and the real-browser/dev-database halves of criteria 1-3"
     verification:
       - kind: manual
-        ref: "Human-check 1 (CARD-21 /cards) — DOM read: tabs in order By Tournament/By Season/All Time, exactly one aria-pressed=true (By Tournament), picker preselected 'UATourney', no 'No filter selected'"
+        ref: "Human-check 1 (CARD-21 /cards) — DOM read: tabs in order By Tournament/By Season/All Time, exactly one aria-pressed=true (By Tournament), picker preselected 'Tournament-04', no 'No filter selected'"
         status: pass
       - kind: manual
         ref: "Human-check 2 (CARD-22 manager path, /players/16) — opened Radix Select: 3 options in DOM order, exactly one checked (By Tournament)"
@@ -92,7 +92,7 @@ coverage:
         ref: "Human-check 3 (CARD-22 token path) — link minted via Get Link row action (buildTokenHref); order/default confirmed by orchestrator under the ?token= URL, and independently by the operator in a private window with NO manager session"
         status: pass
       - kind: manual
-        ref: "Human-check 4 (D-100-03 active flag) — starred EDP Spring Classic (id 7, deliberately NOT the newest); /cards preselection moved UATourney -> EDP Spring Classic; DB confirmed exactly 1 active (V15 partial index held)"
+        ref: "Human-check 4 (D-100-03 active flag) — starred Tournament 02 (id 7, deliberately NOT the newest); /cards preselection moved Tournament-04 -> Tournament 02; DB confirmed exactly 1 active (V15 partial index held)"
         status: pass
       - kind: manual
         ref: "Human-check 5 (D-100-05 empty list) — created #77 (id 26) with provably zero match_squads and zero player_match_stats rows; card opens on All Time, zero tournament pickers rendered"
@@ -383,7 +383,7 @@ orchestrator-verifiable with the current browser tooling.**
 
 | Change | Revert | Done by |
 |---|---|---|
-| EDP Spring Classic (id 7) starred | Cleared active tournament | orchestrator |
+| Tournament 02 (id 7) starred | Cleared active tournament | orchestrator |
 | Player #77 `ZZ Temp Verify Player` (id 26) created | Player deleted | operator (`confirm()`-guarded) |
 | #50 Owen Marsh deactivated | Reactivated | orchestrator |
 

@@ -314,7 +314,7 @@ production database instead of the actual target — found and fixed mid-phase, 
 the original threat register.**
 
 During the Task 1 manual verification run (77-04), pass 3's completion line read
-`Import complete: loaded local/railway-export-20260619.sql into futbold.` — naming the
+`Import complete: loaded local/<export-file> into futbold.` — naming the
 **production** database `futbold` while the real, correctly-truncated target was
 `futbold_import_test`. Root cause: `db-import-cloudsql.sh:73` (pre-fix) read a hardcoded
 `SQL_DATABASE="futbold"` left over from before D-02's extraction, instead of the already-derived

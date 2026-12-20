@@ -141,7 +141,7 @@ commit-map repoint. The per-directory rows are in `local/135/verif-before.tsv`.
 
 ## Backup and rewrite
 
-- Backup: `/Users/jaime/futbold-pre-135.git`, a bare mirror (mode 700) outside the repo and every session
+- Backup: `~/futbold-pre-135.git`, a bare mirror (mode 700) outside the repo and every session
   scratchpad, kept until Phase 136. `RESTORE-PROOF: ok refs=67 heads=22 tags=43 commits=3710`: an
   independent mirror clone of it carried exactly the pre-run refs, passed fsck and had the same
   `rev-list --all` count.

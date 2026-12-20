@@ -106,7 +106,7 @@ None — all deliverables are documentation files verifiable by content inspecti
 - The acceptance criteria states "`test -f .env` returns 1"
 - The Plan verification step 3 states "`ls /.env /.env.example` returns 'No such file or directory'"
 
-**Fix:** `rm /Users/jaime/workspace/futbold/.env`
+**Fix:** `rm .env`
 
 This is a single-line local fix. Since the file is gitignored, no git commit is needed.
 

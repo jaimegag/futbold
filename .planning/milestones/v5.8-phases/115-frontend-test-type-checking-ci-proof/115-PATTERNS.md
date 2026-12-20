@@ -128,7 +128,7 @@ Fix: `import { Query, Mutation, type MutationFunctionContext } from '@tanstack/r
 
 ## Shared Patterns
 - No fixture edit may use `as any`, `@ts-expect-error` or loosen a type (D-06).
-- Verification command for every step: `cd /Users/jaime/workspace/futbold/frontend && npx tsc -b`; final gate `npm run lint && npm run test && npm run build` (use `--no-file-parallelism` if vitest flakes).
+- Verification command for every step: `cd frontend && npx tsc -b`; final gate `npm run lint && npm run test && npm run build` (use `--no-file-parallelism` if vitest flakes).
 - Red-check (D-09): add a bad type to one test, expect `tsc -b` non-zero naming it, revert; commit nothing from it.
 
 ## No Analog Found

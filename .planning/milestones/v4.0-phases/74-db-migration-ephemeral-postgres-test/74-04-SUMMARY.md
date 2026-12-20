@@ -89,7 +89,7 @@ None — plan executed exactly as written. No bugs, missing functionality, or bl
 
 ### Out-of-Scope Discovery (logged, not fixed)
 
-**Pre-existing stray `railway-export-*.sql` files in the repo root.** Before starting this plan, `git status --porcelain --ignored` showed two gitignored files (`railway-export-20260611.sql`, `railway-export-20260619.sql`) left in the repo root from earlier manual sessions (dated well before this plan). These are correctly gitignored (`git status --porcelain` without `--ignored` shows nothing) and are not created or touched by this test, which always runs the real exporter from a `mktemp -d` workdir. Per the scope-boundary rule, these pre-existing files were left alone rather than deleted — deleting another session's real local export dumps is out of scope for this plan and outside this executor's authority to judge as safe to discard.
+**Pre-existing stray `railway-export-*.sql` files in the repo root.** Before starting this plan, `git status --porcelain --ignored` showed two gitignored files (`local/<export-file>`, `local/<export-file>`) left in the repo root from earlier manual sessions (dated well before this plan). These are correctly gitignored (`git status --porcelain` without `--ignored` shows nothing) and are not created or touched by this test, which always runs the real exporter from a `mktemp -d` workdir. Per the scope-boundary rule, these pre-existing files were left alone rather than deleted — deleting another session's real local export dumps is out of scope for this plan and outside this executor's authority to judge as safe to discard.
 
 ---
 

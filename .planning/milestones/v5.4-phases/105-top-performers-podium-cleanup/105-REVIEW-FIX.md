@@ -1,7 +1,7 @@
 ---
 phase: 105-top-performers-podium-cleanup
 fixed_at: 2026-09-24T17:31:14Z
-review_path: /Users/jaime/workspace/futbold/.planning/phases/105-top-performers-podium-cleanup/105-REVIEW.md
+review_path: .planning/phases/105-top-performers-podium-cleanup/105-REVIEW.md
 iteration: 1
 findings_in_scope: 2
 fixed: 2
@@ -12,7 +12,7 @@ status: all_fixed
 # Phase 105: Code Review Fix Report
 
 **Fixed at:** 2026-09-24T17:31:14Z
-**Source review:** /Users/jaime/workspace/futbold/.planning/phases/105-top-performers-podium-cleanup/105-REVIEW.md
+**Source review:** .planning/phases/105-top-performers-podium-cleanup/105-REVIEW.md
 **Iteration:** 1
 
 **Summary:**
@@ -21,7 +21,7 @@ status: all_fixed
 - Skipped: 0
 
 **Environment:** all edits, verification, and gate runs happened directly in the main checkout
-(`/Users/jaime/workspace/futbold`) on `main` — worktree isolation was intentionally skipped per this
+(`.`) on `main` — worktree isolation was intentionally skipped per this
 project's `branching_strategy: "none"` / no-worktrees convention, per explicit orchestrator
 instruction. No worktree was created; no cleanup tail applies.
 
@@ -77,7 +77,7 @@ None — both in-scope findings were fixed.
 
 ## Verification
 
-Ran in the main checkout (`/Users/jaime/workspace/futbold/frontend`), after both fixes were
+Ran in the main checkout (`frontend`), after both fixes were
 committed:
 
 - `npm run lint` → clean, no output (0 errors/warnings).

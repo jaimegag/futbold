@@ -17,7 +17,7 @@ covered_files:
   - ".planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md"
   - "CLAUDE.md"
 covered_digest: "v3:sha256:0d2ef89c2fffa3c686d4f6652173ebebde70cf3e03f05e657fe2e3fc6c03ef31"
-covered_files_note: "Memory notes live outside the repo (~/.claude/projects/-Users-jaime-workspace-futbold/memory/) and cannot be fingerprinted; their state is recorded in the report body. REQUIREMENTS/ROADMAP/STATE deliberately excluded per CLAUDE.md. 118-REVIEW*.md excluded because the review gate rewrites them."
+covered_files_note: "Memory notes live outside the repo (~/.claude/projects/<project-dir>/memory/) and cannot be fingerprinted; their state is recorded in the report body. REQUIREMENTS/ROADMAP/STATE deliberately excluded per CLAUDE.md. 118-REVIEW*.md excluded because the review gate rewrites them."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:

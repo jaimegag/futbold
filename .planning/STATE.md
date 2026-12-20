@@ -5,16 +5,16 @@ milestone_name: Go Public
 current_phase: 150
 current_phase_name: Pre-Flip Sweep & Exposure Review
 status: executing
-stopped_at: Completed 150-02-PLAN.md
-last_updated: "2026-12-20T06:50:09.378Z"
+stopped_at: "Phase 150 plan 03 at Task 3 checkpoint (human-action, blocking-human): tasks 1-2 committed locally, awaiting secrets, push and proof run"
+last_updated: "2026-12-20T06:56:43.484Z"
 last_activity: 2026-12-18
 last_activity_desc: Phase 150 execution started
-state_head: 3df868b4eaed37e856c39714b7d0cdbcb25eab0e
+state_head: ae1efc839fd02a0fdf3a2fae95a2917464473fb3
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 5
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -52,9 +52,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-20T06:50:09.350Z
-Stopped at: Completed 150-02-PLAN.md
-Resume file: None
+Last session: 2026-12-20T06:56:43.454Z
+Stopped at: Phase 150 plan 03 at Task 3 checkpoint (human-action, blocking-human): tasks 1-2 committed locally, awaiting secrets, push and proof run
+Resume file: .planning/phases/150-pre-flip-sweep-exposure-review/150-03-SUMMARY.md
 
 ## Operator Next Steps
 

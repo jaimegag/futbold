@@ -36,6 +36,9 @@ Status: steps 1 and 2 are done in Phase 139, and step 6 in Phase 144. Steps 3 to
 3. **Run SEED-001's preconditions against the then-current HEAD and record them** (the seed's
    precondition 7), using the v6.2 scrub record as the starting point. Include whatever v6.2
    OPS-28 recorded about old commits still reachable on GitHub by SHA.
+   **Done in Phase 150 (v7.0):** the precondition 7 record is the newest section of
+   `.planning/milestones/seeds/SEED-001-gcp-identity-history-scrub.md`, and the old-SHA probe is in
+   `.planning/phases/150-pre-flip-sweep-exposure-review/150-SWEEP.md`.
 4. **Flip visibility** (`gh repo edit --visibility public --accept-visibility-change-consequences`)
    with explicit operator approval at that step. It is outward-facing and not cleanly reversible:
    forks and caches survive a flip back to private.

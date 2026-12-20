@@ -98,6 +98,49 @@ flip until that todo is closed. Preconditions 1–5 are done and recorded as of 
 todo is the only blocker left; re-run 1–5 against the post-scrub HEAD before the flip, since the
 rewrite changes every SHA.
 
+## Precondition record — 2026-12-20, HEAD `b4e75499` (precondition 7)
+
+Run read-only for Phase 150 (v7.0, PUB-02); labels and counts only, values stayed in `local/`. Starts from
+the v6.2 scrub record (Phases 134-136). Measured after every Phase 150 tree change (the PUB-03 fixes and the
+D-11 workflow change) and after the D-10 run deletion.
+
+1. **PASS — no new identity value.** The 10 rewritten labels read 0 HEAD files and 0 history commits each.
+   The 3 kept labels (kept by design, Phase 135 D-01) read: SQL_INSTANCE 88 HEAD files and 110 history
+   commits, WIF_POOL 16 and 26, WIF_PROVIDER 16 and 24. Discovery P1-P8 (HEAD pass and history pass), as
+   HEAD / history candidates: P1 5 / 9, P2 5 / 5, P3 2 / 2, P4 3 / 3, P5 2 / 3, P6 6 / 9, P7 0 / 0, P8 8 / 9.
+   Classified by the Phase 129 rule: 0 real candidates outside the kept labels (the 2 real P5 strings name
+   the kept pool and provider), 32 synthetic or placeholder strings (P1 9, P2 5, P3 2, P4 3, P5 1, P6 9,
+   P8 3 — counting each pattern's union, not its two passes), 6 excluded (P8, third-party `projects/` URL
+   paths). The all-objects measurement (v6.2 tooling, `--scope objects`) reads 0 in 42 of 42 SCOPE cells
+   (D-08); its control, the kept-label run, reads 508 GCP `obj_blobs`, so the needles fire.
+2. **PASS — no credential.** trivy `--scanners secret` over HEAD and over all 9,138 blobs reachable from
+   every ref: 0 findings each; a planted fake key in a scratch directory gave 1 finding, so the scan is not
+   vacuous. A targeted pass over password/secret/token/key assignments found 932 lines at HEAD: 101 `${ENV}`
+   references, 31 Secret Manager references, 157 local or test defaults, 578 in published docs and archived
+   planning docs (the Spring Security docs example bcrypt hash that Phase 18's plan carried is one of
+   them), 65 code identifiers named token or password, 0 real. No player access link (`token=` followed
+   by a UUID) appears in HEAD or history.
+3. **PASS.** The WIF provider is ACTIVE, its issuer is GitHub Actions and its attribute condition pins this
+   repository. One provider exists on the pool that carries it. Two further pools exist with 0 providers
+   each, and no IAM binding on the project or on any of the three service accounts names a pool member
+   other than the deployer's single binding, so those two cannot federate an identity. The deployer's
+   `roles/iam.workloadIdentityUser` has 1 member, and it names only this repository (0 other members).
+   Deployer, runtime and compute-default accounts each have 0 user-managed keys.
+4. **PASS.** The Cloud SQL instance has 0 authorized networks.
+5. **PASS.** GitHub-side surfaces: 0 issues, 0 pull requests, 0 releases. Workflow runs before the D-10
+   deletion: 122 (CI/CD 43, Cloud Run CI/CD 61, Railway CI/CD 18); the operator approved deleting the 121
+   older than the proof run, 121 deleted and 0 failed; 1 run remains (the proof run, conclusion success,
+   5 jobs) and 0 runs are newer. The four branding values moved from repository variables to repository
+   secrets (D-11); 0 `VITE_` variables remain and 4 non-sensitive `GCP_` variables stay (their values
+   already sit in tracked files). The proof run's log is masked: each of the 4 `VITE_` values 0 lines
+   (whole and partial), v6.2 labels NAME 0, TEAM 0, GCP 0, the kept-label control 3 hits, trivy 0
+   findings. The other two pre-flip checks this phase ran, verbatim:
+   `SWEEP: probed=3600 ok200=0 gone=3600 errors=0 controls=ok` (PUB-01) and
+   `SCAN-ESCALATE: minor_names=0 credentials=0` (PUB-03).
+
+Precondition 7 is met for this HEAD: preconditions 1 to 5 are done and recorded. Phase 153 flips visibility
+with the operator's approval.
+
 ## What is actually exposed
 
 Real GCP identity values appear in ~40 tracked files — chiefly historical

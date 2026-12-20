@@ -18,6 +18,10 @@ configuration — local environment/`local/deploy.env` for the scripts, GitHub r
 Secrets/Variables for the workflow (A-8). Nothing below needs a repository edit to run under a
 different project.
 
+The shell blocks below are written for bash. Pasting them into zsh, the macOS default, works too once
+you run `setopt interactivecomments` in that shell: without it, zsh runs each `#` comment line as a
+command and prints `command not found: #`.
+
 ---
 
 ## Part A — One-Time Bootstrap
@@ -60,8 +64,10 @@ which `scripts/deploy-cloudrun.sh` loads automatically.
 them alongside `PROJECT_ID` from A-1:
 
 ```bash
-export GITHUB_REPO=<your-github-org>/<your-github-repo>   # gates the WIF trust boundary below
-export APEX_DOMAIN=<your-domain>                          # used in the closing DNS reminder of the script
+# gates the WIF trust boundary below
+export GITHUB_REPO=<your-github-org>/<your-github-repo>
+# used in the closing DNS reminder of the script
+export APEX_DOMAIN=<your-domain>
 
 bash scripts/bootstrap-gcp.sh
 ```
@@ -120,7 +126,8 @@ The bootstrap script does not write any credentials. Create the database and use
 # Generate a strong random password and capture it into a shell variable
 # (keeps it out of your terminal scrollback; base64 of 32 bytes ≈ 44 chars).
 PW=$(openssl rand -base64 32)
-echo "$PW"   # copy this into your password manager now — you need it for DATABASE_JDBC_URL below
+# copy this into your password manager now — you need it for DATABASE_JDBC_URL below
+echo "$PW"
 
 # Create the database user WITH the generated password.
 # NOTE: `gcloud sql users create` does NOT prompt for a password — you MUST pass
@@ -382,7 +389,8 @@ if [ -n "${PROJECT_ID:-}" ] && [ -n "${REGION:-}" ] && [ -n "${SQL_INSTANCE_CONN
   gh variable set GCP_BACKEND_SERVICE --body "futbold-backend"
   gh variable set GCP_FRONTEND_SERVICE --body "futbold-frontend"
   gh variable set GCP_AR_REPO_NAME --body "futbold"
-  gh secret set VITE_API_URL --body "${BACKEND_URL}"   # same origin as BACKEND_URL from A-1 — see note below
+  # same origin as BACKEND_URL from A-1 — see note below
+  gh secret set VITE_API_URL --body "${BACKEND_URL}"
 else
   echo "Run the A-1 preamble in this shell and 'gh auth login' first; nothing was set."
 fi
@@ -418,7 +426,8 @@ if have="$(gh variable list --json name --jq '.[].name')"; then
 else
   echo "could not list variables; nothing migrated"
 fi
-gh secret list   # expect the four VITE_ names beside the five GCP_ names
+# expect the four VITE_ names beside the five GCP_ names
+gh secret list
 ```
 
 **Fresh setup only** — run this block only when neither `gh secret list` nor `gh variable list`
@@ -428,7 +437,8 @@ your own values; the strings below are placeholders, not defaults:
 ```bash
 gh secret set VITE_TEAM_NAME --body "My Team Name"
 gh secret set VITE_TEAM_LOGO_URL --body "https://example.com/logo.png"
-gh secret set VITE_CARD_TEMPLATE_URL --body "https://example.com/card-bg.png"   # optional
+# optional
+gh secret set VITE_CARD_TEMPLATE_URL --body "https://example.com/card-bg.png"
 ```
 
 > **`VITE_API_URL` and `BACKEND_URL` are the same origin under two names.** The local deploy script

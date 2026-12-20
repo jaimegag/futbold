@@ -114,7 +114,8 @@ The stack starts in order: Postgres → backend (port 8080) → frontend (port 8
 3. Run the frontend dev server:
    ```bash
    cd frontend
-   cp .env.example .env.local   # then edit VITE_TEAM_NAME and VITE_TEAM_LOGO_URL
+   # then edit VITE_TEAM_NAME and VITE_TEAM_LOGO_URL
+   cp .env.example .env.local
    npm install
    npm run dev
    ```

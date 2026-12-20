@@ -31,9 +31,12 @@ All `VITE_*` variables are **baked into the JS bundle at Docker build time** —
 ## Development
 
 ```bash
-npm install        # install dependencies (once after clone, or when package.json changes)
-npm run dev        # start the Vite dev server at http://localhost:5173 (reads frontend/.env.local, hot module reload)
-npm run build      # produce a production build under frontend/dist/ (what the Docker image serves via Nginx)
+# install dependencies (once after clone, or when package.json changes)
+npm install
+# start the Vite dev server at http://localhost:5173 (reads frontend/.env.local, hot module reload)
+npm run dev
+# produce a production build under frontend/dist/ (what the Docker image serves via Nginx)
+npm run build
 ```
 
 For first-time local setup see the [root README → Configuration](../README.md#configuration).

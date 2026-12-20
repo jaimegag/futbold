@@ -34,7 +34,7 @@ invoked. **41 assertions.** Run: `bash scripts/__tests__/ci-wiring.test.sh`
 ### `ci-verify-backend-origin.test.sh`
 
 DB-free stubbed-`gcloud` suite for `scripts/ci-verify-backend-origin.sh`, the
-fail-closed gate that aborts the Cloud Run deploy when `vars.VITE_API_URL`
+fail-closed gate that aborts the Cloud Run deploy when `secrets.VITE_API_URL`
 does not match any origin `gcloud` resolves for the backend service (D-13).
 Covers: a resolved custom domain mapping matching `VITE_API_URL`, the
 `run.app` URL fallback matching when no domain mapping exists, a mismatch

@@ -21,12 +21,12 @@ All `VITE_*` variables are **baked into the JS bundle at Docker build time** —
 
 | Variable | What it controls | Required | Where to set |
 |----------|-----------------|----------|--------------|
-| `VITE_API_URL` | Backend base URL (e.g. `https://api.<your-domain>`) | Yes | GitHub Actions repository Variable `vars.VITE_API_URL` (set in `docs/CLOUD-RUN-SETUP.md` A-8) — the `ci-cloudrun.yml` workflow passes it as a Docker build-arg; or exported in shell before running `scripts/deploy-cloudrun.sh` manually |
-| `VITE_TEAM_NAME` | Display name shown in the app header, login page, and trading cards | Yes | GitHub Actions repository Variable `vars.VITE_TEAM_NAME` — the `ci-cloudrun.yml` workflow passes it as a Docker build-arg; or exported in shell when running `scripts/deploy-cloudrun.sh` |
-| `VITE_TEAM_LOGO_URL` | Path to the team logo served by the frontend container | No | GitHub Actions repository Variable `vars.VITE_TEAM_LOGO_URL` (same pattern as `VITE_TEAM_NAME`) |
-| `VITE_CARD_TEMPLATE_URL` | Full URL of a background image for player trading cards. Unset = maroon radial gradient fallback. | No | GitHub Actions repository Variable `vars.VITE_CARD_TEMPLATE_URL` (same pattern as `VITE_TEAM_LOGO_URL`) |
+| `VITE_API_URL` | Backend base URL (e.g. `https://api.<your-domain>`) | Yes | GitHub Actions repository secret `secrets.VITE_API_URL` (set in `docs/CLOUD-RUN-SETUP.md` A-8) — the `ci-cloudrun.yml` workflow passes it as a Docker build-arg; or exported in shell before running `scripts/deploy-cloudrun.sh` manually |
+| `VITE_TEAM_NAME` | Display name shown in the app header, login page, and trading cards | Yes | GitHub Actions repository secret `secrets.VITE_TEAM_NAME` — the `ci-cloudrun.yml` workflow passes it as a Docker build-arg; or exported in shell when running `scripts/deploy-cloudrun.sh` |
+| `VITE_TEAM_LOGO_URL` | Path to the team logo served by the frontend container | No | GitHub Actions repository secret `secrets.VITE_TEAM_LOGO_URL` (same pattern as `VITE_TEAM_NAME`) |
+| `VITE_CARD_TEMPLATE_URL` | Full URL of a background image for player trading cards. Unset = maroon radial gradient fallback. | No | GitHub Actions repository secret `secrets.VITE_CARD_TEMPLATE_URL` (same pattern as `VITE_TEAM_LOGO_URL`) |
 
-`VITE_*` vars are **not** in Secret Manager — they are public branding values baked at Docker build time, not runtime secrets.
+`VITE_*` values are not in Secret Manager: they are public branding values baked in at Docker build time. They are GitHub repository secrets only so that run logs, public once the repository is, print them as `***`.
 
 ## Development
 

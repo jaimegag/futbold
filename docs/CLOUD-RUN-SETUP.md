@@ -250,7 +250,7 @@ export VITE_TEAM_LOGO_URL="https://example.com/logo.png"
 bash scripts/deploy-cloudrun.sh
 ```
 
-> These two `export`s are needed **only for the local script** — it bakes the `VITE_*` values at Docker build time and cannot read GitHub repository Variables. The CI workflow (A-8 / B-1) reads the same values from repository Variables, so when you deploy via CI you export nothing.
+> These two `export`s are needed **only for the local script** — it bakes the `VITE_*` values at Docker build time and cannot read GitHub repository secrets. The CI workflow (A-8 / B-1) reads the same values from repository secrets, so when you deploy via CI you export nothing.
 
 The script also requires `PROJECT_ID`, `RUNTIME_SA`, `SQL_INSTANCE_CONN`, `BACKEND_URL`, and
 `FRONTEND_URL` — already exported from A-1 if you're continuing that same shell session. In a
@@ -259,11 +259,11 @@ which the script loads automatically.
 
 **Cross-path origin gate (OPS-17).** Both this local script and the CI workflow (A-8) now run
 `scripts/ci-verify-backend-origin.sh` immediately before the frontend Docker image is built — it
-compares the configured origin (`BACKEND_URL` here / `vars.VITE_API_URL` in CI) against what
+compares the configured origin (`BACKEND_URL` here / `secrets.VITE_API_URL` in CI) against what
 `gcloud` reports as the backend service's real origin, and aborts the deploy before any frontend
 image is built if they don't match. The two names are deliberately **not** unified into one:
 nothing compares them to each other directly (the local path cannot read a GitHub repository
-variable and CI cannot read `local/deploy.env`), but each path independently checks its own value
+secret and CI cannot read `local/deploy.env`), but each path independently checks its own value
 against `gcloud`, so the two stay *transitively* consistent. There is deliberately no flag to skip
 this check.
 
@@ -304,13 +304,16 @@ After the first deploy, subsequent deploys can use the `ci-cloudrun.yml` GitHub 
 ### A-8. Configure GitHub Actions repository Variables & Secrets
 
 `ci-cloudrun.yml`'s `deploy` job resolves its **entire GCP identity** from repository Secrets and
-Variables — the same split the workflow already used for frontend branding, extended to cover
-everything the workflow deploys with. Set all of these once (replace the example values below).
+Variables — identity and branding values in Secrets, shape values in Variables — covering
+everything the workflow deploys with. Since Phase 150 the four `VITE_*` branding values are
+**secrets**, not variables: run logs print repository variables in clear, and those
+logs are public once the repository is, while secrets print as `***`. Set all of these once
+(replace the example values below).
 The job's first step is a preflight that **fails before building or pushing anything** and lists
 every empty name in one run if any of the following is unset — that failure is intentional and
 means one of these was missed or misnamed, not a bug in the workflow.
 
-**Secrets** — hold identity values:
+**Secrets** — hold identity and branding values:
 
 | Secret | Holds |
 |--------|-------|
@@ -319,6 +322,10 @@ means one of these was missed or misnamed, not a bug in the workflow.
 | `GCP_RUNTIME_SA` | Full runtime service account address (`futbold-runtime@<project-id>.iam.gserviceaccount.com`) |
 | `GCP_DEPLOYER_SA` | Full deployer service account address (`futbold-deployer@<project-id>.iam.gserviceaccount.com`) |
 | `GCP_SQL_INSTANCE_CONN` | Cloud SQL instance connection name, `<project-id>:<region>:<instance>` |
+| `VITE_API_URL` | Backend origin baked into the frontend bundle at build time |
+| `VITE_TEAM_NAME` | Frontend team name build arg |
+| `VITE_TEAM_LOGO_URL` | Frontend team logo URL build arg |
+| `VITE_CARD_TEMPLATE_URL` | Trading-card background image build arg (optional — leave unset for the maroon fallback) |
 
 **Variables** — hold shape values:
 
@@ -328,10 +335,6 @@ means one of these was missed or misnamed, not a bug in the workflow.
 | `GCP_BACKEND_SERVICE` | Backend Cloud Run service name |
 | `GCP_FRONTEND_SERVICE` | Frontend Cloud Run service name |
 | `GCP_AR_REPO_NAME` | Artifact Registry repository **name only** — e.g. `futbold`, **not** the full registry path. The full path embeds the project id, which is a secret; the workflow derives the path from this name plus `GCP_REGION` and `GCP_PROJECT_ID` at use time. This is the single most likely value to get wrong — do not paste a full `<region>-docker.pkg.dev/<project>/<repo>` path here |
-| `VITE_API_URL` | Backend origin baked into the frontend bundle at build time |
-| `VITE_TEAM_NAME` | Frontend team name build arg |
-| `VITE_TEAM_LOGO_URL` | Frontend team logo URL build arg |
-| `VITE_CARD_TEMPLATE_URL` | Trading-card background image build arg (optional — leave unset for the maroon fallback) |
 
 **Prerequisite — the GitHub CLI, authenticated.** `gcloud auth login` in A-1 does not cover this;
 `gh` is a separate tool with its own credentials. Writing repository secrets and variables also
@@ -373,33 +376,49 @@ gh variable set GCP_REGION --body "${REGION}"
 gh variable set GCP_BACKEND_SERVICE --body "futbold-backend"
 gh variable set GCP_FRONTEND_SERVICE --body "futbold-frontend"
 gh variable set GCP_AR_REPO_NAME --body "futbold"
-gh variable set VITE_API_URL --body "${BACKEND_URL}"   # same origin as A-1's BACKEND_URL — see note below
+gh secret set VITE_API_URL --body "${BACKEND_URL}"   # same origin as A-1's BACKEND_URL — see note below
 ```
 
 > **⚠ Existing deployment: stop here.** Everything above this line is new configuration introduced
-> in v4.2 and is safe to run. The branding variables below **already exist** on any repository that
+> in v4.2 and is safe to run. The branding values below **already exist** on any repository that
 > has deployed before — `VITE_TEAM_NAME`, `VITE_TEAM_LOGO_URL` and `VITE_CARD_TEMPLATE_URL` predate
 > this phase and hold your real values. Running the block below on an existing deployment
 > **overwrites them with the placeholders shown**, and the next deploy ships a frontend branded
 > with them. There is no error and no warning — the deploy succeeds and the wrong name appears in
 > the browser.
 >
-> Check what is already set before running anything below: `gh variable list`.
+> Check what is already set before running anything below: `gh secret list`. A repository
+> deployed before Phase 150 holds the four `VITE_*` values as **variables** instead: migrate them
+> with the loop below, not with the placeholders.
 
-**Fresh setup only** — run this block only when `gh variable list` shows these are absent. Substitute
+**Migrating a repository that still holds the four `VITE_*` values as variables** (deployed before
+Phase 150). The loop copies each value from the variable into a secret of the same name, then
+deletes the variable. No value is echoed, and a variable that is absent is skipped. Run it before
+the first deploy on the new workflow, because the deploy job's preflight fails on an empty secret:
+
+```bash
+for n in VITE_API_URL VITE_TEAM_NAME VITE_TEAM_LOGO_URL VITE_CARD_TEMPLATE_URL; do
+  v="$(gh variable get "$n" 2>/dev/null)" || continue
+  [ -n "$v" ] || continue
+  gh secret set "$n" --body "$v" && gh variable delete "$n"
+done
+gh secret list   # expect the four VITE_ names beside the five GCP_ names
+```
+
+**Fresh setup only** — run this block only when `gh secret list` shows these are absent. Substitute
 your own values; the strings below are placeholders, not defaults:
 
 ```bash
-gh variable set VITE_TEAM_NAME --body "My Team Name"
-gh variable set VITE_TEAM_LOGO_URL --body "https://example.com/logo.png"
-gh variable set VITE_CARD_TEMPLATE_URL --body "https://example.com/card-bg.png"   # optional
+gh secret set VITE_TEAM_NAME --body "My Team Name"
+gh secret set VITE_TEAM_LOGO_URL --body "https://example.com/logo.png"
+gh secret set VITE_CARD_TEMPLATE_URL --body "https://example.com/card-bg.png"   # optional
 ```
 
 > **`VITE_API_URL` and `BACKEND_URL` are the same origin under two names.** The local deploy script
 > derives `VITE_API_URL` from `BACKEND_URL` automatically; CI has no `BACKEND_URL`, so it requires
 > `VITE_API_URL` directly. Setting it from `${BACKEND_URL}` above keeps them in step. If you later
 > change the backend hostname, you must update **both** — `BACKEND_URL` in `local/deploy.env` and
-> the `VITE_API_URL` repository variable. CI now verifies `VITE_API_URL` against the backend
+> the `VITE_API_URL` repository secret. CI now verifies `VITE_API_URL` against the backend
 > service's resolved origin — after authenticating to GCP and before any image build — and
 > **aborts the deploy** on a mismatch or when the origin cannot be resolved at all
 > (`scripts/ci-verify-backend-origin.sh`). A stale `VITE_API_URL` therefore fails the deploy
@@ -423,9 +442,10 @@ gcloud iam service-accounts list --project="${PROJECT_ID}" --format='value(email
 
 **Via the browser:** GitHub → repo **Settings** → **Secrets and variables** → **Actions**. Add the
 five identity names (`GCP_PROJECT_ID`, `GCP_PROJECT_NUMBER`, `GCP_RUNTIME_SA`, `GCP_DEPLOYER_SA`,
-`GCP_SQL_INSTANCE_CONN`) under the **Secrets** tab; add the eight shape/branding names
-(`GCP_REGION`, `GCP_BACKEND_SERVICE`, `GCP_FRONTEND_SERVICE`, `GCP_AR_REPO_NAME`, `VITE_API_URL`,
-`VITE_TEAM_NAME`, `VITE_TEAM_LOGO_URL`, `VITE_CARD_TEMPLATE_URL`) under the **Variables** tab.
+`GCP_SQL_INSTANCE_CONN`) and the four branding names (`VITE_API_URL`, `VITE_TEAM_NAME`,
+`VITE_TEAM_LOGO_URL`, `VITE_CARD_TEMPLATE_URL`) under the **Secrets** tab; add the four shape names
+(`GCP_REGION`, `GCP_BACKEND_SERVICE`, `GCP_FRONTEND_SERVICE`, `GCP_AR_REPO_NAME`) under the
+**Variables** tab.
 
 > Verify with `gh variable list` and `gh secret list` — both list names only. Secret values are
 > never readable back once set, by design.
@@ -438,11 +458,11 @@ five identity names (`GCP_PROJECT_ID`, `GCP_PROJECT_NUMBER`, `GCP_RUNTIME_SA`, `
 
 **Option 1 — GitHub Actions (the default for routine redeploys):**
 
-Go to GitHub → Actions → "Cloud Run CI/CD" → Run workflow. The `workflow_dispatch` run builds and pushes both images and deploys both services with the same flags as the local script — sourcing `VITE_TEAM_NAME` / `VITE_TEAM_LOGO_URL` / `VITE_CARD_TEMPLATE_URL` from the repository **Variables** set in A-8. **No local setup or exports needed.** This is the normal way to ship a new version.
+Go to GitHub → Actions → "Cloud Run CI/CD" → Run workflow. The `workflow_dispatch` run builds and pushes both images and deploys both services with the same flags as the local script — sourcing `VITE_TEAM_NAME` / `VITE_TEAM_LOGO_URL` / `VITE_CARD_TEMPLATE_URL` from the repository **Secrets** set in A-8. **No local setup or exports needed.** This is the normal way to ship a new version.
 
 **Option 2 — Local script (deploy from your machine, without CI):**
 
-Use this only when you want to deploy without GitHub Actions (e.g. the first bootstrap deploy, or CI is unavailable). The `export`s are required because the script can't read repository Variables:
+Use this only when you want to deploy without GitHub Actions (e.g. the first bootstrap deploy, or CI is unavailable). The `export`s are required because the script can't read repository secrets:
 
 ```bash
 export VITE_TEAM_NAME="My Team Name"
@@ -563,7 +583,7 @@ Both deploy paths read `MANAGER_PASSWORD:latest`, so the new version is picked u
 
 **Step 2: Redeploy to roll a fresh revision** (any normal redeploy works — it just needs to create a new revision so the running instance re-reads `:latest`):
 
-- **Default — GitHub Actions:** GitHub → Actions → "Cloud Run CI/CD" → Run workflow. No local setup or exports needed (it uses the repository Variables from A-8). This is the simplest way to apply the rotation.
+- **Default — GitHub Actions:** GitHub → Actions → "Cloud Run CI/CD" → Run workflow. No local setup or exports needed (it uses the repository Secrets and Variables from A-8). This is the simplest way to apply the rotation.
 - **Alternative — local script** (deploy from your machine, without CI):
 
   ```bash

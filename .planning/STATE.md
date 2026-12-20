@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v7.0
 milestone_name: Go Public
-current_phase: 150
-current_phase_name: Pre-Flip Sweep & Exposure Review
-status: verifying
-stopped_at: Completed 150-05-PLAN.md
-last_updated: "2026-12-20T14:45:48.283Z"
+current_phase: 151
+current_phase_name: Skip-Flag CI Check
+status: planning
+stopped_at: Phase 150 complete; Phase 151 not yet discussed (no 151-CONTEXT.md, no 151-UI-SPEC.md)
+last_updated: "2026-12-20T15:24:36.161Z"
 last_activity: 2026-12-20
-last_activity_desc: Plan 150-05 complete (SEED-001 precondition 7 recorded)
-state_head: a25314b4ffb6a02a36c17e36d253d2064253f29a
+last_activity_desc: Phase 150 complete, transitioned to Phase 151
+state_head: 47b9cebb1641fb20ac857d26c0ed27cfae4c1a88
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 5
   completed_plans: 5
-  percent: 100
+  percent: 25
 ---
 
 # Project State: Futbold
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
 
 ## Current Position
 
-Phase: 150 (Pre-Flip Sweep & Exposure Review) — EXECUTING
-Plan: 5 of 5
-Status: Phase complete — ready for verification
-Last activity: 2026-12-20 — Plan 150-04 complete
+Phase: 151 — Skip-Flag CI Check
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-20 — Phase 150 complete, transitioned to Phase 151
 
 
 ## Accumulated Context
@@ -53,7 +53,7 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-12-20T14:45:48.255Z
-Stopped at: Completed 150-05-PLAN.md
+Stopped at: Phase 150 complete; Phase 151 not yet discussed (no 151-CONTEXT.md, no 151-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
@@ -112,17 +112,6 @@ Resume file: None
 
 ## Decisions
 
-- [Phase 147]: UploadProperties.dir defaults to uploads/photos via @DefaultValue; WebConfig enables UploadProperties itself for @WebMvcTest slices
-- [Phase 147]: Prod app.r2 block deleted in the same commit as the app.r2 binding (research pitfall 5)
-- [Phase 147]: D-01 check is a compact-constructor helper (RequiredProperty), not @Validated: the binder keeps unresolved placeholders as literal text and jakarta messages echo values
-- [Phase 147]: ViewerProperties carries no check and no placeholder test (D-02): no yml can produce an unresolved viewer value
-- [Phase 147]: G-147-1: per-player mutation hooks invalidate players.all, detail(id) and detailStats(id) through one module-private invalidatePlayerQueries helper; queryKeys.ts unchanged; create and delete stay on players.all only
-- [Phase 147]: 147-04: queryKeys.players.detailAll prefix root invalidated by nine match/stats/import hooks beside players.all (G-147-4)
-- [Phase 147]: 147-05: only the match-delete path has a behavioural test; tournament-edit, player-rename and import paths are verified by presence/count checks (rules 2(b), 5)
-- [Phase 147]: 147-05: nine <reader>All prefix roots in queryKeys.ts; tournament hooks keep returning the tournaments.all promise so mutateAsync still waits for the list refetch
-- [Phase 148]: PERF-01: player-view match history fixed (3 statements for any player, was 2 + M); no count assertion committed (D-12)
-- [Phase 148]: D-02/D-03: prod count 0|0 on 2026-12-14 (operator-run); D-03 not triggered, 148-03 may delete the getStats lazy-init branch
-- [Phase 148]: 148-03: ImportLogService owns import-log read-only transaction; getStats read-only with lazy-init branch deleted (prod count 0|0)
 - [Phase 150]: 150-01: sweep 200 control is the remote main tip read at run time; category and PROBE-REMOTE split dropped (D-02); PUB-01 met, 0 of 3600 fetchable
 - [Phase 150]: Categories 1, 2 and 3 fix with default methods, category 4 keep; six Trivy dumps the one named category 3 exception
 - [Phase 150]: Non-contact email-shaped matches (coordinates, noreply trailer, github SSH, placeholders) classified out of scope in the scan, not exceptions

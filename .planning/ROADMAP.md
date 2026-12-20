@@ -80,7 +80,7 @@ keeps, and what the README may cite. Phase 153 holds the one outward-facing step
 reversible (forks and caches survive a flip back to private), so it carries the human checkpoints. The
 calibration rules apply: Phase 151 adds one check and one regression test, not a guard suite.
 
-- [ ] **Phase 150: Pre-Flip Sweep & Exposure Review** - A full sweep of every rewritten commit id reads 0 fetchable, SEED-001's preconditions are recorded at HEAD, and every hit from the review of tracked `.planning/`, `CLAUDE.md` and `mockup/` has an operator disposition, applied
+- [x] **Phase 150: Pre-Flip Sweep & Exposure Review** - A full sweep of every rewritten commit id reads 0 fetchable, SEED-001's preconditions are recorded at HEAD, and every hit from the review of tracked `.planning/`, `CLAUDE.md` and `mockup/` has an operator disposition, applied (completed 2026-12-20)
 - [ ] **Phase 151: Skip-Flag CI Check** - CI's `test-backend` job fails when a `maven.config` file in `backend/.mvn/` carries a test-skipping flag, and CLAUDE.md's cannot-cover item 4 is retired
 - [ ] **Phase 152: Public-Facing Docs** - A root `SECURITY.md` points to GitHub private vulnerability reporting, and the README tells an outsider what the app is and how to try it on synthetic data
 - [ ] **Phase 153: Visibility Flip & Public Settings** - The repository is public with the operator's approval, the fork-PR, `main`, issues and vulnerability-reporting settings are in place, and no live doc calls the purge pending
@@ -401,7 +401,7 @@ neither a pre-rewrite commit GitHub still serves nor tracked content they decide
      `bash scripts/__tests__/doc-links.test.sh` stays green in a clean checkout after those changes
      (PUB-03).
 
-**Plans**: 5/5 plans executed
+**Plans**: 5/5 plans complete
 Plans:
 **Wave 1**
 - [x] 150-01-PLAN.md — PUB-01: tracer copies `136-probe.py`'s probe into untracked `local/150-sweep.py` (unedited original, sha256-checked map, deduplicated rewritten ids, both controls, one retry pass, D-01, D-04) and runs every id; `150-SWEEP.md` by counts; the D-02 split recorded as dropped and the SC1 wording fixed (D-05); any 200 stops the milestone at a blocking-human checkpoint (D-03)
@@ -548,7 +548,7 @@ recorded PUB-02._
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 150 — Pre-Flip Sweep & Exposure Review | 5/5 | In Progress | - |
+| 150 — Pre-Flip Sweep & Exposure Review | 5/5 | Complete    | 2026-12-20 |
 | 151 — Skip-Flag CI Check | 0/0 | Not started | - |
 | 152 — Public-Facing Docs | 0/0 | Not started | - |
 | 153 — Visibility Flip & Public Settings | 0/0 | Not started | - |

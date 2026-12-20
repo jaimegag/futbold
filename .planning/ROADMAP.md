@@ -455,7 +455,13 @@ edit, cannot hide a skipped suite.
   4. CLAUDE.md's cannot-cover item 4 is retired and IN-03 reads closed wherever a live doc carried it
      as a named residual, so no live doc still calls a `maven.config` skip flag unguarded (TEST-31).
 
-**Plans**: TBD
+**Plans**: 2 plans
+Plans:
+**Wave 1**
+- [ ] 151-01-PLAN.md — TEST-31: tracer check script ci-check-maven-config.sh (D-01, D-04 to D-06) as the first `test-backend` step after checkout in both workflows, with its one red-checked regression suite wired into `test-scripts` (D-07); failsafe-binding and ci-wiring green with no new rule and the maven step untouched (D-02, D-03); CLAUDE.md cannot-cover item 4 retired and IN-03 read closed in PROJECT.md (D-10, D-11)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 151-02-PLAN.md — TEST-31: pre-push clean-worktree run of all 14 test-scripts suites; blocking-human: the interactive session pushes main and dispatches one Cloud Run CI/CD run, green through `test-backend` with the check's PASSED line (D-09; Railway not dispatched, D-08); PROJECT.md's Active item moves to Validated (D-11)
 **UI hint**: no
 
 _Outside contributors are the new reason this clears calibration rule 1: before the repo was public

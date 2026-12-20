@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # ci-verify-backend-origin.sh — fail-closed gate: aborts the Cloud Run deploy when
-# vars.VITE_API_URL does not match any origin gcloud resolves for the backend service.
+# secrets.VITE_API_URL does not match any origin gcloud resolves for the backend service.
 #
 # Why this exists (D-13): VITE_API_URL is baked into the frontend Docker image at
 # build time and read as a module-level const for the life of that bundle (see

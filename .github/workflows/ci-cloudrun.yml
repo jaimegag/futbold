@@ -166,7 +166,7 @@ jobs:
       FRONTEND_SERVICE: ${{ vars.GCP_FRONTEND_SERVICE }}
       RUNTIME_SA: ${{ secrets.GCP_RUNTIME_SA }}
       SQL_INSTANCE_CONN: ${{ secrets.GCP_SQL_INSTANCE_CONN }}
-      VITE_API_URL: ${{ vars.VITE_API_URL }}
+      VITE_API_URL: ${{ secrets.VITE_API_URL }}
 
     steps:
       - uses: actions/checkout@v5
@@ -182,9 +182,9 @@ jobs:
           CHECK_GCP_BACKEND_SERVICE: ${{ vars.GCP_BACKEND_SERVICE }}
           CHECK_GCP_FRONTEND_SERVICE: ${{ vars.GCP_FRONTEND_SERVICE }}
           CHECK_GCP_AR_REPO_NAME: ${{ vars.GCP_AR_REPO_NAME }}
-          CHECK_VITE_API_URL: ${{ vars.VITE_API_URL }}
-          CHECK_VITE_TEAM_NAME: ${{ vars.VITE_TEAM_NAME }}
-          CHECK_VITE_TEAM_LOGO_URL: ${{ vars.VITE_TEAM_LOGO_URL }}
+          CHECK_VITE_API_URL: ${{ secrets.VITE_API_URL }}
+          CHECK_VITE_TEAM_NAME: ${{ secrets.VITE_TEAM_NAME }}
+          CHECK_VITE_TEAM_LOGO_URL: ${{ secrets.VITE_TEAM_LOGO_URL }}
         run: |
           missing=()
           [ -z "${CHECK_GCP_PROJECT_ID}" ] && missing+=("GCP_PROJECT_ID (secret)")
@@ -196,9 +196,9 @@ jobs:
           [ -z "${CHECK_GCP_BACKEND_SERVICE}" ] && missing+=("GCP_BACKEND_SERVICE (variable)")
           [ -z "${CHECK_GCP_FRONTEND_SERVICE}" ] && missing+=("GCP_FRONTEND_SERVICE (variable)")
           [ -z "${CHECK_GCP_AR_REPO_NAME}" ] && missing+=("GCP_AR_REPO_NAME (variable)")
-          [ -z "${CHECK_VITE_API_URL}" ] && missing+=("VITE_API_URL (variable)")
-          [ -z "${CHECK_VITE_TEAM_NAME}" ] && missing+=("VITE_TEAM_NAME (variable)")
-          [ -z "${CHECK_VITE_TEAM_LOGO_URL}" ] && missing+=("VITE_TEAM_LOGO_URL (variable)")
+          [ -z "${CHECK_VITE_API_URL}" ] && missing+=("VITE_API_URL (secret)")
+          [ -z "${CHECK_VITE_TEAM_NAME}" ] && missing+=("VITE_TEAM_NAME (secret)")
+          [ -z "${CHECK_VITE_TEAM_LOGO_URL}" ] && missing+=("VITE_TEAM_LOGO_URL (secret)")
           if [ "${#missing[@]}" -gt 0 ]; then
             echo "Missing required repository configuration (secrets/variables):"
             printf '  - %s\n' "${missing[@]}"
@@ -216,6 +216,26 @@ jobs:
         uses: google-github-actions/setup-gcloud@v3
         with:
           install_components: 'beta'
+
+      # Run logs print the Cloud Run service hosts and the domain-mapping hosts (the origin gate
+      # below echoes them, and so does `gcloud run deploy`). They are values this repository
+      # scrubbed from its history, and run logs are public once the repository is, so register
+      # every one as a mask before any later step prints it. Fail-closed: an unmasked deploy is
+      # the defect, so a failed lookup fails the step.
+      - name: Mask Cloud Run service hosts
+        run: |
+          set -euo pipefail
+          hosts=""
+          for svc in "${BACKEND_SERVICE}" "${FRONTEND_SERVICE}"; do
+            desc="$(gcloud run services describe "${svc}" --region="${REGION}" --project="${PROJECT_ID}" --platform=managed --format=json)"
+            hosts+="$(jq -r '[.status.url] + ((.metadata.annotations["run.googleapis.com/urls"] // "[]") | fromjson) | .[] | select(. != null)' <<<"${desc}")"$'\n'
+          done
+          hosts+="$(gcloud beta run domain-mappings list --region="${REGION}" --project="${PROJECT_ID}" --format='value(metadata.name)')"$'\n'
+          printf '%s\n' "${hosts}" | sed -e 's#^[A-Za-z][A-Za-z]*://##' -e 's#/.*$##' | sort -u | while IFS= read -r host; do
+            if [ -n "${host}" ]; then
+              echo "::add-mask::${host}"
+            fi
+          done
 
       - name: Verify VITE_API_URL matches the backend service origin
         run: bash scripts/ci-verify-backend-origin.sh
@@ -236,9 +256,9 @@ jobs:
         run: |
           docker build --platform linux/amd64 \
             --build-arg VITE_API_URL="${{ env.VITE_API_URL }}" \
-            --build-arg VITE_TEAM_NAME="${{ vars.VITE_TEAM_NAME }}" \
-            --build-arg VITE_TEAM_LOGO_URL="${{ vars.VITE_TEAM_LOGO_URL }}" \
-            --build-arg VITE_CARD_TEMPLATE_URL="${{ vars.VITE_CARD_TEMPLATE_URL }}" \
+            --build-arg VITE_TEAM_NAME="${{ secrets.VITE_TEAM_NAME }}" \
+            --build-arg VITE_TEAM_LOGO_URL="${{ secrets.VITE_TEAM_LOGO_URL }}" \
+            --build-arg VITE_CARD_TEMPLATE_URL="${{ secrets.VITE_CARD_TEMPLATE_URL }}" \
             -t ${{ env.REPO }}/frontend:latest \
             frontend/
 

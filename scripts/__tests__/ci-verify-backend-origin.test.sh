@@ -5,7 +5,7 @@ set -euo pipefail
 # scripts/ci-verify-backend-origin.sh (D-13) fails closed.
 #
 # Why this suite exists: D-13 closes a silent-success failure mode — a stale
-# `vars.VITE_API_URL` deploys green and only breaks in the browser, because the
+# `secrets.VITE_API_URL` deploys green and only breaks in the browser, because the
 # value is baked into the frontend image at build time and read as a
 # module-level const for the life of that bundle (CLAUDE.md § "Team branding
 # env vars"). Extracting the check into its own script is what makes "fails

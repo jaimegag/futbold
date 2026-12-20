@@ -44,7 +44,7 @@ set -euo pipefail
 # point — this repo is meant to be forkable under a different domain) or a copy of the real value
 # (which would make this file itself a committed hit). Hostname coverage is the one-time repo-wide
 # search recorded in 79-05-SUMMARY.md, plus the fact that both hostnames now resolve from
-# `vars.VITE_API_URL` / operator-supplied `BACKEND_URL`/`FRONTEND_URL` rather than being
+# `secrets.VITE_API_URL` / operator-supplied `BACKEND_URL`/`FRONTEND_URL` rather than being
 # hardcoded anywhere. This gap is deliberate and is not a weaker guarantee slipped in quietly —
 # see the SUMMARY for the same statement made operator-facing.
 #

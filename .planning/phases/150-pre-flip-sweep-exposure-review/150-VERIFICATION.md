@@ -1,6 +1,6 @@
 ---
 phase: 150-pre-flip-sweep-exposure-review
-verified: 2026-12-20T15:30:00Z
+verified: 2026-12-20T15:01:51Z
 status: gaps_found
 score: 4/5 must-haves verified
 covered_files:
@@ -30,26 +30,27 @@ covered_files:
   - scripts/__tests__/ci-verify-backend-origin.test.sh
   - scripts/__tests__/identity-scrub.test.sh
   - scripts/ci-verify-backend-origin.sh
-covered_digest: "v4:sha256:c6eea25af16f70deef5741141a265095e3836fef0f0d7463202e253d053b9bd5"
+covered_digest: "v4:sha256:38c2f62cd4e8971177a68380e103c59ca86cac92f9e2ff594f7dacb7205c1b89"
 behavior_unverified: 0
 overrides_applied: 0
+re_verification:
+  previous_status: gaps_found
+  previous_score: 4/5
+  gaps_closed:
+    - "150-EXPOSURE-REVIEW.md 'Accepted, out of scope' no longer claims a docs/ file still carries the operator's account address"
+    - "Make-public todo precondition 1 points at an untracked file under local/136/ for the Support ticket reference"
+    - "docs/CLOUD-RUN-SETUP.md variable-to-secret migration loop guards the list call with if/else; comment and WR-01 disposition row aligned"
+  gaps_remaining: []
+  regressions: []
 gaps:
-  - truth: "The phase's own records and the live docs it changed say what is true at HEAD (CLAUDE.md rule 2(b): a known-wrong sentence is never left in place; found defects are fixed in the phase under way)"
+  - truth: "The phase's own records and the live docs it changed say what is true at HEAD (CLAUDE.md rule 2(b): found defects are fixed in the phase under way)"
     status: partial
-    reason: "Three cheap docs defects, none touching the exposure evidence itself: a stale sentence in the PUB-03 record, a live todo pointer broken by the category 1 fix, and a migration-loop guard that does not stop in the operator's shell as its comment and the review disposition claim"
+    reason: "New finding, same defect class as the closed migration-loop gap: the A-8 'Via the gh CLI' block in docs/CLOUD-RUN-SETUP.md (the block Phase 150 edited for VITE_API_URL) guards on the A-1 preamble and gh auth with top-level `${VAR:?}` and `return 1 2>/dev/null || exit 1`. Pasted into an interactive shell, neither guard stops the block."
     artifacts:
-      - path: ".planning/phases/150-pre-flip-sweep-exposure-review/150-EXPOSURE-REVIEW.md"
-        issue: "Section 'Accepted, out of scope' still says one file under docs/ carries the operator's account address as prose and is handed to the operator as a finding. Commit 926e51e7 removed it; the whole tracked tree at HEAD holds 0 copies (verified by count)."
-      - path: ".planning/todos/pending/2026-11-05-make-repo-public-with-license.md"
-        issue: "Precondition 1 (GitHub Support purge confirmation, needed by Phase 153) now says the ticket reference is saved at `local/<export-file>`. The category 1 fix (37c49801) applied the export-file label to the ticket-reference file's name, which is not an export; the real file still sits under local/136/. The live pointer the operator needs to follow up on the purge is now wrong."
       - path: "docs/CLOUD-RUN-SETUP.md"
-        issue: "A-8 migration loop: `have=\"$(gh variable list ...)\" || { echo ...; return 1 2>/dev/null || exit 1; }`. Pasted into an interactive zsh (the operator's shell) the top-level `return 1` succeeds and the next lines run, so the loop proceeds with an empty list and skips all four names; in interactive bash `return` fails and `exit 1` closes the terminal. The comment 'A read error stops the loop' and 150-REVIEW-DISPOSITION's WR-01 row ('a list failure exits 1') hold only when the block runs as a script."
-      - path: ".planning/phases/150-pre-flip-sweep-exposure-review/150-REVIEW-DISPOSITION.md"
-        issue: "WR-01 row claims 'a list failure exits 1'; reword once the loop is fixed."
+        issue: "Lines 369-372 (A-8 gh block, comment 'Verify both:'). Exercised against a stub gh in interactive bash (--noediting) and zsh: with the preamble unset, the `:?` expansion prints its message and all 10 following gh set commands still run in both shells, 7 of them with an empty value (the 3 service/repo names are literals). With gh unauthenticated, zsh prints the message and runs all 10 commands anyway; bash exits the interactive shell, discarding the exported A-1 preamble. Run as a script, both guards stop correctly (exit 1, 0 set calls). The stop callout right after the block says everything above it is 'safe to re-run' because it rewrites each name from the preamble; with no preamble it writes empty values instead (gh's help says --body falls back to reading the value interactively when not given, so an empty value may also swallow the next pasted line; not exercised, since it needs a write). Pre-existing since 2026-08-07, found now; rule 2(b) applies regardless of origin."
     missing:
-      - "150-EXPOSURE-REVIEW.md: replace the last two sentences of 'Accepted, out of scope' with one saying a follow-up commit removed the docs/ copy and the tracked tree at HEAD carries the address as text in no file"
-      - "Make-public todo precondition 1: point to the ticket reference without the wrong label, e.g. 'saved in an untracked file under `local/136/`' (no file name needed, so no category 1 hit returns)"
-      - "docs/CLOUD-RUN-SETUP.md: wrap the loop as `if have=\"$(gh variable list --json name --jq '.[].name')\"; then for ...; done; else echo \"could not list variables; nothing migrated\"; fi` (no return/exit at top level), then align the comment and the WR-01 disposition row"
+      - "Wrap the A-8 set commands in one `if [ -n \"${PROJECT_ID:-}\" ] && [ -n \"${REGION:-}\" ] && ... && gh auth status >/dev/null; then ...; else echo \"run the A-1 preamble in this shell and 'gh auth login' first; nothing set\"; fi` (no top-level `:?`, return or exit), matching the migration loop's if/else shape, and keep the comment true"
 ---
 
 # Phase 150: Pre-Flip Sweep & Exposure Review Verification Report
@@ -57,12 +58,21 @@ gaps:
 **Phase Goal:** The operator has counted evidence, and a reviewed tree, that publishing the repository
 exposes neither a pre-rewrite commit GitHub still serves nor tracked content they decided against
 publishing.
-**Verified:** 2026-12-20
-**Status:** gaps_found (goal evidence achieved; three cheap docs defects to fix under rule 2(b))
-**Re-verification:** No, initial verification
+**Verified:** 2026-12-20T15:01:51Z
+**Status:** gaps_found (goal evidence achieved; all three prior gaps closed; one new docs defect of the
+same class as the closed migration-loop gap)
+**Re-verification:** Yes, after gap closure (commit `919f868d`)
 
 This report holds counts and labels only. Values, the repository owner/name, project identifiers,
-hostnames, run ids beyond those already in the SUMMARYs, and SHA lists stay in `local/150/`.
+hostnames, file names under `local/`, and SHA lists stay in `local/150/`.
+
+## Re-verification of the prior gaps
+
+| # | Prior gap | Status | Evidence |
+|---|-----------|--------|----------|
+| 1 | `150-EXPOSURE-REVIEW.md` "Accepted, out of scope" said a `docs/` file still carries the operator's account address | CLOSED | The section now says the docs copy was replaced in a follow-up commit during the phase and no tracked file carries the address as text. Checked: `926e51e7` (`docs(150-02)`) touches `docs/DB-MIGRATION.md` only; 1 docs file held the address before it; `git grep -lF` (and `-liF`) over the HEAD tree: 0 files. |
+| 2 | Make-public todo precondition 1 pointed at the wrong label for the Support ticket reference | CLOSED | Now reads "saved in an untracked file under `local/136/`"; that directory holds the ticket-reference file (checked by name locally, name not copied here). No file name, so no category 1 hit returns: `python3 -I local/150-scan.py --check-dispositions local/150/dispositions.tsv` at HEAD prints category 1 `residual=0 ok`, all four categories `ok`, exit 0; `local/150/` byte-identical before and after (sha256 of every file compared). |
+| 3 | Migration loop guard used a top-level `return`/`exit`; comment and WR-01 row overstated it | CLOSED | Block is now `if have="$(gh variable list ...)"; then for ...; done; else echo "could not list variables; nothing migrated"; fi`; no top-level return/exit. Re-run here, extracted verbatim from the doc, against a stub `gh` in interactive bash and zsh, three modes each: normal migrates only the two present names (list, get, secret set, variable delete per name, then `gh secret list`); list failure prints the message, calls only `gh secret list`, migrates nothing; read failure migrates the first name, prints "could not read ...; stopping", stops. All six runs end with the shell still open. Comment ("A list or read error stops the migration") and the WR-01 disposition row match this behaviour. |
 
 ## Goal Achievement
 
@@ -70,11 +80,11 @@ hostnames, run ids beyond those already in the SUMMARYs, and SHA lists stay in `
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | SC1 / PUB-01: a full sweep of every rewritten old id in the commit map reads 0 fetchable, with `local/150-sweep.py` reusing Phase 136's request, controls and classification, counts only | VERIFIED | `local/150/sweep-summary.txt` reads `SWEEP: probed=3600 ok200=0 gone=3600 errors=0 controls=ok`, exit 0. Independently re-derived: 3,600 distinct differing old ids in the map; `sweep-raw.tsv` has 3,600 rows, all 422. Map sha256 matches its stored digest; `local/136-probe.py` passes its pre-run checksum; 0 files under `local/136/` newer than the run. `probe()`, `tally()`, `read()` and the slug expression compared line by line with `local/136-probe.py`: identical. Spot-check today (read-only): head control 200, all-f control 422, 4 sampled ids 422. 150-SWEEP.md copies the line verbatim. |
-| 2 | SC2 / PUB-02: SEED-001's preconditions re-run at the then-current HEAD and recorded as precondition 7, counts only | VERIFIED | SEED-001 has a second `## Precondition record` section, `(precondition 7)`, HEAD `b4e75499`, items 1 to 5 all PASS. Every count matches `local/150/precond-summary.txt` line for line (10 rewritten labels 0, kept labels 88/110, 16/26, 16/24; 42 of 42 SCOPE cells 0 with control 508; trivy 0 over 9,138 blobs, planted control 1; WIF/keys/authorized-networks counts; 0 issues/PRs/releases; run counts 122 / 121 / 1). HEAD has moved since by docs-only commits; a HEAD-scope re-run of the v6.2 measurement at `60557fa2` reads NAME 0, TEAM 0, GCP 0. GitHub read-only today: 1 workflow run (the proof run, success, workflow_dispatch), 4 variables all `GCP_*`, 9 secrets (5 `GCP_*`, 4 `VITE_*`), 0 issues, 0 releases, visibility private. |
-| 3 | SC3 / PUB-03: tracked `.planning/`, `CLAUDE.md`, `mockup/` scanned beyond the v6.2 list; every hit has a keep/fix/untrack disposition, recorded | VERIFIED | 150-EXPOSURE-REVIEW.md records every label (zeros included), the verbatim `SCAN:` and `SCAN-ESCALATE: minor_names=0 credentials=0` lines, per-surface counts, dispositions (1-3 fix, 4 keep, 6-file named exception) and the D-06 HEAD-only statement. One sentence in it is stale (see gap). |
-| 4 | SC4 / PUB-03: every fix/untrack applied before close; doc-links green in a clean checkout | VERIFIED | Re-ran `python3 -I local/150-scan.py --check-dispositions` at HEAD `60557fa2` (evidence files restored afterwards): categories 1 and 2 residual 0, category 3 residual 0 outside 6 exceptions, category 4 keep, exit 0. 0 untracked paths, so no ALLOW_ABSENT change. Clean worktree at HEAD: doc-links 7 passed / 0 failed, archive-policy 11/0, identity-scrub 45/0, ci-verify-backend-origin 29/0. The operator's account address: 0 files in the HEAD tree. |
-| 5 | Rule 2(b): the phase's records and the live docs it changed are correct at HEAD | FAILED (partial) | Three cheap docs defects; see Gaps Summary. |
+| 1 | SC1 / PUB-01: a full sweep of every rewritten old id in the commit map reads 0 fetchable, with `local/150-sweep.py` reusing Phase 136's request, controls and classification, counts only | VERIFIED | Regression check only (evidence unchanged since the prior report): `150-SWEEP.md` untouched by `919f868d`; the prior report's independent re-derivation stands (3,600 probed, 0 ok200, 3,600 gone, 0 errors, controls ok). |
+| 2 | SC2 / PUB-02: SEED-001's preconditions re-run at the then-current HEAD and recorded as precondition 7, counts only | VERIFIED | Regression check: SEED-001 untouched by `919f868d`. GitHub read-only today: 4 variables (all `GCP_*`), 9 secrets (5 `GCP_*`, 4 `VITE_*`), 1 workflow run, visibility private, unchanged from the prior report. |
+| 3 | SC3 / PUB-03: tracked `.planning/`, `CLAUDE.md`, `mockup/` scanned beyond the v6.2 list; every hit has a keep/fix/untrack disposition, recorded | VERIFIED | `150-EXPOSURE-REVIEW.md` changed only in its last section (gap 1); its labels, `SCAN:` lines, counts and dispositions are byte-identical to the prior report's reading. |
+| 4 | SC4 / PUB-03: every fix/untrack applied before close; doc-links green in a clean checkout | VERIFIED | Disposition check at HEAD: 4 `ok`, exit 0 (category 3 residual 0 outside its 6 named exceptions, category 4 keep). Clean worktree at HEAD (`git worktree add --detach`, removed after): doc-links 7/0, archive-policy 11/0, identity-scrub 45/0, ci-verify-backend-origin 29/0. |
+| 5 | Rule 2(b): the phase's records and the live docs it changed are correct at HEAD | FAILED (partial) | The three prior defects are fixed. One new defect found in the A-8 `gh` block of `docs/CLOUD-RUN-SETUP.md`; see Gaps Summary. |
 
 **Score:** 4/5 truths verified (0 present, behavior-unverified)
 
@@ -82,43 +92,42 @@ hostnames, run ids beyond those already in the SUMMARYs, and SHA lists stay in `
 
 | Artifact | Expected | Status | Details |
 |----------|----------|--------|---------|
-| `local/150-sweep.py` (untracked) | PUB-01 sweep tool | VERIFIED | Substantive (checksum, dedup, controls, rate budget, retry, exit codes); ran to exit 0 |
-| `150-SWEEP.md` | counts-only PUB-01 record | VERIFIED | Verbatim line; 0 long hex ids, 0 old ids, 0 slug occurrences |
-| `150-EXPOSURE-REVIEW.md` | counts-only PUB-03 record | VERIFIED (stale sentence) | All labels, both surfaces, dispositions, limitations |
-| `.github/workflows/ci-cloudrun.yml` | VITE values from secrets, host mask step | VERIFIED | 7 `secrets.VITE_`, 0 `vars.VITE_`, 3 `(secret)` messages; `Mask Cloud Run service hosts` is deploy step 4, before the origin gate; unchanged since proof run head `f6e59087`; `ci-railway.yml` untouched in the phase |
-| SEED-001 precondition 7 section | PUB-02 record | VERIFIED | Matches local counts |
-| Make-public todo | precondition 2 result, step 3 pointer | VERIFIED (broken precondition 1 pointer) | Both Phase 150 notes present; precondition 1 pointer damaged by the category 1 fix |
-| Docs (`CLOUD-RUN-SETUP.md`, `RAILWAY-TEARDOWN.md`, `frontend/README.md`, `scripts/__tests__/README.md`) | say secrets, migration path | VERIFIED (loop guard defect) | No live doc reads `vars.VITE_` or `gh variable get VITE_`; teardown uses `gcloud run services describe` |
+| `local/150-sweep.py` (untracked) | PUB-01 sweep tool | VERIFIED | Unchanged; prior report |
+| `150-SWEEP.md` | counts-only PUB-01 record | VERIFIED | Unchanged |
+| `150-EXPOSURE-REVIEW.md` | counts-only PUB-03 record | VERIFIED | Stale sentence fixed |
+| `.github/workflows/ci-cloudrun.yml` | VITE values from secrets, host mask step | VERIFIED | Not touched since the prior report |
+| SEED-001 precondition 7 section | PUB-02 record | VERIFIED | Unchanged |
+| Make-public todo | preconditions 1 and 2, step 3 pointer | VERIFIED | Precondition 1 pointer fixed |
+| `docs/CLOUD-RUN-SETUP.md` | secrets, migration path | VERIFIED (A-8 guard defect) | Migration loop fixed; the A-8 set block's own guard does not stop a paste |
+| `150-REVIEW-DISPOSITION.md` | one row per finding | VERIFIED | WR-01 row reworded to match the fixed loop |
 
 ### Key Link Verification
 
 | From | To | Via | Status | Details |
 |------|----|-----|--------|---------|
-| `local/150-sweep.py` | `local/136-commit-map` | sha256 vs `local/136/commit-map.sha256` before reading ids | WIRED | Digest re-computed: match |
-| `150-SWEEP.md` | `local/150/sweep-summary.txt` | verbatim copy | WIRED | Identical line |
-| `ci-cloudrun.yml` | repository secrets | `secrets.VITE_*` in job env, preflight, build args | WIRED | Proof run green on all 5 jobs; log check: 4 VITE values 0 lines, V62 NAME/TEAM/GCP 0, control 3, trivy 0 |
-| SEED-001 record | `local/150/precond-summary.txt` | counts copied | WIRED | Line-by-line match |
+| `local/150-sweep.py` | `local/136-commit-map` | sha256 check before reading ids | WIRED | Prior report; unchanged |
+| `150-SWEEP.md` | `local/150/sweep-summary.txt` | verbatim copy | WIRED | Unchanged |
+| `ci-cloudrun.yml` | repository secrets | `secrets.VITE_*` | WIRED | Unchanged; 4 `VITE_*` secrets present |
+| Make-public todo precondition 1 | Support ticket reference | untracked file under `local/136/` | WIRED | File present there |
 
 ### Data-Flow Trace (Level 4)
 
-Not applicable: no rendered dynamic data. The equivalent check, record counts traced to their untracked
-source files, is in the Key Link table.
+Not applicable: no rendered dynamic data.
 
 ### Behavioral Spot-Checks
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
-| Rewritten ids still not served | read-only `gh api repos/<slug>/commits/<id> --silent` on the head control, an all-f id and 4 sampled ids | 200, 422, 422 x4 | PASS |
-| Dispositions hold at current HEAD | `python3 -I local/150-scan.py --check-dispositions local/150/dispositions.tsv` | 4 `ok` lines, exit 0 | PASS |
-| No v6.2 value at current HEAD | `local/134-measure.py ... --scope head` | NAME/TEAM/GCP head_files 0 | PASS |
-| GitHub state | `gh api .../actions/runs`, `gh variable list --json name`, `gh secret list --json name` | 1 run; 4 `GCP_*` variables; 4 `VITE_*` + 5 `GCP_*` secrets | PASS |
-| `GCP_*` variables are already public in tracked files | value read into a shell variable, `git grep -l` count only | each of the 4 values appears in 5 to 27 tracked files under docs/, scripts/, .github/ | PASS |
+| Migration loop, 3 modes x 2 shells | doc block piped into `bash --noediting -i` / `zsh -i`, stub `gh` on PATH | expected output and gh calls in all 6; shell open after each | PASS |
+| A-8 set block, preamble unset / gh unauthenticated | same harness | `:?` message then 10 set calls (7 with empty values) in both shells; unauthenticated: zsh runs 10 calls, bash closes the shell | FAIL (new gap) |
+| Dispositions hold at HEAD | `python3 -I local/150-scan.py --check-dispositions local/150/dispositions.tsv` | 4 `ok`, exit 0; `local/150/` unchanged | PASS |
+| Operator address in tracked tree | `git grep -lF` / `-liF` at HEAD, count only | 0 files | PASS |
 | Script suites in a clean worktree | doc-links, archive-policy, identity-scrub, ci-verify-backend-origin | 7/0, 11/0, 45/0, 29/0 | PASS |
+| GitHub state | `gh variable list`, `gh secret list` (names, prefix counts), runs, visibility | 4 `GCP_*` vars; 5 `GCP_*` + 4 `VITE_*` secrets; 1 run; private | PASS |
 
 ### Probe Execution
 
-No `scripts/*/tests/probe-*.sh` is declared. The phase's probes are untracked `local/` tools; the sweep
-and the disposition check were exercised above in this process.
+No `scripts/*/tests/probe-*.sh` is declared. The phase's untracked `local/` tools were exercised above.
 
 ### Requirements Coverage
 
@@ -128,60 +137,53 @@ and the disposition check were exercised above in this process.
 | PUB-02 | 150-03, 150-04, 150-05 | SEED-001 preconditions re-run at HEAD, recorded as precondition 7 | SATISFIED | Truth 2 |
 | PUB-03 | 150-02 | Scan, operator disposition for every hit, applied before the flip | SATISFIED | Truths 3 and 4 |
 
-All three IDs mapped to Phase 150 in REQUIREMENTS.md are claimed by a plan; no orphaned requirement.
+No orphaned requirement.
 
 ### Anti-Patterns Found
 
 | File | Line | Pattern | Severity | Impact |
 |------|------|---------|----------|--------|
-| (phase diff, 13 files) | - | TBD / FIXME / XXX | none | 0 added markers |
-| `docs/CLOUD-RUN-SETUP.md` | ~407 | `return 1 2>/dev/null \|\| exit 1` at top level of a paste-in block | Warning | Does not stop the loop in interactive zsh; closes the terminal in interactive bash |
-| `150-EXPOSURE-REVIEW.md` | last section | stale statement | Warning | Record claims a remaining exposure that no longer exists |
-| make-public todo | precondition 1 | wrong label from the category 1 fix | Warning | Live pointer to the Support ticket reference is wrong |
+| `919f868d` diff (4 files) | - | TBD / FIXME / XXX | none | 0 added markers |
+| `docs/CLOUD-RUN-SETUP.md` | 369-372 | top-level `${VAR:?}` and `return 1 2>/dev/null \|\| exit 1` in a paste-in block | Warning (rule 2(b) defect) | Missing preamble: 7 deploy-config names set from empty values in either shell. Unauthenticated gh: zsh runs on, bash closes the shell |
 
 ### Test gates
 
-- Frontend: the only `frontend/` change is `frontend/README.md` (docs), so the frontend lint/test/build
-  gate does not apply.
-- Backend: no backend change.
-- Workflow: `ci-cloudrun.yml` and `scripts/` are byte-identical to the proof run's head, and that run
-  passed `test-scripts` (which runs failsafe-binding and ci-wiring) and every other job.
+`919f868d` is docs and planning only (no `frontend/` source, backend, workflow or script change), so the
+frontend and backend gates do not apply. Script suites green in a clean worktree, above.
 
 ### Human Verification Required
 
-None for the phase goal. Operator calls recorded, not gating:
+None for the phase goal. The operator calls from the prior report still stand, not gating: the two empty
+WIF pools are a hygiene choice; precondition 7 is pinned to HEAD `b4e75499` and Phase 153 decides whether to
+re-run the HEAD-side counts before the flip.
 
-- The two empty WIF pools (0 providers, named by no binding) are a hygiene choice, not a precondition.
-- Precondition 7 is pinned to HEAD `b4e75499`. Phases 151 and 152 will move HEAD before the Phase 153
-  flip; the seed asks for the then-current HEAD. Whether Phase 153 re-runs the HEAD-side counts before
-  flipping is its call (today's re-run at `60557fa2` reads 0).
+Note for the coordinator: the four `GCP_*` repository variables still exist (read-only check today). The
+phase records the decision that they stay variables, since each value is already in tracked files. If that
+decision has changed, the records saying so (`150-EXPOSURE-REVIEW.md`, the SEED-001 precondition 7
+section, and the migration loop's "expect the four VITE_ names beside the five GCP_ names" comment) would need
+updating with it. This report does not treat it as a gap.
 
 ### Gaps Summary
 
-The goal evidence is in place and re-checks today: 0 of 3,600 rewritten ids served, preconditions 1 to 5
-recorded and matching their source counts, every scanned hit dispositioned with fixes holding at HEAD,
-the branding values masked in the one remaining run log, and doc-links green in a clean checkout. The
-operator's decisions are reflected as made: the four `GCP_*` values stay variables (each is already in
-tracked files, and the composites that pair them with the project id are masked), the commit-author
-address in git metadata is accepted.
+All three prior gaps are closed, checked against the files and by re-running the migration loop under both
+shells. Nothing earlier regressed: the counted evidence files are untouched, the disposition check and the four
+script suites are green at HEAD in a clean worktree, and GitHub state is unchanged.
 
-What blocks a clean close is CLAUDE.md rule 2(b), three cheap docs defects (one root each):
+One new rule 2(b) defect, the same class as the gap just closed, sits a few lines above it in the same doc:
 
-1. **Stale record sentence.** `150-EXPOSURE-REVIEW.md` says a `docs/` file still carries the operator's
-   account address. Commit `926e51e7` removed it; the record was never updated.
-2. **Over-applied category 1 label.** The fix replaced the Support ticket-reference file name in the live
-   make-public todo with `local/<export-file>`. Phase 153's precondition 1 (purge confirmation) uses that
-   pointer. Reword it without a file name. Archived copies of the same substitution (the Phase 136 plan)
-   are history and can stay.
-3. **Migration loop guard.** The WR-01 fix guards `gh variable list` with a top-level `return`/`exit`.
-   Pasted into the operator's zsh, the guard prints its message and the loop runs on regardless; in bash it
-   closes the terminal. Use an `if ... then ... else ... fi` form, then align the comment and the
-   disposition row.
-
-All three are small wording or snippet fixes in this phase; none needs a test (docs-only), and none
-changes the counted evidence. Fixing them edits covered files, so re-verify afterwards.
+1. **A-8 `gh` block guard does not stop a paste.** `docs/CLOUD-RUN-SETUP.md` lines 369-372 guard the
+   `gh secret set` / `gh variable set` block with `: "${PROJECT_ID:?...}" ...` and
+   `gh auth status >/dev/null || { ...; return 1 2>/dev/null || exit 1; }`, under a comment saying
+   "Verify both:". In an interactive shell, where the doc says to run it ("in the same shell where you set
+   the A-1 preamble"), a missing preamble prints a message and then all 10 set calls run, 7 of them with an
+   empty value, in both bash and zsh. A missing gh login closes the terminal in bash and is ignored in zsh. The stop
+   callout below the block tells an existing deployment that everything above it is safe to re-run. That
+   holds only when the preamble is set, and a new terminal tab is the obvious way to lose it. Cheap
+   fix: one `if ...; then ...; else echo ...; fi` around the set commands, the same shape as the fixed
+   loop. Docs-only, so no test is needed (CLAUDE.md rule 2(b), cheap prose/snippet case). It edits a covered
+   file, so re-verify afterwards.
 
 ---
 
-_Verified: 2026-12-20_
+_Verified: 2026-12-20T15:01:51Z_
 _Verifier: Claude (gsd-verifier)_

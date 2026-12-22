@@ -32,7 +32,7 @@ the purge (garbage collection done).
 
 ### Test Gate
 
-- [ ] **TEST-31**: CI's `test-backend` job in both workflows fails when `backend/.mvn/maven.config` carries a test-skipping flag, with one regression test proving it; CLAUDE.md's cannot-cover item 4 is retired and named residual IN-03 closes. Outside contributors are the new reason this passes calibration rule 1.
+- [x] **TEST-31**: CI's `test-backend` job in both workflows fails when `backend/.mvn/maven.config` carries a test-skipping flag, with one regression test proving it; CLAUDE.md's cannot-cover item 4 is retired and named residual IN-03 closes. Outside contributors are the new reason this passes calibration rule 1.
 
 ## Future Requirements
 
@@ -64,7 +64,7 @@ None deferred from this milestone.
 | SEC-06 | Phase 152 | Pending |
 | DOC-37 | Phase 152 | Pending |
 | DOC-38 | Phase 153 | Pending |
-| TEST-31 | Phase 151 | Pending |
+| TEST-31 | Phase 151 | Complete |
 
 **Coverage:**
 - v7.0 requirements: 12 total

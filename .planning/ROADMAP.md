@@ -81,7 +81,7 @@ reversible (forks and caches survive a flip back to private), so it carries the 
 calibration rules apply: Phase 151 adds one check and one regression test, not a guard suite.
 
 - [x] **Phase 150: Pre-Flip Sweep & Exposure Review** - A full sweep of every rewritten commit id reads 0 fetchable, SEED-001's preconditions are recorded at HEAD, and every hit from the review of tracked `.planning/`, `CLAUDE.md` and `mockup/` has an operator disposition, applied (completed 2026-12-20)
-- [ ] **Phase 151: Skip-Flag CI Check** - CI's `test-backend` job fails when a `maven.config` file in `backend/.mvn/` carries a test-skipping flag, and CLAUDE.md's cannot-cover item 4 is retired
+- [x] **Phase 151: Skip-Flag CI Check** - CI's `test-backend` job fails when a `maven.config` file in `backend/.mvn/` carries a test-skipping flag, and CLAUDE.md's cannot-cover item 4 is retired (completed 2026-12-22)
 - [ ] **Phase 152: Public-Facing Docs** - A root `SECURITY.md` points to GitHub private vulnerability reporting, and the README tells an outsider what the app is and how to try it on synthetic data
 - [ ] **Phase 153: Visibility Flip & Public Settings** - The repository is public with the operator's approval, the fork-PR, `main`, issues and vulnerability-reporting settings are in place, and no live doc calls the purge pending
 
@@ -455,7 +455,7 @@ edit, cannot hide a skipped suite.
   4. CLAUDE.md's cannot-cover item 4 is retired and IN-03 reads closed wherever a live doc carried it
      as a named residual, so no live doc still calls a `maven.config` skip flag unguarded (TEST-31).
 
-**Plans**: 2/2 plans executed
+**Plans**: 2/2 plans complete
 Plans:
 **Wave 1**
 - [x] 151-01-PLAN.md — TEST-31: tracer check script ci-check-maven-config.sh (D-01, D-04 to D-06) as the first `test-backend` step after checkout in both workflows, with its one red-checked regression suite wired into `test-scripts` (D-07); failsafe-binding and ci-wiring green with no new rule and the maven step untouched (D-02, D-03); CLAUDE.md cannot-cover item 4 retired and IN-03 read closed in PROJECT.md (D-10, D-11)
@@ -555,7 +555,7 @@ recorded PUB-02._
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 150 — Pre-Flip Sweep & Exposure Review | 5/5 | Complete    | 2026-12-20 |
-| 151 — Skip-Flag CI Check | 2/2 | In Progress | - |
+| 151 — Skip-Flag CI Check | 2/2 | Complete    | 2026-12-22 |
 | 152 — Public-Facing Docs | 0/0 | Not started | - |
 | 153 — Visibility Flip & Public Settings | 0/0 | Not started | - |
 

@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v7.0
 milestone_name: Go Public
-current_phase: 151
-current_phase_name: Skip-Flag CI Check
-status: executing
-stopped_at: Completed 151-01-PLAN.md
-last_updated: "2026-12-20T20:25:31.387Z"
-last_activity: 2026-12-20
-last_activity_desc: Phase 151 execution started
-state_head: 62edd8f5a907e064589803db4933eff03dfe2f89
+current_phase: 152
+current_phase_name: Public-Facing Docs
+status: planning
+stopped_at: Phase 151 complete; Phase 152 not yet discussed (no 152-CONTEXT.md, no 152-UI-SPEC.md)
+last_updated: "2026-12-22T13:50:34.162Z"
+last_activity: 2026-12-22
+last_activity_desc: Phase 151 complete, transitioned to Phase 152
+state_head: bbe58e6bf3240f5c4cc9324224f47e4d7372e2e3
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 7
-  completed_plans: 6
-  percent: 25
+  completed_plans: 7
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 151 — Skip-Flag CI Check
+**Current focus:** Phase 152 — Public-Facing Docs
 
 ---
 
 ## Current Position
 
-Phase: 151 (Skip-Flag CI Check) — EXECUTING
-Plan: 2 of 2
-Status: Ready to execute
-Last activity: 2026-12-20 — Phase 151 execution started
+Phase: 152 — Public-Facing Docs
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-22 — Phase 151 complete, transitioned to Phase 152
 
 
 ## Accumulated Context
@@ -52,8 +52,8 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-20T20:25:31.271Z
-Stopped at: Completed 151-01-PLAN.md
+Last session: 2026-12-22
+Stopped at: Phase 151 complete; Phase 152 not yet discussed (no 152-CONTEXT.md, no 152-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps

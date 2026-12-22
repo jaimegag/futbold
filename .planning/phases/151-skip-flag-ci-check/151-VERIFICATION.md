@@ -1,7 +1,7 @@
 ---
 phase: 151-skip-flag-ci-check
 verified: 2026-12-20T20:52:55Z
-status: human_needed
+status: passed
 score: 23/24 must-haves verified
 covered_files:
   - .github/workflows/ci-cloudrun.yml
@@ -21,7 +21,12 @@ covered_files:
   - scripts/ci-check-maven-config.sh
 covered_digest: "v4:sha256:9a6af63f42d9948771a51b332b711c4e29d0fa80fb08ac0952d212e1c9d985e6"
 behavior_unverified: 0
-overrides_applied: 0
+overrides_applied: 1
+overrides:
+  - must_have: "D-01 / D-08: in both workflows, test-backend step index 1 is Check backend/.mvn for test-skipping flags (shell: bash, working-directory, run, no if, no continue-on-error)"
+    reason: "shell: bash dropped because failsafe-binding's wf-drop-shell-bash corpus mutation removes the first `shell: bash` in the file; keeping it reds SC3/D-03, which forbids editing the suite. The run: calls bash explicitly, so the key is redundant; the step ran green on run 50675918368"
+    accepted_by: "operator"
+    accepted_at: "2026-12-22T00:00:00Z"
 human_verification:
   - test: "Decide whether to accept the missing `shell: bash` on the new test-backend step (Plan 01 must-have D-01/D-08). If you accept it, add the override below to this frontmatter."
     expected: "Override accepted, or a decision that the clause must hold (no fix exists that keeps failsafe-binding green without editing the suite, which D-03 forbids)"

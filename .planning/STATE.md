@@ -5,16 +5,16 @@ milestone_name: Go Public
 current_phase: 152
 current_phase_name: Public-Facing Docs
 status: executing
-stopped_at: Completed 152-01-PLAN.md
-last_updated: "2026-12-23T23:23:18.041Z"
+stopped_at: Completed 152-02-PLAN.md
+last_updated: "2026-12-23T23:25:20.663Z"
 last_activity: 2026-12-23
 last_activity_desc: Phase 152 execution started
-state_head: 6fb6a4bfee4c55b119c490907b3ea36f8149bb10
+state_head: 07bbb6da04579a6b83be1f1287d7dec298c18a6b
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 10
-  completed_plans: 8
+  completed_plans: 9
   percent: 50
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
 ## Current Position
 
 Phase: 152 (Public-Facing Docs) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-12-23 — Phase 152 execution started
 
@@ -53,8 +53,8 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-23T23:23:17.835Z
-Stopped at: Completed 152-01-PLAN.md
+Last session: 2026-12-23T23:25:20.457Z
+Stopped at: Completed 152-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -113,6 +113,7 @@ Resume file: None
 | Phase 150 P05 | 40min | 2 tasks | 2 files |
 | Phase 151 P01 | 4min | 3 tasks | 9 files |
 | Phase 152 P01 | 14 min | 2 tasks | 3 files |
+| Phase 152 P02 | 1 min | 2 tasks | 1 files |
 
 ## Decisions
 
@@ -124,6 +125,7 @@ Resume file: None
 - [Phase 150]: 150-05: SEED-001 precondition 7 recorded at HEAD b4e75499, preconditions 1-5 pass; two Google-managed system WIF pools noted as counts (left in place, operator decision 2026-12-20)
 - [Phase 151]: Phase 151: new test-backend check step omits shell: bash because failsafe-binding's wf-drop-shell-bash mutation deletes the first literal shell: bash line in the file
 - [Phase 152]: SECURITY.md reporting link is an absolute advisories URL plus the click path in words; Scope links README.md#try-it, a heading Plan 152-03 must add
+- [Phase 152]: README opening is self-hosted/single-team/manager-run with SubTime optional; First Login viewer sentence rewritten to match application-local.yml; docker-compose.yml viewer comments carried as named residual (D-01)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

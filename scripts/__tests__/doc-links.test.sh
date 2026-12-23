@@ -20,7 +20,7 @@ set -euo pipefail
 # change what gets checked.
 #
 # A doc is LIVE if a reader is expected to FOLLOW its paths today:
-#   CLAUDE.md, README.md, docs/*.md, .planning/ROADMAP.md, .planning/STATE.md,
+#   CLAUDE.md, README.md, SECURITY.md, docs/*.md, .planning/ROADMAP.md, .planning/STATE.md,
 #   .planning/todos/pending/*.md, .planning/seeds/*.md, .planning/quick/*.md
 #
 # HISTORICAL records are excluded BY DESIGN, not by oversight — see EXCLUDED_HISTORICAL below.
@@ -132,7 +132,7 @@ echo
 
 # ── Build the live-doc scan set ─────────────────────────────────────────────────────────
 SCAN_FILES=()
-for f in CLAUDE.md README.md .planning/ROADMAP.md .planning/STATE.md; do
+for f in CLAUDE.md README.md SECURITY.md .planning/ROADMAP.md .planning/STATE.md; do
   [[ -f "$f" ]] && SCAN_FILES+=("$f")
 done
 for f in docs/*.md .planning/todos/pending/*.md .planning/seeds/*.md \

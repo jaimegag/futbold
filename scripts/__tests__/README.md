@@ -182,7 +182,7 @@ Run: `bash scripts/__tests__/deploy-cloudrun-resolution.test.sh`
 
 Static enforcement that every repo-relative path cited by a **live** doc
 resolves on disk. Actionable means a reader is expected to follow the path
-today: `CLAUDE.md`, `README.md`, `docs/*.md`, `.planning/ROADMAP.md`,
+today: `CLAUDE.md`, `README.md`, `SECURITY.md`, `docs/*.md`, `.planning/ROADMAP.md`,
 `.planning/STATE.md`, `.planning/todos/pending/*.md`, `.planning/seeds/*.md`,
 `.planning/quick/*.md`. The set is the `SCAN_FILES` array in the suite — nothing
 else configures it. A `pending/` todo citation also resolves against `completed/`,

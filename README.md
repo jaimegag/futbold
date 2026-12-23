@@ -4,7 +4,7 @@ Futbold is a self-hosted web app for one soccer team, run by its manager: roster
 
 Futbold is a personal project, kept up by one person. Issues are welcome; outside pull requests are not expected.
 
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4-6DB33F?logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5-6DB33F?logo=springboot&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
@@ -126,7 +126,7 @@ The stack starts in order: Postgres → backend (port 8080) → frontend (port 8
 
 ### First Login
 
-The default manager credentials are `admin` / `admin`. To change them, set `MANAGER_USERNAME` and `MANAGER_PASSWORD` environment variables before starting (or edit `docker-compose.yml` for local use). An optional read-only viewer account can also be enabled by setting `VIEWER_USERNAME` and `VIEWER_PASSWORD` — if both are left unset, no viewer account is created.
+The default manager credentials are `admin` / `admin`. To change them, set `MANAGER_USERNAME` and `MANAGER_PASSWORD` environment variables before starting (or edit `docker-compose.yml` for local use). An optional read-only viewer account exists when both `VIEWER_USERNAME` and `VIEWER_PASSWORD` are set. Local runs use the default `local` profile, which sets `viewer` / `viewer` in `backend/src/main/resources/application-local.yml`; the `prod` profile creates no viewer account unless both variables are set.
 
 ## Testing
 
@@ -181,7 +181,7 @@ See **[docs/CLOUD-RUN-SETUP.md](docs/CLOUD-RUN-SETUP.md)** for the full runbook,
 
 ## Railway (paused)
 
-Railway was the secondary deployment until Phase 125 (October 2026). It is paused: Cloud Run is the only live deploy target, and [docs/RAILWAY-TEARDOWN.md](docs/RAILWAY-TEARDOWN.md) takes Railway to $0 by deleting its project, services and Postgres, removing the `RAILWAY_TOKEN` secret and cancelling its plan. Everything in the repo that a restart needs stays in place: the `Railway CI/CD` workflow (`.github/workflows/ci-railway.yml`), the `scripts/db-export-railway.sh` and `scripts/db-import-railway.sh` data scripts, and the Railway architecture diagram (`docs/diagrams/arch-railway.excalidraw`, rendered as `docs/images/arch-railway.png`).
+Railway was the secondary deployment until October 2026. It is paused: Cloud Run is the only live deploy target, and [docs/RAILWAY-TEARDOWN.md](docs/RAILWAY-TEARDOWN.md) takes Railway to $0 by deleting its project, services and Postgres, removing the `RAILWAY_TOKEN` secret and cancelling its plan. Everything in the repo that a restart needs stays in place: the `Railway CI/CD` workflow (`.github/workflows/ci-railway.yml`), the `scripts/db-export-railway.sh` and `scripts/db-import-railway.sh` data scripts, and the Railway architecture diagram (`docs/diagrams/arch-railway.excalidraw`, rendered as `docs/images/arch-railway.png`).
 
 - **[docs/RAILWAY-TEARDOWN.md](docs/RAILWAY-TEARDOWN.md)** — the teardown steps, and how to restart Railway
 - **[docs/RAILWAY-SETUP.md](docs/RAILWAY-SETUP.md)** — the full setup runbook a restart follows

@@ -6,10 +6,10 @@ current_phase: 152
 current_phase_name: Public-Facing Docs
 status: planning
 stopped_at: Phase 151 complete; Phase 152 not yet discussed (no 152-CONTEXT.md, no 152-UI-SPEC.md)
-last_updated: "2026-12-22T13:50:34.162Z"
+last_updated: "2026-12-23T05:08:05.519Z"
 last_activity: 2026-12-22
 last_activity_desc: Phase 151 complete, transitioned to Phase 152
-state_head: bbe58e6bf3240f5c4cc9324224f47e4d7372e2e3
+state_head: 8151c2a2f8d9bbe5ae340034176607c003539dff
 progress:
   total_phases: 4
   completed_phases: 2
@@ -34,18 +34,19 @@ See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
 Phase: 152 — Public-Facing Docs
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-22 — Phase 151 complete, transitioned to Phase 152
+Last activity: 2026-12-23 - Completed quick task 261222-vnw: security-scan fixes (tomcat 10.1.63, parse5 8.1.1, spring-web triage, --no-cache scan builds)
 
 
 ## Accumulated Context
 
 ### Open Items
 
-Pending todos (all three acknowledged at a milestone close, so `audit-open` suppresses them while unchanged):
+Pending todos (the first three acknowledged at a milestone close, so `audit-open` suppresses them while unchanged; the fourth, filed 2026-12-22 by quick task 261222-vnw, is not yet acknowledged):
 
 - `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md`: unblocked 2026-12-17 (GitHub Support confirmed the purge: garbage collection done); steps 3–5 are v7.0 scope.
 - `.planning/todos/pending/2026-11-20-revisit-postgres-18-upgrade.md`: Phase 140's OPS-29 no-go revisit trigger.
 - `.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`: standing gsd-core monitor (`milestone_name` defect), re-probed at every upgrade.
+- `.planning/todos/pending/2026-12-22-upgrade-spring-boot-4.md`: unscheduled; weigh a Spring Boot 3.5 to 4.x upgrade (retires the four pom BOM overrides) when scoping the next milestone.
 
 Standing facts (test posture, deploy gates, migrations, next Flyway version) live in CLAUDE.md, not here.
 Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
@@ -58,7 +59,7 @@ Resume file: None
 
 ## Operator Next Steps
 
-- `/gsd-discuss-phase 150`: Phase 150 (Pre-Flip Sweep & Exposure Review) has no CONTEXT.md, and its UI hint is no, so there is no UI-SPEC. Its PUB-01 sweep goes first: any 200 stops the milestone and goes back to GitHub Support. Phase 153 carries the visibility flip and needs the operator's explicit approval at that step.
+- `/gsd-discuss-phase 152`: Phase 152 (Public-Facing Docs) has no CONTEXT.md, and its UI hint is no, so there is no UI-SPEC. Phase 153 carries the visibility flip and needs the operator's explicit approval at that step.
 - v7.0 Go Public: make-public steps 3–5, public polish and IN-03 are in scope (Phases 150–153).
 - The next `Cloud Run CI/CD` dispatch runs `security-scan` on an amd64 build, which re-proves the arch-neutral sqlite-libs ignore entry (quick task 261216-vov proved it on arm64 locally). A push alone runs no workflow.
 
@@ -77,6 +78,7 @@ Resume file: None
 | 261120-om4 | v6.3 audit tech-debt paydown: archive path-repoint close step and stale-report standing note in CLAUDE.md; 106 repointed (11 others failed the byte-identity proof and stay historical); CsvParser 97-REVIEW IN-01/IN-02 fixed; 139 IN-02 tracked as make-public todo step 6; 139 and 140 re-fingerprinted (before the v6.3 close) | 2026-11-20 | `1acb3b4b`..`1df380f8` | [261120-om4-v6-3-audit-tech-debt-paydown](./milestones/quick/261120-om4-SUMMARY.md) |
 | 261122-wwu | Trim STATE.md 927 to ~120 lines: state prune moved 177 Decisions to the new STATE-ARCHIVE.md; hand-written history, Carried Forward, old metrics rows and v4.2-v6.2 Deferred Items moved there verbatim; prune-dropped percent restored; auto_prune_state on; CLAUDE.md classification row (between milestones, after the v6.3 close) | 2026-11-22 | `3cb37764` | [261122-wwu-trim-state-md](./milestones/quick/261122-wwu-SUMMARY.md) |
 | 261216-vov | v6.6 close step 0 scan fixes: vite 7.3.8 (CVE-2026-140097); sqlite-libs CVE-2026-119586 triaged not-affected (r1 not on Alpine v3.24 yet, no sqlite3 CLI in the image); posture scan PASSED (during the v6.6 close) | 2026-12-16 | `73dbc138`..`43c698bb` | [261216-vov-close-scan-findings](./milestones/quick/261216-vov-SUMMARY.md) |
+| 261222-vnw | Security-scan FOUND on run 51080861084 fixed: tomcat 10.1.63 (CVE-2026-118028), parse5 8.1.1 (CVE-2026-133245), spring-web CVE-2026-47889 triaged not-affected, scan image builds --no-cache; Spring Boot 4 upgrade todo filed (after the Phase 151 close) | 2026-12-23 | `7c93ee07`..`8151c2a2` | [261222-vnw-fix-security-scan-found-bump-tomcat-over](./milestones/quick/261222-vnw-SUMMARY.md) |
 
 ## Performance Metrics
 

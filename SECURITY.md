@@ -13,3 +13,19 @@ Report it privately through GitHub: [Report a vulnerability](https://github.com/
 If the link does not work for you, open the repository's **Security** tab, then click **Report a vulnerability**.
 
 Please do not open a public issue or pull request for a vulnerability.
+
+## Scope
+
+In scope is the code in this repository: the backend and frontend application, the scripts under `scripts/`, the GitHub Actions workflows under `.github/workflows/`, and the Dockerfiles (`backend/Dockerfile`, `frontend/Dockerfile`).
+
+There is no public demo instance to test against. Please do not test anyone's deployment, including the maintainer's. Run your own copy instead: see [Try It](README.md#try-it).
+
+## What to expect
+
+One person maintains this project, on a best-effort basis. There is no guaranteed response time (no SLA), no bug bounty, and no promise of a CVE or a published advisory.
+
+## Known non-issues
+
+- **Local-development defaults.** The manager login defaults to `admin` / `admin` (`backend/src/main/resources/application.yml` and `docker-compose.yml`). The default `local` profile adds a read-only `viewer` / `viewer` login (`backend/src/main/resources/application-local.yml`). The database credentials are `futbold` / `futbold` (`docker-compose.yml`, `backend/src/main/resources/application-local.yml`). These exist for local use and must be changed in a real deployment. The `prod` profile has no default manager login: startup fails unless `MANAGER_USERNAME` and `MANAGER_PASSWORD` are set.
+- **The private player link is a bearer token by design.** Anyone holding a player's link can read that player's read-only views without logging in, until the link expires one year after it was created or the manager generates a new one, which replaces it.
+- **Scanner-only dependency findings.** Every deploy runs the `security-scan` job (`scripts/security-scan.sh`): trivy over the backend and frontend dependencies and both images, red on any HIGH or CRITICAL finding with a fix available unless `.trivyignore.yaml` records it as not affecting this app, with a reason. A finding only a scanner reports is already handled there. A report showing it is exploitable in Futbold is welcome.

@@ -1,6 +1,8 @@
 # Futbold
 
-A web application for a soccer team manager to run their entire team — roster, tournaments, matches, stats, and standings — in one place. Stats flow in automatically from [SubTime](https://www.subtimeapp.com/) CSV exports. Players can view their own stats via a private read-only link with Stats, Card and Pitch views.
+Futbold is a self-hosted web app for one soccer team, run by its manager: roster, tournaments, matches, stats and standings in one place. Each deployment serves a single team; it is not a multi-club service. Matches and stats can be entered by hand, and an optional import of [SubTime](https://www.subtimeapp.com/) CSV exports fills them in automatically. Players can view their own stats through a private read-only link with Stats, Card and Pitch views.
+
+Futbold is a personal project, kept up by one person. Issues are welcome; outside pull requests are not expected.
 
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4-6DB33F?logo=springboot&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)

@@ -21,6 +21,14 @@ vulnerabilities:
       The vulnerable path is Server-Sent Events combined with view fragments. backend/src uses none
       of XsltView, SseEmitter, FragmentsRendering or ServerSentEvent. The only OSS fix is 7.0.9,
       which is Spring Framework 7 and needs Boot 4; 6.2.20 is Enterprise-only.
+  - id: CVE-2026-47889
+    purls:
+      - "pkg:maven/org.springframework/spring-web@6.2.19"
+    statement: >-
+      The vulnerable path is cookies set by WebFlux on Jetty (missing SameSite). The backend is
+      Spring MVC on Tomcat: the dependency tree has no spring-webflux and no Jetty, and backend/src
+      uses no reactive or WebClient code. The only OSS fix is 7.0.9, which is Spring Framework 7 and
+      needs Boot 4.
   - id: CVE-2023-54404
     purls:
       - "pkg:npm/zod@3.25.76"

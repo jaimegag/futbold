@@ -156,16 +156,19 @@ fi
 # keeps building and pushing as before; the accepted gap is a floating base republished in the
 # minutes between the two builds. No --platform (an emulated build locally would take many minutes)
 # and no --build-arg (the VITE_ values only change the bundle, and the Dockerfile ARGs have defaults).
+# --no-cache as well as --pull: the Dockerfiles' `apk upgrade` layers sit on an unchanged base, so a
+# local build cache would serve packages from the day that layer was first built and the scan would
+# report CVEs a fresh CI build no longer has (2026-12-22: busybox r32 cached, r35 published).
 if ! command -v docker >/dev/null 2>&1; then
   could_not_run "docker is not on PATH (needed to build the images to scan)"
 fi
 if ! docker info >/dev/null 2>&1; then
   could_not_run "the docker daemon is not reachable (needed to build the images to scan)"
 fi
-if ! docker build --pull -t futbold-scan-backend:scan backend; then
+if ! docker build --pull --no-cache -t futbold-scan-backend:scan backend; then
   could_not_run "the backend image build failed (futbold-scan-backend:scan)"
 fi
-if ! docker build --pull -t futbold-scan-frontend:scan frontend; then
+if ! docker build --pull --no-cache -t futbold-scan-frontend:scan frontend; then
   could_not_run "the frontend image build failed (futbold-scan-frontend:scan)"
 fi
 

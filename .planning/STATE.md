@@ -5,11 +5,11 @@ milestone_name: Go Public
 current_phase: 152
 current_phase_name: Public-Facing Docs
 status: planning
-stopped_at: Phase 151 complete; Phase 152 not yet discussed (no 152-CONTEXT.md, no 152-UI-SPEC.md)
-last_updated: "2026-12-23T05:08:05.519Z"
-last_activity: 2026-12-22
+stopped_at: Phase 152 context gathered
+last_updated: "2026-12-23T21:15:39.575Z"
+last_activity: 2026-12-23
 last_activity_desc: Phase 151 complete, transitioned to Phase 152
-state_head: 8151c2a2f8d9bbe5ae340034176607c003539dff
+state_head: edf259d5ccb64a0bfd494686e73f6cbb9b75acfc
 progress:
   total_phases: 4
   completed_phases: 2
@@ -53,13 +53,13 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-22
-Stopped at: Phase 151 complete; Phase 152 not yet discussed (no 152-CONTEXT.md, no 152-UI-SPEC.md)
-Resume file: None
+Last session: 2026-12-23T21:15:39.411Z
+Stopped at: Phase 152 context gathered
+Resume file: .planning/phases/152-public-facing-docs/152-CONTEXT.md
 
 ## Operator Next Steps
 
-- `/gsd-discuss-phase 152`: Phase 152 (Public-Facing Docs) has no CONTEXT.md, and its UI hint is no, so there is no UI-SPEC. Phase 153 carries the visibility flip and needs the operator's explicit approval at that step.
+- `/gsd-plan-phase 152`: Phase 152 (Public-Facing Docs) has its 152-CONTEXT.md (2026-12-23); its UI hint is no, so there is no UI-SPEC. Phase 153 carries the visibility flip and needs the operator's explicit approval at that step.
 - v7.0 Go Public: make-public steps 3–5, public polish and IN-03 are in scope (Phases 150–153).
 - The next `Cloud Run CI/CD` dispatch runs `security-scan` on an amd64 build, which re-proves the arch-neutral sqlite-libs ignore entry (quick task 261216-vov proved it on arm64 locally). A push alone runs no workflow.
 

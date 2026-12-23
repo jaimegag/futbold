@@ -502,6 +502,10 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 152-03-PLAN.md — DOC-37: decision checkpoint on the seed route (the seed's loopback guard refuses a host run against Compose Postgres; recommended: seed inside the container, D-01/D-02); tracer `## Try It` (D-03 to D-05) proved by running the committed commands exactly in a throwaway clone under its own Compose project, with seed counts, an API read and a browser check of the Riverbend FC roster (D-16, D-17); teardown of only its own processes and volume, then the final SC-4 scrub and clean-checkout doc-links checks (D-18, D-19)
+
+**Cross-cutting constraints:** <!-- gsd:generated -->
+- D-20: nothing under frontend/ or backend/ changes, so the frontend and backend test gates do not apply
+
 **UI hint**: no
 
 _The README already carries the architecture, deploy, license and position-mapping material, so this is

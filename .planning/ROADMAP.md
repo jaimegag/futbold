@@ -494,10 +494,10 @@ report a vulnerability privately, and nothing they read refers to the real team.
      and every repo-relative path the README cites still resolves, with
      `bash scripts/__tests__/doc-links.test.sh` green in a clean checkout (DOC-37).
 
-**Plans**: 3 plans
+**Plans**: 1/3 plans executed
 Plans:
 **Wave 1**
-- [ ] 152-01-PLAN.md — SEC-06: tracer root SECURITY.md with the private reporting route (direct advisories link plus the click path in words, no public issue, D-15) and `main` as the supported version (D-12), SECURITY.md added to doc-links' scan set and red-checked in a throwaway worktree (D-19); then scope with no public demo (D-11), solo best-effort expectations with no email, SLA, bounty or CVE promise (D-13), and code-checked known non-issues (D-14); counts-only scrub 0 (D-18)
+- [x] 152-01-PLAN.md — SEC-06: tracer root SECURITY.md with the private reporting route (direct advisories link plus the click path in words, no public issue, D-15) and `main` as the supported version (D-12), SECURITY.md added to doc-links' scan set and red-checked in a throwaway worktree (D-19); then scope with no public demo (D-11), solo best-effort expectations with no email, SLA, bounty or CVE promise (D-13), and code-checked known non-issues (D-14); counts-only scrub 0 (D-18)
 - [ ] 152-02-PLAN.md — DOC-37: tracer README opening for outsiders (self-hosted, one team, one manager, D-06; SubTime optional, D-08) and one maintenance line (D-07); then the Spring Boot badge to 3.5 (D-10), the Railway sentence without an internal id (D-09), and the First Login viewer sentence fixed to match the local profile (rule 2(b)); technical sections byte-identical, scrub 0, doc-links green
 
 **Wave 2** *(blocked on Wave 1 completion)*
@@ -567,7 +567,7 @@ recorded PUB-02._
 |-------|----------------|--------|-----------|
 | 150 — Pre-Flip Sweep & Exposure Review | 5/5 | Complete    | 2026-12-20 |
 | 151 — Skip-Flag CI Check | 2/2 | Complete    | 2026-12-22 |
-| 152 — Public-Facing Docs | 0/0 | Not started | - |
+| 152 — Public-Facing Docs | 1/3 | In Progress | - |
 | 153 — Visibility Flip & Public Settings | 0/0 | Not started | - |
 
 Phases 1–149 (v0.1–v6.6): all complete — see `.planning/milestones/` for per-milestone detail.

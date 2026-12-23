@@ -26,7 +26,7 @@ the purge (garbage collection done).
 
 ### Security & Docs
 
-- [ ] **SEC-06**: A root `SECURITY.md` directs reporters to GitHub private vulnerability reporting, publishes no email address, and names `main` as the supported version.
+- [x] **SEC-06**: A root `SECURITY.md` directs reporters to GitHub private vulnerability reporting, publishes no email address, and names `main` as the supported version.
 - [ ] **DOC-37**: The README reads right for an outsider: what the app is (a single-team app run by one manager), and a try-it path on synthetic data (`scripts/seed-demo.sh`), with no reference to the real team.
 - [ ] **DOC-38**: CLAUDE.md and the live docs no longer describe the GitHub Support purge as pending, and the make-public todo moves to `todos/completed/`.
 
@@ -61,7 +61,7 @@ None deferred from this milestone.
 | OPS-33 | Phase 153 | Pending |
 | OPS-34 | Phase 153 | Pending |
 | OPS-35 | Phase 153 | Pending |
-| SEC-06 | Phase 152 | Pending |
+| SEC-06 | Phase 152 | Complete |
 | DOC-37 | Phase 152 | Pending |
 | DOC-38 | Phase 153 | Pending |
 | TEST-31 | Phase 151 | Complete |

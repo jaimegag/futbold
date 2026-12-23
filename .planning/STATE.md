@@ -5,16 +5,16 @@ milestone_name: Go Public
 current_phase: 152
 current_phase_name: Public-Facing Docs
 status: executing
-stopped_at: Phase 152 context gathered
-last_updated: "2026-12-23T22:09:30.156Z"
+stopped_at: Completed 152-01-PLAN.md
+last_updated: "2026-12-23T23:23:18.041Z"
 last_activity: 2026-12-23
-last_activity_desc: Phase 151 complete, transitioned to Phase 152
-state_head: 21d905f56c2af905de012e80fe009b0751117e9e
+last_activity_desc: Phase 152 execution started
+state_head: 6fb6a4bfee4c55b119c490907b3ea36f8149bb10
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 10
-  completed_plans: 7
+  completed_plans: 8
   percent: 50
 ---
 
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
 
 ## Current Position
 
-Phase: 152 (Public-Facing Docs) — READY TO EXECUTE
-Plan: Not started
+Phase: 152 (Public-Facing Docs) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-12-23 - Completed quick task 261222-vnw: security-scan fixes (tomcat 10.1.63, parse5 8.1.1, spring-web triage, --no-cache scan builds)
+Last activity: 2026-12-23 — Phase 152 execution started
 
 
 ## Accumulated Context
@@ -53,9 +53,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-23T21:15:39.411Z
-Stopped at: Phase 152 context gathered
-Resume file: .planning/phases/152-public-facing-docs/152-CONTEXT.md
+Last session: 2026-12-23T23:23:17.835Z
+Stopped at: Completed 152-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -112,6 +112,7 @@ Resume file: .planning/phases/152-public-facing-docs/152-CONTEXT.md
 | Phase 150 P03 | 35min | 3 tasks | 8 files |
 | Phase 150 P05 | 40min | 2 tasks | 2 files |
 | Phase 151 P01 | 4min | 3 tasks | 9 files |
+| Phase 152 P01 | 14 min | 2 tasks | 3 files |
 
 ## Decisions
 
@@ -122,6 +123,7 @@ Resume file: .planning/phases/152-public-facing-docs/152-CONTEXT.md
 - [Phase 150]: 150-03: the four VITE branding values are repository secrets; a Mask Cloud Run service hosts step masks every Cloud Run host before the origin gate
 - [Phase 150]: 150-05: SEED-001 precondition 7 recorded at HEAD b4e75499, preconditions 1-5 pass; two Google-managed system WIF pools noted as counts (left in place, operator decision 2026-12-20)
 - [Phase 151]: Phase 151: new test-backend check step omits shell: bash because failsafe-binding's wf-drop-shell-bash mutation deletes the first literal shell: bash line in the file
+- [Phase 152]: SECURITY.md reporting link is an absolute advisories URL plus the click path in words; Scope links README.md#try-it, a heading Plan 152-03 must add
 
 ## Deferred Items — Acknowledged at Milestone Close
 

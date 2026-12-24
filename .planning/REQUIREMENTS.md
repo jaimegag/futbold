@@ -20,7 +20,7 @@ the purge (garbage collection done).
 ### Repo Settings
 
 - [x] **OPS-32**: Workflows from fork pull requests require approval for all outside contributors, and no secret or variable reaches a fork-triggered run; both workflows stay `workflow_dispatch` only.
-- [ ] **OPS-33**: A ruleset on `main` blocks force-push and deletion, while the owner's direct pushes to `main` and milestone-close tag pushes still work.
+- [x] **OPS-33**: A ruleset on `main` blocks force-push and deletion, while the owner's direct pushes to `main` and milestone-close tag pushes still work.
 - [x] **OPS-34**: Issues are enabled, discussions are disabled, and GitHub private vulnerability reporting is enabled.
 - [x] **OPS-35**: The GitHub repository description and topics are set; the homepage stays blank, because the Cloud Run hostnames are among the values v6.2 scrubbed.
 
@@ -28,7 +28,7 @@ the purge (garbage collection done).
 
 - [x] **SEC-06**: A root `SECURITY.md` directs reporters to GitHub private vulnerability reporting, publishes no email address, and names `main` as the supported version.
 - [x] **DOC-37**: The README reads right for an outsider: what the app is (a single-team app run by one manager), and a try-it path on synthetic data (`scripts/seed-demo.sh`), with no reference to the real team.
-- [ ] **DOC-38**: CLAUDE.md and the live docs no longer describe the GitHub Support purge as pending, and the make-public todo moves to `todos/completed/`.
+- [x] **DOC-38**: CLAUDE.md and the live docs no longer describe the GitHub Support purge as pending, and the make-public todo moves to `todos/completed/`.
 
 ### Test Gate
 
@@ -58,12 +58,12 @@ None deferred from this milestone.
 | PUB-03 | Phase 150 | Complete |
 | PUB-04 | Phase 153 | Complete |
 | OPS-32 | Phase 153 | Complete |
-| OPS-33 | Phase 153 | Pending |
+| OPS-33 | Phase 153 | Complete |
 | OPS-34 | Phase 153 | Complete |
 | OPS-35 | Phase 153 | Complete |
 | SEC-06 | Phase 152 | Complete |
 | DOC-37 | Phase 152 | Complete |
-| DOC-38 | Phase 153 | Pending |
+| DOC-38 | Phase 153 | Complete |
 | TEST-31 | Phase 151 | Complete |
 
 **Coverage:**

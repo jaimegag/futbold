@@ -4,17 +4,17 @@ milestone: v7.0
 milestone_name: Go Public
 current_phase: 153
 current_phase_name: Visibility Flip & Public Settings
-status: executing
-stopped_at: Completed 153-03-PLAN.md
-last_updated: "2026-12-24T16:19:52.621Z"
+status: verifying
+stopped_at: Completed 153-04-PLAN.md; Phase 153 awaits verification and UAT
+last_updated: "2026-12-24T16:35:52.648Z"
 last_activity: 2026-12-24
 last_activity_desc: Phase 153 execution started
-state_head: 20cab0fbafbd0555a3510ea81fd6e15a76f4f5ea
+state_head: 2aee1a533161944eaa3274a4f49bad0d0e248d8d
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 14
-  completed_plans: 13
+  completed_plans: 14
   percent: 75
 ---
 
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
 
 ## Current Position
 
-Phase: 153 (Visibility Flip & Public Settings) — EXECUTING
+Phase: 153 (Visibility Flip & Public Settings) — ALL PLANS EXECUTED, AWAITING VERIFICATION AND UAT
 Plan: 4 of 4
-Status: Ready to execute
-Last activity: 2026-12-24 — Phase 153 execution started
+Status: Phase complete — ready for verification
+Last activity: 2026-12-24 — Plan 153-04 complete (Phases 150 and 151 re-verified passed, main pushed)
 
 
 ## Accumulated Context
@@ -56,8 +56,8 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-24T16:19:52.382Z
-Stopped at: Completed 153-03-PLAN.md
+Last session: 2026-12-24T16:35:52.597Z
+Stopped at: Completed 153-04-PLAN.md; Phase 153 awaits verification and UAT
 Resume file: None
 
 ## Operator Next Steps
@@ -121,6 +121,7 @@ Resume file: None
 | Phase 152 P03 | 11 min | 3 tasks | 1 files |
 | Phase 153 P02 | 3 sessions | 3 tasks | 1 files |
 | Phase 153 P03 | 2 min | 3 tasks | 0 files |
+| Phase 153 P04 | 8 min plus interactive Task 3 | 3 tasks | 8 files |
 
 ## Decisions
 
@@ -131,6 +132,8 @@ Resume file: None
 - [Phase 153]: D-02 approved by the operator on 2026-12-24 for 4 runs; all pre-flip workflow runs deleted, recount 0; D-01 reads 0 in 42 of 42 SCOPE rows at the recorded HEAD
 - [Phase 153]: D-03: operator answered yes on 2026-12-24; repository made public once at FLIP-HEAD 90234628 (D-01 0 in 42 of 42, 0 runs); executor flip call denied by auto-mode classifier, operator ran the command; PUB-04 read back public by owner API, logged-out HTML 200 and logged-out API
 - [Phase 153]: D-12: force-push and deletion block on main evidenced by ruleset read-back only (no scratch-branch test); D-13 Actions stays allowed_actions all; D-15 allow_forking stays true; D-18 SECURITY.md route matches public Security tab, unchanged
+- [Phase 153]: 153-04: the todo move and repoints landed in one commit, Phases 150 and 151 were re-verified (not re-fingerprinted) and read passed, and the ordinary push of main was accepted with the ruleset active (OPS-33).
+- [Phase 153]: 153-04: a wrong Phase 150 sweep date (2026-12-20, actually 2026-12-19) found by re-verification was fixed in-phase as cheap prose under rule 2(b).
 
 ## Deferred Items — Acknowledged at Milestone Close
 

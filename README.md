@@ -43,6 +43,40 @@ The backend is a Spring Boot 3 REST API backed by PostgreSQL 16. The frontend is
 |----------------|------------|
 | ![Match Timeline](docs/images/match-timeline.png) | ![Pitch View](docs/images/pitch-view.png) |
 
+## Try It
+
+This runs Futbold on its own with a made-up club, Riverbend FC, loaded with the same demo data the screenshots above show. You need Docker, Java 21, Node.js and `psql` (versions are in [Prerequisites](#prerequisites)). Stop any Postgres already running on port 5432 first; the backend uses port 8080 and the frontend port 5173. Run every command from the root of your clone; steps 2 and 4 keep running, so each needs its own terminal.
+
+1. Start Postgres through the Compose file and create the demo database:
+   ```bash
+   docker compose up -d --wait postgres
+   psql postgresql://futbold:futbold@localhost:5432/postgres -c "CREATE DATABASE futbold_demo;"
+   ```
+
+2. In a second terminal, start the backend against the demo database, so Flyway builds the schema. Wait for `Started FutboldApplication` before the next step:
+   ```bash
+   (cd backend && SPRING_PROFILES_ACTIVE=local SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/futbold_demo ./mvnw spring-boot:run)
+   ```
+
+3. Back in the first terminal, load the demo data. The seed script only accepts a loopback connection, and Docker's port forwarding does not count as one, so it runs inside the Postgres container. Running this step again resets the demo data.
+   ```bash
+   docker compose cp scripts postgres:/tmp/
+   docker compose exec -T postgres bash /tmp/scripts/seed-demo.sh
+   ```
+
+4. In a third terminal, start the frontend. No env file is needed: the dev server proxies the API to port 8080.
+   ```bash
+   (cd frontend && npm install && VITE_TEAM_NAME='Riverbend FC' npm run dev)
+   ```
+
+5. Open [http://localhost:5173](http://localhost:5173) and log in with `admin` / `admin` (see [First Login](#first-login)). The roster shows the Riverbend FC players.
+
+To clean up, stop the frontend and the backend first (Postgres will not drop a database that is in use), then drop the demo database and stop Postgres:
+
+```bash
+psql postgresql://futbold:futbold@localhost:5432/postgres -c "DROP DATABASE futbold_demo;" && docker compose down
+```
+
 ## Prerequisites
 
 - **Java 21** — [sdkman](https://sdkman.io/) or [Adoptium](https://adoptium.net/)

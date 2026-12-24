@@ -81,7 +81,8 @@ psql postgresql://futbold:futbold@localhost:5432/postgres -c "DROP DATABASE futb
 
 - **Java 21** — [sdkman](https://sdkman.io/) or [Adoptium](https://adoptium.net/)
 - **Node.js 24** — what CI and the frontend Docker image use. Node 20.19+ and 22.13+ are also supported (the toolchain's engine ranges accept them, but CI does not run them, and Node 20 reached end of life in April 2026); Node 21 and 23 are not, because those ranges exclude them; [nvm](https://github.com/nvm-sh/nvm) or direct install
-- **Docker Desktop** — required for the full stack via `docker-compose`
+- **Docker Desktop** — required for the full stack via `docker-compose`; Try It uses Docker Compose v2 (`docker compose`, with `--wait` and `compose cp`), which Docker Desktop includes
+- **`psql`** — the PostgreSQL client; Try It uses it to create and drop the demo database
 - **Maven** — not needed: the backend ships the Maven wrapper (`backend/mvnw`), which downloads the Maven version pinned in `backend/.mvn/wrapper/maven-wrapper.properties` on first run. It needs Java 21 plus `unzip`, `curl` or `wget`, and `sha256sum` or `shasum` (all present on macOS and common Linux images). Without `unzip` it falls back to the `.tar.gz`, which fails the pinned `.zip` checksum with a "might be compromised" message: install `unzip`, it is not tampering.
 
 > For local development without Docker, you also need **PostgreSQL 16** (e.g. via Homebrew: `brew install postgresql@16`).

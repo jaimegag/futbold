@@ -1166,6 +1166,8 @@ v7.0 Go Public (started 2026-12-17, Phases 150 onward). Scope is make-public tod
 - [ ] Repo visibility flipped to public (operator-approved at the step)
 - [ ] Public-repo settings checked: fork-PR Actions, secrets exposure, branch protection, issues/discussions
 
+Phase 153 made the repository public on 2026-12-24, and the make-public todo now sits in `todos/completed/` (DOC-38).
+
 Excluded from v7.0 by operator call (2026-12-17): CONTRIBUTING.md and issue/PR templates; the
 Postgres 18 revisit (no trigger has fired) and the gsd-core monitor todo, both staying in
 `todos/pending/`. A sweep that finds any served old commit stops the flip and goes back to Support;
@@ -1504,7 +1506,7 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | **Counts only, never values**: measurement, value gate and expressions lists live in untracked `local/` | Any tracked record of the values would re-leak what the scrub removes; labels and counts are enough to prove 0 | ✓ Good — v6.2 (PRIV-02, D-11) |
 | **Scrub HEAD as ordinary commits before rewriting history** | Kept the test gates meaningful (baseline equal line for line) and reduced the rewrite to making history match an already-green HEAD | ✓ Good — v6.2 (PRIV-01) |
 | Rewrite **10 GCP values, keep 3** generic repo-derived names (`SQL_INSTANCE`, `WIF_POOL`, `WIF_PROVIDER`) | They identify nothing once project id and number are gone, and the live deploy path uses them | ✓ Good — v6.2 (SEC-05, D-135-01) |
-| **One approved force-push**, then file a GitHub Support purge and don't wait for it | Old SHAs stayed fetchable after the push (105 of 107 sampled); recording that as a make-public precondition beat blocking the milestone on Support | — Pending — v6.2 (OPS-25, OPS-28); purge not yet confirmed |
+| **One approved force-push**, then file a GitHub Support purge and don't wait for it | Old SHAs stayed fetchable after the push (105 of 107 sampled); recording that as a make-public precondition beat blocking the milestone on Support | ✓ Good — v6.2 (OPS-25, OPS-28); GitHub Support confirmed the purge 2026-12-17, Phase 150's sweep read 0 of 3,600 fetchable, public since 2026-12-24 (Phase 153) |
 | Extend Top Performers by **widening `RANK_ORDINALS` to five**, places 4–5 styled like 1–3 | The tie and "+N more" rules were already per place, so one array change plus restated tests delivered both cards; no UI-SPEC needed | ✓ Good — v6.3 (STAT-22..24, D-137-01/02) |
 | Below `md`, the import name-matching step is a **card per CSV row**; long names wrap, never ellipsis | A table cannot fit three controls at 360px without horizontal scroll; the card reuses the same `PlayerSelect` | ✓ Good — v6.3 (IMPT-22, D-138-01..04) |
 | License is **MIT**, declared in four places, `"private": true` kept | Simplest permissive license for a personal app; visibility stays a separate, purge-gated decision | ✓ Good — v6.3 (LIC-01..02, D-139-01..04) |

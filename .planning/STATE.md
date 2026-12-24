@@ -62,8 +62,9 @@ Resume file: None
 
 ## Operator Next Steps
 
-- `/gsd-plan-phase 152`: Phase 152 (Public-Facing Docs) has its 152-CONTEXT.md (2026-12-23); its UI hint is no, so there is no UI-SPEC. Phase 153 carries the visibility flip and needs the operator's explicit approval at that step.
+- Phase 153 is v7.0's last phase: after its verification and UAT pass, run `/gsd-audit-milestone`, then `/gsd-complete-milestone`.
 - v7.0 Go Public: make-public steps 3–5, public polish and IN-03 are in scope (Phases 150–153).
+- Two post-flip follow-ups are filed and still pending, outside Phase 153: set short Actions log retention and audit the first `Cloud Run CI/CD` dispatch log after the flip for scrubbed values (`2026-12-24-audit-first-public-deploy-log-and-short-retention.md`), and check the live app's login and player-link protection now that the source is public (`2026-12-24-app-hardening-after-public-source.md`).
 - The next `Cloud Run CI/CD` dispatch runs `security-scan` on an amd64 build, which re-proves the arch-neutral sqlite-libs ignore entry (quick task 261216-vov proved it on arm64 locally). A push alone runs no workflow.
 
 

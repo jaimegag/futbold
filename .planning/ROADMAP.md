@@ -539,7 +539,7 @@ vulnerability reporting are on as chosen, and no live doc still says the GitHub 
      homepage left blank (OPS-34, OPS-35).
   5. CLAUDE.md's "Git history: rewritten in v6.2" section and the other live docs no longer describe the
      GitHub Support purge as pending, and the make-public todo sits in `.planning/todos/completed/`
-     with every citation of its old path repointed (DOC-38).
+     with every live citation of its old path repointed (DOC-38).
 
 **Plans**: 3/4 plans executed
 Plans:
@@ -567,10 +567,9 @@ Both workflows are `workflow_dispatch` only, so a fork pull request triggers not
 window between the flip and OPS-32. The ruleset targets `main` only and must leave tags alone: the push
 policy still allows forcing a moved version tag at a milestone close. The homepage stays blank because
 the Cloud Run hostnames were scrubbed in v6.2 (OPS-35). The make-public todo carries
-`resolves_phase: null`, so no phase-close step moves it; DOC-38 moves it by hand, with the doc-link gate
-green. Discuss-phase question, not a requirement: whether to re-run the SEED-001 scrub-value
-measurement at the HEAD being flipped when Phases 151 and 152 changed tracked files after Phase 150
-recorded PUB-02._
+`resolves_phase: 153`, but `close_phase_todos` never runs for a phase that goes through UAT (CLAUDE.md
+§ "Phase completion"), so DOC-38 moves it by hand, with the doc-link gate green. The SEED-001
+measurement is re-run at the HEAD being flipped (153-CONTEXT D-01)._
 
 ---
 

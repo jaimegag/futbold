@@ -55,7 +55,7 @@ variables to secrets (D-04), restricting the allowed Actions (D-13), CONTRIBUTIN
   hits on 2026-12-23). The project ID and project number, which made the Cloud Run hostnames
   identifying, are already secrets and print as `***`.
 - **D-05:** The PUB-01 commit-id sweep is not re-run. Phase 150's
-  `SWEEP: probed=3600 ok200=0 gone=3600 errors=0 controls=ok` (2026-12-20) stands, and GitHub Support
+  `SWEEP: probed=3600 ok200=0 gone=3600 errors=0 controls=ok` (2026-12-19) stands, and GitHub Support
   confirmed garbage collection on 2026-12-17.
 
 ### Moving the todo (DOC-38)
@@ -80,7 +80,7 @@ variables to secrets (D-04), restricting the allowed Actions (D-13), CONTRIBUTIN
   afterwards (close-procedure step 4 method).
 - **D-09:** In CLAUDE.md § "Git history: rewritten in v6.2", the "GitHub-side exposure" bullet states
   the outcome. It keeps the v6.2 facts (105 of 107 sampled commits still served after the push) and
-  adds that the purge was confirmed 2026-12-17, that the 2026-12-20 sweep read 0 of 3,600 fetchable,
+  adds that the purge was confirmed 2026-12-17, that the 2026-12-19 sweep read 0 of 3,600 fetchable,
   and that the repo went public on the flip date. The todo path is repointed to `completed/`. Other
   live docs that call the purge pending (STATE.md's Open Items line, PROJECT.md current-state lines)
   are corrected the same way. Historical narration in MILESTONES.md, PROJECT.md's per-milestone history

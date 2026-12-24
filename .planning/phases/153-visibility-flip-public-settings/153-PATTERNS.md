@@ -42,7 +42,7 @@ Note: the SEED file is tracked (verified with `git ls-files`).
 The run covers HEAD, so commit the changes first.
 
 ### CLAUDE.md bullet (D-09)
-Edit lines 919-922 in place. Keep "105 of 107 sampled" and "the other 2 were never pushed". Replace "A Support purge was requested on 2026-11-13 and is pending. Going public is blocked by the two preconditions in `<todo path>`." with the confirmed outcome: purge confirmed 2026-12-17, the 2026-12-20 sweep read 0 of 3,600 fetchable, public as of the flip date, and the todo path repointed to `completed/`.
+Edit lines 919-922 in place. Keep "105 of 107 sampled" and "the other 2 were never pushed". Replace "A Support purge was requested on 2026-11-13 and is pending. Going public is blocked by the two preconditions in `<todo path>`." with the confirmed outcome: purge confirmed 2026-12-17, the 2026-12-19 sweep read 0 of 3,600 fetchable, public as of the flip date, and the todo path repointed to `completed/`.
 
 ### Public settings (D-11, no analog)
 Use the payloads listed in CONTEXT "Reusable Assets". Read each setting back with `gh api` and record keys and values only. The ruleset targets `refs/heads/main` with deletion and non_fast_forward rules and an empty bypass list (D-12). Pre-flip 403, 422 and 404 responses were measured on 2026-12-23, so the flip comes first. Planner's choice for OPS-33: scratch branch with a temporary copy of the ruleset, or read-back only.

@@ -49,7 +49,7 @@ Pending todos (the first two acknowledged at a milestone close, so `audit-open` 
 - `.planning/todos/pending/2026-12-24-audit-first-public-deploy-log-and-short-retention.md`: post-flip follow-up, not mapped to a phase; set short Actions log retention now that the repository is public, and audit the first `Cloud Run CI/CD` dispatch log after the flip for scrubbed values before any further run.
 - `.planning/todos/pending/2026-12-24-app-hardening-after-public-source.md`: post-flip follow-up, not mapped to a phase; check the live app's login and player-link protection now that the source is public (the player token is a random UUID, and no login rate limiting or lockout was found).
 
-Closed in Phase 153 (DOC-38): `.planning/todos/completed/2026-11-05-make-repo-public-with-license.md`. GitHub Support confirmed the purge on 2026-12-17, Phase 150's sweep read 0 of 3,600 old ids fetchable on 2026-12-20, and the repository went public on 2026-12-24.
+Closed in Phase 153 (DOC-38): `.planning/todos/completed/2026-11-05-make-repo-public-with-license.md`. GitHub Support confirmed the purge on 2026-12-17, Phase 150's sweep read 0 of 3,600 old ids fetchable on 2026-12-19, and the repository went public on 2026-12-24.
 
 Standing facts (test posture, deploy gates, migrations, next Flyway version) live in CLAUDE.md, not here.
 Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.

@@ -541,13 +541,13 @@ vulnerability reporting are on as chosen, and no live doc still says the GitHub 
      GitHub Support purge as pending, and the make-public todo sits in `.planning/todos/completed/`
      with every citation of its old path repointed (DOC-38).
 
-**Plans**: 1/4 plans executed
+**Plans**: 2/4 plans executed
 Plans:
 **Wave 1**
 - [x] 153-01-PLAN.md — PUB-04 (pre-flip part): tracer counts-only pre-flip gate at HEAD, the SEED-001 all-objects measurement at 0 in 42 of 42 SCOPE rows with its kept-label control (D-01), the GCP_* variable dates (D-04) and Phase 150's sweep line cited as standing (D-05); then an operator decision checkpoint and, on approve, deletion of every existing workflow run, recounted to 0 (D-02)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 153-02-PLAN.md — PUB-04: tracer one-screen checklist at the HEAD being flipped (D-01 re-run when HEAD moved, 0 runs, clean tree, local HEAD equal to origin/main, the exact command); the operator's yes or no (D-03); on yes the flip, read back through the owner's API and two logged-out requests
+- [x] 153-02-PLAN.md — PUB-04: tracer one-screen checklist at the HEAD being flipped (D-01 re-run when HEAD moved, 0 runs, clean tree, local HEAD equal to origin/main, the exact command); the operator's yes or no (D-03); on yes the flip, read back through the owner's API and two logged-out requests
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 153-03-PLAN.md — OPS-32 to OPS-35: tracer fork-PR approval for all outside contributors with both workflows still dispatch-only; then the `main` ruleset (deletion and non-fast-forward, empty bypass list, tags untouched, read back as the proof, D-12), issues on with discussions and Projects off (D-14), private vulnerability reporting on, the D-16 description and D-17 topics with the homepage blank, Actions and forking recorded (D-13, D-15), each read back from the public repository (D-11); then SECURITY.md's reporting route checked logged out (D-18)
@@ -581,7 +581,7 @@ recorded PUB-02._
 | 150 — Pre-Flip Sweep & Exposure Review | 5/5 | Complete    | 2026-12-20 |
 | 151 — Skip-Flag CI Check | 2/2 | Complete    | 2026-12-22 |
 | 152 — Public-Facing Docs | 3/3 | Complete    | 2026-12-23 |
-| 153 — Visibility Flip & Public Settings | 1/4 | In Progress | - |
+| 153 — Visibility Flip & Public Settings | 2/4 | In Progress | - |
 
 Phases 1–149 (v0.1–v6.6): all complete — see `.planning/milestones/` for per-milestone detail.
 

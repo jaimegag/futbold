@@ -16,7 +16,7 @@ actuals:
   tasks: 3
   commits: 4
 plan_head_before: 65161298685c2d4e9c99a5abf59221935501129a
-plan_head_after: 7a4e3602db52460060aa442d1a69323c20bc8fba
+plan_head_after: 7fdd5403d70635d08b2dc9801319771c6ab4c061
 tech-stack:
   added: []
   patterns:
@@ -99,7 +99,7 @@ LOGGED-OUT-API visibility=public
 2. **Task 2: operator decision** - no commit (a decision, recorded above).
 3. **Task 3: flip and read back** - no commit of its own (a GitHub-side change plus gitignored `flip.txt`); recorded in this SUMMARY's commit.
 
-**Commit count:** `actuals.commits: 4` is measured from the persisted ledger (`plan_head_before` to the commit that records this SUMMARY). It counts `5a5a39a3`, `7a4e3602`, the interactive session's todo commit `90234628` (inside the range, not this plan's work), and the SUMMARY commit. `plan_head_after` is the last commit before the SUMMARY commit.
+**Commit count:** `actuals.commits: 4` is measured from the persisted ledger (`plan_head_before` to the commit that records this SUMMARY). It counts `5a5a39a3`, `7a4e3602`, the interactive session's todo commit `90234628` (inside the range, not this plan's work), and the SUMMARY commit. `plan_head_after` is the SUMMARY commit `7fdd5403` itself (`git rev-list --count` over the range at that commit reads 4); the close commit that follows adds only STATE, ROADMAP, REQUIREMENTS and this field.
 
 ## Deviations from Plan
 

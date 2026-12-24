@@ -15,7 +15,7 @@ the purge (garbage collection done).
 - [x] **PUB-01**: A full sweep of every rewritten commit id in `local/136-commit-map` (old id differs from new) reads 0 fetchable on GitHub, using `local/150-sweep.py`, which copies `local/136-probe.py`'s request, controls and 200 / 404-422 / error classification verbatim (`local/136-probe.py` can no longer start), recorded by counts only. Any 200 blocks the flip and the operator goes back to Support; a served commit's content is not judged.
 - [x] **PUB-02**: SEED-001's preconditions are re-run against the then-current HEAD and recorded (seed precondition 7), starting from the v6.2 scrub record.
 - [x] **PUB-03**: The tracked `.planning/`, `CLAUDE.md` and `mockup/` are scanned for content that should not be public beyond the v6.2 scrub list; every hit has an operator disposition (keep, fix or untrack), applied before the flip.
-- [ ] **PUB-04**: The repository's visibility is public, flipped with explicit operator approval at that step, and a logged-out request to the repo URL returns 200.
+- [x] **PUB-04**: The repository's visibility is public, flipped with explicit operator approval at that step, and a logged-out request to the repo URL returns 200.
 
 ### Repo Settings
 
@@ -56,7 +56,7 @@ None deferred from this milestone.
 | PUB-01 | Phase 150 | Complete |
 | PUB-02 | Phase 150 | Complete |
 | PUB-03 | Phase 150 | Complete |
-| PUB-04 | Phase 153 | Pending |
+| PUB-04 | Phase 153 | Complete |
 | OPS-32 | Phase 153 | Pending |
 | OPS-33 | Phase 153 | Pending |
 | OPS-34 | Phase 153 | Pending |

@@ -5,16 +5,16 @@ milestone_name: Go Public
 current_phase: 153
 current_phase_name: Visibility Flip & Public Settings
 status: executing
-stopped_at: Completed 153-01-PLAN.md
-last_updated: "2026-12-24T15:32:26.981Z"
+stopped_at: Completed 153-02-PLAN.md; repository public at FLIP-HEAD 90234628, Plan 03 (public-only settings) next, not yet started
+last_updated: "2026-12-24T16:15:58.325Z"
 last_activity: 2026-12-24
 last_activity_desc: Phase 153 execution started
-state_head: 2a8634649d018dd43d3dafd2c8d6e85c4c1f89ad
+state_head: 7fdd5403d70635d08b2dc9801319771c6ab4c061
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 14
-  completed_plans: 11
+  completed_plans: 12
   percent: 75
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
 ## Current Position
 
 Phase: 153 (Visibility Flip & Public Settings) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-12-24 — Phase 153 execution started
 
@@ -53,8 +53,8 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-24T15:32:26.690Z
-Stopped at: Completed 153-01-PLAN.md
+Last session: 2026-12-24T16:15:58.092Z
+Stopped at: Completed 153-02-PLAN.md; repository public at FLIP-HEAD 90234628, Plan 03 (public-only settings) next, not yet started
 Resume file: None
 
 ## Operator Next Steps
@@ -115,6 +115,7 @@ Resume file: None
 | Phase 152 P01 | 14 min | 2 tasks | 3 files |
 | Phase 152 P02 | 1 min | 2 tasks | 1 files |
 | Phase 152 P03 | 11 min | 3 tasks | 1 files |
+| Phase 153 P02 | 3 sessions | 3 tasks | 1 files |
 
 ## Decisions
 
@@ -123,6 +124,7 @@ Resume file: None
 - [Phase 152]: README opening is self-hosted/single-team/manager-run with SubTime optional; First Login viewer sentence rewritten to match application-local.yml; docker-compose.yml viewer comment then fixed by review WR-03 (02f1869a) and accepted at UAT
 - [Phase 152]: Try It seeds Compose Postgres via the unchanged seed script run inside the container (option-a); host psql creates/drops futbold_demo
 - [Phase 153]: D-02 approved by the operator on 2026-12-24 for 4 runs; all pre-flip workflow runs deleted, recount 0; D-01 reads 0 in 42 of 42 SCOPE rows at the recorded HEAD
+- [Phase 153]: D-03: operator answered yes on 2026-12-24; repository made public once at FLIP-HEAD 90234628 (D-01 0 in 42 of 42, 0 runs); executor flip call denied by auto-mode classifier, operator ran the command; PUB-04 read back public by owner API, logged-out HTML 200 and logged-out API
 
 ## Deferred Items — Acknowledged at Milestone Close
 

@@ -541,7 +541,20 @@ vulnerability reporting are on as chosen, and no live doc still says the GitHub 
      GitHub Support purge as pending, and the make-public todo sits in `.planning/todos/completed/`
      with every citation of its old path repointed (DOC-38).
 
-**Plans**: TBD
+**Plans**: 4 plans
+Plans:
+**Wave 1**
+- [ ] 153-01-PLAN.md — PUB-04 (pre-flip part): tracer counts-only pre-flip gate at HEAD, the SEED-001 all-objects measurement at 0 in 42 of 42 SCOPE rows with its kept-label control (D-01), the GCP_* variable dates (D-04) and Phase 150's sweep line cited as standing (D-05); then an operator decision checkpoint and, on approve, deletion of every existing workflow run, recounted to 0 (D-02)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 153-02-PLAN.md — PUB-04: tracer one-screen checklist at the HEAD being flipped (D-01 re-run when HEAD moved, 0 runs, clean tree, local HEAD equal to origin/main, the exact command); the operator's yes or no (D-03); on yes the flip, read back through the owner's API and two logged-out requests
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 153-03-PLAN.md — OPS-32 to OPS-35: tracer fork-PR approval for all outside contributors with both workflows still dispatch-only; then the `main` ruleset (deletion and non-fast-forward, empty bypass list, tags untouched, read back as the proof, D-12), issues on with discussions and Projects off (D-14), private vulnerability reporting on, the D-16 description and D-17 topics with the homepage blank, Actions and forking recorded (D-13, D-15), each read back from the public repository (D-11); then SECURITY.md's reporting route checked logged out (D-18)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 153-04-PLAN.md — DOC-38, OPS-33: tracer move of the make-public todo into the completed todos directory, byte-identical, with every live citation repointed in the same commit, the D-07 proof recorded and CLAUDE.md's exposure bullet rewritten (D-06 to D-09), doc-links green in a clean checkout; then the outcome in PROJECT.md, the ROADMAP note and STATE.md (D-09, D-10); then the interactive session re-verifies Phases 150 and 151 and pushes main, the ordinary-push proof for the ruleset (D-12)
+
 **UI hint**: no
 **Human checkpoints**: yes, the flip (PUB-04) needs the operator's explicit approval at the step, and a setting `gh api` cannot reach may need a native interactive `gh` or browser step
 

@@ -1,8 +1,8 @@
 ---
 phase: 151-skip-flag-ci-check
-verified: 2026-12-20T20:52:55Z
+verified: 2026-12-24T16:31:58Z
 status: passed
-score: 23/24 must-haves verified
+score: 24/24 must-haves verified
 covered_files:
   - .github/workflows/ci-cloudrun.yml
   - .github/workflows/ci-railway.yml
@@ -19,7 +19,8 @@ covered_files:
   - scripts/__tests__/confirm-target.test.sh
   - scripts/__tests__/deploy-cloudrun-resolution.test.sh
   - scripts/ci-check-maven-config.sh
-covered_digest: "v4:sha256:9a6af63f42d9948771a51b332b711c4e29d0fa80fb08ac0952d212e1c9d985e6"
+covered_digest: "v4:sha256:cfc6f9a2d2b65b6ffb1a0a664d7b7adaeda94a380012d6de7db8dffbad0c7b99"
+covered_files_note: "Same 15-file list as the 6a74420b report. Re-verified (not re-fingerprinted) at HEAD 90f69476 because CLAUDE.md and scripts/__tests__/README.md changed after 6a74420b (Phases 152 and 153). Digest from verification.fingerprint."
 behavior_unverified: 0
 overrides_applied: 1
 overrides:
@@ -27,182 +28,140 @@ overrides:
     reason: "shell: bash dropped because failsafe-binding's wf-drop-shell-bash corpus mutation removes the first `shell: bash` in the file; keeping it reds SC3/D-03, which forbids editing the suite. The run: calls bash explicitly, so the key is redundant; the step ran green on run 50675918368"
     accepted_by: "operator"
     accepted_at: "2026-12-22T00:00:00Z"
-human_verification:
-  - test: "Decide whether to accept the missing `shell: bash` on the new test-backend step (Plan 01 must-have D-01/D-08). If you accept it, add the override below to this frontmatter."
-    expected: "Override accepted, or a decision that the clause must hold (no fix exists that keeps failsafe-binding green without editing the suite, which D-03 forbids)"
-    why_human: "The must-have text names `shell: bash` and the step does not carry it. The plan's own step 6 says to fix the step, never the suite, when failsafe-binding goes red. Which of the two plan clauses wins is a human call. The goal does not depend on it: the `run:` calls `bash` explicitly, and the step ran green on a real runner."
-  - test: "Confirm the seven judgment-tier prohibitions (151-01: 4, 151-02: 3), using the LLM-judge verdicts in the Prohibitions table"
-    expected: "Each prohibition held (all seven verdicts below read HELD, with evidence)"
-    why_human: "These are judgment-tier prohibitions with no wired enforcement. The verifier's verdict on them is not authoritative, so each needs a human sign-off."
+re_verification:
+  previous_status: passed
+  previous_score: 24/24
+  previous_base: 6a74420b
+  reason: "stale digest: CLAUDE.md and scripts/__tests__/README.md changed after 6a74420b; no phase artifact or phase source file changed"
+  gaps_closed: []
+  gaps_remaining: []
+  regressions: []
 ---
 
 # Phase 151: Skip-Flag CI Check Verification Report
 
 **Phase Goal:** A test-skipping flag written into a `maven.config` file in `backend/.mvn/` turns CI red instead of quietly turning `verify` into a green run over zero tests, so a change merged from outside, or a hurried edit, cannot hide a skipped suite.
-**Verified:** 2026-12-20T20:52:55Z
-**Status:** human_needed (one override decision, plus seven judgment-tier prohibitions to confirm; no gaps)
-**Re-verification:** No, initial verification
+**Verified:** 2026-12-24T16:31:58Z at HEAD 90f69476
+**Status:** passed
+**Re-verification:** Yes. The previous report had no gaps. It went stale only because two covered docs changed after it was written.
+
+## What changed since the previous report
+
+The previous digest was written at 6a74420b. Compared with HEAD, 13 of the 15 covered files are byte-identical. That includes both workflows, the script, the suite, the three helper-fixed suites, and every 151 PLAN, SUMMARY, CONTEXT and REVIEW-DISPOSITION. Two files changed:
+
+- **CLAUDE.md** (Phase 153). The diff touches only § "Git history: rewritten in v6.2": a two-line ruleset sentence after the force-push bullet, and a rewritten GitHub-side exposure bullet. In 90f69476 that bullet reads "Phase 150's full sweep ... (2026-12-19)". Nothing in the Testing & Verification section changed. The cannot-cover list still holds items 1–3 only (lines 150, 153, 159). The TEST-31 sentence at line 163 names the script and its suite. `Phase 146 IN-03` has 0 hits.
+- **scripts/__tests__/README.md** (Phase 152). One line in the doc-links section adds `SECURITY.md` to the scan-set prose. The `ci-check-maven-config.test.sh` section (lines 56–73) is unchanged and still reads `**24 assertions.**`.
+
+Other changes in the phase directory since 6a74420b (151-SECURITY.md, 151-UAT.md, 151-VALIDATION.md, and this report's override and status) are downstream records, not covered files. UAT reads 2 of 2 passed, and SECURITY reads `threats_open: 0`.
 
 ## Goal Achievement
 
 ### Observable Truths
 
+Run evidence comes from quotes in 151-02-SUMMARY.md only. The repository is public and the pre-flip Actions runs were deleted, so no run was queried.
+
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | SC1: with a skip flag in a `maven.config` in `backend/.mvn/`, `test-backend` in both workflows fails, naming the file and the flag. A flag-free or absent file leaves the job unchanged | ✓ VERIFIED | The script exits 1 and names the file and flag. Probes: `-Dmaven.test.skip=true`, `-dskiptests`, `-DskipITs=true`, `-Dtest=Foo` and `-Dsurefire.failIfNoSpecifiedTests=false` each give rc=1 and a `<dir>/maven.config: <token>` line; `--batch-mode` and `-T 1C` give rc=0. In both workflows the step is at test-backend index 1 (STEP_ORDER_OK). The step has no `if:` or `continue-on-error`, the job has no `continue-on-error`, and `deploy.needs` is `[test-backend, test-frontend, test-scripts, security-scan]` with no `if:`. Green path on a runner: run 50675918368, where the step succeeded and the job was otherwise unchanged (BUILD SUCCESS, 130 ITs, 0 skipped). The red path was not run on a runner, deliberately (D-09). A non-zero `run:` failing the step is platform semantics; the repo-side transition (flag to exit 1) is behaviourally tested. |
-| 2 | SC2: one regression test, red on a skip flag, green on the committed tree, red-checked. No other new test or guard suite | ✓ VERIFIED | `git diff --name-status 0705097b HEAD -- scripts/__tests__` adds only `ci-check-maven-config.test.sh`. The other three suite edits are the IN-01 helper fix, a found defect under rule 2(b), and their assertion counts are unchanged at 29, 155 and 41. I re-ran the red-check: against an always-exit-0 stub the suite gives 5 passed, 19 failed, and against the pre-fix script from f1033704 it gives 22 passed, 2 failed (cases 8 and 9). Green at HEAD: 24 passed, 0 failed. |
-| 3 | SC3: failsafe-binding is green on the commit that changes the workflows, and a Cloud Run CI/CD run dispatched on the pushed commit is green through test-backend | ✓ VERIFIED | `gh run view 50675918368` returns `Cloud Run CI/CD\|workflow_dispatch\|f1033704…\|success\|attempt 2\|deploy=success,security-scan=success,test-backend=success,test-frontend=success,test-scripts=success`. `origin/main` = `local/151/pushed_sha.txt` = f1033704. The runner's test-scripts log has `self-count OK: failsafe-binding.test.sh — 31 == README`. Locally at HEAD, failsafe-binding gives 31 passed and `=== FAILSAFE-BINDING PASSED ===`. The workflows have not changed since f1033704 (`git diff --stat f1033704 HEAD` lists no workflow file). |
-| 4 | SC4: CLAUDE.md's cannot-cover item 4 is retired, and IN-03 reads closed wherever a live doc carried it as a named residual | ✓ VERIFIED | The CLAUDE.md list now holds items 1–3 only (lines 150/153/159); `Phase 146 IN-03` gives 0 hits. Line 163 names the script and its suite. PROJECT.md:115 reads "was a named residual until v7.0 Phase 151 closed it", and the Validated line is at :1154. The only remaining "named residual" wording is MILESTONES.md:32, a historical record kept unedited by D-11. Doc-links in a clean worktree of HEAD gives 7 passed, 0 failed. |
-| 5 | `-DskipTests` in maven.config: exit 1 and `<dir>/maven.config: -DskipTests` | ✓ VERIFIED | Suite case 1, plus the Plan 02 clean-checkout probe |
-| 6 | D-05: jvm.config `-DskipTests=true` exits 1 and reports only that file | ✓ VERIFIED | Suite case 3. Direct probe: `-Xmx1g -DskipTests=true` reports `jvm.config: -DskipTests=true`, rc=1 |
-| 7 | D-04: shape match; `-T`, `1C` and `-Xmx1g` are never reported | ✓ VERIFIED | Suite case 4 checks exact lines and a line count of 3 |
-| 8 | Edge adjacency: one line per offending file, and a file's tokens share its line | ✓ VERIFIED | Suite case 4 |
-| 9 | Edge ordering: maven.config first, jvm.config second, tokens in file order | ✓ VERIFIED | Suite case 4, lines 1 and 2 exact |
-| 10 | Edge empty: absent, 0-byte and clean files pass with the exact PASSED line | ✓ VERIFIED | Suite cases 5 and 6. The runner log carries `MAVEN CONFIG CHECK: PASSED (backend/.mvn/maven.config absent, backend/.mvn/jvm.config absent)` |
-| 11 | D-01 fail-closed: missing dir, extra args, unreadable file or grep error exit 2; the default path does not depend on cwd | ✓ VERIFIED | Case 7 (missing dir). Probes: `a b` gives rc=2 (usage); a chmod-000 file gives rc=2 (`cannot read`). A no-argument run from `/` prints PASSED (also in ubuntu:24.04). In non-comment lines, `\|\| true`, `2>/dev/null` and `mapfile/readarray/declare -A` each count 0. The grep-error branch is code-read only (rc not 0 or 1 exits 2) |
-| 12 | D-01/D-08: in both workflows, step 1 of test-backend is the check step (`shell: bash`, `working-directory: ${{ github.workspace }}`, `run: bash scripts/ci-check-maven-config.sh`, no `if:`/`continue-on-error`), after checkout and before `Set up JDK 21`, with identical text, and STEP_ORDER_OK | ? UNCERTAIN | Every clause holds except `shell: bash`, which is absent in both workflows. That deviation is recorded in 151-01-SUMMARY (failsafe-binding's `wf-drop-shell-bash` corpus mutation removes the first `shell: bash` in the file, so the new step's copy made the mutation a no-op and the suite red). STEP_ORDER_OK re-run at HEAD, output below. Goal impact: none. The `run:` invokes `bash` explicitly, any default shell propagates its exit code, and the step ran green on the runner. Human decision requested; override suggested below |
-| 13 | D-02: the maven step parses identically to 0705097b in both workflows | ✓ VERIFIED | `MAVEN_STEP_UNCHANGED` re-run at HEAD |
-| 14 | D-03: failsafe-binding and ci-wiring are green and unedited since 0705097b | ✓ VERIFIED | `git diff --stat 0705097b HEAD` on both files is empty; they give 31/31 and 41/41 at HEAD |
-| 15 | D-07: the one suite is 100755, uses only mktemp fixtures, covers the five D-07 cases, is wired into test-scripts in both workflows, matches its README figure, and is red-checked with the result quoted in the SUMMARY | ✓ VERIFIED | `git ls-files -s` shows 100755 for both files. `git ls-files backend/.mvn` lists only the wrapper properties. Both workflows invoke the suite, with identical 14-suite lists. The README figure is `**24 assertions.**`, matching `self-count OK … 24 == README`. 151-01-SUMMARY quotes the red-check (it read 21 then; the fix added cases 8 and 9) |
-| 16 | D-10: CLAUDE.md keeps items 1–3, one sentence names the script and its test, and doc-links is green in a clean checkout | ✓ VERIFIED | See truth 4 |
-| 17 | D-11 (first half): PROJECT.md v6.6 bullet reads IN-03 closed; the historical records are byte-identical to 0705097b | ✓ VERIFIED | `git diff --quiet 0705097b HEAD` over MILESTONES.md, v6.6-MILESTONE-AUDIT.md and 146-REVIEW-DISPOSITION.md exits 0 |
-| 18 | Pre-push: all 14 test-scripts suites pass in a throwaway worktree; the check gives 1 on a fixture and 0 on the tree | ✓ VERIFIED | 151-02-SUMMARY records it for f1033704. I re-ran all 14 in a clean worktree of HEAD (72669ece), all green; db-migration.integration ran against Docker, 72/0 |
-| 19 | Interactive push (fast-forward) and one dispatch; pushed_sha saved and in the SUMMARY | ✓ VERIFIED | `local/151/pushed_sha.txt` = origin/main = f1033704. 4522e61d is an ancestor of f1033704 (FF). 151-02-SUMMARY line 64 has the `pushed_sha:` line. Only one ci-cloudrun dispatch exists after the morning's f6e59087 run |
-| 20 | Run conclusions: test-backend and test-scripts success, quoted in the SUMMARY | ✓ VERIFIED | See truth 3 |
-| 21 | On the runner, the check step precedes the maven step, with the PASSED line and BUILD SUCCESS | ✓ VERIFIED | Steps: `Run actions/checkout@v5=success \| Check backend/.mvn for test-skipping flags=success \| Set up JDK 21=success \| Run backend unit + Testcontainers ITs=success`. Both lines are in `local/151/151-02-test-backend.log` |
-| 22 | On the runner, test-scripts carries both self-count OK lines | ✓ VERIFIED | `self-count OK: ci-check-maven-config.test.sh — 21 == README` and `failsafe-binding.test.sh — 31 == README` |
-| 23 | D-08/D-09: no ci-railway run for the pushed sha, and no deliberately red run | ✓ VERIFIED | `gh run list --workflow=ci-railway.yml`: 0 runs for f1033704. The only dispatch on that sha is the green 50675918368 |
-| 24 | D-11 (second half), plus the interrupted-run edge: the Active checkbox is gone, the Validated line ends `— v7.0 Phase 151 (TEST-31)`, and reds are handled per rule | ✓ VERIFIED | `^- \[ \] CI fails on a test-skipping` gives 0 hits; PROJECT.md:1154 ends with the required suffix and cites `f1033704`. The attempt-1 red was in `deploy`, a Maven Central 404 during the image build, after all four gates passed. It was re-run once on the same run and sha with no file changed, and recorded as infrastructure plus a named residual |
+| 1 | SC1: a skip flag in a `maven.config` in `backend/.mvn/` fails test-backend in both workflows, naming the file and the flag; a flag-free or absent file leaves the job unchanged | ✓ VERIFIED | Direct runs at HEAD: `-DskipTests`, `-Dmaven.test.skip=true`, `-DskipITs=true` and `-Dtest=Foo` each gave rc=1 and a `<dir>/maven.config: <flag>` line. `--batch-mode` and `-T 1C` gave rc=0 with PASSED. yq at HEAD: in both workflows test-backend step 1 is the check, with no `if` and no `continue-on-error`. `deploy.needs` is `test-backend,test-frontend,test-scripts,security-scan`, and deploy has no `if`. Green path on a runner, from the SUMMARY: run 50675918368, `test-backend=success` |
+| 2 | SC2: one regression test, red on a skip flag, green on the committed tree, red-checked; no other new test or guard suite | ✓ VERIFIED | Suite re-run at HEAD: `Results: 24 passed, 0 failed`, `self-count OK … 24 == README`. The suite and the three helper-fixed suites are byte-identical to 6a74420b, so the earlier red-check results (5/19 against a stub, 22/2 against the f1033704 script) still apply |
+| 3 | SC3: failsafe-binding green on the workflow-changing commit; a Cloud Run CI/CD dispatch on the pushed commit green through test-backend | ✓ VERIFIED | failsafe-binding at HEAD: 31 passed, `=== FAILSAFE-BINDING PASSED ===`. The workflows are unchanged since 6a74420b. From the SUMMARY: `Cloud Run CI/CD\|workflow_dispatch\|success\|deploy=success,security-scan=success,test-backend=success,test-frontend=success,test-scripts=success` on pushed_sha f1033704, with `failsafe-binding.test.sh — 31 == README` in the test-scripts log |
+| 4 | SC4: cannot-cover item 4 retired; IN-03 reads closed in live docs | ✓ VERIFIED | CLAUDE.md as above. PROJECT.md:115 reads "was a named residual until v7.0 Phase 151 closed it", and :1154 ends `— v7.0 Phase 151 (TEST-31)`. Doc-links in a clean worktree of HEAD: 7 passed, 0 failed |
+| 5 | `-DskipTests` in maven.config exits 1 naming the file and flag | ✓ VERIFIED | Suite case 1, plus the direct run above |
+| 6 | D-05: jvm.config `-DskipTests=true` exits 1 | ✓ VERIFIED | Suite case 3. The direct `-Xmx1g -DskipTests=true` fixture gave rc=1 |
+| 7 | D-04 shape match; `-T`, `1C` and `-Xmx1g` never reported | ✓ VERIFIED | Suite case 4 (exact lines) |
+| 8 | Edge adjacency: one line per file | ✓ VERIFIED | Suite case 4 |
+| 9 | Edge ordering: maven.config first, then jvm.config | ✓ VERIFIED | Suite case 4 |
+| 10 | Edge empty: absent, 0-byte and clean files pass with the exact PASSED line | ✓ VERIFIED | Suite cases 5 and 6. A no-argument run from `/` printed `MAVEN CONFIG CHECK: PASSED (backend/.mvn/maven.config absent, backend/.mvn/jvm.config absent)` |
+| 11 | D-01 fail-closed: missing dir and extra args exit 2; the default path does not depend on cwd | ✓ VERIFIED | Direct runs: missing dir rc=2, `a b` rc=2, no-argument from `/` rc=0. The script is unchanged since 6a74420b, so the earlier unreadable-file probe (rc=2) still applies |
+| 12 | D-01/D-08: step 1 of test-backend is the check step with identical text in both workflows | ✓ PASSED (override) | Override: `shell: bash` was dropped because of failsafe-binding's `wf-drop-shell-bash` mutation (D-03), accepted by operator on 2026-12-22 (UAT test 1 pass). Every other clause holds at HEAD: working-directory `${{ github.workspace }}`, run `bash scripts/ci-check-maven-config.sh`, no `if`/`continue-on-error`, after checkout and before `Set up JDK 21` |
+| 13 | D-02: the maven step is unchanged | ✓ VERIFIED | The workflows are byte-identical to 6a74420b, where MAVEN_STEP_UNCHANGED held |
+| 14 | D-03: failsafe-binding and ci-wiring green and unedited | ✓ VERIFIED | 31/31 and 41/41 at HEAD |
+| 15 | D-07: the one suite is 100755, mktemp only, wired in both test-scripts jobs, matches the README, red-checked | ✓ VERIFIED | `git ls-files -s` shows 100755 for both files. `git ls-files backend/.mvn` lists only the wrapper properties. The README reads 24, and self-count OK |
+| 16 | D-10: CLAUDE.md keeps items 1–3, one sentence names the script and test, doc-links green in a clean checkout | ✓ VERIFIED | See truth 4 |
+| 17 | D-11 (first half): historical records unedited | ✓ VERIFIED | `git diff --quiet 0705097b HEAD` exits 0 over MILESTONES.md, v6.6-MILESTONE-AUDIT.md and 146-REVIEW-DISPOSITION.md |
+| 18 | Pre-push: 14 test-scripts suites pass in a throwaway worktree | ✓ VERIFIED | Recorded in 151-02-SUMMARY for f1033704. Of those suites, re-run at HEAD: ci-check-maven-config, failsafe-binding, ci-wiring and doc-links (clean worktree), all green |
+| 19 | Interactive fast-forward push and one dispatch; pushed_sha recorded | ✓ VERIFIED | SUMMARY: `pushed_sha: f1033704…`, a fast-forward push `4522e61d..f1033704`, one `gh workflow run ci-cloudrun.yml`, headSha matched |
+| 20 | Run conclusions quoted in the SUMMARY | ✓ VERIFIED | SUMMARY line 67 |
+| 21 | On the runner the check step precedes the maven step, with PASSED and BUILD SUCCESS | ✓ VERIFIED | SUMMARY lines 84–85 |
+| 22 | On the runner, test-scripts carries both self-count lines | ✓ VERIFIED | SUMMARY line 86 (`21 == README` at f1033704, before bab25d2a took it to 24) |
+| 23 | D-08/D-09: no ci-railway run, no deliberately red run | ✓ VERIFIED | SUMMARY line 68 ("No ci-railway.yml run exists for the sha"). The only dispatch was the green one |
+| 24 | D-11 (second half) and the interrupted-run edge | ✓ VERIFIED | `^- \[ \] CI fails on a test-skipping` has 0 hits in PROJECT.md, and :1154 carries the suffix. The attempt-1 deploy red was a Maven Central 404 after all four gates passed. It was re-run once with no file changed and recorded as infrastructure (SUMMARY line 91) |
 
-**Score:** 23/24 truths verified (0 present, behavior-unverified; 1 uncertain, human decision)
-
-### D-08 record: STEP_ORDER_OK re-run against HEAD (72669ece)
-
-```
-STEP_ORDER_OK
--- .github/workflows/ci-cloudrun.yml
-actions/checkout@v5|Check backend/.mvn for test-skipping flags|bash scripts/ci-check-maven-config.sh|${{ github.workspace }}|Set up JDK 21|false
--- .github/workflows/ci-railway.yml
-actions/checkout@v5|Check backend/.mvn for test-skipping flags|bash scripts/ci-check-maven-config.sh|${{ github.workspace }}|Set up JDK 21|false
-```
-
-Both test-backend step lists, in order: `actions/checkout@v5`, `Check backend/.mvn for test-skipping flags`, `Set up JDK 21`,
-`Run backend unit + Testcontainers ITs`, `Classify backend test failure (infrastructure vs assertion)`. The step bodies are
-identical: comment, `name`, `working-directory: ${{ github.workspace }}`, `run: bash scripts/ci-check-maven-config.sh`.
-
-### Override suggestion (truth 12)
-
-**This looks intentional.** The plan's step 6 ("fix the step, never the suite") resolved the conflict, and the clause is
-redundant for the goal. To accept it, add this to the frontmatter:
-
-```yaml
-overrides:
-  - must_have: "D-01 / D-08: in both workflows, test-backend step index 1 is Check backend/.mvn for test-skipping flags (shell: bash, working-directory, run, no if, no continue-on-error)"
-    reason: "shell: bash dropped because failsafe-binding's wf-drop-shell-bash corpus mutation removes the first `shell: bash` in the file; keeping it reds SC3/D-03, which forbids editing the suite. The run: calls bash explicitly, so the key is redundant; the step ran green on run 50675918368"
-    accepted_by: "<operator>"
-    accepted_at: "<ISO timestamp>"
-```
-
-### Post-review fix (bab25d2a): not CI-run, covered locally
-
-bab25d2a (unpushed) changed the script (header prose, keeping `/` as `/`, `${MVN_DIR%/}` joins, `grep -a`), the suite
-(cases 8 and 9, which take it from 21 to 24 assertions), the README figure and the `assert_not_contains` helper in three other suites.
-Workflows are unchanged since f1033704. On the default no-argument path CI takes, `${MVN_DIR%/}` is a no-op.
-The only new runtime behavior is `-a`. Evidence:
-- **ubuntu:24.04 container, GNU bash 5.2.21 and GNU grep 3.11** (the bash 5 and GNU grep path CI uses, repo mounted read-only,
-  `--network none`): ci-check-maven-config 24/0 with `self-count OK … 24 == README`; the no-argument run from `/` printed the exact
-  PASSED line; ci-verify-backend-origin 29/0, confirm-target 155/0, deploy-cloudrun-resolution 41/0.
-- **macOS bash 3.2**: all 14 test-scripts suites are green in a clean worktree of HEAD.
-
-My judgment is that this coverage is adequate and no separate dispatch is needed before closing. The next push and dispatch
-(Phase 152, or the milestone close) runs this commit on a real runner anyway. Treat a red there as a found defect.
+**Score:** 24/24 truths verified (1 by accepted override; 0 present-but-behavior-unverified)
 
 ### Required Artifacts
 
-| Artifact | Expected | Status | Details |
-|----------|----------|--------|---------|
-| `scripts/ci-check-maven-config.sh` | fail-closed check, exit 0/1/2 | ✓ VERIFIED | 111 lines, 100755, `MAVEN CONFIG CHECK: PASSED` literal; invoked by both workflows and by the suite |
-| `scripts/__tests__/ci-check-maven-config.test.sh` | the one suite, mktemp only | ✓ VERIFIED | 100755, `verify_own_assertion_count "ci-check-maven-config.test.sh"`, 24 assertions; wired in both test-scripts jobs |
-| `scripts/__tests__/README.md` | subsection with `**N assertions.**` | ✓ VERIFIED | `**24 assertions.**`, self-count OK |
-| `.github/workflows/ci-cloudrun.yml` | check step and suite step | ✓ VERIFIED | one `run: bash scripts/ci-check-maven-config.sh`, one suite invocation |
-| `.github/workflows/ci-railway.yml` | the identical steps | ✓ VERIFIED | same text (yq read above); same suite list (diffed) |
-| `CLAUDE.md` | item 4 retired; one sentence | ✓ VERIFIED | line 163 |
-| `.planning/PROJECT.md` | IN-03 closed; Validated line | ✓ VERIFIED | :115, :1154 |
-| `151-02-SUMMARY.md` | pushed_sha, run, conclusions, PASSED, self-count, completion fields | ✓ VERIFIED | all present; `requirements-completed: [TEST-31]`, key-files, key-decisions, actuals, 40-hex `plan_head_after` |
+| Artifact | Status | Details |
+|----------|--------|---------|
+| `scripts/ci-check-maven-config.sh` | ✓ VERIFIED | 100755, unchanged since 6a74420b, invoked by both workflows and by the suite |
+| `scripts/__tests__/ci-check-maven-config.test.sh` | ✓ VERIFIED | 100755, 24 assertions, green |
+| `scripts/__tests__/README.md` | ✓ VERIFIED | `**24 assertions.**`. The only change since the base is outside this section |
+| `.github/workflows/ci-cloudrun.yml`, `ci-railway.yml` | ✓ VERIFIED | identical check steps (yq read at HEAD) |
+| `CLAUDE.md` | ✓ VERIFIED | items 1–3, line 163 sentence. Phase 153 edits are elsewhere |
+| `.planning/PROJECT.md` | ✓ VERIFIED | :115, :1154 |
 
 ### Key Link Verification
 
-| From | To | Via | Status | Details |
-|------|----|-----|--------|---------|
-| ci-cloudrun.yml test-backend | ci-check-maven-config.sh | step index 1; deploy needs test-backend | WIRED | ran green on 50675918368 |
-| ci-railway.yml test-backend | ci-check-maven-config.sh | same step, same text | WIRED | yq read (D-08); not dispatched, by design |
-| suite | script | `SUBJECT="${REPO_ROOT}/scripts/ci-check-maven-config.sh"` | WIRED | the stub red-check proves the suite runs the real subject |
-| suite | README | `verify_own_assertion_count` | WIRED | `24 == README` |
-| ci-cloudrun.yml test-scripts | suite | `Run maven-config check tests` | WIRED | ran on the runner (`21 == README` at f1033704) |
-| deploy | the four gate jobs | `needs: [test-backend, test-frontend, test-scripts, security-scan]` | WIRED | no `if:` on deploy |
+| From | To | Status | Details |
+|------|----|--------|---------|
+| ci-cloudrun.yml test-backend | script | WIRED | step 1. Green on run 50675918368 (SUMMARY) |
+| ci-railway.yml test-backend | script | WIRED | the same step (yq). Not dispatched, by design |
+| suite | script | WIRED | the earlier stub red-check proves it runs the real subject |
+| suite | README | WIRED | `24 == README` |
+| deploy | the four gate jobs | WIRED | `needs` lists all four, and deploy has no `if` |
 
 ### Data-Flow Trace (Level 4)
 
-Not applicable: there is no rendered dynamic data. The data path is file content → `grep -aoiE` → the output line and exit code, and the suite traces it end to end.
+Not applicable. The phase renders no dynamic data. Its data path (file → grep → output line and exit code) is traced end to end by the suite.
 
-### Behavioral Spot-Checks
+### Behavioral Spot-Checks (HEAD 90f69476)
 
-| Behavior | Command | Result | Status |
-|----------|---------|--------|--------|
-| D-04 shapes red, harmless tokens green | the script on scratch fixtures (7 contents) | 5 rc=1 naming the token, 2 rc=0 PASSED | ✓ PASS |
-| jvm.config red | fixture `-Xmx1g -DskipTests=true` | rc=1, `jvm.config: -DskipTests=true` | ✓ PASS |
-| Fail-closed | `a b`, chmod-000 file | rc=2 usage, rc=2 cannot read | ✓ PASS |
-| Suite under bash 5 + GNU grep | ubuntu:24.04 container | 24 passed, 0 failed | ✓ PASS |
-| Red-check | suite vs stub; suite vs f1033704 script | 5/19; 22/2 | ✓ PASS (bites) |
-| All CI script suites | 14 suites, clean worktree of HEAD | all green | ✓ PASS |
+| Behavior | Result | Status |
+|----------|--------|--------|
+| ci-check-maven-config.test.sh | 24 passed, 0 failed | ✓ PASS |
+| 4 skip-shaped fixtures / 2 harmless | 4 rc=1 / 2 rc=0 | ✓ PASS |
+| jvm.config fixture | rc=1 | ✓ PASS |
+| missing dir, extra args | rc=2, rc=2 | ✓ PASS |
+| no-argument from `/` | rc=0, exact PASSED line | ✓ PASS |
+| failsafe-binding.test.sh | 31 passed | ✓ PASS |
+| ci-wiring.test.sh | 41 passed | ✓ PASS |
+| doc-links.test.sh, clean worktree | 7 passed, 0 failed | ✓ PASS |
 
 ### Probe Execution
 
-None declared. The phase has no `scripts/*/tests/probe-*.sh` and no PLAN cites one.
+None declared.
 
 ### Requirements Coverage
 
-| Requirement | Source Plan | Description | Status | Evidence |
-|-------------|-------------|-------------|--------|----------|
-| TEST-31 | 151-01, 151-02 | test-backend in both workflows fails on a skip flag in `backend/.mvn/maven.config`, one regression test, item 4 retired, IN-03 closed | ✓ SATISFIED | truths 1–4. REQUIREMENTS.md still reads `[ ]` / `Pending`, which is expected until `phase.complete` flips it |
+| Requirement | Source Plan | Status | Evidence |
+|-------------|-------------|--------|----------|
+| TEST-31 | 151-01, 151-02 | ✓ SATISFIED | truths 1–4 |
 
-No orphaned requirements: TEST-31 is the only ID REQUIREMENTS.md maps to Phase 151.
+No orphaned requirements.
 
-### Prohibitions (judgment tier; LLM-judge verdicts, not authoritative, flagged for human confirmation)
+### Prohibitions (judgment tier)
 
-| # | Prohibition | Verdict | Evidence |
-|---|-------------|---------|----------|
-| 01-1 | No new failsafe-binding rule or corpus id, no ci-wiring D-13 extension, no test or guard beyond the one suite | HELD | both suites are byte-identical to 0705097b. The only added test file is the one suite. The helper edits to three suites are the IN-01 defect fix, with counts unchanged |
-| 01-2 | The check is not soft | HELD | no `if:` or `continue-on-error` on the step or job. Every error path exits 2 (probed). No `\|\| true` or `2>/dev/null` on the decision path |
-| 01-3 | No committed fixture or evidence; no repo-root scratch | HELD | `git ls-files backend/.mvn` lists 1 file; `git ls-files local/151` lists 0; no `scratchpad/` at the root |
-| 01-4 | MILESTONES.md, v6.6 audit and 146 disposition unedited | HELD | `git diff --quiet 0705097b HEAD` exits 0 |
-| 02-1 | No headless push or dispatch; no force-push | HELD (partly attestation) | FF: 4522e61d is an ancestor of f1033704. That the plan ran inline in the interactive session rests on 151-02-SUMMARY's record |
-| 02-2 | No Railway dispatch, no red dispatch, no early dispatch | HELD | 0 Railway runs for the sha; one Cloud Run dispatch, whose headSha equals the pushed sha |
-| 02-3 | No GCP identity value in a tracked file, SUMMARY or commit message | HELD | `grep -F -f local/135-values-ten.txt` over the phase diff `0705097b..HEAD`, the phase directory and the commit messages finds 0 matches |
+All seven (151-01: 4, 151-02: 3) were confirmed HELD by a human in UAT test 2 (pass, 2026-12-22). The files they rest on are unchanged since then, apart from the two out-of-section doc edits described above. No prohibition is flagged.
 
 ### Anti-Patterns Found
 
-None. The script and suite have no TBD, FIXME, XXX, TODO, HACK or PLACEHOLDER, and the phase diff adds none to the workflows, CLAUDE.md or the README.
+None. The script and the suite contain no TBD, FIXME, XXX, TODO, HACK or PLACEHOLDER.
 
-Named residuals carried with written reasons (151-REVIEW-DISPOSITION.md, 151-02-SUMMARY.md) are not gaps:
-- R-151-01: `--define=test=` and a split `-D test=` are not caught. Rule 2(a) hardening, and the header now says so.
-- R-151-02: `--fail-never` and `-Dmaven.test.failure.ignore` are not skip flags. Rules 1 and 2(a).
-- Image build fetches Maven from Central on every build, a Phase 146 design property.
+Named residuals with written reasons in 151-REVIEW-DISPOSITION.md and 151-02-SUMMARY.md are not gaps: R-151-01, R-151-02, and the Maven Central fetch during the image build.
+
+### Open point (carried, not a gap)
+
+Fix commit bab25d2a, which changed the script, the suite (21 to 24 assertions), the README figure and the helper in three suites, is an ancestor of HEAD and is on `origin/main`. No CI run of it is on record in the phase artifacts, and none can be looked up now that the pre-flip runs were deleted. Local coverage stands. The suite passes 24/0 at HEAD on macOS bash 3.2, and the earlier report recorded 24/0 under ubuntu:24.04 with bash 5 and GNU grep. The next dispatched Cloud Run CI/CD run on `main` exercises it. Treat a red there as a found defect.
 
 ### Human Verification Required
 
-1. **Accept or reject the `shell: bash` deviation (truth 12).** Test: read the override suggestion above. Expected: add the override, or decide otherwise. Why a human: two plan clauses conflict, and choosing between them is the operator's decision.
-2. **Confirm the seven judgment-tier prohibitions.** Test: read the Prohibitions table. Expected: all HELD. Why a human: the verifier's verdict is not authoritative for judgment-tier items.
+None. Both earlier items were resolved in 151-UAT.md (2 of 2 passed).
 
 ### Gaps Summary
 
-None. I could not falsify the goal. The check is a real, fail-closed script, not a stub. It runs before any build work in test-backend in both
-workflows, and deploy cannot run past it. Its red path is proven by a suite that bites, under bash 3.2 and bash 5 with GNU grep. Its green path
-is proven on a real Cloud Run CI/CD runner. The live docs no longer call the gap unguarded. Two things stop a `passed` status: one plan-detail
-deviation (the missing `shell: bash`) that needs an operator override, and the judgment-tier prohibitions that need sign-off. The unpushed
-review-fix commit is covered locally in a CI-equivalent container. Its first real-runner run will come with the next dispatch.
+None. Neither change since the previous report touches anything the phase delivered. The guard-limits list and the TEST-31 sentence in CLAUDE.md are intact, and so is the 24-assertion README section. Every covered source file is byte-identical, and the suite and the guards it must not disturb are green at HEAD.
 
 ---
 
-_Verified: 2026-12-20T20:52:55Z_
+_Verified: 2026-12-24T16:31:58Z_
 _Verifier: Claude (gsd-verifier)_

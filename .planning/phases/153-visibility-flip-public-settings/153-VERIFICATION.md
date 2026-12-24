@@ -1,7 +1,7 @@
 ---
 phase: 153-visibility-flip-public-settings
 verified: 2026-12-24T18:10:00Z
-status: human_needed
+status: passed
 score: 13/13 must-haves verified
 covered_files:
   - .github/workflows/ci-cloudrun.yml

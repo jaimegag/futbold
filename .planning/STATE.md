@@ -3,19 +3,18 @@ gsd_state_version: "1.0"
 milestone: v7.0
 milestone_name: Go Public
 current_phase: 153
-current_phase_name: Visibility Flip & Public Settings
-status: verifying
-stopped_at: Completed 153-04-PLAN.md; Phase 153 awaits verification and UAT
-last_updated: "2026-12-24T16:35:52.648Z"
+status: completed
+stopped_at: Phase 153 complete (UAT 1/1 passed); all v7.0 phases complete, milestone not yet audited
+last_updated: "2026-12-24T22:50:17.740Z"
 last_activity: 2026-12-24
-last_activity_desc: Phase 153 execution started
-state_head: 2aee1a533161944eaa3274a4f49bad0d0e248d8d
+last_activity_desc: Phase 153 complete
+state_head: ce60892b810e7befae796b96c07f5a88ee3f8a27
 progress:
   total_phases: 4
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 14
   completed_plans: 14
-  percent: 75
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -31,10 +30,10 @@ See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
 
 ## Current Position
 
-Phase: 153 (Visibility Flip & Public Settings) — ALL PLANS EXECUTED, AWAITING VERIFICATION AND UAT
+Phase: 153 (Visibility Flip & Public Settings) — COMPLETE (verification passed, UAT 1/1)
 Plan: 4 of 4
-Status: Phase complete — ready for verification
-Last activity: 2026-12-24 — Plan 153-04 complete (Phases 150 and 151 re-verified passed, main pushed)
+Status: All v7.0 phases complete — next is /gsd-audit-milestone, then /gsd-complete-milestone
+Last activity: 2026-12-24 — Phase 153 complete; Phases 150–153 re-verified passed; main pushed
 
 
 ## Accumulated Context
@@ -57,12 +56,12 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-12-24T16:35:52.597Z
-Stopped at: Completed 153-04-PLAN.md; Phase 153 awaits verification and UAT
+Stopped at: Phase 153 complete (UAT 1/1 passed); all v7.0 phases complete, milestone not yet audited
 Resume file: None
 
 ## Operator Next Steps
 
-- Phase 153 is v7.0's last phase: after its verification and UAT pass, run `/gsd-audit-milestone`, then `/gsd-complete-milestone`.
+- All v7.0 phases (150–153) are complete and verified passed: run `/gsd-audit-milestone`, then `/gsd-complete-milestone`.
 - v7.0 Go Public: make-public steps 3–5, public polish and IN-03 are in scope (Phases 150–153).
 - Two post-flip follow-ups are filed and still pending, outside Phase 153: set short Actions log retention and audit the first `Cloud Run CI/CD` dispatch log after the flip for scrubbed values (`2026-12-24-audit-first-public-deploy-log-and-short-retention.md`), and check the live app's login and player-link protection now that the source is public (`2026-12-24-app-hardening-after-public-source.md`).
 - The next `Cloud Run CI/CD` dispatch runs `security-scan` on an amd64 build, which re-proves the arch-neutral sqlite-libs ignore entry (quick task 261216-vov proved it on arm64 locally). A push alone runs no workflow.

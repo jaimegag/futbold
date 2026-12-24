@@ -83,7 +83,7 @@ calibration rules apply: Phase 151 adds one check and one regression test, not a
 - [x] **Phase 150: Pre-Flip Sweep & Exposure Review** - A full sweep of every rewritten commit id reads 0 fetchable, SEED-001's preconditions are recorded at HEAD, and every hit from the review of tracked `.planning/`, `CLAUDE.md` and `mockup/` has an operator disposition, applied (completed 2026-12-20)
 - [x] **Phase 151: Skip-Flag CI Check** - CI's `test-backend` job fails when a `maven.config` file in `backend/.mvn/` carries a test-skipping flag, and CLAUDE.md's cannot-cover item 4 is retired (completed 2026-12-22)
 - [x] **Phase 152: Public-Facing Docs** - A root `SECURITY.md` points to GitHub private vulnerability reporting, and the README tells an outsider what the app is and how to try it on synthetic data (completed 2026-12-23)
-- [ ] **Phase 153: Visibility Flip & Public Settings** - The repository is public with the operator's approval, the fork-PR, `main`, issues and vulnerability-reporting settings are in place, and no live doc calls the purge pending
+- [x] **Phase 153: Visibility Flip & Public Settings** - The repository is public with the operator's approval, the fork-PR, `main`, issues and vulnerability-reporting settings are in place, and no live doc calls the purge pending (completed 2026-12-24)
 
 <details>
 <summary>✅ v6.6 Backend Hygiene (Phases 146–149) — SHIPPED 2026-12-16</summary>
@@ -541,7 +541,7 @@ vulnerability reporting are on as chosen, and no live doc still says the GitHub 
      GitHub Support purge as pending, and the make-public todo sits in `.planning/todos/completed/`
      with every live citation of its old path repointed (DOC-38).
 
-**Plans**: 4/4 plans executed
+**Plans**: 4/4 plans complete
 Plans:
 **Wave 1**
 - [x] 153-01-PLAN.md — PUB-04 (pre-flip part): tracer counts-only pre-flip gate at HEAD, the SEED-001 all-objects measurement at 0 in 42 of 42 SCOPE rows with its kept-label control (D-01), the GCP_* variable dates (D-04) and Phase 150's sweep line cited as standing (D-05); then an operator decision checkpoint and, on approve, deletion of every existing workflow run, recounted to 0 (D-02)
@@ -580,7 +580,7 @@ measurement is re-run at the HEAD being flipped (153-CONTEXT D-01)._
 | 150 — Pre-Flip Sweep & Exposure Review | 5/5 | Complete    | 2026-12-20 |
 | 151 — Skip-Flag CI Check | 2/2 | Complete    | 2026-12-22 |
 | 152 — Public-Facing Docs | 3/3 | Complete    | 2026-12-23 |
-| 153 — Visibility Flip & Public Settings | 4/4 | In Progress | - |
+| 153 — Visibility Flip & Public Settings | 4/4 | Complete    | 2026-12-24 |
 
 Phases 1–149 (v0.1–v6.6): all complete — see `.planning/milestones/` for per-milestone detail.
 

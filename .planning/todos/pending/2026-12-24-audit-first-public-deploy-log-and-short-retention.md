@@ -48,6 +48,12 @@ this account type, set the value in Settings → Actions → General → "Artifa
    then fix the workflow (mask earlier, or move the value to a secret) before the next dispatch.
 4. Record the result, counts only, in this todo and close it.
 
+This run is also the first CI run of commit `bab25d2a`, the Phase 151 fix that has no CI run on
+record (open point in `151-VERIFICATION.md`, carried in `v7.0-MILESTONE-AUDIT.md` tech debt item 5).
+If `test-backend` is red there, read the classification banner first. A TEST FAILURE that traces to
+`bab25d2a` is a found defect under rule 2(b), not new debt. A green run closes the open point;
+record that here too.
+
 ## Rule for future workflow edits
 
 Any new step that prints a GCP value runs after the mask step. Anything new and sensitive

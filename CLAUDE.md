@@ -918,10 +918,12 @@ nginx listens on **static port 80** (`frontend/nginx.conf`, `listen 80;`). No `$
   force-push of `main` (the push policy otherwise allows forcing only a moved version tag at a
   milestone close); every push since is ordinary.
   Since Phase 153 a ruleset on `main` (deletion and non-fast-forward, empty bypass list, tags not covered) rejects any
-  force-push or deletion of `main`, so a deliberate rewrite disables that ruleset on purpose first (Phase 153 D-12).
+  force-push or deletion of `main` (Phase 153 D-12). The empty bypass list binds the owner too, so a deliberate rewrite
+  has to disable that ruleset on purpose first.
 - **GitHub-side exposure:** after the push, 105 of 107 sampled pre-rewrite commits were still served by SHA (the other 2
   were never pushed). A Support purge was requested on 2026-11-13, and GitHub Support confirmed it (garbage collection
-  done) on 2026-12-17. Phase 150's full sweep of the commit-map then read 0 of 3,600 old ids fetchable (2026-12-19).
+  done) on 2026-12-17. Phase 150's full sweep of the commit-map then read 0 of its 3,600 rewritten old ids fetchable (2026-12-19);
+  the map's other 108 rows are commits the rewrite left unchanged, still on `main`.
   The repository went public on 2026-12-24 (Phase 153). The todo that tracked going public is closed at
   `.planning/todos/completed/2026-11-05-make-repo-public-with-license.md`.
 - **Re-run the measurement** from the repo root (about 2.5 minutes; 0 in all 42 SCOPE rows at the v6.2 close). The

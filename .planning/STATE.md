@@ -5,17 +5,17 @@ milestone_name: Go Public
 current_phase: 153
 current_phase_name: Visibility Flip & Public Settings
 status: executing
-stopped_at: Phase 153 planned (4 plans, checker passed); ready to execute
-last_updated: "2026-12-24T15:21:34.799Z"
+stopped_at: Completed 153-01-PLAN.md
+last_updated: "2026-12-24T15:32:26.981Z"
 last_activity: 2026-12-24
 last_activity_desc: Phase 153 execution started
-state_head: 04a5a4b1d82f63e6899ca4587fdfb57785f98364
+state_head: 2a8634649d018dd43d3dafd2c8d6e85c4c1f89ad
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 14
-  completed_plans: 10
-  percent: 71
+  completed_plans: 11
+  percent: 75
 ---
 
 # Project State: Futbold
@@ -32,8 +32,8 @@ See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
 ## Current Position
 
 Phase: 153 (Visibility Flip & Public Settings) — EXECUTING
-Plan: 1 of 4
-Status: Executing Phase 153
+Plan: 2 of 4
+Status: Ready to execute
 Last activity: 2026-12-24 — Phase 153 execution started
 
 
@@ -53,9 +53,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-24T05:12:39.930Z
-Stopped at: Phase 153 context gathered
-Resume file: .planning/phases/153-visibility-flip-public-settings/153-CONTEXT.md
+Last session: 2026-12-24T15:32:26.690Z
+Stopped at: Completed 153-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -122,6 +122,7 @@ Resume file: .planning/phases/153-visibility-flip-public-settings/153-CONTEXT.md
 - [Phase 152]: SECURITY.md reporting link is an absolute advisories URL plus the click path in words; Scope links README.md#try-it, a heading Plan 152-03 must add
 - [Phase 152]: README opening is self-hosted/single-team/manager-run with SubTime optional; First Login viewer sentence rewritten to match application-local.yml; docker-compose.yml viewer comment then fixed by review WR-03 (02f1869a) and accepted at UAT
 - [Phase 152]: Try It seeds Compose Postgres via the unchanged seed script run inside the container (option-a); host psql creates/drops futbold_demo
+- [Phase 153]: D-02 approved by the operator on 2026-12-24 for 4 runs; all pre-flip workflow runs deleted, recount 0; D-01 reads 0 in 42 of 42 SCOPE rows at the recorded HEAD
 
 ## Deferred Items — Acknowledged at Milestone Close
 

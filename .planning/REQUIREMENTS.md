@@ -19,10 +19,10 @@ the purge (garbage collection done).
 
 ### Repo Settings
 
-- [ ] **OPS-32**: Workflows from fork pull requests require approval for all outside contributors, and no secret or variable reaches a fork-triggered run; both workflows stay `workflow_dispatch` only.
+- [x] **OPS-32**: Workflows from fork pull requests require approval for all outside contributors, and no secret or variable reaches a fork-triggered run; both workflows stay `workflow_dispatch` only.
 - [ ] **OPS-33**: A ruleset on `main` blocks force-push and deletion, while the owner's direct pushes to `main` and milestone-close tag pushes still work.
-- [ ] **OPS-34**: Issues are enabled, discussions are disabled, and GitHub private vulnerability reporting is enabled.
-- [ ] **OPS-35**: The GitHub repository description and topics are set; the homepage stays blank, because the Cloud Run hostnames are among the values v6.2 scrubbed.
+- [x] **OPS-34**: Issues are enabled, discussions are disabled, and GitHub private vulnerability reporting is enabled.
+- [x] **OPS-35**: The GitHub repository description and topics are set; the homepage stays blank, because the Cloud Run hostnames are among the values v6.2 scrubbed.
 
 ### Security & Docs
 
@@ -57,10 +57,10 @@ None deferred from this milestone.
 | PUB-02 | Phase 150 | Complete |
 | PUB-03 | Phase 150 | Complete |
 | PUB-04 | Phase 153 | Complete |
-| OPS-32 | Phase 153 | Pending |
+| OPS-32 | Phase 153 | Complete |
 | OPS-33 | Phase 153 | Pending |
-| OPS-34 | Phase 153 | Pending |
-| OPS-35 | Phase 153 | Pending |
+| OPS-34 | Phase 153 | Complete |
+| OPS-35 | Phase 153 | Complete |
 | SEC-06 | Phase 152 | Complete |
 | DOC-37 | Phase 152 | Complete |
 | DOC-38 | Phase 153 | Pending |

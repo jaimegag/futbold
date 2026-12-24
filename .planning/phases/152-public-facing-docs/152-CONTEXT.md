@@ -117,7 +117,7 @@ material stays. The screenshots under `docs/images/` are not retaken, and nothin
 ### Phase scope
 - `.planning/ROADMAP.md` § "Phase 152: Public-Facing Docs": goal, SC-1..4, and the scope note below them
 - `.planning/REQUIREMENTS.md`: SEC-06, DOC-37, and Out of Scope (no CONTRIBUTING/templates, no homepage link)
-- `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md`: the milestone's source of record (steps 3–5)
+- `.planning/todos/completed/2026-11-05-make-repo-public-with-license.md`: the milestone's source of record (steps 3–5)
 
 ### Files this phase edits or creates
 - `README.md`: the file under revision

@@ -68,7 +68,7 @@ _All phases 1–149 (v0.1–v6.6) are complete and archived — per-milestone de
 **Active milestone: v7.0** (Phases 150–153, started 2026-12-17). Make the repository public safely, and
 make it presentable to a stranger. No new features, no change under `frontend/` (so the README
 screenshots stay as they are), and no Flyway migration, so **V19** stays the next free one. Source of
-record for the make-public steps: `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md`
+record for the make-public steps: `.planning/todos/completed/2026-11-05-make-repo-public-with-license.md`
 (steps 3–5; steps 1, 2 and 6 shipped in Phases 139 and 144), unblocked 2026-12-17 when GitHub Support
 confirmed the purge. **Order chosen:** everything that must hold before the visibility flip lands in
 Phases 150–152, and the flip, with the settings that only exist or matter once the repo is public,

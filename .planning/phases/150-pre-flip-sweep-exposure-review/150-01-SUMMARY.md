@@ -32,7 +32,7 @@ key-files:
   modified:
     - .planning/REQUIREMENTS.md
     - .planning/ROADMAP.md
-    - .planning/todos/pending/2026-11-05-make-repo-public-with-license.md
+    - .planning/todos/completed/2026-11-05-make-repo-public-with-license.md
 
 key-decisions:
   - "The sweep's 200 control is the remote main tip read with git ls-remote at run time, not local/136/pushed-head.txt, so it depends on nothing under local/136/"
@@ -95,7 +95,7 @@ status: complete
 - `.planning/phases/150-pre-flip-sweep-exposure-review/150-SWEEP.md` - counts-only PUB-01 record
 - `.planning/REQUIREMENTS.md` - PUB-01 wording names the 150 sweep tool
 - `.planning/ROADMAP.md` - Phase 150 criterion 1 and phase note reworded; three Phase 151 lines no longer cite an absent `maven.config` path
-- `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md` - "Run in Phase 150 (v7.0)" line under precondition 2
+- `.planning/todos/completed/2026-11-05-make-repo-public-with-license.md` - "Run in Phase 150 (v7.0)" line under precondition 2
 - Untracked: `local/150-sweep.py`, `local/150/{sweep-raw.tsv,sweep-summary.txt,sweep-run.log,sweep-exit.txt,136-probe.sha256}`
 
 ## Decisions Made

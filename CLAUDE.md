@@ -917,9 +917,13 @@ nginx listens on **static port 80** (`frontend/nginx.conf`, `listen 80;`). No `$
 - **The one-time force-push:** `main` and the 43 tags, once, on 2026-11-12, approved at the push step. It is the only
   force-push of `main` (the push policy otherwise allows forcing only a moved version tag at a
   milestone close); every push since is ordinary.
+  Since Phase 153 a ruleset on `main` (deletion and non-fast-forward, empty bypass list, tags not covered) rejects any
+  force-push or deletion of `main`, so a deliberate rewrite disables that ruleset on purpose first (Phase 153 D-12).
 - **GitHub-side exposure:** after the push, 105 of 107 sampled pre-rewrite commits were still served by SHA (the other 2
-  were never pushed). A Support purge was requested on 2026-11-13 and is pending. Going public is blocked by the two
-  preconditions in `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md`.
+  were never pushed). A Support purge was requested on 2026-11-13, and GitHub Support confirmed it (garbage collection
+  done) on 2026-12-17. Phase 150's full sweep of the commit-map then read 0 of 3,600 old ids fetchable (2026-12-20).
+  The repository went public on 2026-12-24 (Phase 153). The todo that tracked going public is closed at
+  `.planning/todos/completed/2026-11-05-make-repo-public-with-license.md`.
 - **Re-run the measurement** from the repo root (about 2.5 minutes; 0 in all 42 SCOPE rows at the v6.2 close). The
   tools are untracked in `local/`, and the record is Phase 136's `136-MEASUREMENT.md`:
   `python3 -I local/134-measure.py --summary --format tsv --list-dir local/135-measure-cfg --values local/135-values-ten.txt --scope objects`

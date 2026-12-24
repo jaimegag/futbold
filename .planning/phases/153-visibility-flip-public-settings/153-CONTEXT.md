@@ -160,7 +160,7 @@ variables to secrets (D-04), restricting the allowed Actions (D-13), CONTRIBUTIN
 ### Phase scope
 - `.planning/ROADMAP.md` § "Phase 153: Visibility Flip & Public Settings": goal, SC1–5, the human-checkpoint line, and the scope note below them (the note's `resolves_phase: null` claim is corrected under D-10)
 - `.planning/REQUIREMENTS.md`: PUB-04, OPS-32..35, DOC-38, and Out of Scope
-- `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md`: steps 4–5, and the file that moves (D-06)
+- `.planning/todos/completed/2026-11-05-make-repo-public-with-license.md`: steps 4–5, and the file that moves (D-06)
 
 ### Pre-flip evidence (read, not edited, except the citation repoint)
 - `.planning/phases/150-pre-flip-sweep-exposure-review/150-SWEEP.md`: the sweep record that D-05 relies on

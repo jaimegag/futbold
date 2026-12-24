@@ -20,7 +20,7 @@ covered_files:
   - .planning/phases/150-pre-flip-sweep-exposure-review/150-REVIEW-DISPOSITION.md
   - .planning/phases/150-pre-flip-sweep-exposure-review/150-REVIEW.md
   - .planning/phases/150-pre-flip-sweep-exposure-review/150-SWEEP.md
-  - .planning/todos/pending/2026-11-05-make-repo-public-with-license.md
+  - .planning/todos/completed/2026-11-05-make-repo-public-with-license.md
   - CLAUDE.md
   - docs/CLOUD-RUN-SETUP.md
   - docs/DB-MIGRATION.md

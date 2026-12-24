@@ -143,7 +143,7 @@ README (Phase 152), and the skip-flag CI check (Phase 151).
 ### Milestone scope
 - `.planning/REQUIREMENTS.md` — PUB-01, PUB-02, PUB-03 and the Out of Scope table (no judging a served commit; no homepage)
 - `.planning/ROADMAP.md` § "Phase 150: Pre-Flip Sweep & Exposure Review" — success criteria 1–4 and the phase notes
-- `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md` — source of record (step 3 and the two OPS-28 preconditions); it closes in Phase 153 (DOC-38), not here
+- `.planning/todos/completed/2026-11-05-make-repo-public-with-license.md` — source of record (step 3 and the two OPS-28 preconditions); it closes in Phase 153 (DOC-38), not here
 
 ### Sweep (PUB-01)
 - `.planning/milestones/v6.2-phases/136-publish-cleanup-done-docs/136-MEASUREMENT.md` § "GitHub-side exposure (OPS-28)" — the Phase 136 probe design, controls, classification and the counts-only format

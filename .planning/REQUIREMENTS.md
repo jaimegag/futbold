@@ -6,7 +6,7 @@
 ## v7.0 Requirements
 
 Milestone v7.0 Go Public: make the repository public safely, and make it presentable to a stranger.
-Source of record: `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md` (steps 3–5;
+Source of record: `.planning/todos/completed/2026-11-05-make-repo-public-with-license.md` (steps 3–5;
 steps 1, 2 and 6 shipped in Phases 139 and 144). Unblocked 2026-12-17, when GitHub Support confirmed
 the purge (garbage collection done).
 

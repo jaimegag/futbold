@@ -30,7 +30,7 @@ key-files:
   created: []
   modified:
     - .planning/milestones/seeds/SEED-001-gcp-identity-history-scrub.md
-    - .planning/todos/pending/2026-11-05-make-repo-public-with-license.md
+    - .planning/todos/completed/2026-11-05-make-repo-public-with-license.md
 
 key-decisions:
   - "PUB-02 / D-09: preconditions 1 to 5 pass at HEAD b4e75499; the record is the seed's second precondition section, headed (precondition 7)"

@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v7.0
 milestone_name: Go Public
-current_phase: 152
-current_phase_name: Public-Facing Docs
-status: verifying
-stopped_at: Completed 152-03-PLAN.md
-last_updated: "2026-12-24T03:02:22.424Z"
+current_phase: 153
+current_phase_name: Visibility Flip & Public Settings
+status: planning
+stopped_at: Phase 152 complete; Phase 153 not yet discussed (no 153-CONTEXT.md, no 153-UI-SPEC.md)
+last_updated: "2026-12-24T03:47:30.808Z"
 last_activity: 2026-12-23
-last_activity_desc: Phase 152 execution started
-state_head: 9b8327bc9aabc20dbf69509ce036b3380ff3828c
+last_activity_desc: Phase 152 complete, transitioned to Phase 153
+state_head: f36b7672c2c6d5a5509f04f7fb01d35c2759499f
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 10
   completed_plans: 10
-  percent: 50
+  percent: 75
 ---
 
 # Project State: Futbold
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
 
 ## Current Position
 
-Phase: 152 (Public-Facing Docs) — EXECUTING
-Plan: 3 of 3
-Status: Phase complete — ready for verification
-Last activity: 2026-12-23 — Phase 152 execution started
+Phase: 153 — Visibility Flip & Public Settings
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-23 — Phase 152 complete, transitioned to Phase 153
 
 
 ## Accumulated Context
@@ -54,7 +54,7 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-12-24T03:02:22.204Z
-Stopped at: Completed 152-03-PLAN.md
+Stopped at: Phase 152 complete; Phase 153 not yet discussed (no 153-CONTEXT.md, no 153-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
@@ -118,15 +118,9 @@ Resume file: None
 
 ## Decisions
 
-- [Phase 150]: 150-01: sweep 200 control is the remote main tip read at run time; category and PROBE-REMOTE split dropped (D-02); PUB-01 met, 0 of 3600 fetchable
-- [Phase 150]: Categories 1, 2 and 3 fix with default methods, category 4 keep; six Trivy dumps the one named category 3 exception
-- [Phase 150]: Non-contact email-shaped matches (coordinates, noreply trailer, github SSH, placeholders) classified out of scope in the scan, not exceptions
-- [Phase 150]: Operator commit author email accepted as public with history; no author-email rewrite
-- [Phase 150]: 150-03: the four VITE branding values are repository secrets; a Mask Cloud Run service hosts step masks every Cloud Run host before the origin gate
-- [Phase 150]: 150-05: SEED-001 precondition 7 recorded at HEAD b4e75499, preconditions 1-5 pass; two Google-managed system WIF pools noted as counts (left in place, operator decision 2026-12-20)
 - [Phase 151]: Phase 151: new test-backend check step omits shell: bash because failsafe-binding's wf-drop-shell-bash mutation deletes the first literal shell: bash line in the file
 - [Phase 152]: SECURITY.md reporting link is an absolute advisories URL plus the click path in words; Scope links README.md#try-it, a heading Plan 152-03 must add
-- [Phase 152]: README opening is self-hosted/single-team/manager-run with SubTime optional; First Login viewer sentence rewritten to match application-local.yml; docker-compose.yml viewer comments carried as named residual (D-01)
+- [Phase 152]: README opening is self-hosted/single-team/manager-run with SubTime optional; First Login viewer sentence rewritten to match application-local.yml; docker-compose.yml viewer comment then fixed by review WR-03 (02f1869a) and accepted at UAT
 - [Phase 152]: Try It seeds Compose Postgres via the unchanged seed script run inside the container (option-a); host psql creates/drops futbold_demo
 
 ## Deferred Items — Acknowledged at Milestone Close

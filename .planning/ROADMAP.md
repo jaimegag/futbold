@@ -82,7 +82,7 @@ calibration rules apply: Phase 151 adds one check and one regression test, not a
 
 - [x] **Phase 150: Pre-Flip Sweep & Exposure Review** - A full sweep of every rewritten commit id reads 0 fetchable, SEED-001's preconditions are recorded at HEAD, and every hit from the review of tracked `.planning/`, `CLAUDE.md` and `mockup/` has an operator disposition, applied (completed 2026-12-20)
 - [x] **Phase 151: Skip-Flag CI Check** - CI's `test-backend` job fails when a `maven.config` file in `backend/.mvn/` carries a test-skipping flag, and CLAUDE.md's cannot-cover item 4 is retired (completed 2026-12-22)
-- [ ] **Phase 152: Public-Facing Docs** - A root `SECURITY.md` points to GitHub private vulnerability reporting, and the README tells an outsider what the app is and how to try it on synthetic data
+- [x] **Phase 152: Public-Facing Docs** - A root `SECURITY.md` points to GitHub private vulnerability reporting, and the README tells an outsider what the app is and how to try it on synthetic data (completed 2026-12-23)
 - [ ] **Phase 153: Visibility Flip & Public Settings** - The repository is public with the operator's approval, the fork-PR, `main`, issues and vulnerability-reporting settings are in place, and no live doc calls the purge pending
 
 <details>
@@ -494,7 +494,7 @@ report a vulnerability privately, and nothing they read refers to the real team.
      and every repo-relative path the README cites still resolves, with
      `bash scripts/__tests__/doc-links.test.sh` green in a clean checkout (DOC-37).
 
-**Plans**: 3/3 plans executed
+**Plans**: 3/3 plans complete
 Plans:
 **Wave 1**
 - [x] 152-01-PLAN.md — SEC-06: tracer root SECURITY.md with the private reporting route (direct advisories link plus the click path in words, no public issue, D-15) and `main` as the supported version (D-12), SECURITY.md added to doc-links' scan set and red-checked in a throwaway worktree (D-19); then scope with no public demo (D-11), solo best-effort expectations with no email, SLA, bounty or CVE promise (D-13), and code-checked known non-issues (D-14); counts-only scrub 0 (D-18)
@@ -567,7 +567,7 @@ recorded PUB-02._
 |-------|----------------|--------|-----------|
 | 150 — Pre-Flip Sweep & Exposure Review | 5/5 | Complete    | 2026-12-20 |
 | 151 — Skip-Flag CI Check | 2/2 | Complete    | 2026-12-22 |
-| 152 — Public-Facing Docs | 3/3 | In Progress | - |
+| 152 — Public-Facing Docs | 3/3 | Complete    | 2026-12-23 |
 | 153 — Visibility Flip & Public Settings | 0/0 | Not started | - |
 
 Phases 1–149 (v0.1–v6.6): all complete — see `.planning/milestones/` for per-milestone detail.

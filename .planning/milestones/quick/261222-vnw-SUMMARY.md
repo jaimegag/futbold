@@ -45,7 +45,7 @@ CVE-2026-118028 and CVE-2026-133245 no longer appear anywhere in the log. The re
 
 Frontend `package-lock.json` target: 0 findings.
 
-Log: `/private/tmp/claude-501/s/750262165894/scratchpad/vnw-scan.log`. Final banner: `SECURITY SCAN: FOUND - HIGH/CRITICAL vulnerabilities with a fix available (tables above)`.
+Log: kept in the session scratchpad only (a temporary local path, not recorded). Final banner: `SECURITY SCAN: FOUND - HIGH/CRITICAL vulnerabilities with a fix available (tables above)`.
 
 ## Deviations
 

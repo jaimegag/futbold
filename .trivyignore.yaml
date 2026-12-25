@@ -29,6 +29,25 @@ vulnerabilities:
       Spring MVC on Tomcat: the dependency tree has no spring-webflux and no Jetty, and backend/src
       uses no reactive or WebClient code. The only OSS fix is 7.0.9, which is Spring Framework 7 and
       needs Boot 4.
+  - id: CVE-2026-59282
+    purls:
+      - "pkg:maven/org.springframework/spring-beans@6.2.19"
+    statement: >-
+      The vulnerable path is DataBinder property-path binding with a large list index
+      (AbstractNestablePropertyAccessor after the autoGrowCollectionLimit check). No controller binds
+      a command object: all 61 handler mappings take only @PathVariable, @RequestParam (scalars,
+      List<Long>, List<String>, MultipartFile), Jackson @RequestBody or HttpServletRequest, and
+      backend/src has no @ModelAttribute, @InitBinder, DataBinder or BeanWrapper. formLogin is
+      disabled; login is a JSON body. The only OSS fix is 7.0.9, which is Spring Framework 7 and
+      needs Boot 4.
+  - id: CVE-2026-59313
+    purls:
+      - "pkg:maven/org.springframework/spring-webmvc@6.2.19"
+    statement: >-
+      The vulnerable path is Server-Sent Events emitted through the Spring MVC functional web
+      framework (ServerResponse.sse). backend/src has no RouterFunction, ServerResponse, SseEmitter
+      or ServerSentEvent and serves no text/event-stream; it is an annotated-controller JSON REST
+      API. The only OSS fix is 7.0.9, which is Spring Framework 7 and needs Boot 4.
   - id: CVE-2023-54404
     purls:
       - "pkg:npm/zod@3.25.76"
@@ -36,14 +55,3 @@ vulnerabilities:
       A nested dev-only copy under node_modules/shadcn/node_modules/zod (lockfile dev: true), never
       bundled into dist or shipped in the nginx image. The app's runtime zod is the top-level 4.6.7.
       The only fix, 4.6.6, is on the 4.x line, above shadcn's ^3.24.1, and no override is used.
-  - id: CVE-2026-119586
-    purls:
-      - "pkg:apk/alpine/sqlite-libs@3.54.1-r0"
-    statement: >-
-      The vulnerable path is `.recover`, a dot-command of the sqlite3 shell, not a library API. The
-      backend runtime image has no sqlite3 binary; sqlite-libs is present only as a dependency of gpg
-      and gnupg-keyboxd. The backend uses Postgres and never opens a SQLite database. The fix,
-      3.54.1-r1, is not yet published on Alpine v3.24; the apk upgrade line in backend/Dockerfile
-      picks it up once it is, and this version-pinned purl then matches nothing, so the entry lapses.
-      The purl carries no arch or distro qualifier, so it matches both the arm64 local build and the
-      amd64 CI build.

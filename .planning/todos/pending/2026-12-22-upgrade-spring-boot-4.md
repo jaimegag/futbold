@@ -3,6 +3,9 @@ created: 2026-12-22T00:00:00.000Z
 title: Upgrade Spring Boot 3.5 → 4.x to retire the BOM overrides
 area: backend
 resolves_phase: null  # unscheduled; weigh when scoping the next milestone
+audit_acknowledged:
+  milestone: v7.0
+  at: 2026-12-25
 ---
 
 ## Why

@@ -11,6 +11,9 @@ status: >-
 do_at: >-
   Retention: as soon as the repository is public (after Plan 153-03). Log audit: right after the
   first `Cloud Run CI/CD` dispatch after the flip, before any further run.
+audit_acknowledged:
+  milestone: v7.0
+  at: 2026-12-25
 ---
 
 ## Why

@@ -1,46 +1,45 @@
 ---
 gsd_state_version: "1.0"
 milestone: v7.0
-milestone_name: Go Public
-current_phase: 153
 status: completed
-stopped_at: Phase 153 complete (UAT 1/1 passed); all v7.0 phases complete, milestone not yet audited
-last_updated: "2026-12-24T22:50:17.740Z"
-last_activity: 2026-12-24
-last_activity_desc: Phase 153 complete
-state_head: ce60892b810e7befae796b96c07f5a88ee3f8a27
+stopped_at: v7.0 shipped and archived 2026-12-25; no active milestone, next is /gsd-new-milestone (Phase 154)
+last_updated: "2026-12-25T05:14:07.124Z"
+last_activity: 2026-12-25
+last_activity_desc: Milestone v7.0 completed and archived
+state_head: ec5036b8c18e816a4840a43333eefdeb715c72bb
 progress:
   total_phases: 4
   completed_phases: 4
   total_plans: 14
   completed_plans: 14
   percent: 100
+milestone_name: Go Public
+current_phase: 153
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-17 at v7.0 start)
+See: .planning/PROJECT.md (updated 2026-12-25 after v7.0)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 153 — Visibility Flip & Public Settings
+**Current focus:** Planning next milestone (starts at Phase 154)
 
 ---
 
 ## Current Position
 
-Phase: 153 (Visibility Flip & Public Settings) — COMPLETE (verification passed, UAT 1/1)
-Plan: 4 of 4
-Status: All v7.0 phases complete — next is /gsd-audit-milestone, then /gsd-complete-milestone
-Last activity: 2026-12-24 — Phase 153 complete; Phases 150–153 re-verified passed; main pushed
-
+Phase: Milestone v7.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-25 — Milestone v7.0 completed and archived
 
 ## Accumulated Context
 
 ### Open Items
 
-Pending todos (the first two acknowledged at a milestone close, so `audit-open` suppresses them while unchanged; the third, filed 2026-12-22 by quick task 261222-vnw, and the last two, filed 2026-12-24 during Phase 153, are not yet acknowledged):
+Pending todos (all five acknowledged at a milestone close, so `audit-open` suppresses them while unchanged; the first two at earlier closes, the last three at the v7.0 close):
 
 - `.planning/todos/pending/2026-11-20-revisit-postgres-18-upgrade.md`: Phase 140's OPS-29 no-go revisit trigger.
 - `.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`: standing gsd-core monitor (`milestone_name` defect), re-probed at every upgrade.
@@ -56,15 +55,14 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-12-24T16:35:52.597Z
-Stopped at: Phase 153 complete (UAT 1/1 passed); all v7.0 phases complete, milestone not yet audited
+Stopped at: v7.0 shipped and archived 2026-12-25; no active milestone
 Resume file: None
 
 ## Operator Next Steps
 
-- All v7.0 phases (150–153) are complete and verified passed: run `/gsd-audit-milestone`, then `/gsd-complete-milestone`.
-- v7.0 Go Public: make-public steps 3–5, public polish and IN-03 are in scope (Phases 150–153).
-- Two post-flip follow-ups are filed and still pending, outside Phase 153: set short Actions log retention and audit the first `Cloud Run CI/CD` dispatch log after the flip for scrubbed values (`2026-12-24-audit-first-public-deploy-log-and-short-retention.md`), and check the live app's login and player-link protection now that the source is public (`2026-12-24-app-hardening-after-public-source.md`).
-- The next `Cloud Run CI/CD` dispatch runs `security-scan` on an amd64 build, which re-proves the arch-neutral sqlite-libs ignore entry (quick task 261216-vov proved it on arm64 locally). A push alone runs no workflow.
+
+- Start the next milestone with `/gsd-new-milestone` (Phase 154 onward). The operator plans a cleanup phase there for the v7.0 tech debt (R-151-01, R-151-02, the Maven-from-Central fetch, the `bab25d2a` CI open point; see `.planning/milestones/v7.0-MILESTONE-AUDIT.md`).
+- The first `Cloud Run CI/CD` dispatch after the flip is the first public run log and the first CI run of `bab25d2a`: follow `2026-12-24-audit-first-public-deploy-log-and-short-retention.md` for it, and set short log retention first.
 
 
 ### Quick Tasks Completed
@@ -82,6 +80,7 @@ Resume file: None
 | 261122-wwu | Trim STATE.md 927 to ~120 lines: state prune moved 177 Decisions to the new STATE-ARCHIVE.md; hand-written history, Carried Forward, old metrics rows and v4.2-v6.2 Deferred Items moved there verbatim; prune-dropped percent restored; auto_prune_state on; CLAUDE.md classification row (between milestones, after the v6.3 close) | 2026-11-22 | `3cb37764` | [261122-wwu-trim-state-md](./milestones/quick/261122-wwu-SUMMARY.md) |
 | 261216-vov | v6.6 close step 0 scan fixes: vite 7.3.8 (CVE-2026-140097); sqlite-libs CVE-2026-119586 triaged not-affected (r1 not on Alpine v3.24 yet, no sqlite3 CLI in the image); posture scan PASSED (during the v6.6 close) | 2026-12-16 | `73dbc138`..`43c698bb` | [261216-vov-close-scan-findings](./milestones/quick/261216-vov-SUMMARY.md) |
 | 261222-vnw | Security-scan FOUND on run 51080861084 fixed: tomcat 10.1.63 (CVE-2026-118028), parse5 8.1.1 (CVE-2026-133245), spring-web CVE-2026-47889 triaged not-affected, scan image builds --no-cache; Spring Boot 4 upgrade todo filed (after the Phase 151 close) | 2026-12-23 | `7c93ee07`..`8151c2a2` | [261222-vnw-fix-security-scan-found-bump-tomcat-over](./milestones/quick/261222-vnw-SUMMARY.md) |
+| 261224-jo5 | v7.0 close step 0 scan fixes: spring-beans CVE-2026-59282 and spring-webmvc CVE-2026-59313 triaged not-affected (fix needs Boot 4); lapsed sqlite-libs entry removed; posture PASSED (during the v7.0 close) | 2026-12-25 | `ec5036b8` | [261224-jo5-v7-0-close-scan-findings](./milestones/quick/261224-jo5-SUMMARY.md) |
 
 ## Performance Metrics
 
@@ -142,6 +141,21 @@ REQUIREMENTS.md under `.planning/milestones/`.
 
 Acknowledgement suppresses an item from `audit-open` only while its observed state is unchanged;
 edit the artifact and it resurfaces at the next scan and must be acknowledged again.
+
+**v7.0 close (2026-12-25):** **3 items newly acknowledged**, all pending todos with
+`resolves_phase: null` that are follow-ups, not v7.0 deliverables: the Spring Boot 4 upgrade (filed
+by quick task 261222-vnw), and the two post-flip follow-ups filed during Phase 153 (app hardening now
+the source is public; the first public deploy log audit with short log retention). All three stay in
+`todos/pending/` as candidates for the next milestone. 2 previously acknowledged items are still
+suppressed and carried forward. The `override_closeout` verdict comes **only** from these three
+acknowledgements. Verification freshness was clean: all four phases (150–153) read `passed` in
+`init.manager`.
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| todos | 2026-12-22-upgrade-spring-boot-4.md | (presence-only); unscheduled upgrade, retires the Spring `.trivyignore.yaml` entries | 2026-12-25 | v7.0 |
+| todos | 2026-12-24-app-hardening-after-public-source.md | (presence-only); post-flip follow-up | 2026-12-25 | v7.0 |
+| todos | 2026-12-24-audit-first-public-deploy-log-and-short-retention.md | (presence-only); post-flip follow-up, also the first CI run of `bab25d2a` | 2026-12-25 | v7.0 |
 
 **v6.3 close (2026-11-21):** **1 item newly acknowledged**, the Postgres 18 revisit-trigger todo
 that Phase 140's OPS-29 no-go filed (`resolves_phase: null`). It is a standing trigger, not a v6.3

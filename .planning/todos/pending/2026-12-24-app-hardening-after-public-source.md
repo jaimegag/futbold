@@ -15,6 +15,9 @@ status: >-
 do_at: >-
   Soon after the flip. Not a blocker for it: the endpoints were guessable before, and the
   manager password has always been the real control.
+audit_acknowledged:
+  milestone: v7.0
+  at: 2026-12-25
 ---
 
 ## Check

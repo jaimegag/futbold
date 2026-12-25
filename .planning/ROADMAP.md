@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-12-17
+**Updated:** 2026-12-25
 
 ---
 
@@ -54,36 +54,34 @@
 - ✅ **v6.4 Mobile Stats Sort & Tournament Top Performers** — Phases 141–142 (shipped 2026-11-24)
 - ✅ **v6.5 Residuals & Publish Prep** — Phases 143–145 (shipped 2026-11-29)
 - ✅ **v6.6 Backend Hygiene** — Phases 146–149 (shipped 2026-12-16)
-- 🚧 **v7.0 Go Public** — Phases 150–153 (in progress)
+- ✅ **v7.0 Go Public** — Phases 150–153 (shipped 2026-12-25)
 
 ---
 
 ## Phases
 
-_All phases 1–149 (v0.1–v6.6) are complete and archived — per-milestone detail lives in
-`.planning/milestones/`, e.g. `v6.6-ROADMAP.md` for the phases 146–149 breakdown._
+_All phases 1–153 (v0.1–v7.0) are complete and archived — per-milestone detail lives in
+`.planning/milestones/`, e.g. `v7.0-ROADMAP.md` for the phases 150–153 breakdown._
 
-### 🚧 v7.0 Go Public (In Progress)
+<details>
+<summary>✅ v7.0 Go Public (Phases 150–153) — SHIPPED 2026-12-25</summary>
 
-**Active milestone: v7.0** (Phases 150–153, started 2026-12-17). Make the repository public safely, and
-make it presentable to a stranger. No new features, no change under `frontend/` (so the README
-screenshots stay as they are), and no Flyway migration, so **V19** stays the next free one. Source of
-record for the make-public steps: `.planning/todos/completed/2026-11-05-make-repo-public-with-license.md`
-(steps 3–5; steps 1, 2 and 6 shipped in Phases 139 and 144), unblocked 2026-12-17 when GitHub Support
-confirmed the purge. **Order chosen:** everything that must hold before the visibility flip lands in
-Phases 150–152, and the flip, with the settings that only exist or matter once the repo is public,
-lands last in Phase 153. Phase 150 goes first because its sweep is the one step that can stall on
-something outside the repo: any old commit still served (a 200) stops the milestone and goes back to
-GitHub Support, and the content of a served commit is not judged. Phases 151 and 152 are independent of
-each other; both follow 150 because its dispositions decide which files stay tracked, what CLAUDE.md
-keeps, and what the README may cite. Phase 153 holds the one outward-facing step that is not cleanly
-reversible (forks and caches survive a flip back to private), so it carries the human checkpoints. The
-calibration rules apply: Phase 151 adds one check and one regression test, not a guard suite.
+- [x] Phase 150: Pre-Flip Sweep & Exposure Review (5/5 plans) — completed 2026-12-20
+- [x] Phase 151: Skip-Flag CI Check (2/2 plans) — completed 2026-12-22
+- [x] Phase 152: Public-Facing Docs (3/3 plans) — completed 2026-12-23
+- [x] Phase 153: Visibility Flip & Public Settings (4/4 plans) — completed 2026-12-24
 
-- [x] **Phase 150: Pre-Flip Sweep & Exposure Review** - A full sweep of every rewritten commit id reads 0 fetchable, SEED-001's preconditions are recorded at HEAD, and every hit from the review of tracked `.planning/`, `CLAUDE.md` and `mockup/` has an operator disposition, applied (completed 2026-12-20)
-- [x] **Phase 151: Skip-Flag CI Check** - CI's `test-backend` job fails when a `maven.config` file in `backend/.mvn/` carries a test-skipping flag, and CLAUDE.md's cannot-cover item 4 is retired (completed 2026-12-22)
-- [x] **Phase 152: Public-Facing Docs** - A root `SECURITY.md` points to GitHub private vulnerability reporting, and the README tells an outsider what the app is and how to try it on synthetic data (completed 2026-12-23)
-- [x] **Phase 153: Visibility Flip & Public Settings** - The repository is public with the operator's approval, the fork-PR, `main`, issues and vulnerability-reporting settings are in place, and no live doc calls the purge pending (completed 2026-12-24)
+**Milestone goal (delivered):** The repository is public, made so safely: 0 of 3,600 rewritten commit
+ids are fetchable, the tracked tree was scanned and dispositioned, branding moved to secrets, a
+skip-flag check guards `backend/.mvn/` in both deploy workflows, SECURITY.md and the README serve a
+stranger, and the public-only settings (fork-PR approval, a `main` ruleset, private vulnerability
+reporting) are set and read back.
+
+Full phase detail: `.planning/milestones/v7.0-ROADMAP.md`.
+Requirements (12/12): `.planning/milestones/v7.0-REQUIREMENTS.md`.
+Milestone audit (tech_debt, 12/12 requirements): `.planning/milestones/v7.0-MILESTONE-AUDIT.md`.
+
+</details>
 
 <details>
 <summary>✅ v6.6 Backend Hygiene (Phases 146–149) — SHIPPED 2026-12-16</summary>
@@ -373,220 +371,11 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
-## Phase Details
-
-### Phase 150: Pre-Flip Sweep & Exposure Review
-
-**Goal**: The operator has counted evidence, and a reviewed tree, that publishing the repository exposes
-neither a pre-rewrite commit GitHub still serves nor tracked content they decided against publishing.
-
-**Depends on**: Nothing (first phase)
-
-**Requirements**: PUB-01, PUB-02, PUB-03
-
-**Success Criteria** (what must be TRUE):
-  1. A full sweep of every old commit id in `local/136-commit-map` whose new id differs reads 0
-     fetchable, run with `local/150-sweep.py`, which reuses Phase 136's request, controls and 200 / 404-422 /
-     error classification verbatim (`local/136-probe.py` can no longer start), and recorded by counts only. Any 200 stops the milestone before
-     the flip and sends the operator back to GitHub Support; a served commit's content is not judged
-     (PUB-01).
-  2. SEED-001's preconditions are re-run against the then-current HEAD, starting from the v6.2 scrub
-     record, and the result is recorded as the seed's precondition 7, by counts only, with no name or
-     identity value written into the record (PUB-02).
-  3. The tracked `.planning/`, `CLAUDE.md` and `mockup/` are scanned for content that should not be
-     public beyond the v6.2 scrub list, and every hit has an operator disposition of keep, fix or
-     untrack, recorded (PUB-03).
-  4. Every "fix" or "untrack" disposition is applied in the repo before the phase closes, so the tree
-     Phase 153 flips already holds only what the operator chose to publish, and
-     `bash scripts/__tests__/doc-links.test.sh` stays green in a clean checkout after those changes
-     (PUB-03).
-
-**Plans**: 5/5 plans complete
-Plans:
-**Wave 1**
-- [x] 150-01-PLAN.md — PUB-01: tracer copies `136-probe.py`'s probe into untracked `local/150-sweep.py` (unedited original, sha256-checked map, deduplicated rewritten ids, both controls, one retry pass, D-01, D-04) and runs every id; `150-SWEEP.md` by counts; the D-02 split recorded as dropped and the SC1 wording fixed (D-05); any 200 stops the milestone at a blocking-human checkpoint (D-03)
-
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 150-02-PLAN.md — PUB-03: tracer scans tracked .planning/, CLAUDE.md and mockup/ at HEAD for the four D-14 categories with lists and patterns in local/150/, counts only, and stops on a minor's name or a credential (D-07); blocking-human disposition per category (D-13, D-15 to D-17); fixes and untracks applied with doc-links handling, a disposition re-scan and a clean-checkout doc-links run; `150-EXPOSURE-REVIEW.md` says history keeps the old text (D-06, D-18)
-
-**Wave 3** *(blocked on Wave 2 completion)*
-- [x] 150-03-PLAN.md — PUB-02 (D-11): pre-scan of the newest deploy log with the v6.2 engine, the four VITE branding values read from repository secrets (seven workflow references, three messages), a host mask step only if the pre-scan needs one, docs and comments say secret; blocking-human: the interactive session sets the secrets, pushes main and dispatches one green proof run
-
-**Wave 4** *(blocked on Wave 3 completion)*
-- [x] 150-04-PLAN.md — PUB-02: the proof run's log is shown masked (no VITE or v6.2 value, 0 trivy findings); blocking-human approval, then every older run and the four VITE variables are deleted (D-10, one-way), with run counts before and after (D-12)
-
-**Wave 5** *(blocked on Wave 4 completion)*
-- [x] 150-05-PLAN.md — PUB-02: SEED-001 preconditions 1 to 5 re-run at the then-current HEAD from the v6.2 record (13-label counts, P1-P8 discovery, the 42-cell all-objects measurement with its kept-label control, trivy over HEAD and all reachable blobs, read-only gcloud WIF/keys/Cloud SQL reads, GitHub counts) and recorded as the seed's precondition 7 entry by counts only (D-08, D-09, D-12)
-
-**UI hint**: no
-**Human checkpoints**: yes, the operator names a disposition for every PUB-03 hit, and a sweep 200 sends the operator back to GitHub Support
-
-_The sweep goes first inside the phase: a 200 costs a Support round trip that the rest can only wait
-out. It reuses the untracked `local/` tooling (`local/150-sweep.py`, built from `136-probe.py`'s request and controls, and `136-commit-map`, whose sha256 is in
-`local/136/commit-map.sha256`) and, like Phase 136, records counts only, never a name, a value or a
-served commit's content. The seed is `.planning/milestones/seeds/SEED-001-gcp-identity-history-scrub.md`;
-its precondition 7 and Phase 129's go/no-go (`129-SEED-001-ASSESSMENT.md`) are the criteria to re-run,
-and the Phase 136 record (`136-MEASUREMENT.md`, section "GitHub-side exposure (OPS-28)") is the
-starting point. PUB-03 is a review that ends in operator decisions, not an automated gate: what
-`.planning/` holds (about 2,200 tracked files), what `CLAUDE.md` says about the operator's setup, and
-`mockup/` are the three surfaces, and "untrack" means whatever the operator picks for that part, up to
-all of it. Because untracking a path that live docs cite reddens the doc-link gate, the gate's
-`SCAN_FILES`/`ALLOW_ABSENT` handling is part of applying a disposition, not a follow-up._
-
-### Phase 151: Skip-Flag CI Check
-
-**Goal**: A test-skipping flag written into a `maven.config` file in `backend/.mvn/` turns CI red instead of
-quietly turning `verify` into a green run over zero tests, so a change merged from outside, or a hurried
-edit, cannot hide a skipped suite.
-
-**Depends on**: Phase 150
-
-**Requirements**: TEST-31
-
-**Success Criteria** (what must be TRUE):
-  1. With a test-skipping flag (for example `-DskipTests`) added to a `maven.config` file in `backend/.mvn/`, the
-     `test-backend` job in both `ci-cloudrun.yml` and `ci-railway.yml` fails with a message naming the
-     file and the flag; with a flag-free or absent `maven.config` the job is unchanged (TEST-31).
-  2. One regression test proves the check: red on a `maven.config` carrying a skip flag, green on the
-     committed one, and red-checked against the state before the change. No other new test or guard
-     suite is added (TEST-31).
-  3. `scripts/__tests__/failsafe-binding.test.sh` is green on the commit that changes the workflows, and
-     a Cloud Run CI/CD run dispatched on the pushed commit is green through `test-backend` (TEST-31).
-  4. CLAUDE.md's cannot-cover item 4 is retired and IN-03 reads closed wherever a live doc carried it
-     as a named residual, so no live doc still calls a `maven.config` skip flag unguarded (TEST-31).
-
-**Plans**: 2/2 plans complete
-Plans:
-**Wave 1**
-- [x] 151-01-PLAN.md — TEST-31: tracer check script ci-check-maven-config.sh (D-01, D-04 to D-06) as the first `test-backend` step after checkout in both workflows, with its one red-checked regression suite wired into `test-scripts` (D-07); failsafe-binding and ci-wiring green with no new rule and the maven step untouched (D-02, D-03); CLAUDE.md cannot-cover item 4 retired and IN-03 read closed in PROJECT.md (D-10, D-11)
-
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 151-02-PLAN.md — TEST-31: pre-push clean-worktree run of all 14 test-scripts suites; blocking-human: the interactive session pushes main and dispatches one Cloud Run CI/CD run, green through `test-backend` with the check's PASSED line (D-09; Railway not dispatched, D-08); PROJECT.md's Active item moves to Validated (D-11)
-**UI hint**: no
-
-_Outside contributors are the new reason this clears calibration rule 1: before the repo was public
-only the owner could add the flag, which made it a decision, not an accident. Rule 2(a) and rule 5
-bound the work to the check and its one regression test. `failsafe-binding.test.sh` is the one suite
-CLAUDE.md names as already disproportionate (re-derive with `wc -l`, don't trust a figure), and it pins
-the workflow text, so where the check lives and whether that suite needs a corpus id are discuss-phase
-decisions; a corpus id is warranted only for a new rule signature. A workflow edit is proved only by a
-push followed by a dispatch, since `workflow_dispatch` runs the remote file; the push and dispatch
-happen from the interactive session, as in Phase 146. Only the Cloud Run run is dispatched, because
-Railway is paused; how the Railway workflow's copy of the check is proved is a discuss-phase decision._
-
-### Phase 152: Public-Facing Docs
-
-**Goal**: A stranger who lands on the repository can tell what Futbold is, try it on synthetic data and
-report a vulnerability privately, and nothing they read refers to the real team.
-
-**Depends on**: Phase 150
-
-**Requirements**: SEC-06, DOC-37
-
-**Success Criteria** (what must be TRUE):
-  1. A root `SECURITY.md` tells a reporter to use GitHub private vulnerability reporting, publishes no
-     email address, and names `main` as the supported version (SEC-06).
-  2. The README opens by saying what the app is, a single-team app run by one manager, in words that
-     need no knowledge of the team behind it (DOC-37).
-  3. The README gives a try-it path on synthetic data through `scripts/seed-demo.sh`, and following it
-     as written ends on the app running against the fabricated dataset (DOC-37).
-  4. Neither the README nor `SECURITY.md` refers to the real team, checked against the v6.2 scrub list,
-     and every repo-relative path the README cites still resolves, with
-     `bash scripts/__tests__/doc-links.test.sh` green in a clean checkout (DOC-37).
-
-**Plans**: 3/3 plans complete
-Plans:
-**Wave 1**
-- [x] 152-01-PLAN.md — SEC-06: tracer root SECURITY.md with the private reporting route (direct advisories link plus the click path in words, no public issue, D-15) and `main` as the supported version (D-12), SECURITY.md added to doc-links' scan set and red-checked in a throwaway worktree (D-19); then scope with no public demo (D-11), solo best-effort expectations with no email, SLA, bounty or CVE promise (D-13), and code-checked known non-issues (D-14); counts-only scrub 0 (D-18)
-- [x] 152-02-PLAN.md — DOC-37: tracer README opening for outsiders (self-hosted, one team, one manager, D-06; SubTime optional, D-08) and one maintenance line (D-07); then the Spring Boot badge to 3.5 (D-10), the Railway sentence without an internal id (D-09), and the First Login viewer sentence fixed to match the local profile (rule 2(b)); technical sections byte-identical, scrub 0, doc-links green
-
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 152-03-PLAN.md — DOC-37: decision checkpoint on the seed route (the seed's loopback guard refuses a host run against Compose Postgres; recommended: seed inside the container, D-01/D-02); tracer `## Try It` (D-03 to D-05) proved by running the committed commands exactly in a throwaway clone under its own Compose project, with seed counts, an API read and a browser check of the Riverbend FC roster (D-16, D-17); teardown of only its own processes and volume, then the final SC-4 scrub and clean-checkout doc-links checks (D-18, D-19)
-
-**Cross-cutting constraints:** <!-- gsd:generated -->
-- D-20: nothing under frontend/ or backend/ changes, so the frontend and backend test gates do not apply
-
-**UI hint**: no
-
-_The README already carries the architecture, deploy, license and position-mapping material, so this is
-a pass over its opening and a try-it path, not a rewrite; the screenshots under `docs/images/` are not
-retaken, because nothing under `frontend/` changes. It depends on Phase 150 so it never cites a path the
-dispositions untrack. `SECURITY.md`'s reporting route does not work until Phase 153 enables private
-vulnerability reporting (OPS-34); the repository is private until then, so nothing public points at a
-route that is not live. No CONTRIBUTING.md and no issue or PR templates (operator call 2026-12-17)._
-
-### Phase 153: Visibility Flip & Public Settings
-
-**Goal**: The repository is public with the operator's explicit approval, an outside pull request cannot
-run a workflow or reach a secret, `main` cannot be force-pushed or deleted, issues and private
-vulnerability reporting are on as chosen, and no live doc still says the GitHub purge is pending.
-
-**Depends on**: Phase 150, Phase 151, Phase 152
-
-**Requirements**: PUB-04, OPS-32, OPS-33, OPS-34, OPS-35, DOC-38
-
-**Success Criteria** (what must be TRUE):
-  1. With the operator's explicit approval given at that step, and only after Phase 150 recorded the
-     sweep at 0 fetchable, the repository's visibility is public and a logged-out request to the
-     repository URL returns 200 (PUB-04).
-  2. Workflows from fork pull requests require approval for all outside contributors, no secret or
-     variable reaches a fork-triggered run, and both workflows are still `workflow_dispatch` only
-     (OPS-32).
-  3. A ruleset on `main` blocks force-push and deletion, while the owner's ordinary push to `main` and a
-     milestone-close version-tag push still work (OPS-33).
-  4. Issues are enabled, discussions are disabled, private vulnerability reporting is enabled so that
-     `SECURITY.md`'s instruction works, and the repository description and topics are set with the
-     homepage left blank (OPS-34, OPS-35).
-  5. CLAUDE.md's "Git history: rewritten in v6.2" section and the other live docs no longer describe the
-     GitHub Support purge as pending, and the make-public todo sits in `.planning/todos/completed/`
-     with every live citation of its old path repointed (DOC-38).
-
-**Plans**: 4/4 plans complete
-Plans:
-**Wave 1**
-- [x] 153-01-PLAN.md — PUB-04 (pre-flip part): tracer counts-only pre-flip gate at HEAD, the SEED-001 all-objects measurement at 0 in 42 of 42 SCOPE rows with its kept-label control (D-01), the GCP_* variable dates (D-04) and Phase 150's sweep line cited as standing (D-05); then an operator decision checkpoint and, on approve, deletion of every existing workflow run, recounted to 0 (D-02)
-
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 153-02-PLAN.md — PUB-04: tracer one-screen checklist at the HEAD being flipped (D-01 re-run when HEAD moved, 0 runs, clean tree, local HEAD equal to origin/main, the exact command); the operator's yes or no (D-03); on yes the flip, read back through the owner's API and two logged-out requests
-
-**Wave 3** *(blocked on Wave 2 completion)*
-- [x] 153-03-PLAN.md — OPS-32 to OPS-35: tracer fork-PR approval for all outside contributors with both workflows still dispatch-only; then the `main` ruleset (deletion and non-fast-forward, empty bypass list, tags untouched, read back as the proof, D-12), issues on with discussions and Projects off (D-14), private vulnerability reporting on, the D-16 description and D-17 topics with the homepage blank, Actions and forking recorded (D-13, D-15), each read back from the public repository (D-11); then SECURITY.md's reporting route checked logged out (D-18)
-
-**Wave 4** *(blocked on Wave 3 completion)*
-- [x] 153-04-PLAN.md — DOC-38, OPS-33: tracer move of the make-public todo into the completed todos directory, byte-identical, with every live citation repointed in the same commit, the D-07 proof recorded and CLAUDE.md's exposure bullet rewritten (D-06 to D-09), doc-links green in a clean checkout; then the outcome in PROJECT.md, the ROADMAP note and STATE.md (D-09, D-10); then the interactive session re-verifies Phases 150 and 151 and pushes main, the ordinary-push proof for the ruleset (D-12)
-
-**UI hint**: no
-**Human checkpoints**: yes, the flip (PUB-04) needs the operator's explicit approval at the step, and a setting `gh api` cannot reach may need a native interactive `gh` or browser step
-
-_Inside the phase the flip comes first and the settings follow in the same sitting: private
-vulnerability reporting is a public-repository feature, and reading each setting back from the public
-repo is what proves it is live (read it back with `gh api`, don't trust the set call). The flip is
-`gh repo edit --visibility public --accept-visibility-change-consequences`, run only after approval at
-that step; this roadmap does not pre-approve it, and forks and caches survive a flip back to private.
-Both workflows are `workflow_dispatch` only, so a fork pull request triggers nothing in the short
-window between the flip and OPS-32. The ruleset targets `main` only and must leave tags alone: the push
-policy still allows forcing a moved version tag at a milestone close. The homepage stays blank because
-the Cloud Run hostnames were scrubbed in v6.2 (OPS-35). The make-public todo carries
-`resolves_phase: 153`, but `close_phase_todos` never runs for a phase that goes through UAT (CLAUDE.md
-§ "Phase completion"), so DOC-38 moves it by hand, with the doc-link gate green. The SEED-001
-measurement is re-run at the HEAD being flipped (153-CONTEXT D-01)._
-
----
-
 ## Progress
 
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 150 — Pre-Flip Sweep & Exposure Review | 5/5 | Complete    | 2026-12-20 |
-| 151 — Skip-Flag CI Check | 2/2 | Complete    | 2026-12-22 |
-| 152 — Public-Facing Docs | 3/3 | Complete    | 2026-12-23 |
-| 153 — Visibility Flip & Public Settings | 4/4 | Complete    | 2026-12-24 |
+Phases 1–153 (v0.1–v7.0): all complete — see `.planning/milestones/` for per-milestone detail.
 
-Phases 1–149 (v0.1–v6.6): all complete — see `.planning/milestones/` for per-milestone detail.
-
-**Active milestone: v7.0** (started 2026-12-17). Phase 150 goes first because its sweep can stall on
-GitHub Support; 151 and 152 are independent of each other and follow it; 153 flips the repo last. No
-migration is planned, so V19 stays the next free one.
+**No active milestone.** Next phase number: 154. Next Flyway migration: V19.
 
 ---
 
@@ -672,3 +461,4 @@ _(empty)_
 - v6.6 started: 2026-12-09
 - v6.6 archived: 2026-12-16
 - v7.0 started: 2026-12-17
+- v7.0 archived: 2026-12-25

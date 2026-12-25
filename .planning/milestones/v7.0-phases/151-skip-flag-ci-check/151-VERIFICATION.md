@@ -6,12 +6,12 @@ score: 24/24 must-haves verified
 covered_files:
   - .github/workflows/ci-cloudrun.yml
   - .github/workflows/ci-railway.yml
-  - .planning/phases/151-skip-flag-ci-check/151-01-PLAN.md
-  - .planning/phases/151-skip-flag-ci-check/151-01-SUMMARY.md
-  - .planning/phases/151-skip-flag-ci-check/151-02-PLAN.md
-  - .planning/phases/151-skip-flag-ci-check/151-02-SUMMARY.md
-  - .planning/phases/151-skip-flag-ci-check/151-CONTEXT.md
-  - .planning/phases/151-skip-flag-ci-check/151-REVIEW-DISPOSITION.md
+  - .planning/milestones/v7.0-phases/151-skip-flag-ci-check/151-01-PLAN.md
+  - .planning/milestones/v7.0-phases/151-skip-flag-ci-check/151-01-SUMMARY.md
+  - .planning/milestones/v7.0-phases/151-skip-flag-ci-check/151-02-PLAN.md
+  - .planning/milestones/v7.0-phases/151-skip-flag-ci-check/151-02-SUMMARY.md
+  - .planning/milestones/v7.0-phases/151-skip-flag-ci-check/151-CONTEXT.md
+  - .planning/milestones/v7.0-phases/151-skip-flag-ci-check/151-REVIEW-DISPOSITION.md
   - CLAUDE.md
   - scripts/__tests__/README.md
   - scripts/__tests__/ci-check-maven-config.test.sh
@@ -19,8 +19,8 @@ covered_files:
   - scripts/__tests__/confirm-target.test.sh
   - scripts/__tests__/deploy-cloudrun-resolution.test.sh
   - scripts/ci-check-maven-config.sh
-covered_digest: "v4:sha256:f9242460a82aa53a8565c34f6d4c2b56baffe6fbb1348b7e0cab4310cdb1bfb4"
-covered_files_note: "Same 15-file list as the 240cdd7f report. Re-verified (not re-fingerprinted) at HEAD 8398f99d because CLAUDE.md changed after 240cdd7f (Phase 153 commit 16a0698e, Git-history section only). Digest from verification.fingerprint."
+covered_digest: "v4:sha256:8bb611916434170fa62beaae5513ca061e266c881f46936c0a44aae06b7641ca"
+covered_files_note: "Same 15-file list as the 240cdd7f report. Re-verified (not re-fingerprinted) at HEAD 8398f99d because CLAUDE.md changed after 240cdd7f (Phase 153 commit 16a0698e, Git-history section only). Digest from verification.fingerprint. Paths repointed to .planning/milestones/v7.0-phases/ after the v7.0 archive move and re-fingerprinted; every covered file is byte-identical to its state at commit f413e731, which wrote the previous digest. No .planning/REQUIREMENTS.md, ROADMAP.md or STATE.md."
 behavior_unverified: 0
 overrides_applied: 1
 overrides:

@@ -6,25 +6,25 @@ score: 13/13 must-haves verified
 covered_files:
   - .github/workflows/ci-cloudrun.yml
   - .github/workflows/ci-railway.yml
-  - .planning/phases/153-visibility-flip-public-settings/153-01-PLAN.md
-  - .planning/phases/153-visibility-flip-public-settings/153-01-SUMMARY.md
-  - .planning/phases/153-visibility-flip-public-settings/153-02-PLAN.md
-  - .planning/phases/153-visibility-flip-public-settings/153-02-SUMMARY.md
-  - .planning/phases/153-visibility-flip-public-settings/153-03-PLAN.md
-  - .planning/phases/153-visibility-flip-public-settings/153-03-SUMMARY.md
-  - .planning/phases/153-visibility-flip-public-settings/153-04-PLAN.md
-  - .planning/phases/153-visibility-flip-public-settings/153-04-SUMMARY.md
-  - .planning/phases/153-visibility-flip-public-settings/153-CONTEXT.md
-  - .planning/phases/153-visibility-flip-public-settings/153-PATTERNS.md
-  - .planning/phases/153-visibility-flip-public-settings/153-REVIEW-DISPOSITION.md
-  - .planning/phases/153-visibility-flip-public-settings/153-REVIEW.md
-  - .planning/phases/153-visibility-flip-public-settings/153-SECURITY.md
-  - .planning/phases/153-visibility-flip-public-settings/153-VALIDATION.md
+  - .planning/milestones/v7.0-phases/153-visibility-flip-public-settings/153-01-PLAN.md
+  - .planning/milestones/v7.0-phases/153-visibility-flip-public-settings/153-01-SUMMARY.md
+  - .planning/milestones/v7.0-phases/153-visibility-flip-public-settings/153-02-PLAN.md
+  - .planning/milestones/v7.0-phases/153-visibility-flip-public-settings/153-02-SUMMARY.md
+  - .planning/milestones/v7.0-phases/153-visibility-flip-public-settings/153-03-PLAN.md
+  - .planning/milestones/v7.0-phases/153-visibility-flip-public-settings/153-03-SUMMARY.md
+  - .planning/milestones/v7.0-phases/153-visibility-flip-public-settings/153-04-PLAN.md
+  - .planning/milestones/v7.0-phases/153-visibility-flip-public-settings/153-04-SUMMARY.md
+  - .planning/milestones/v7.0-phases/153-visibility-flip-public-settings/153-CONTEXT.md
+  - .planning/milestones/v7.0-phases/153-visibility-flip-public-settings/153-PATTERNS.md
+  - .planning/milestones/v7.0-phases/153-visibility-flip-public-settings/153-REVIEW-DISPOSITION.md
+  - .planning/milestones/v7.0-phases/153-visibility-flip-public-settings/153-REVIEW.md
+  - .planning/milestones/v7.0-phases/153-visibility-flip-public-settings/153-SECURITY.md
+  - .planning/milestones/v7.0-phases/153-visibility-flip-public-settings/153-VALIDATION.md
   - .planning/todos/completed/2026-11-05-make-repo-public-with-license.md
   - CLAUDE.md
   - SECURITY.md
-covered_digest: "v4:sha256:ecd2be8e0581d907a44d660b72e1015481322258291848126c8ac601fafcdf99"
-covered_files_note: "Computed with verification.fingerprint at HEAD a39ee0c7. REQUIREMENTS.md, ROADMAP.md, STATE.md and PROJECT.md are left out per CLAUDE.md § Verification fingerprints; the PROJECT.md line 7 evidence is in the report body."
+covered_digest: "v4:sha256:b9283449220cb2f4dc4890f9416e0120e6d7058e954e2660e37d4bd95773d9d8"
+covered_files_note: "Computed with verification.fingerprint at HEAD a39ee0c7. REQUIREMENTS.md, ROADMAP.md, STATE.md and PROJECT.md are left out per CLAUDE.md § Verification fingerprints; the PROJECT.md line 7 evidence is in the report body. Paths repointed to .planning/milestones/v7.0-phases/ after the v7.0 archive move and re-fingerprinted; every covered file is byte-identical to its state at commit 46667318, which wrote the previous digest. No .planning/REQUIREMENTS.md, ROADMAP.md or STATE.md."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:

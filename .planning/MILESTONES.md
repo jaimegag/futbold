@@ -1,5 +1,48 @@
 # Milestones
 
+## v7.0 Go Public (Shipped: 2026-12-25)
+
+**Phases completed:** 4 phases (150–153), 14 plans, 38 tasks
+
+**Goal:** Make the repository public safely, and make it presentable to a stranger.
+
+**Stats:** 131 commits before the close commits; milestone started 2026-12-17, shipped 2026-12-25.
+Outside `.planning/`, 23 files +576 / −107 (`ci-cloudrun.yml` and `ci-railway.yml`; the new
+`scripts/ci-check-maven-config.sh` and its suite; `SECURITY.md`, `README.md`, `docker-compose.yml`;
+setup docs, the `scripts/__tests__/` README and suites; `.trivyignore.yaml`, CLAUDE.md). No Flyway
+migration, so **V19** is still next. Git range: tag `v6.6` → tag `v7.0`.
+
+**Security posture:** trivy 0.76.1, DB 2026-12-25 — 0 fixable HIGH/CRITICAL; 6 accepted not-affected (.trivyignore.yaml); 1 unfixed HIGH/CRITICAL (the first close scan could not run: a transient Docker 500 pulling the buildkit image; the second was FOUND: spring-beans 6.2.19 CVE-2026-59282 and spring-webmvc 6.2.19 CVE-2026-59313, both fixed only in Spring Framework 7.0.9 / Boot 4, triaged not-affected in quick task 261224-jo5 because no handler binds a command object and no functional or SSE endpoint exists; then PASSED. Entries re-reviewed: the five Spring entries matched live findings whose only OSS fix is Boot 4, and stay; CVE-2023-54404 matched nothing on this DB and the nested dev-only zod 3.25.76 is still in the lockfile, so it stays; the sqlite-libs CVE-2026-119586 entry lapsed as planned, because the image now ships 3.54.1-r1, and was removed)
+
+**Requirements:** 12/12 satisfied: PUB-01, PUB-02, PUB-03 (Phase 150); TEST-31 (Phase 151); SEC-06,
+DOC-37 (Phase 152); PUB-04, OPS-32, OPS-33, OPS-34, OPS-35, DOC-38 (Phase 153). The audit returned
+**`tech_debt`** (12/12 requirements, 4/4 phases, 10/10 integration, 3/3 flows). Its first run flagged
+Phase 150 with no VALIDATION.md or SECURITY.md; both were written (`c13cbb80`, `ff647ca9`), which
+caught and fixed one regression (`d2fe2bcf`), and the re-audit (`e65c5bfc`) read all four phases
+Nyquist-compliant.
+
+**Closeout:** `override_closeout`. All four phases read `passed` in `init.manager`. The
+open-artifact audit listed 3 pending todos, all acknowledged by operator call. Known verification
+overrides: 3 newly acknowledged, 2 carried forward from a prior close (see STATE.md Deferred Items).
+After the archive move, 150, 151, 152 and 153 had their `covered_files` repointed and re-fingerprinted
+(byte-identical to the digest commits).
+
+**Known gaps (non-blocking):** none against requirements. Tech debt carried to a cleanup phase next
+milestone, each with its reason in `v7.0-MILESTONE-AUDIT.md`: R-151-01 (`--define=test=…` and a split
+`-D test=…` uncaught), R-151-02 (`--fail-never` / `-Dmaven.test.failure.ignore=true` unclaimed), the
+backend image fetching Maven from Central on every build, and commit `bab25d2a` having no CI run on
+record (the first post-flip dispatch covers it; see the deploy-log todo).
+
+**Key accomplishments:**
+- A full sweep of the 3,600 rewritten pre-v6.2 commit ids reads 0 fetchable on GitHub, both controls passing; recorded by counts only (PUB-01).
+- The tracked planning tree, CLAUDE.md and `mockup/` were scanned for four categories and fixed by operator disposition (254 files at HEAD); branding moved from variables to secrets and CI masks the Cloud Run hosts; SEED-001 precondition 7 recorded (PUB-02, PUB-03).
+- A fail-closed `scripts/ci-check-maven-config.sh` runs first in `test-backend` of both workflows and names the file and flag on any skip-shaped token in `backend/.mvn/`; IN-03 closed (TEST-31).
+- A 31-line `SECURITY.md` routes reporters to GitHub private vulnerability reporting; the README opens for an outsider and its `## Try It` path, run verbatim in a throwaway clone, seeds the synthetic Riverbend FC data (SEC-06, DOC-37).
+- After every pre-flip workflow run was deleted and the operator approved a one-screen checklist, the repository went public on 2026-12-24; a logged-out request and the unauthenticated API read it back (PUB-04).
+- Fork-PR approval for all outside contributors, a `main` ruleset blocking force-push and deletion with no bypass, issues on and discussions off, private vulnerability reporting on, and the description and 15 topics are set and read back; no live doc calls the purge pending (OPS-32..35, DOC-38).
+
+---
+
 ## v6.6 Backend Hygiene (Shipped: 2026-12-16)
 
 **Phases completed:** 4 phases (146–149), 12 plans, 29 tasks

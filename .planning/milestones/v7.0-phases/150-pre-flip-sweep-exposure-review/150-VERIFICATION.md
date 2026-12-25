@@ -6,20 +6,20 @@ score: 5/5 must-haves verified
 covered_files:
   - .github/workflows/ci-cloudrun.yml
   - .planning/milestones/seeds/SEED-001-gcp-identity-history-scrub.md
-  - .planning/phases/150-pre-flip-sweep-exposure-review/150-01-PLAN.md
-  - .planning/phases/150-pre-flip-sweep-exposure-review/150-01-SUMMARY.md
-  - .planning/phases/150-pre-flip-sweep-exposure-review/150-02-PLAN.md
-  - .planning/phases/150-pre-flip-sweep-exposure-review/150-02-SUMMARY.md
-  - .planning/phases/150-pre-flip-sweep-exposure-review/150-03-PLAN.md
-  - .planning/phases/150-pre-flip-sweep-exposure-review/150-03-SUMMARY.md
-  - .planning/phases/150-pre-flip-sweep-exposure-review/150-04-PLAN.md
-  - .planning/phases/150-pre-flip-sweep-exposure-review/150-04-SUMMARY.md
-  - .planning/phases/150-pre-flip-sweep-exposure-review/150-05-PLAN.md
-  - .planning/phases/150-pre-flip-sweep-exposure-review/150-05-SUMMARY.md
-  - .planning/phases/150-pre-flip-sweep-exposure-review/150-EXPOSURE-REVIEW.md
-  - .planning/phases/150-pre-flip-sweep-exposure-review/150-REVIEW-DISPOSITION.md
-  - .planning/phases/150-pre-flip-sweep-exposure-review/150-REVIEW.md
-  - .planning/phases/150-pre-flip-sweep-exposure-review/150-SWEEP.md
+  - .planning/milestones/v7.0-phases/150-pre-flip-sweep-exposure-review/150-01-PLAN.md
+  - .planning/milestones/v7.0-phases/150-pre-flip-sweep-exposure-review/150-01-SUMMARY.md
+  - .planning/milestones/v7.0-phases/150-pre-flip-sweep-exposure-review/150-02-PLAN.md
+  - .planning/milestones/v7.0-phases/150-pre-flip-sweep-exposure-review/150-02-SUMMARY.md
+  - .planning/milestones/v7.0-phases/150-pre-flip-sweep-exposure-review/150-03-PLAN.md
+  - .planning/milestones/v7.0-phases/150-pre-flip-sweep-exposure-review/150-03-SUMMARY.md
+  - .planning/milestones/v7.0-phases/150-pre-flip-sweep-exposure-review/150-04-PLAN.md
+  - .planning/milestones/v7.0-phases/150-pre-flip-sweep-exposure-review/150-04-SUMMARY.md
+  - .planning/milestones/v7.0-phases/150-pre-flip-sweep-exposure-review/150-05-PLAN.md
+  - .planning/milestones/v7.0-phases/150-pre-flip-sweep-exposure-review/150-05-SUMMARY.md
+  - .planning/milestones/v7.0-phases/150-pre-flip-sweep-exposure-review/150-EXPOSURE-REVIEW.md
+  - .planning/milestones/v7.0-phases/150-pre-flip-sweep-exposure-review/150-REVIEW-DISPOSITION.md
+  - .planning/milestones/v7.0-phases/150-pre-flip-sweep-exposure-review/150-REVIEW.md
+  - .planning/milestones/v7.0-phases/150-pre-flip-sweep-exposure-review/150-SWEEP.md
   - .planning/todos/completed/2026-11-05-make-repo-public-with-license.md
   - CLAUDE.md
   - docs/CLOUD-RUN-SETUP.md
@@ -30,8 +30,8 @@ covered_files:
   - scripts/__tests__/ci-verify-backend-origin.test.sh
   - scripts/__tests__/identity-scrub.test.sh
   - scripts/ci-verify-backend-origin.sh
-covered_digest: "v4:sha256:7aebd4ddf1973b2cefa72b1df9ccc88e3e7e6417415a2babccca652cf2e74358"
-covered_files_note: "Same 26-file set as the seventh re-verification (base 240cdd7f). Recomputed with verification.fingerprint at 8398f99d. Only CLAUDE.md changed since the base (16a0698e). STATE.md, ROADMAP.md, REQUIREMENTS.md and PROJECT.md are milestone-wide planning files and stay out of the set; 8398f99d's PROJECT.md and SECURITY.md lines are checked in the body below."
+covered_digest: "v4:sha256:41dd75ad74d3746773b61a9e5c658b1defe347eba675a486d9bfa53f3c1194d1"
+covered_files_note: "Same 26-file set as the seventh re-verification (base 240cdd7f). Recomputed with verification.fingerprint at 8398f99d. Only CLAUDE.md changed since the base (16a0698e). STATE.md, ROADMAP.md, REQUIREMENTS.md and PROJECT.md are milestone-wide planning files and stay out of the set; 8398f99d's PROJECT.md and SECURITY.md lines are checked in the body below. Paths repointed to .planning/milestones/v7.0-phases/ after the v7.0 archive move and re-fingerprinted; every covered file is byte-identical to its state at commit 311b5a2a, which wrote the previous digest. No .planning/REQUIREMENTS.md, ROADMAP.md or STATE.md."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:

@@ -4,11 +4,13 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v6.6 shipped 2026-12-16):** 149 phases complete across milestones v0.1–v6.6. **v6.6 paid down backend defaults with no new features.** **One Maven, everywhere**: a committed `./mvnw` pins Maven 3.9.16 by URL and sha256 for local runs, both deploy workflows and the backend image, which now builds on `eclipse-temurin:21-jdk-alpine`. **Backend config is bound through `@ConfigurationProperties` records** (R2, manager/viewer credentials with the allowed origin, the upload dir); a missing required value fails startup by key name, no `@Value` is left, and every yml key is read by code. **Reads run in read-only service transactions** (`StatsService.getStats`, a new `ImportLogService`), and the player-view match history loads its events in one query instead of one per match. UAT on Phase 147 also closed a stale-cache defect class: a save no longer leaves a page stale for up to 60s. The Top Performers "+N more" toggle has a 24px tap box. No migration, so the next Flyway migration is still **V19**. The repo stayed private until GitHub Support confirmed the purge (2026-12-17) and went public on 2026-12-24 (Phase 153); Postgres stays on 16.
+**Current state (v7.0 shipped 2026-12-25):** 153 phases complete across milestones v0.1–v7.0. **v7.0 made the repository public, safely, with no new features.** A full sweep read **0 of 3,600** rewritten pre-v6.2 commit ids fetchable on GitHub; the tracked planning tree, CLAUDE.md and `mockup/` were scanned and dispositioned by the operator (fixes applied to 254 files at HEAD), with every record kept to counts only. The four branding values moved from repository variables to secrets, and CI masks the Cloud Run hosts. **`scripts/ci-check-maven-config.sh` fails `test-backend` in both workflows** on a skip-shaped flag in `backend/.mvn/` (closes IN-03). **A root `SECURITY.md`** routes reporters to GitHub private vulnerability reporting, and **the README reads right for a stranger**, with a `## Try It` path on synthetic data. **The repository went public on 2026-12-24** at an operator-approved step, with fork-PR approval for all outside contributors, a `main` ruleset that blocks force-push and deletion with no bypass, issues on and discussions off, and description and topics set. No migration, so the next Flyway migration is still **V19**; Postgres stays on 16.
 
-**Prior state (v6.5 shipped 2026-11-29):** 145 phases complete across milestones v0.1–v6.5. **v6.5 closed the carried-forward residuals with no new features.** The `/stats` sort survives clearing and reselecting every tournament or season, and the "+N more" toggle is named by its visible text, so Voice Control can click it. **A token holder reads a tournament's detail, standings, bracket, matches and top performers only where their player has a squad row**; anything else is the same 404 as an unknown id. `backend/pom.xml` credits this project and its maintainer. **The three import scripts refuse a too-new, header-less or pre-V18 dump before any database contact**, and CI and the migration test fail on a `psql`/`pg_dump` that is not major 16, all reading `PG_EXPECTED_MAJOR` from `scripts/lib/pg-major.sh`. No migration, so the next Flyway migration is still **V19**. The repo stays private until the GitHub Support purge completes, and Postgres stays on 16.
+**Prior state (v6.6 shipped 2026-12-16):** 149 phases complete across milestones v0.1–v6.6. **v6.6 paid down backend defaults with no new features.** **One Maven, everywhere**: a committed `./mvnw` pins Maven 3.9.16 by URL and sha256 for local runs, both deploy workflows and the backend image, which now builds on `eclipse-temurin:21-jdk-alpine`. **Backend config is bound through `@ConfigurationProperties` records** (R2, manager/viewer credentials with the allowed origin, the upload dir); a missing required value fails startup by key name, no `@Value` is left, and every yml key is read by code. **Reads run in read-only service transactions** (`StatsService.getStats`, a new `ImportLogService`), and the player-view match history loads its events in one query instead of one per match. UAT on Phase 147 also closed a stale-cache defect class: a save no longer leaves a page stale for up to 60s. The Top Performers "+N more" toggle has a 24px tap box. No migration, so the next Flyway migration is still **V19**. The repo stayed private until GitHub Support confirmed the purge (2026-12-17) and went public on 2026-12-24 (Phase 153); Postgres stays on 16.
 
-**Earlier state (v6.4 shipped 2026-11-24):** 142 phases complete across milestones v0.1–v6.4. **The `/stats` player cards sort on a phone**: below `md` a "Sort by" select and a direction button drive the same sort as the desktop column headers, so the order survives crossing `md`. **Each tournament page ends with its own Top Scorers and Top Assisters**, for managers from `/api/stats` scoped to the tournament and for token holders from a new token endpoint that returns only id, name, goals and assists. Deactivated scorers stay ranked. No migration, so the next Flyway migration is still **V19**. The repo stays private until the GitHub Support purge completes, and Postgres stays on 16.
+**Earlier state (v6.5 shipped 2026-11-29):** 145 phases complete across milestones v0.1–v6.5. **v6.5 closed the carried-forward residuals with no new features.** The `/stats` sort survives clearing and reselecting every tournament or season, and the "+N more" toggle is named by its visible text, so Voice Control can click it. **A token holder reads a tournament's detail, standings, bracket, matches and top performers only where their player has a squad row**; anything else is the same 404 as an unknown id. `backend/pom.xml` credits this project and its maintainer. **The three import scripts refuse a too-new, header-less or pre-V18 dump before any database contact**, and CI and the migration test fail on a `psql`/`pg_dump` that is not major 16, all reading `PG_EXPECTED_MAJOR` from `scripts/lib/pg-major.sh`. No migration, so the next Flyway migration is still **V19**. The repo stays private until the GitHub Support purge completes, and Postgres stays on 16.
+
+**Older state (v6.4 shipped 2026-11-24):** 142 phases complete across milestones v0.1–v6.4. **The `/stats` player cards sort on a phone**: below `md` a "Sort by" select and a direction button drive the same sort as the desktop column headers, so the order survives crossing `md`. **Each tournament page ends with its own Top Scorers and Top Assisters**, for managers from `/api/stats` scoped to the tournament and for token holders from a new token endpoint that returns only id, name, goals and assists. Deactivated scorers stay ranked. No migration, so the next Flyway migration is still **V19**. The repo stays private until the GitHub Support purge completes, and Postgres stays on 16.
 
 **Older state (v6.3 shipped 2026-11-21):** 140 phases complete across milestones v0.1–v6.3. **The Top Scorers and Top Assisters cards on `/stats` list five places**, tie-sharing kept. **The CSV import dialog fits a phone**: the name-matching step is a card per row below `md`, and the `/import` history table scrolls in its own box. **The repo carries an MIT license** and a recorded asset-rights check, but stays private until the GitHub Support purge completes. v6.2 removed the real player and team names and 10 GCP identity values from all of git history; v6.1 put a trivy `security-scan` job in front of every deploy. Postgres stays on 16 (v6.3 NO-GO, with a dated revisit trigger). Next Flyway migration is still **V19**.
 
@@ -81,24 +83,37 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v7.0 Go Public
+## Last Milestone: v7.0 Go Public — ✅ SHIPPED 2026-12-25
 
-**Goal:** Make the repository public safely, and make it presentable to a stranger.
+**Goal (delivered):** Make the repository public safely, and make it presentable to a stranger.
 
-**Target features:**
-- A full sweep of every rewritten pre-v6.2 commit id reads 0 fetchable on GitHub (any 200 blocks the
-  flip and goes back to Support), and SEED-001's preconditions are re-run against HEAD and recorded.
-- The tracked `.planning/`, `CLAUDE.md` and `mockup/` are reviewed for anything that should not be
-  public beyond the v6.2 scrub; each part is kept, fixed or untracked by operator call.
-- CI fails if `backend/.mvn/maven.config` carries a test-skipping flag (closes IN-03; outside
-  contributors are the new reason, so rule 1 no longer screens it out).
-- A `SECURITY.md` says how to report a vulnerability privately; the README reads right for an
-  outsider; the GitHub description, topics and homepage are set.
-- The repo flips to public with explicit operator approval at that step.
-- Settings that change meaning once public are checked: Actions on fork PRs, secrets/vars exposure
-  to fork workflows, branch protection on `main`, issues/discussions.
+**Delivered:** 4 phases (150–153), 14 plans, 38 tasks, 12/12 requirements (started 2026-12-17,
+shipped 2026-12-25). Outside `.planning/`: 23 files +576/−107. No migration, so **V19** is still
+next. The audit returned **tech_debt** (12/12 requirements, 4/4 phases, 10/10 integration, 3/3 flows,
+all four phases Nyquist-compliant after Phase 150's records were reconstructed at the audit). The
+closeout was an **override**: 3 pending todos newly acknowledged, 2 carried forward.
 
-## Last Milestone: v6.6 Backend Hygiene — ✅ SHIPPED 2026-12-16
+- **Pre-flip sweep and exposure review (PUB-01, PUB-02, PUB-03).** 0 of 3,600 rewritten commit ids
+  fetchable; the tracked tree scanned for four categories and fixed by operator disposition; branding
+  moved to secrets and Cloud Run hosts masked in CI; SEED-001 precondition 7 recorded. All by counts
+  only, with values kept in untracked `local/`. Phase 150
+- **Skip-flag CI check (TEST-31).** A fail-closed script step in `test-backend` of both workflows
+  names the file and the flag; one red-checked suite proves it; IN-03 closed. R-151-01 and R-151-02
+  are named residuals. Phase 151
+- **Public-facing docs (SEC-06, DOC-37).** A 31-line `SECURITY.md`; a README that opens for an
+  outsider and a `## Try It` path run verbatim in a throwaway clone. Phase 152
+- **Visibility flip and public settings (PUB-04, OPS-32..35, DOC-38).** All pre-flip runs deleted,
+  the flip run by the operator at a one-screen checklist, then the public-only settings set and each
+  read back; logged-out UAT 1/1. Phase 153
+
+**What this milestone paid for.** *Counts, not values.* Every exposure record (sweep, scan, log
+check, scrub measurement) carries counts and labels only, so the evidence itself could go public.
+*Reconstructed records still find things.* Writing Phase 150's VALIDATION.md at the audit re-ran its
+disposition check and caught a scratch path written after the fix. *The scan moves under you.* The
+close scan went FOUND on two Spring CVEs published that day, both triaged not-affected with code
+evidence (quick task 261224-jo5).
+
+## Previous Milestone: v6.6 Backend Hygiene — ✅ SHIPPED 2026-12-16
 
 **Goal (delivered):** Pay down the backend defaults nobody revisited, and close R-143-01. No new
 features.
@@ -132,7 +147,7 @@ mutation, which closed the class in one gap round instead of one bug at a time. 
 file means re-verify.* Phase 146 was re-verified three times as later edits touched its covered
 files, twice during the close itself.
 
-## Previous Milestone: v6.5 Residuals & Publish Prep — ✅ SHIPPED 2026-11-29
+### v6.5 Residuals & Publish Prep — ✅ SHIPPED 2026-11-29
 
 **Goal (delivered):** Close every carried-forward item that does not wait on something outside the
 repo. No new features.
@@ -1151,23 +1166,20 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ R2 storage, manager/viewer credentials with the allowed origin, and `app.upload.dir` are bound through `@ConfigurationProperties` records (env var names unchanged, the all-five-or-none R2 fail-fast keeps its message, no `@Value` left in any config class, `WebConfig` uses constructor injection), and every key in `application.yml`/`application-prod.yml` is read by code (`app.team.*` deleted); manager login and an R2 photo upload checked on Cloud Run. UAT also closed the stale-cache defect class (a save leaving a page stale for up to 60s) in gap plans 147-03..05 — v6.6 Phase 147 (CONF-04, CONF-05, CONF-06, CONF-07)
 - ✓ `StatsService.getStats` and the import-log list (through a new `ImportLogService`) run in read-only transactions owned by services, with no controller carrying `@Transactional`; the lazy-init branch in `getStats` was deleted after a read-only prod count of `0|0`; the player-view match history's statement count was measured (player 4, 7 matches: 9 → 3) and events now load in one query per request, `PlayerViewControllerIT` unchanged — v6.6 Phase 148 (BE-01, BE-02, PERF-01)
 - ✓ The Top Performers "+N more" / "Show less" toggle has a 24px tap box from `py-1 -my-1` alone (cancelled in layout, as wide as its text, accessible name and description unchanged), pinned by one red-checked regression test over both variants and measured in a browser at 390 and 360 on `/stats` and `/tournaments/2` against synthetic `futbold_demo`; closes R-143-01 — v6.6 Phase 149 (A11Y-02)
+- ✓ A full sweep of the 3,600 rewritten pre-v6.2 commit ids reads 0 fetchable on GitHub (both controls passed); the tracked `.planning/`, `CLAUDE.md` and `mockup/` were scanned for four categories and the operator's dispositions applied at HEAD with every `fix` category at 0 residual; the four VITE branding values are repository secrets and CI masks the Cloud Run hosts (proof run log 0 scrubbed values); SEED-001 precondition 7 recorded with 5 PASS lines; all evidence counts-only — v7.0 Phase 150 (PUB-01, PUB-02, PUB-03)
 - ✓ CI's `test-backend` job in both workflows fails, naming the file and the flag, when a `maven.config` or `jvm.config` file in `backend/.mvn/` carries a skip-shaped flag (`scripts/ci-check-maven-config.sh`, its first step after checkout), proved by one red-checked suite (`scripts/__tests__/ci-check-maven-config.test.sh`); CLAUDE.md's cannot-cover item 4 retired and IN-03 closed (green Cloud Run CI/CD run on `f1033704`) — v7.0 Phase 151 (TEST-31)
 - ✓ A root `SECURITY.md` (31 lines) sends reporters to GitHub private vulnerability reporting (absolute advisories link plus the click path), publishes no email and names `main` as the supported version; the README opens for an outsider (self-hosted, one team, run by its manager, SubTime import optional, one maintenance line) and gains a `## Try It` path that seeds Compose Postgres with the synthetic Riverbend FC data, its commands run exactly in a throwaway clone with a browser check of the roster; scrub 0, doc-links green in a clean checkout — v7.0 Phase 152 (SEC-06, DOC-37)
 - ✓ The repository is public (flipped 2026-12-24 at an operator-approved step; a logged-out request returns 200), fork-PR workflows need approval for all outside contributors with both workflows `workflow_dispatch` only, a `main` ruleset with an empty bypass list blocks force-push and deletion while ordinary pushes still land, issues and private vulnerability reporting are on with discussions off, description and 15 topics are set with the homepage blank, and no live doc calls the purge pending; logged-out UAT 1/1 passed — v7.0 Phase 153 (PUB-04, OPS-32, OPS-33, OPS-34, OPS-35, DOC-38)
 
 ### Active
 
-v7.0 Go Public (started 2026-12-17, Phases 150 onward). Scope is make-public todo steps 3–5
-(`2026-11-05-make-repo-public-with-license.md`), unblocked when GitHub Support confirmed the purge
-(garbage collection done, 2026-12-17), plus public polish and IN-03, by operator call:
-
-- [ ] Full sweep of rewritten commit ids reads 0 fetchable; SEED-001 preconditions recorded at HEAD
-- [ ] Tracked `.planning/`, `CLAUDE.md` and `mockup/` reviewed for public exposure, then kept, fixed or untracked
-- [ ] GitHub description/topics/homepage (`SECURITY.md` and the outsider-ready README shipped in Phase 152)
-- [ ] Repo visibility flipped to public (operator-approved at the step)
-- [ ] Public-repo settings checked: fork-PR Actions, secrets exposure, branch protection, issues/discussions
-
-Phase 153 made the repository public on 2026-12-24, and the make-public todo now sits in `todos/completed/` (DOC-38).
+No active milestone. v7.0 shipped 2026-12-25 with every Active outcome moved to Validated above;
+the next milestone starts at Phase 154 with `/gsd-new-milestone`. The operator plans a cleanup phase
+there for the v7.0 tech debt: R-151-01 and R-151-02 (`151-REVIEW-DISPOSITION.md`), Maven fetched from
+Central on every image build, and the first CI run of `bab25d2a` (see `v7.0-MILESTONE-AUDIT.md`).
+Other candidates: the five pending todos (post-flip app hardening; the first public deploy log audit
+and short log retention, which also covers `bab25d2a`; the Spring Boot 4 upgrade, which would retire
+the five Spring entries in `.trivyignore.yaml`; the Postgres 18 revisit; the gsd-core monitor).
 
 Excluded from v7.0 by operator call (2026-12-17): CONTRIBUTING.md and issue/PR templates; the
 Postgres 18 revisit (no trigger has fired) and the gsd-core monitor todo, both staying in
@@ -1295,6 +1307,11 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 - **Frontend:** 36 test files / 329 tests (`vitest run --no-file-parallelism` — the full run is flaky under default parallelism on this box); `npm run build` (`tsc -b && vite build`) is the deterministic type-check signal at 2,375 modules.
 - **Directory size at v4.3 close (point-in-time only):** `scripts/__tests__/` was **6,027 lines** against a 4,451-line backend, of which `failsafe-binding.test.sh` alone was 2,266. That figure was never re-asserted as a bound after Phase 89 replaced the global ceiling with CLAUDE.md's per-suite proportionality rule (D-89-11) — see calibration rule 3, which names `failsafe-binding.test.sh` directly.
 - **Known fragility:** `require_parser()` in `failsafe-binding.test.sh` hard-pins `yq` `version v4.` with no escape hatch. A `brew upgrade` to v5 or a runner-image refresh turns the suite into `exit 1` in every environment, blocking both deploy workflows before any assertion runs. Known, unfixed, and the cheapest high-value item carried into v4.4.
+
+**Public repo state (v7.0 shipped 2026-12-25):**
+- The repository is public (since 2026-12-24). Both workflows stay `workflow_dispatch` only, fork-PR workflows need approval for all outside contributors, the default token is `read`, and a `main` ruleset (deletion, non-fast-forward, empty bypass list) binds the owner too.
+- Run logs are public: the four VITE branding values are secrets and `ci-cloudrun.yml` masks the Cloud Run hosts before any step prints them. No run made since the flip has been audited yet (pending todo).
+- `.trivyignore.yaml` holds six not-affected entries; five are Spring Framework 6.2.19 findings whose only OSS fix is Spring Framework 7 / Boot 4.
 
 **Build & config state (v6.6 shipped 2026-12-16):**
 - Maven runs only through the committed wrapper (`backend/mvnw`, 3.9.16, sha256-pinned): `./mvnw -B test` is the unit-only path, `./mvnw -B verify` adds the eleven ITs. Older `mvn` lines above are history.
@@ -1526,8 +1543,27 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | Stale-cache fixes use **documented query-key prefix roots** invalidated from every writer | A write-to-reader matrix closed the whole class in one gap round; one root per reader family keeps new hooks easy to wire | ✓ Good — v6.6 (CONF-04 UAT, 147-03..05) |
 | **Measure first, then change**: prod count before deleting the lazy-init branch, Hibernate statistics before fixing the N+1; numbers recorded, no permanent count assertion | The measurement decides the fix; a statement-count test would be a guard bigger than what it guards (rule 3) | ✓ Good — v6.6 (BE-01, PERF-01, D-148-01/09/12) |
 | Tap area grows by **vertical padding cancelled by a negative margin**, to the 24px WCAG 2.5.8 floor | Pixel-identical card layout and an unchanged name; 44px would overlap neighbouring rows | ✓ Good — v6.6 (A11Y-02, D-149-01..03) |
+| Exposure evidence is **counts and labels only**; values, ids and hit rows stay in untracked `local/` | The records themselves were about to go public, so they must not carry what they measure | ✓ Good — v7.0 (PUB-01..03, Phase 150/153) |
+| Branding values are **repository secrets, not variables**, and CI **masks the Cloud Run hosts** before any step prints them | Variables print in clear in run logs, which became public with the repository | ✓ Good — v7.0 (PUB-02, Phase 150) |
+| IN-03 closed by a **fail-closed script step** in `test-backend`, not a wider guard | Outside contributors made it an accident class again, so rule 1 no longer screens it out; `--define`/split `-D` spellings stay residuals under rule 2(a) | ✓ Good — v7.0 (TEST-31, R-151-01/02) |
+| Vulnerability reports go through **GitHub private vulnerability reporting**, with no email published | One maintainer; the route is built into the platform and the Security tab | ✓ Good — v7.0 (SEC-06, OPS-34) |
+| The flip runs **once, by the operator, at a one-screen checklist**, after **every pre-flip workflow run is deleted** | Irreversible exposure needs an explicit yes on current evidence; old run logs predate the masking | ✓ Good — v7.0 (PUB-04, D-01..03) |
+| A **`main` ruleset with an empty bypass list**, evidenced by read-back, not a scratch-branch test | Binds the owner too, so a rewrite has to disable it on purpose; a test push would itself be the risky act | ✓ Good — v7.0 (OPS-33, D-12) |
 
-## Current State: v6.6 complete (shipped 2026-12-16)
+## Current State: v7.0 complete (shipped 2026-12-25)
+
+**153 phases complete across v0.1–v7.0.**
+
+- v7.0 (Phases 150–153): the repository is public after a 0-of-3,600 commit sweep and a dispositioned
+  exposure review, branding moved to secrets with Cloud Run hosts masked, a skip-flag check guards
+  `backend/.mvn/`, `SECURITY.md` and an outsider-ready README shipped, and the public-only settings are
+  set and read back. PUB-01, PUB-02, PUB-03, PUB-04, OPS-32, OPS-33, OPS-34, OPS-35, SEC-06, DOC-37,
+  DOC-38, TEST-31
+- **Security posture at close:** trivy 0.76.1, DB 2026-12-25 — 0 fixable HIGH/CRITICAL; 6 accepted not-affected (.trivyignore.yaml); 1 unfixed HIGH/CRITICAL (the first close scan could not run: a transient Docker 500 pulling the buildkit image; the second was FOUND: spring-beans 6.2.19 CVE-2026-59282 and spring-webmvc 6.2.19 CVE-2026-59313, both fixed only in Spring Framework 7.0.9 / Boot 4, triaged not-affected in quick task 261224-jo5 because no handler binds a command object and no functional or SSE endpoint exists; then PASSED. Entries re-reviewed: the five Spring entries matched live findings whose only OSS fix is Boot 4, and stay; CVE-2023-54404 matched nothing on this DB and the nested dev-only zod 3.25.76 is still in the lockfile, so it stays; the sqlite-libs CVE-2026-119586 entry lapsed as planned, because the image now ships 3.54.1-r1, and was removed)
+- **The closeout was an override**: 3 pending todos newly acknowledged, 2 carried forward. Named
+  residuals carried: R-151-01, R-151-02, the Maven-from-Central fetch, and the `bab25d2a` CI open point.
+
+### Previous state: v6.6 complete (shipped 2026-12-16)
 
 **149 phases complete across v0.1–v6.6.**
 
@@ -2045,3 +2081,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-12-16 after v6.6 milestone: shipped and archived v6.6 Backend Hygiene (Phases 146–149, 12 plans, 12/12 requirements; audit passed). Current Milestone moved to Last Milestone; Active cleared, with the three pending todos and IN-03 as candidates; five v6.6 decisions added to Key Decisions; Context gains a v6.6 build and config block. Closeout verified_closeout: 0 newly acknowledged, 3 carried forward. Close step 0 scan was FOUND first and fixed in quick task 261216-vov. Next milestone starts at Phase 150; next migration V19.*
 *2026-12-17 at v7.0 start: Current Milestone set to v7.0 Go Public; Active rewritten to its six outcomes. GitHub Support confirmed the history purge (GC done), unblocking make-public steps 3–5. Operator calls: add public polish (SECURITY.md, outsider README, repo metadata; no CONTRIBUTING/templates), close IN-03 with a CI check, review tracked planning files before the flip, any 200 in the sweep blocks the flip.*
 *2026-12-23 after Phase 152 (Public-Facing Docs): SEC-06 and DOC-37 moved Active → Validated; the repo-metadata part of that Active line stays for Phase 153 (OPS-35). UAT 3/3 (the Try It browser approval confirmed, the outsider read, and the accepted docker-compose.yml comment change from review fix WR-03), verification passed, SECURITY threats_open 0. Next is Phase 153, not yet discussed.*
+*2026-12-25 after v7.0 milestone: shipped and archived v7.0 Go Public (Phases 150–153, 14 plans, 38 tasks, 12/12 requirements; audit tech_debt). Current Milestone moved to Last Milestone; Phase 150 added to Validated; Active cleared, with a planned cleanup phase for the v7.0 tech debt and five pending todos as candidates; six v7.0 decisions added to Key Decisions; Context gains a public-repo block. Closeout override_closeout: 3 newly acknowledged, 2 carried forward. Close step 0 scan was FOUND on two new Spring CVEs, triaged not-affected in quick task 261224-jo5, and the lapsed sqlite-libs entry was removed. Next milestone starts at Phase 154; next migration V19.*

@@ -4,18 +4,19 @@ verified: 2026-12-24T22:00:52Z
 status: passed
 score: 18/18 must-haves verified
 covered_files:
-  - .planning/phases/152-public-facing-docs/152-01-PLAN.md
-  - .planning/phases/152-public-facing-docs/152-01-SUMMARY.md
-  - .planning/phases/152-public-facing-docs/152-02-PLAN.md
-  - .planning/phases/152-public-facing-docs/152-02-SUMMARY.md
-  - .planning/phases/152-public-facing-docs/152-03-PLAN.md
-  - .planning/phases/152-public-facing-docs/152-03-SUMMARY.md
+  - .planning/milestones/v7.0-phases/152-public-facing-docs/152-01-PLAN.md
+  - .planning/milestones/v7.0-phases/152-public-facing-docs/152-01-SUMMARY.md
+  - .planning/milestones/v7.0-phases/152-public-facing-docs/152-02-PLAN.md
+  - .planning/milestones/v7.0-phases/152-public-facing-docs/152-02-SUMMARY.md
+  - .planning/milestones/v7.0-phases/152-public-facing-docs/152-03-PLAN.md
+  - .planning/milestones/v7.0-phases/152-public-facing-docs/152-03-SUMMARY.md
   - README.md
   - SECURITY.md
   - docker-compose.yml
   - scripts/__tests__/README.md
   - scripts/__tests__/doc-links.test.sh
-covered_digest: "v4:sha256:5aa55d913580334c84b8d65872dd5e4e7690c31b987483a4cdb6dd0b836380e4"
+covered_digest: "v4:sha256:df43386544cc1d348e40fa01be8772ae040d0fe5e6f3d25967340cb286915c6a"
+covered_files_note: "Paths repointed to .planning/milestones/v7.0-phases/ after the v7.0 archive move and re-fingerprinted; every covered file is byte-identical to its state at commit a39ee0c7, which wrote the previous digest. No .planning/REQUIREMENTS.md, ROADMAP.md or STATE.md."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:

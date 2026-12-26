@@ -1,16 +1,21 @@
 ---
 gsd_state_version: "1.0"
 milestone: v7.1
+milestone_name: Post-Public Safety
+current_phase: 154
+current_phase_name: Login Hardening
 status: planning
-last_updated: "2026-12-26T04:20:09.000Z"
+stopped_at: Phase 154 context gathered; not yet planned
+last_updated: "2026-12-26T05:27:57.923Z"
 last_activity: 2026-12-25
+last_activity_desc: Roadmap created for v7.1 (Phases 154–156, 11/11 requirements mapped)
+state_head: c2a033891c4f06510a03ad0898026514ded68941
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
   percent: 0
-milestone_name: Post-Public Safety
 ---
 
 # Project State: Futbold
@@ -20,13 +25,13 @@ milestone_name: Post-Public Safety
 See: .planning/PROJECT.md (updated 2026-12-25 at v7.1 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v7.1 Post-Public Safety — roadmap written (Phases 154–156); Phase 154 is next and needs `/gsd-discuss-phase 154` first (next Flyway migration V19)
+**Current focus:** v7.1 Post-Public Safety — roadmap written (Phases 154–156); Phase 154 is discussed and next needs `/gsd-plan-phase 154 --skip-ui` (next Flyway migration V19)
 
 ---
 
 ## Current Position
 
-Phase: 154 of 156 (Login Hardening), not yet discussed
+Phase: 154 of 156 (Login Hardening), context gathered, not yet planned
 Plan: —
 Status: Not started
 Last activity: 2026-12-25 — Roadmap created for v7.1 (Phases 154–156, 11/11 requirements mapped)
@@ -51,13 +56,13 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-24T16:35:52.597Z
-Stopped at: v7.1 roadmap created; Phase 154 not yet discussed (no 154-CONTEXT.md)
-Resume file: None
+Last session: 2026-12-26T05:27:57.897Z
+Stopped at: Phase 154 context gathered; not yet planned
+Resume file: .planning/phases/154-login-hardening/154-CONTEXT.md
 
 ## Operator Next Steps
 
-- `/gsd-discuss-phase 154`: Phase 154 (Login Hardening) has no CONTEXT.md, and its UI hint is no. The throttle's mechanism, key, threshold and window are open. Phase 155 is independent of 154; Phase 156 follows both and carries the one operator-approved deploy.
+- `/gsd-plan-phase 154 --skip-ui`: Phase 154 (Login Hardening) has its CONTEXT.md, which waives the UI-SPEC (D-13). Phase 155 is independent of 154; Phase 156 follows both and carries the one operator-approved deploy.
 - Log retention (7 days), secret scanning and push protection were set and read back on 2026-12-25; Phase 156 re-reads them and triages alerts (OPS-36, OPS-37). Do not dispatch `Cloud Run CI/CD` before Phase 156: the first dispatch after the flip is the first public run log and the first CI run of `bab25d2a` (OPS-38).
 - After v7.1 ships: the Spring Boot 4 upgrade, run by the operator outside this setup.
 

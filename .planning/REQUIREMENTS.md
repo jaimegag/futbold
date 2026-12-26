@@ -52,6 +52,23 @@ and close the v7.0 debt. No new features. Sources of record:
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| SEC-07 | Phase 154 | Pending |
+| SEC-08 | Phase 154 | Pending |
+| SEC-09 | Phase 156 | Pending |
+| SEC-10 | Phase 156 | Pending |
+| SEC-11 | Phase 156 | Pending |
+| OPS-36 | Phase 156 | Pending |
+| OPS-37 | Phase 156 | Pending |
+| OPS-38 | Phase 156 | Pending |
+| TEST-32 | Phase 155 | Pending |
+| DOC-39 | Phase 155 | Pending |
+| DOC-40 | Phase 155 | Pending |
+
+**Coverage:**
+- v7.1 requirements: 11 total
+- Mapped to phases: 11
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-12-25*
+*Last updated: 2026-12-25 after roadmap creation*

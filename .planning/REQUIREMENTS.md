@@ -1,0 +1,57 @@
+# Requirements: Futbold
+
+**Defined:** 2026-12-25
+**Core Value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
+
+## v7.1 Requirements
+
+Milestone v7.1 Post-Public Safety: harden the live app and repository now that the source is public,
+and close the v7.0 debt. No new features. Sources of record:
+`.planning/todos/pending/2026-12-24-app-hardening-after-public-source.md`,
+`.planning/todos/pending/2026-12-24-audit-first-public-deploy-log-and-short-retention.md` and
+`.planning/milestones/v7.0-MILESTONE-AUDIT.md` (tech debt).
+
+### App Security
+
+- [ ] **SEC-07**: After repeated failed logins, further attempts are refused for a short period; failures from one source do not lock the manager out from another. A regression test proves the Nth failed attempt is refused.
+- [ ] **SEC-08**: A successful login issues a new session id instead of keeping one the browser already had, proven by a regression test.
+- [ ] **SEC-09**: The live Cloud Run manager and viewer passwords are confirmed long, random and absent from the repository, or rotated. The record says pass or rotated, never a value.
+- [ ] **SEC-10**: Regenerating a player link stops the old link at once, and the response to an unknown token does not reveal whether a player exists.
+- [ ] **SEC-11**: On the live site the session cookie is `Secure`, `HttpOnly` and carries the intended `SameSite`, and CORS allows only the frontend origin.
+
+### Repository & Deploy
+
+- [ ] **OPS-36**: GitHub Actions log and artifact retention is 7 days, set and read back before the first workflow dispatch after the public flip.
+- [ ] **OPS-37**: GitHub secret scanning and push protection are enabled and read back, and every alert is triaged.
+- [ ] **OPS-38**: The first `Cloud Run CI/CD` run after the flip, dispatched with operator approval, has its log audited by counts only with 0 scrubbed values, and `test-backend` is green on a commit containing `bab25d2a`.
+
+### Test Gate
+
+- [ ] **TEST-32**: `scripts/ci-check-maven-config.sh` also fails on `--define=test=…`, a split `-D test=…` (and the `it.test` forms), `--fail-never` / `-fn`, and `-Dmaven.test.failure.ignore`, while a harmless token such as `-Dfoo.latest=1` passes. R-151-01 and R-151-02 close; any later spelling is accepted, not carried.
+
+### Docs
+
+- [ ] **DOC-39**: The comments in `backend/Dockerfile` describe the current sqlite-libs state: 3.54.1-r1 is published and no `.trivyignore.yaml` entry covers CVE-2026-119586.
+- [ ] **DOC-40**: The Maven Central download in every backend image build is recorded as a permanently accepted decision with its reason: the same build fetches every dependency from Central, so removing it would not let a deploy survive an outage.
+
+## Future Requirements
+
+- Spring Boot 3.5 → 4.x: the operator runs it after this milestone, elsewhere, with a commercial tool, and brings the result back. Todo stays pending.
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Spring Boot 4 upgrade | Operator call 2026-12-25: done after this milestone, outside this setup |
+| Building images without Maven Central | Needs a dependency cache or mirror; out of proportion for this app (DOC-40) |
+| Further skip-flag spellings | TEST-32 is the one approved round (CLAUDE.md rule 2(a)) |
+| Postgres 16 → 18 upgrade | No revisit trigger has fired; todo stays pending |
+| gsd-core `milestone_name` monitor | Standing monitor, not milestone work; todo stays pending |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+
+---
+*Requirements defined: 2026-12-25*

@@ -68,7 +68,8 @@ _All phases 1–153 (v0.1–v7.0) are complete and archived — per-milestone de
 
 **Active milestone: v7.1** (Phases 154–156, started 2026-12-25). Harden the live app and repository now
 that the source is public, and close the v7.0 debt. No new features and no Flyway migration, so **V19**
-stays the next free one; no change under `frontend/` is planned. Sources of record:
+stays the next free one; the only `frontend/` change planned is the login page's refusal message
+(Phase 154, D-12). Sources of record:
 `.planning/todos/pending/2026-12-24-app-hardening-after-public-source.md`,
 `.planning/todos/pending/2026-12-24-audit-first-public-deploy-log-and-short-retention.md` and
 `.planning/milestones/v7.0-MILESTONE-AUDIT.md` (tech debt). **Order agreed:** code and docs land first
@@ -417,6 +418,8 @@ lock the manager out, and a session id held before login is worth nothing after 
   5. Manager and viewer login, `GET /api/auth/me` and logout behave as before, and
      `cd backend && ./mvnw -B verify` is green locally, with no CI dispatch in this phase (SEC-07,
      SEC-08).
+  6. A refused login shows "Too many failed attempts. Try again in 15 minutes." on the login page, a wrong
+     password still shows the old message, and the frontend lint, test and build are green (SEC-07).
 
 **Plans**: TBD
 **UI hint**: no
@@ -424,12 +427,9 @@ lock the manager out, and a session id held before login is worth nothing after 
 _Starting facts: `backend/src/main/java/com/futbold/auth/AuthController.java` `login` authenticates by
 hand and calls `getSession(true)`, so an existing session keeps its id; `SecurityConfig` disables form
 login; no throttling exists. The backend runs with `--max-instances=1`, and prod sets
-`server.forward-headers-strategy: native`. **Open for discuss-phase, none of it decided here:** the
-throttle's mechanism, its key (per source or per username, and how the client address is derived behind
-Cloud Run), its threshold and its window. Criterion 2 does constrain the key: a lockout on the username
-alone would not meet it. Also open: the login page shows "Invalid username or password." for every
-error, so a refused manager would read a wrong-password message; changing that adds `frontend/` work,
-changes the UI hint and brings in the frontend test gate._
+`server.forward-headers-strategy: native`. Discussed 2026-12-26:
+the throttle's key, limit, duration and message are decided in `154-CONTEXT.md`. The message is one string
+in an existing error line, so the UI hint stays no and no UI-SPEC is needed._
 
 ### Phase 155: Carried Debt Closure
 

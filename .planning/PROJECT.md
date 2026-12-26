@@ -83,6 +83,21 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v7.1 Post-Public Safety
+
+**Goal:** Harden the live app and repository now that the source is public, and close the v7.0 debt.
+No new features.
+
+**Target features:**
+- Repeated failed logins are throttled without letting a stranger lock the manager out, and a
+  successful login issues a new session id.
+- The live passwords, player-link revocation, session cookie flags and CORS are checked on Cloud Run.
+- Actions log retention is 7 days before the first deploy since the flip, secret scanning and push
+  protection are on, and that first public log is audited (it is also `bab25d2a`'s first CI run).
+- The `backend/.mvn/` check catches R-151-01 and R-151-02 once; any later spelling is accepted.
+- The stale sqlite-libs comment in `backend/Dockerfile` is fixed, and the Maven Central download is
+  recorded as permanently accepted.
+
 ## Last Milestone: v7.0 Go Public — ✅ SHIPPED 2026-12-25
 
 **Goal (delivered):** Make the repository public safely, and make it presentable to a stranger.
@@ -1173,13 +1188,20 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-No active milestone. v7.0 shipped 2026-12-25 with every Active outcome moved to Validated above;
-the next milestone starts at Phase 154 with `/gsd-new-milestone`. The operator plans a cleanup phase
-there for the v7.0 tech debt: R-151-01 and R-151-02 (`151-REVIEW-DISPOSITION.md`), Maven fetched from
-Central on every image build, and the first CI run of `bab25d2a` (see `v7.0-MILESTONE-AUDIT.md`).
-Other candidates: the five pending todos (post-flip app hardening; the first public deploy log audit
-and short log retention, which also covers `bab25d2a`; the Spring Boot 4 upgrade, which would retire
-the five Spring entries in `.trivyignore.yaml`; the Postgres 18 revisit; the gsd-core monitor).
+v7.1 Post-Public Safety (started 2026-12-25, Phases 154 onward). Scope is the two post-flip todos
+filed during Phase 153 plus the v7.0 tech debt, by operator call:
+
+- [ ] Login throttling and a new session id at login, each with a regression test
+- [ ] Live checks: password strength, player-link revocation, session cookie flags, CORS
+- [ ] 7-day Actions log retention, secret scanning and push protection
+- [ ] First public deploy log audited, `bab25d2a` green in CI
+- [ ] `backend/.mvn/` check catches R-151-01 and R-151-02
+- [ ] Stale `backend/Dockerfile` comment fixed; Maven Central download recorded as accepted
+
+Excluded from v7.1 by operator call (2026-12-25): the Spring Boot 4 upgrade, which the operator will
+run after this milestone from another location with a commercial tool and then bring back here; the
+Postgres 18 revisit (no trigger has fired) and the gsd-core monitor. All three todos stay in
+`todos/pending/`.
 
 Excluded from v7.0 by operator call (2026-12-17): CONTRIBUTING.md and issue/PR templates; the
 Postgres 18 revisit (no trigger has fired) and the gsd-core monitor todo, both staying in
@@ -2082,3 +2104,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-12-17 at v7.0 start: Current Milestone set to v7.0 Go Public; Active rewritten to its six outcomes. GitHub Support confirmed the history purge (GC done), unblocking make-public steps 3–5. Operator calls: add public polish (SECURITY.md, outsider README, repo metadata; no CONTRIBUTING/templates), close IN-03 with a CI check, review tracked planning files before the flip, any 200 in the sweep blocks the flip.*
 *2026-12-23 after Phase 152 (Public-Facing Docs): SEC-06 and DOC-37 moved Active → Validated; the repo-metadata part of that Active line stays for Phase 153 (OPS-35). UAT 3/3 (the Try It browser approval confirmed, the outsider read, and the accepted docker-compose.yml comment change from review fix WR-03), verification passed, SECURITY threats_open 0. Next is Phase 153, not yet discussed.*
 *2026-12-25 after v7.0 milestone: shipped and archived v7.0 Go Public (Phases 150–153, 14 plans, 38 tasks, 12/12 requirements; audit tech_debt). Current Milestone moved to Last Milestone; Phase 150 added to Validated; Active cleared, with a planned cleanup phase for the v7.0 tech debt and five pending todos as candidates; six v7.0 decisions added to Key Decisions; Context gains a public-repo block. Closeout override_closeout: 3 newly acknowledged, 2 carried forward. Close step 0 scan was FOUND on two new Spring CVEs, triaged not-affected in quick task 261224-jo5, and the lapsed sqlite-libs entry was removed. Next milestone starts at Phase 154; next migration V19.*
+*2026-12-25 at v7.1 start: Current Milestone set to v7.1 Post-Public Safety; Active rewritten to its six outcomes. Operator calls: Spring Boot 4 left out (done elsewhere after this milestone), R-151-01 and R-151-02 fixed once and then closed to further spellings, the Maven Central download accepted, secret scanning found disabled and added to scope, no research.*

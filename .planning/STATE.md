@@ -1,39 +1,36 @@
 ---
 gsd_state_version: "1.0"
-milestone: v7.0
-status: completed
-stopped_at: v7.0 shipped and archived 2026-12-25; no active milestone, next is /gsd-new-milestone (Phase 154)
-last_updated: "2026-12-25T05:14:07.124Z"
+milestone: v7.1
+status: planning
+last_updated: "2026-12-26T04:18:16.097Z"
 last_activity: 2026-12-25
-last_activity_desc: Milestone v7.0 completed and archived
-state_head: ec5036b8c18e816a4840a43333eefdeb715c72bb
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 14
-  completed_plans: 14
-  percent: 100
-milestone_name: Go Public
-current_phase: 153
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
+milestone_name: Post-Public Safety
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-25 after v7.0)
+See: .planning/PROJECT.md (updated 2026-12-25 at v7.1 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning next milestone (starts at Phase 154)
+**Current focus:** v7.1 Post-Public Safety (Phases 154 onward)
 
 ---
 
 ## Current Position
 
-Phase: Milestone v7.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-25 — Milestone v7.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-25 — Milestone v7.1 started
+
 
 ## Accumulated Context
 
@@ -43,7 +40,7 @@ Pending todos (all five acknowledged at a milestone close, so `audit-open` suppr
 
 - `.planning/todos/pending/2026-11-20-revisit-postgres-18-upgrade.md`: Phase 140's OPS-29 no-go revisit trigger.
 - `.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`: standing gsd-core monitor (`milestone_name` defect), re-probed at every upgrade.
-- `.planning/todos/pending/2026-12-22-upgrade-spring-boot-4.md`: unscheduled; weigh a Spring Boot 3.5 to 4.x upgrade (retires the four pom BOM overrides) when scoping the next milestone.
+- `.planning/todos/pending/2026-12-22-upgrade-spring-boot-4.md`: left out of v7.1 by operator call (2026-12-25); the operator runs the Spring Boot 3.5 to 4.x upgrade afterwards, elsewhere, with a commercial tool, and brings it back here.
 - `.planning/todos/pending/2026-12-24-audit-first-public-deploy-log-and-short-retention.md`: post-flip follow-up, not mapped to a phase; set short Actions log retention now that the repository is public, and audit the first `Cloud Run CI/CD` dispatch log after the flip for scrubbed values before any further run.
 - `.planning/todos/pending/2026-12-24-app-hardening-after-public-source.md`: post-flip follow-up, not mapped to a phase; check the live app's login and player-link protection now that the source is public (the player token is a random UUID, and no login rate limiting or lockout was found).
 
@@ -55,15 +52,13 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-12-24T16:35:52.597Z
-Stopped at: v7.0 shipped and archived 2026-12-25; no active milestone
+Stopped at: v7.1 requirements defined; roadmap not yet created
 Resume file: None
 
 ## Operator Next Steps
 
-
-- Start the next milestone with `/gsd-new-milestone` (Phase 154 onward). The operator plans a cleanup phase there for the v7.0 tech debt (R-151-01, R-151-02, the Maven-from-Central fetch, the `bab25d2a` CI open point; see `.planning/milestones/v7.0-MILESTONE-AUDIT.md`).
-- The first `Cloud Run CI/CD` dispatch after the flip is the first public run log and the first CI run of `bab25d2a`: follow `2026-12-24-audit-first-public-deploy-log-and-short-retention.md` for it, and set short log retention first.
-
+- Do not dispatch `Cloud Run CI/CD` before log retention is 7 days (OPS-36). The first dispatch after the flip is the first public run log and the first CI run of `bab25d2a` (OPS-38).
+- After v7.1 ships: the Spring Boot 4 upgrade, run by the operator outside this setup.
 
 ### Quick Tasks Completed
 

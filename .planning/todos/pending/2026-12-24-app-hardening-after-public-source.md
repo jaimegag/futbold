@@ -2,7 +2,7 @@
 created: 2026-12-24T00:00:00.000Z
 title: Check the live app's login and player-link protection now that the source is public
 area: security
-resolves_phase: null  # post-flip follow-up, filed during Phase 153 execution; not mapped to a phase yet
+resolves_phase: 156  # login throttle is Phase 154 (SEC-07); the live checks finish in 156
 status: >-
   OPEN. Filed 2026-12-24 at the operator's request, just before the Phase 153 visibility flip.
   Once the repository is public, anyone can read how login and the player link work, so the

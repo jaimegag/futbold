@@ -2,7 +2,7 @@
 created: 2026-12-24T00:00:00.000Z
 title: Audit the first deploy log after the flip for scrubbed values, and set short Actions log retention
 area: ops
-resolves_phase: null  # post-flip follow-up, filed during Phase 153 execution; not mapped to a phase yet
+resolves_phase: 156  # OPS-36, OPS-38; the 7-day retention was set 2026-12-25
 status: >-
   OPEN. Filed 2026-12-24 at the operator's request during Phase 153, after Plan 153-01 deleted all
   4 workflow runs from before the flip. Not part of any Phase 153 plan: Plans 02–04 flip the

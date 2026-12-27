@@ -5,11 +5,11 @@ milestone_name: Post-Public Safety
 current_phase: 154
 current_phase_name: Login Hardening
 status: executing
-stopped_at: Completed 154-01-PLAN.md; 154-02 next
-last_updated: "2026-12-27T13:53:22.745Z"
+stopped_at: 154-02 at Task 3 checkpoint (browser check); Tasks 1 and 2 done
+last_updated: "2026-12-27T13:59:49.709Z"
 last_activity: 2026-12-27
-last_activity_desc: Phase 154 execution started
-state_head: 0aeb4e8792431f2ccba6f7d96769dc9137284a71
+last_activity_desc: 154-02 at its Task 3 checkpoint
+state_head: ae99cb9f1829b021481b491bc4000ef2b4f7440d
 progress:
   total_phases: 3
   completed_phases: 0
@@ -33,8 +33,8 @@ See: .planning/PROJECT.md (updated 2026-12-25 at v7.1 start)
 
 Phase: 154 (Login Hardening) — EXECUTING
 Plan: 2 of 2
-Status: Executing Phase 154
-Last activity: 2026-12-27 — Phase 154 execution started
+Status: Executing Phase 154; 154-02 at its Task 3 checkpoint
+Last activity: 2026-12-27 — 154-02 at its Task 3 checkpoint
 
 
 ## Accumulated Context
@@ -56,13 +56,13 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-27T13:53:22.719Z
-Stopped at: Completed 154-01-PLAN.md; 154-02 next
-Resume file: .planning/phases/154-login-hardening/154-01-SUMMARY.md
+Last session: 2026-12-27T13:59:49.679Z
+Stopped at: 154-02 at Task 3 checkpoint (browser check); Tasks 1 and 2 done
+Resume file: .planning/phases/154-login-hardening/154-02-SUMMARY.md
 
 ## Operator Next Steps
 
-- `/gsd-execute-phase 154`: finish 154-02 (login page message, both gates, browser check). Phase 155 is independent of 154; Phase 156 follows both and carries the one operator-approved deploy.
+- `/gsd-execute-phase 154`: finish 154-02 (the Task 3 browser check). Phase 155 is independent of 154; Phase 156 follows both and carries the one operator-approved deploy.
 - Log retention (7 days), secret scanning and push protection were set and read back on 2026-12-25; Phase 156 re-reads them and triages alerts (OPS-36, OPS-37). Do not dispatch `Cloud Run CI/CD` before Phase 156: the first dispatch after the flip is the first public run log and the first CI run of `bab25d2a` (OPS-38).
 - After v7.1 ships: the Spring Boot 4 upgrade, run by the operator outside this setup.
 

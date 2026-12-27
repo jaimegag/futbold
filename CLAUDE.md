@@ -901,6 +901,7 @@ nginx listens on **static port 80** (`frontend/nginx.conf`, `listen 80;`). No `$
 - **AuthContext pattern:** `AuthProvider` fetches `GET /api/auth/me` on mount; exposes `user`, `isLoading`, `setUser`. Place `AuthProvider` inside `BrowserRouter` so mutations can call `useNavigate()`.
 - **ProtectedRoute:** Returns `null` during session check (blank screen — no flash of protected content), `<Navigate to="/login">` when unauthenticated, `children` otherwise.
 - **Login error pattern:** Use `form.setError('root', { message: '...' })` to surface API-level errors (e.g. 401) in the login form.
+- **Login throttle:** `LoginThrottle` answers 429 to an address (an IPv6 address by its /64) for 15 minutes after 5 failed logins. The counts are in memory only, so a backend restart clears a lock. A manager login clears the count, and a viewer login only takes back its own attempt.
 - **Public routes:** `/players/:id?token=` player view and `/login` are outside `ProtectedRoute` — all manager routes are inside it.
 
 ## Git history: rewritten in v6.2

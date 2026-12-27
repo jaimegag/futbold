@@ -14,7 +14,7 @@ affects: [156 live check of the refusal]
 
 actuals:
   tokens: 722
-  tasks: 2
+  tasks: 3
   commits: 2
 plan_head_before: 218f6307602348c59915c0852860cbd541e928ef
 plan_head_after: ae99cb9f1829b021481b491bc4000ef2b4f7440d
@@ -31,6 +31,8 @@ key-files:
 
 key-decisions:
   - "The page picks between two fixed strings by ApiError status 429 alone and never shows the server's text"
+
+requirements-completed: [SEC-07, SEC-08]
 
 coverage:
   - id: D1
@@ -54,13 +56,15 @@ coverage:
   - id: D3
     description: "In a real browser, 5 wrong passwords then the correct one show the new message, and a backend restart clears the lock"
     requirement: "SEC-07"
-    verification: []
-    human_judgment: true
-    rationale: "Task 3 is a blocking-human browser check that has not run yet"
+    verification:
+      - kind: manual_procedural
+        ref: "Task 3 browser check at http://localhost:5173/login (dry run and operator, 2026-12-27)"
+        status: pass
+    human_judgment: false
 
 duration: 5min
 completed: 2026-12-27
-status: checkpoint
+status: complete
 ---
 
 # Phase 154 Plan 02: Login Refusal Message Summary
@@ -69,15 +73,14 @@ status: checkpoint
 
 ## Status
 
-Checkpoint. Tasks 1 and 2 are done. Task 3 (the blocking-human browser check) has not run: no server or
-Postgres was started and no browser was opened.
+Complete. The executor ran Tasks 1 and 2; the interactive session ran Task 3 with the operator.
 
 ## Performance
 
 - **Duration:** about 5 min to the checkpoint
 - **Started:** 2026-12-27T13:54:56Z
 - **Stopped at checkpoint:** 2026-12-27T13:59:29Z
-- **Tasks:** 2 of 3
+- **Tasks:** 3 of 3
 - **Files modified:** 2
 
 ## Accomplishments
@@ -91,6 +94,7 @@ Postgres was started and no browser was opened.
 1. **Task 1, red test** - `c725c32d` (test)
 2. **Task 1, message** - `ae99cb9f` (feat)
 3. **Task 2, gates** - no commit; the gates changed no file
+4. **Task 3, browser check** - no commit; it changed no file
 
 ## Red output
 
@@ -124,19 +128,20 @@ Neither gate was rerun. The build prints Vite's chunk size warning, which this p
 
 ## Browser check (Task 3)
 
-- **Dry run:** not run yet
-- **Restart clears the lock:** not checked yet
-- **User's answer:** pending
+- **Dry run (Chrome, http://localhost:5173/login):** 5 wrong passwords each answered 401 (the page read "Invalid username or password." after the 1st and the 5th), then the correct password answered 429, stayed on `/login` and showed "Too many failed attempts. Try again in 15 minutes."
+- **Restart clears the lock:** yes. After a backend restart the correct password answered 200 and landed on `/roster`.
+- **Sign-out in the dry run:** done with `POST /api/auth/logout` (200, then `/api/auth/me` 401). The browser tool's clicks had stopped reaching the page (no pointer event was logged), so the "Log out" menu item was not exercised.
+- **User's answer:** the 5 wrong passwords and then the right one "triggered the new message", quoted exactly. Taken as approval.
+- **Cleanup:** the backend, frontend and Postgres that this session started were stopped.
 
 ## Requirements
 
-SEC-07 and SEC-08 stay Pending in REQUIREMENTS.md until Task 3 is approved; `requirements-completed` is
-left out until then.
+SEC-07 and SEC-08 are complete with this plan (154-01 carries the backend half).
 
 ## Deviations from Plan
 
 1. **RED report format:** the classifier rejected two TAP captures as `invalid_record` (Testing Library's multi-line failure message breaks the TAP YAML), so the same test was rerun with Vitest's JUnit reporter. The test and code were unchanged between the runs.
-2. **State tracking held back:** the plan is not marked done. ROADMAP.md and REQUIREMENTS.md are untouched, and STATE.md records only the checkpoint. No plan counter, metric or decision was advanced.
+2. **State tracking held back at the checkpoint**, then completed by the interactive session after the operator's answer.
 
 **Total deviations:** 2; neither changes application behavior.
 
@@ -150,12 +155,11 @@ None.
 
 ## Not verified
 
-- The browser check (Task 3).
 - That Cloud Run puts the real client address last in `X-Forwarded-For` (Phase 156).
 
 ## Next Phase Readiness
 
-Task 3 blocks only the end of this plan.
+Phase 154's plans are done. Phase 156 carries the live check.
 
 ---
 *Phase: 154-login-hardening*

@@ -464,7 +464,14 @@ its Maven download say what is true today.
      decision with its reason: the same build fetches every dependency from Central, so removing it
      would not let a deploy survive an outage (DOC-40).
 
-**Plans**: TBD
+**Plans**: 2 plans
+Plans:
+**Wave 1**
+- [ ] 155-01-PLAN.md — TEST-32: the check on `backend/.mvn/` reads each file as one line and reds on the split, long-form and failure-hiding flags; new cases red against the old script first; README count and the CLAUDE.md bullet
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 155-02-PLAN.md — DOC-39, DOC-40, TEST-32: current `backend/Dockerfile` comments, brotli-libs dropped, one local security scan; PROJECT.md accepts the Maven Central download and closes R-151-01 and R-151-02
+
 **UI hint**: no
 
 _Probed 2026-12-25: the script exits 1 on `-DskipTests` and `-Dtest=Foo`, and 0 on `--define=test=Foo`,

@@ -5,10 +5,10 @@ milestone_name: Post-Public Safety
 current_phase: 154
 current_phase_name: Login Hardening
 status: planning
-stopped_at: Phase 154 context gathered; not yet planned
+stopped_at: Phase 154 planned; not yet executed
 last_updated: "2026-12-27T03:47:18.174Z"
-last_activity: 2026-12-25
-last_activity_desc: Roadmap created for v7.1 (Phases 154–156, 11/11 requirements mapped)
+last_activity: 2026-12-26
+last_activity_desc: Phase 154 planned (2 plans, 2 waves), plan check passed
 state_head: 230560db134ea7b15f9feb2d719f1a4495402864
 progress:
   total_phases: 3
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-25 at v7.1 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v7.1 Post-Public Safety — roadmap written (Phases 154–156); Phase 154 is discussed and next needs `/gsd-plan-phase 154 --skip-ui` (next Flyway migration V19)
+**Current focus:** v7.1 Post-Public Safety — roadmap written (Phases 154–156); Phase 154 is planned and next needs `/gsd-execute-phase 154` (next Flyway migration V19)
 
 ---
 
 ## Current Position
 
 Phase: 154 (Login Hardening) — READY TO EXECUTE
-Plan: —
-Status: Not started
-Last activity: 2026-12-25 — Roadmap created for v7.1 (Phases 154–156, 11/11 requirements mapped)
+Plan: 0 of 2
+Status: Ready to execute
+Last activity: 2026-12-26 — Phase 154 planned (2 plans, 2 waves), plan check passed
 
 
 ## Accumulated Context
@@ -57,7 +57,7 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-12-26T05:27:57.897Z
-Stopped at: Phase 154 context gathered; not yet planned
+Stopped at: Phase 154 planned; not yet executed
 Resume file: .planning/phases/154-login-hardening/154-CONTEXT.md
 
 ## Operator Next Steps

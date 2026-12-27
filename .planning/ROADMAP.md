@@ -421,7 +421,7 @@ lock the manager out, and a session id held before login is worth nothing after 
   6. A refused login shows "Too many failed attempts. Try again in 15 minutes." on the login page, a wrong
      password still shows the old message, and the frontend lint, test and build are green (SEC-07).
 
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 Plans:
 **Wave 1**
 - [ ] 154-01-PLAN.md — SEC-07, SEC-08: tracer wires `LoginThrottle` (5 tries, 15 minutes, by address) and the new session id into `AuthController.login`, proven red then green over real HTTP; two unit cases and one CLAUDE.md line
@@ -524,7 +524,7 @@ move them by hand at the close._
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 154 — Login Hardening | 0/0 | Not started | - |
+| 154 — Login Hardening | 1/2 | In Progress | - |
 | 155 — Carried Debt Closure | 0/0 | Not started | - |
 | 156 — Settings, First Public Deploy & Live Checks | 0/0 | Not started | - |
 

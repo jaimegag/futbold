@@ -4,17 +4,17 @@ milestone: v7.1
 milestone_name: Post-Public Safety
 current_phase: 154
 current_phase_name: Login Hardening
-status: planning
-stopped_at: Phase 154 planned; not yet executed
-last_updated: "2026-12-27T03:47:18.174Z"
-last_activity: 2026-12-26
-last_activity_desc: Phase 154 planned (2 plans, 2 waves), plan check passed
-state_head: 230560db134ea7b15f9feb2d719f1a4495402864
+status: executing
+stopped_at: 154-01 code and tests committed; CLAUDE.md bullet awaits operator approval
+last_updated: "2026-12-27T13:53:22.745Z"
+last_activity: 2026-12-27
+last_activity_desc: Phase 154 execution started
+state_head: 0aeb4e8792431f2ccba6f7d96769dc9137284a71
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 2
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-25 at v7.1 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v7.1 Post-Public Safety — roadmap written (Phases 154–156); Phase 154 is planned and next needs `/gsd-execute-phase 154` (next Flyway migration V19)
+**Current focus:** Phase 154 — Login Hardening
 
 ---
 
 ## Current Position
 
-Phase: 154 (Login Hardening) — READY TO EXECUTE
-Plan: 0 of 2
-Status: Ready to execute
-Last activity: 2026-12-26 — Phase 154 planned (2 plans, 2 waves), plan check passed
+Phase: 154 (Login Hardening) — EXECUTING
+Plan: 1 of 2
+Status: Executing Phase 154
+Last activity: 2026-12-27 — Phase 154 execution started
 
 
 ## Accumulated Context
@@ -56,9 +56,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-26T05:27:57.897Z
-Stopped at: Phase 154 planned; not yet executed
-Resume file: .planning/phases/154-login-hardening/154-CONTEXT.md
+Last session: 2026-12-27T13:53:22.719Z
+Stopped at: 154-01 code and tests committed; CLAUDE.md bullet awaits operator approval
+Resume file: .planning/phases/154-login-hardening/154-01-SUMMARY.md
 
 ## Operator Next Steps
 
@@ -121,6 +121,7 @@ Resume file: .planning/phases/154-login-hardening/154-CONTEXT.md
 | Phase 153 P02 | 3 sessions | 3 tasks | 1 files |
 | Phase 153 P03 | 2 min | 3 tasks | 0 files |
 | Phase 153 P04 | 8 min plus interactive Task 3 | 3 tasks | 8 files |
+| Phase 154 P01 | 4 min | 2 tasks | 5 files |
 
 ## Decisions
 
@@ -133,6 +134,8 @@ Resume file: .planning/phases/154-login-hardening/154-CONTEXT.md
 - [Phase 153]: D-12: force-push and deletion block on main evidenced by ruleset read-back only (no scratch-branch test); D-13 Actions stays allowed_actions all; D-15 allow_forking stays true; D-18 SECURITY.md route matches public Security tab, unchanged
 - [Phase 153]: 153-04: the todo move and repoints landed in one commit, Phases 150 and 151 were re-verified (not re-fingerprinted) and read passed, and the ordinary push of main was accepted with the ruleset active (OPS-33).
 - [Phase 153]: 153-04: a wrong Phase 150 sweep date (2026-12-20, actually 2026-12-19) found by re-verification was fixed in-phase as cheap prose under rule 2(b).
+- [Phase 154]: 154-01: the login throttle keys on getRemoteAddr() alone (IPv6 by /64), counts the attempt before the password check, and only a manager login clears the count
+- [Phase 154]: 154-01: login renews an existing session id with changeSessionId(); SecurityConfig unchanged, so maximumSessions(1) stays unenforced
 
 ## Deferred Items — Acknowledged at Milestone Close
 
@@ -175,4 +178,4 @@ were moved verbatim to `.planning/STATE-ARCHIVE.md` on 2026-11-22 (quick task 26
 
 ### Blockers
 
-None.
+- 154-01 is at a checkpoint: its CLAUDE.md Authentication bullet on LoginThrottle needs the operator's approval (exact text in 154-01-SUMMARY.md, Open item)

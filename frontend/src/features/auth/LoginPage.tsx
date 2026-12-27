@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/form';
 import { useLogin } from './useAuthMutations';
 import { useAuth } from '@/hooks/useAuth';
+import { ApiError } from '@/api/client';
 
 const loginSchema = z.object({
   username: z.string().min(1, 'Username is required'),
@@ -40,8 +41,12 @@ export function LoginPage() {
 
   function onSubmit(values: LoginFormValues) {
     loginMutation.mutate(values, {
-      onError: () => {
-        form.setError('root', { message: 'Invalid username or password.' });
+      onError: (error) => {
+        const message =
+          error instanceof ApiError && error.status === 429
+            ? 'Too many failed attempts. Try again in 15 minutes.'
+            : 'Invalid username or password.';
+        form.setError('root', { message });
       },
     });
   }

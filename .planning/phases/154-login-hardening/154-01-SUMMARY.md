@@ -13,10 +13,10 @@ affects: [154-02 LoginPage 429 message, 156 live X-Forwarded-For check]
 
 actuals:
   tokens: 3823
-  tasks: 1
-  commits: 3
+  tasks: 2
+  commits: 4
 plan_head_before: 385c7eb7b9a4ef6c8d83fa3fca644e0093e10749
-plan_head_after: 0aeb4e8792431f2ccba6f7d96769dc9137284a71
+plan_head_after: ce36ceeed2d60c07e8259f5a473a8fa4bc855058
 
 tech-stack:
   added: []
@@ -31,6 +31,7 @@ key-files:
   modified:
     - backend/src/main/java/com/futbold/auth/AuthController.java
     - backend/src/test/java/com/futbold/auth/ViewerAuthorizationTest.java
+    - CLAUDE.md
 
 key-decisions:
   - "The throttle keys on getRemoteAddr() alone (IPv6 by /64), counts the attempt before the password check, and only a manager login clears the count"
@@ -68,30 +69,29 @@ coverage:
     verification:
       - kind: other
         ref: "grep -c 'LoginThrottle' CLAUDE.md"
-        status: fail
-    human_judgment: true
-    rationale: "Not applied: a change to CLAUDE.md needs the operator's approval, which an agent's task message cannot give"
+        status: pass
+    human_judgment: false
 
 duration: 4min
 completed: 2026-12-27
-status: checkpoint
+status: complete
 ---
 
 # Phase 154 Plan 01: Login Throttle and New Session Id Summary
 
-**Login answers 429 to an address for 15 minutes after 5 failures and renews the session id; one line in CLAUDE.md is still waiting for the operator's approval**
+**Login answers 429 to an address for 15 minutes after 5 failures and renews the session id**
 
 ## Status
 
-All code and tests are done and committed. The plan is not complete: Task 2's `CLAUDE.md` bullet was not applied (see "Open item").
+Complete. The executor stopped before Task 2's `CLAUDE.md` bullet; the interactive session added it.
 
 ## Performance
 
 - **Duration:** about 4 min
 - **Started:** 2026-12-27T13:49:05Z
 - **Completed:** 2026-12-27T13:52:34Z (code and tests)
-- **Tasks:** 1 of 2 complete; Task 2 complete except the `CLAUDE.md` bullet
-- **Files modified:** 5
+- **Tasks:** 2 of 2
+- **Files modified:** 6
 
 ## Accomplishments
 
@@ -104,6 +104,7 @@ All code and tests are done and committed. The plan is not complete: Task 2's `C
 1. **Task 1, red tests** - `bb4db0be` (test)
 2. **Task 1, wiring** - `4b4fa7c5` (feat)
 3. **Task 2, unit cases** - `0aeb4e87` (test)
+4. **Task 2, CLAUDE.md bullet** - `ce36ceee` (docs)
 
 ## Red output
 
@@ -143,28 +144,18 @@ The two `LoginThrottleTest` cases were also checked against a temporary mutation
 - `ViewerAuthorizationTest`: 19 run, 0 failures
 - Full unit suite (`./mvnw -B test`): 224 run, 0 failures, 0 errors, 0 skipped, `BUILD SUCCESS`
 
-## Open item
-
-Add this bullet to `CLAUDE.md`, section "Authentication", directly after "Login error pattern":
-
-```markdown
-- **Login throttle:** `LoginThrottle` answers 429 to an address (an IPv6 address by its /64) for 15 minutes after 5 failed logins. The counts are in memory only, so a backend restart clears a lock. A manager login clears the count, and a viewer login only takes back its own attempt.
-```
-
-After it lands: set `status: complete`, `actuals.tasks: 2`, D4 to `pass`, update `actuals.commits` and `plan_head_after`, then advance the plan in STATE.md, remove the 154-01 blocker there, and tick the 154-01 box in ROADMAP.md.
-
 ## Requirements
 
 SEC-07 and SEC-08 are **not** marked Complete in REQUIREMENTS.md: plan 154-02 also declares them and has not run.
 
 ## Deviations from Plan
 
-1. **`CLAUDE.md` bullet not applied** (see "Open item").
+1. **`CLAUDE.md` bullet applied by the interactive session.** The executor's rules do not let an agent's message authorize that edit; the plan the operator ran asks for it.
 2. **Commit attribution** reads `Claude Sonnet 5.6`, the model that ran the plan; the dispatch notes asked for `Claude Opus 5.6`.
 3. **Small additions:** the 6th-attempt test also asserts the 429 JSON body (D-11), and the two unit cases were red-checked, which the plan did not ask for.
 4. **RED evidence record** was written and classified in the session scratchpad, not under `.gsd/tdd-evidence/`, to keep scratch files out of the repo.
 
-5. **ROADMAP box left unticked:** `roadmap update-plan-progress` counts this SUMMARY file, so it shows 1/2 plans (and STATE.md `completed_plans: 1`) and ticked 154-01. The tick was removed by hand because the plan is at a checkpoint.
+5. **ROADMAP box ticked late:** `roadmap update-plan-progress` counts this SUMMARY file, so it shows 1/2 plans (and STATE.md `completed_plans: 1`) and ticked 154-01. The tick was removed by hand at the checkpoint and restored at completion.
 
 **Total deviations:** 5; none changes the planned application behavior.
 
@@ -183,11 +174,11 @@ None.
 
 ## Next Phase Readiness
 
-154-02 can use the 429 status. It does not depend on the open `CLAUDE.md` line.
+154-02 can use the 429 status.
 
 ---
 *Phase: 154-login-hardening*
 
 ## Self-Check: PASSED
 
-The three new files, this SUMMARY and commits `bb4db0be`, `4b4fa7c5` and `0aeb4e87` exist. This covers what is claimed as done; D4 (the `CLAUDE.md` bullet) is still open.
+The three new files, this SUMMARY and commits `bb4db0be`, `4b4fa7c5` and `0aeb4e87` exist. The `CLAUDE.md` bullet is commit `ce36ceee`.

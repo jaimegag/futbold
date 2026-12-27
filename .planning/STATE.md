@@ -5,7 +5,7 @@ milestone_name: Post-Public Safety
 current_phase: 154
 current_phase_name: Login Hardening
 status: executing
-stopped_at: 154-01 code and tests committed; CLAUDE.md bullet awaits operator approval
+stopped_at: Completed 154-01-PLAN.md; 154-02 next
 last_updated: "2026-12-27T13:53:22.745Z"
 last_activity: 2026-12-27
 last_activity_desc: Phase 154 execution started
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-12-25 at v7.1 start)
 ## Current Position
 
 Phase: 154 (Login Hardening) — EXECUTING
-Plan: 1 of 2
+Plan: 2 of 2
 Status: Executing Phase 154
 Last activity: 2026-12-27 — Phase 154 execution started
 
@@ -57,12 +57,12 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-12-27T13:53:22.719Z
-Stopped at: 154-01 code and tests committed; CLAUDE.md bullet awaits operator approval
+Stopped at: Completed 154-01-PLAN.md; 154-02 next
 Resume file: .planning/phases/154-login-hardening/154-01-SUMMARY.md
 
 ## Operator Next Steps
 
-- `/gsd-plan-phase 154 --skip-ui`: Phase 154 (Login Hardening) has its CONTEXT.md, which waives the UI-SPEC (D-13). Phase 155 is independent of 154; Phase 156 follows both and carries the one operator-approved deploy.
+- `/gsd-execute-phase 154`: finish 154-02 (login page message, both gates, browser check). Phase 155 is independent of 154; Phase 156 follows both and carries the one operator-approved deploy.
 - Log retention (7 days), secret scanning and push protection were set and read back on 2026-12-25; Phase 156 re-reads them and triages alerts (OPS-36, OPS-37). Do not dispatch `Cloud Run CI/CD` before Phase 156: the first dispatch after the flip is the first public run log and the first CI run of `bab25d2a` (OPS-38).
 - After v7.1 ships: the Spring Boot 4 upgrade, run by the operator outside this setup.
 
@@ -178,4 +178,4 @@ were moved verbatim to `.planning/STATE-ARCHIVE.md` on 2026-11-22 (quick task 26
 
 ### Blockers
 
-- 154-01 is at a checkpoint: its CLAUDE.md Authentication bullet on LoginThrottle needs the operator's approval (exact text in 154-01-SUMMARY.md, Open item)
+None.

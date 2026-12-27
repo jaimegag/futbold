@@ -424,7 +424,7 @@ lock the manager out, and a session id held before login is worth nothing after 
 **Plans**: 1/2 plans executed
 Plans:
 **Wave 1**
-- [ ] 154-01-PLAN.md — SEC-07, SEC-08: tracer wires `LoginThrottle` (5 tries, 15 minutes, by address) and the new session id into `AuthController.login`, proven red then green over real HTTP; two unit cases and one CLAUDE.md line
+- [x] 154-01-PLAN.md — SEC-07, SEC-08: tracer wires `LoginThrottle` (5 tries, 15 minutes, by address) and the new session id into `AuthController.login`, proven red then green over real HTTP; two unit cases and one CLAUDE.md line
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 154-02-PLAN.md — SEC-07, SEC-08: `LoginPage` shows the refusal message on a 429, pinned by its first tests; both full gates; browser check at a blocking-human checkpoint

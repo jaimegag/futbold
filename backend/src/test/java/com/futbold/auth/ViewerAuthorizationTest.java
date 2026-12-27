@@ -37,7 +37,7 @@ import static org.hamcrest.Matchers.*;
  * it is loaded into the slice context.
  */
 @WebMvcTest(AuthController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, LoginThrottle.class})
 @ActiveProfiles("authz-test")
 @TestPropertySource(properties = {
     "manager.username=admin",

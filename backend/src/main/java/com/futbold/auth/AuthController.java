@@ -21,18 +21,36 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
 
-    public AuthController(AuthenticationManager authenticationManager) {
+    private final LoginThrottle loginThrottle;
+
+    public AuthController(AuthenticationManager authenticationManager, LoginThrottle loginThrottle) {
         this.authenticationManager = authenticationManager;
+        this.loginThrottle = loginThrottle;
     }
 
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(
             @RequestBody LoginRequest request,
             HttpServletRequest httpRequest) {
+        String address = httpRequest.getRemoteAddr();
+        if (!loginThrottle.tryAcquire(address)) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                "Too many failed attempts. Try again in 15 minutes.");
+        }
         try {
             Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.username(), request.password())
             );
+            // A viewer only takes back its own attempt, so its password cannot reset a guesser's count.
+            if ("MANAGER".equals(extractRole(authentication))) {
+                loginThrottle.clear(address);
+            } else {
+                loginThrottle.release(address);
+            }
+            // An id known before login must not be worth anything after it.
+            if (httpRequest.getSession(false) != null) {
+                httpRequest.changeSessionId();
+            }
             SecurityContextHolder.getContext().setAuthentication(authentication);
             HttpSession session = httpRequest.getSession(true);
             session.setAttribute(
@@ -44,6 +62,7 @@ public class AuthController {
                 "role",     extractRole(authentication)
             ));
         } catch (AuthenticationException e) {
+            loginThrottle.recordFailure(address);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid username or password.");
         }
     }

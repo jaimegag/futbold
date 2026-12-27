@@ -13,8 +13,8 @@ and close the v7.0 debt. No new features. Sources of record:
 
 ### App Security
 
-- [ ] **SEC-07**: After repeated failed logins, further attempts are refused for a short period; failures from one source do not lock the manager out from another. A regression test proves the Nth failed attempt is refused.
-- [ ] **SEC-08**: A successful login issues a new session id instead of keeping one the browser already had, proven by a regression test.
+- [x] **SEC-07**: After repeated failed logins, further attempts are refused for a short period; failures from one source do not lock the manager out from another. A regression test proves the Nth failed attempt is refused.
+- [x] **SEC-08**: A successful login issues a new session id instead of keeping one the browser already had, proven by a regression test.
 - [ ] **SEC-09**: The live Cloud Run manager and viewer passwords are confirmed long, random and absent from the repository, or rotated. The record says pass or rotated, never a value.
 - [ ] **SEC-10**: Regenerating a player link stops the old link at once, and the response to an unknown token does not reveal whether a player exists.
 - [ ] **SEC-11**: On the live site the session cookie is `Secure`, `HttpOnly` and carries the intended `SameSite`, and CORS allows only the frontend origin.
@@ -52,8 +52,8 @@ and close the v7.0 debt. No new features. Sources of record:
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SEC-07 | Phase 154 | Pending |
-| SEC-08 | Phase 154 | Pending |
+| SEC-07 | Phase 154 | Complete |
+| SEC-08 | Phase 154 | Complete |
 | SEC-09 | Phase 156 | Pending |
 | SEC-10 | Phase 156 | Pending |
 | SEC-11 | Phase 156 | Pending |

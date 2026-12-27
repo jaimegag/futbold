@@ -920,3 +920,12 @@ No other blockers. (The Phase 94 UX-15 live-browser-proof blocker was resolved b
 - [Phase 150]: Operator commit author email accepted as public with history; no author-email rewrite
 - [Phase 150]: 150-03: the four VITE branding values are repository secrets; a Mask Cloud Run service hosts step masks every Cloud Run host before the origin gate
 - [Phase 150]: 150-05: SEED-001 precondition 7 recorded at HEAD b4e75499, preconditions 1-5 pass; two Google-managed system WIF pools noted as counts (left in place, operator decision 2026-12-20)
+
+## Pruned 2026-12-27 (phases 1-152, kept recent 3)
+
+### Decisions
+
+- [Phase 151]: Phase 151: new test-backend check step omits shell: bash because failsafe-binding's wf-drop-shell-bash mutation deletes the first literal shell: bash line in the file
+- [Phase 152]: SECURITY.md reporting link is an absolute advisories URL plus the click path in words; Scope links README.md#try-it, a heading Plan 152-03 must add
+- [Phase 152]: README opening is self-hosted/single-team/manager-run with SubTime optional; First Login viewer sentence rewritten to match application-local.yml; docker-compose.yml viewer comment then fixed by review WR-03 (02f1869a) and accepted at UAT
+- [Phase 152]: Try It seeds Compose Postgres via the unchanged seed script run inside the container (option-a); host psql creates/drops futbold_demo

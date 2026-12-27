@@ -82,7 +82,7 @@ regression test per behavior and no new guard suite; TEST-32 is the one operator
 hardening round (rule 2(a)). The repository is public, so records carry counts and pass/fail only, never
 a password, host, project id or token.
 
-- [ ] **Phase 154: Login Hardening** - Repeated failed logins are refused for a short period without locking the manager out from elsewhere, and a successful login issues a new session id
+- [x] **Phase 154: Login Hardening** - Repeated failed logins are refused for a short period without locking the manager out from elsewhere, and a successful login issues a new session id (completed 2026-12-27)
 - [ ] **Phase 155: Carried Debt Closure** - The `backend/.mvn/` check catches the R-151-01 and R-151-02 spellings, the `backend/Dockerfile` comments are current, and the Maven Central download is recorded as accepted
 - [ ] **Phase 156: Settings, First Public Deploy & Live Checks** - Run logs expire in 7 days, secret scanning is on, one approved deploy takes 154 and 155 live with a clean public log, and passwords, player links, cookie and CORS are checked on the live site
 
@@ -421,7 +421,7 @@ lock the manager out, and a session id held before login is worth nothing after 
   6. A refused login shows "Too many failed attempts. Try again in 15 minutes." on the login page, a wrong
      password still shows the old message, and the frontend lint, test and build are green (SEC-07).
 
-**Plans**: 2/2 plans executed
+**Plans**: 2/2 plans complete
 Plans:
 **Wave 1**
 - [x] 154-01-PLAN.md — SEC-07, SEC-08: tracer wires `LoginThrottle` (5 tries, 15 minutes, by address) and the new session id into `AuthController.login`, proven red then green over real HTTP; two unit cases and one CLAUDE.md line
@@ -524,7 +524,7 @@ move them by hand at the close._
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 154 — Login Hardening | 2/2 | In Progress | - |
+| 154 — Login Hardening | 2/2 | Complete    | 2026-12-27 |
 | 155 — Carried Debt Closure | 0/0 | Not started | - |
 | 156 — Settings, First Public Deploy & Live Checks | 0/0 | Not started | - |
 

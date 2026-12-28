@@ -114,7 +114,7 @@ closeout was an **override**: 3 pending todos newly acknowledged, 2 carried forw
   only, with values kept in untracked `local/`. Phase 150
 - **Skip-flag CI check (TEST-31).** A fail-closed script step in `test-backend` of both workflows
   names the file and the flag; one red-checked suite proves it; IN-03 closed. R-151-01 and R-151-02
-  are named residuals. Phase 151
+  were carried at the v7.0 close and closed in v7.1 Phase 155 (TEST-32). Phase 151
 - **Public-facing docs (SEC-06, DOC-37).** A 31-line `SECURITY.md`; a README that opens for an
   outsider and a `## Try It` path run verbatim in a throwaway clone. Phase 152
 - **Visibility flip and public settings (PUB-04, OPS-32..35, DOC-38).** All pre-flip runs deleted,
@@ -1567,11 +1567,12 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | Tap area grows by **vertical padding cancelled by a negative margin**, to the 24px WCAG 2.5.8 floor | Pixel-identical card layout and an unchanged name; 44px would overlap neighbouring rows | ✓ Good — v6.6 (A11Y-02, D-149-01..03) |
 | Exposure evidence is **counts and labels only**; values, ids and hit rows stay in untracked `local/` | The records themselves were about to go public, so they must not carry what they measure | ✓ Good — v7.0 (PUB-01..03, Phase 150/153) |
 | Branding values are **repository secrets, not variables**, and CI **masks the Cloud Run hosts** before any step prints them | Variables print in clear in run logs, which became public with the repository | ✓ Good — v7.0 (PUB-02, Phase 150) |
-| IN-03 closed by a **fail-closed script step** in `test-backend`, not a wider guard | Outside contributors made it an accident class again, so rule 1 no longer screens it out; `--define`/split `-D` spellings stay residuals under rule 2(a) | ✓ Good — v7.0 (TEST-31, R-151-01/02) |
+| IN-03 closed by a **fail-closed script step** in `test-backend`, not a wider guard | Outside contributors made it an accident class again, so rule 1 no longer screens it out; Phase 155 closed the `--define` and split `-D` spellings and the failure-hiding flags (R-151-01, R-151-02) in one approved round, and any later spelling is accepted | ✓ Good — v7.0 (TEST-31), v7.1 (TEST-32) |
 | Vulnerability reports go through **GitHub private vulnerability reporting**, with no email published | One maintainer; the route is built into the platform and the Security tab | ✓ Good — v7.0 (SEC-06, OPS-34) |
 | The flip runs **once, by the operator, at a one-screen checklist**, after **every pre-flip workflow run is deleted** | Irreversible exposure needs an explicit yes on current evidence; old run logs predate the masking | ✓ Good — v7.0 (PUB-04, D-01..03) |
 | A **`main` ruleset with an empty bypass list**, evidenced by read-back, not a scratch-branch test | Binds the owner too, so a rewrite has to disable it on purpose; a test push would itself be the risky act | ✓ Good — v7.0 (OPS-33, D-12) |
 | Failed logins are limited **per client address only**, with no username or global limit | A username or global limit would let a stranger lock the manager out; guesses spread over many addresses are left to the long password (SEC-09) | Phase 154 (SEC-07, D-01/D-04); live check in Phase 156 |
+| The Maven Central download in every backend image build is **accepted for good** | The same image build fetches every dependency from Central, so removing the Maven download would not let a deploy survive an outage | ✓ Good — v7.1 (DOC-40, Phase 155) |
 
 ## Current State: v7.0 complete (shipped 2026-12-25)
 
@@ -1585,6 +1586,9 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 - **Security posture at close:** trivy 0.76.1, DB 2026-12-25 — 0 fixable HIGH/CRITICAL; 6 accepted not-affected (.trivyignore.yaml); 1 unfixed HIGH/CRITICAL (the first close scan could not run: a transient Docker 500 pulling the buildkit image; the second was FOUND: spring-beans 6.2.19 CVE-2026-59282 and spring-webmvc 6.2.19 CVE-2026-59313, both fixed only in Spring Framework 7.0.9 / Boot 4, triaged not-affected in quick task 261224-jo5 because no handler binds a command object and no functional or SSE endpoint exists; then PASSED. Entries re-reviewed: the five Spring entries matched live findings whose only OSS fix is Boot 4, and stay; CVE-2023-54404 matched nothing on this DB and the nested dev-only zod 3.25.76 is still in the lockfile, so it stays; the sqlite-libs CVE-2026-119586 entry lapsed as planned, because the image now ships 3.54.1-r1, and was removed)
 - **The closeout was an override**: 3 pending todos newly acknowledged, 2 carried forward. Named
   residuals carried: R-151-01, R-151-02, the Maven-from-Central fetch, and the `bab25d2a` CI open point.
+  Since then, R-151-01 and R-151-02 were closed in v7.1 Phase 155 (TEST-32), and the
+  Maven-from-Central fetch was accepted for good in Phase 155 (DOC-40). The `bab25d2a` CI open point
+  is still open and belongs to Phase 156.
 
 ### Previous state: v6.6 complete (shipped 2026-12-16)
 

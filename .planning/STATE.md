@@ -5,16 +5,16 @@ milestone_name: Post-Public Safety
 current_phase: 155
 current_phase_name: Carried Debt Closure
 status: executing
-stopped_at: Phase 155 planned (2 plans), ready to execute
-last_updated: "2026-12-27T23:59:12.137Z"
+stopped_at: Completed 155-01-PLAN.md
+last_updated: "2026-12-28T00:23:59.210Z"
 last_activity: 2026-12-27
-last_activity_desc: Phase 154 complete, transitioned to Phase 155
-state_head: c3fb31663c06c4b9b95855af73360b9561d1ea3e
+last_activity_desc: Phase 155 execution started
+state_head: d35bcb41cfe3f5d9a7d5d08a82a82f9e99171d38
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 3
   percent: 33
 ---
 
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-12-27 after Phase 154)
 
 ## Current Position
 
-Phase: 155 (Carried Debt Closure) — READY TO EXECUTE
-Plan: Not started
+Phase: 155 (Carried Debt Closure) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-12-27 — Phase 154 complete, transitioned to Phase 155
+Last activity: 2026-12-27 — Phase 155 execution started
 
 
 ## Accumulated Context
@@ -56,9 +56,9 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-27T23:13:11.675Z
-Stopped at: Phase 155 planned (2 plans), ready to execute
-Resume file: .planning/phases/155-carried-debt-closure/155-01-PLAN.md
+Last session: 2026-12-28T00:23:59.177Z
+Stopped at: Completed 155-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -122,6 +122,7 @@ Resume file: .planning/phases/155-carried-debt-closure/155-01-PLAN.md
 | Phase 153 P03 | 2 min | 3 tasks | 0 files |
 | Phase 153 P04 | 8 min plus interactive Task 3 | 3 tasks | 8 files |
 | Phase 154 P01 | 4 min | 2 tasks | 5 files |
+| Phase 155 P01 | 3 min | 3 tasks | 4 files |
 
 ## Decisions
 
@@ -132,6 +133,8 @@ Resume file: .planning/phases/155-carried-debt-closure/155-01-PLAN.md
 - [Phase 153]: 153-04: a wrong Phase 150 sweep date (2026-12-20, actually 2026-12-19) found by re-verification was fixed in-phase as cheap prose under rule 2(b).
 - [Phase 154]: 154-01: the login throttle keys on getRemoteAddr() alone (IPv6 by /64), counts the attempt before the password check, and only a manager login clears the count
 - [Phase 154]: 154-01: login renews an existing session id with changeSessionId(); SecurityConfig unchanged, so maximumSessions(1) stays unenforced
+- [Phase 155]: 155-01: the .mvn check reads each config file as one line (tr apart from grep, text piped, not a here-string) so split flags are seen and a failed read never reads as clean
+- [Phase 155]: 155-01: one pattern for maven.config and jvm.config, -fn only as a whole token, any later spelling accepted (D-06); TEST-32 completes with 155-02
 
 ## Deferred Items — Acknowledged at Milestone Close
 

@@ -464,10 +464,10 @@ its Maven download say what is true today.
      decision with its reason: the same build fetches every dependency from Central, so removing it
      would not let a deploy survive an outage (DOC-40).
 
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 Plans:
 **Wave 1**
-- [ ] 155-01-PLAN.md — TEST-32: the check on `backend/.mvn/` reads each file as one line and reds on the split, long-form and failure-hiding flags; new cases red against the old script first; README count and the CLAUDE.md bullet
+- [x] 155-01-PLAN.md — TEST-32: the check on `backend/.mvn/` reads each file as one line and reds on the split, long-form and failure-hiding flags; new cases red against the old script first; README count and the CLAUDE.md bullet
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 155-02-PLAN.md — DOC-39, DOC-40, TEST-32: current `backend/Dockerfile` comments, brotli-libs dropped, one local security scan; PROJECT.md accepts the Maven Central download and closes R-151-01 and R-151-02
@@ -532,7 +532,7 @@ move them by hand at the close._
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 154 — Login Hardening | 2/2 | Complete    | 2026-12-27 |
-| 155 — Carried Debt Closure | 0/0 | Not started | - |
+| 155 — Carried Debt Closure | 1/2 | In Progress | - |
 | 156 — Settings, First Public Deploy & Live Checks | 0/0 | Not started | - |
 
 Phases 1–153 (v0.1–v7.0): all complete — see `.planning/milestones/` for per-milestone detail.

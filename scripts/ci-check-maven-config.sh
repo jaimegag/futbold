@@ -33,7 +33,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 # D-04: a whitespace-delimited token is offending when it contains `skip` in any
 # capitalisation, `failIfNoSpecifiedTests`, `-Dtest=` or `-Dit.test=`.
-PATTERN='[^[:space:]]*(skip|failifnospecifiedtests|-dtest=|-dit\.test=)[^[:space:]]*'
+PATTERN='[^[:space:]]*(skip|failifnospecifiedtests|-d ?(it\.)?test=)[^[:space:]]*'
 
 if [[ "$#" -gt 1 ]]; then
   echo "MAVEN CONFIG CHECK: COULD NOT RUN (usage: ci-check-maven-config.sh [mvn-dir])"
@@ -65,9 +65,10 @@ LAST_STATUS=""
 
 # check_file name — D-05: one check over two filenames, same pattern. Sets LAST_STATUS
 # to absent or clean; prints one `<path>: <tokens>` line (D-06) and sets FOUND for a
-# file with a match. The whole content is read and no line is skipped.
+# file with a match. The whole content is read as one line and nothing is skipped, so a
+# flag split over lines is still seen.
 check_file() {
-  local name="$1" path shown hits rc joined
+  local name="$1" path shown text hits rc joined
   path="${MVN_DIR%/}/${name}"
   shown="$(display_path "${path}")"
 
@@ -80,11 +81,21 @@ check_file() {
     exit 2
   fi
 
-  # grep exit 0 = match, 1 = no match, anything else = error (fail closed). `-a` reads a
-  # file holding a NUL byte as text, so the line still names the flag, not "Binary file".
-  hits="$(grep -aoiE -e "${PATTERN}" -- "${path}")" && rc=0 || rc=$?
+  # Every run of whitespace and NUL bytes becomes one space. tr reads the file on its own,
+  # apart from grep, so a failed read can never pass as "no match". LC_ALL=C lets BSD tr
+  # through a byte that is not valid UTF-8.
+  text="$(LC_ALL=C tr -s '[:space:]\000' ' ' < "${path}")" || {
+    echo "MAVEN CONFIG CHECK: COULD NOT RUN (cannot read ${shown})"
+    exit 2
+  }
+
+  # grep exit 0 = match, 1 = no match, anything else = error (fail closed). `-a` keeps a
+  # byte grep calls binary from turning the line into "Binary file". The text is piped,
+  # not a here-string: a here-string that cannot open its temp file exits 1, "no match".
+  hits="$(printf '%s' "${text}" | LC_ALL=C grep -aoiE -e "${PATTERN}")" && rc=0 || rc=$?
   if [[ "${rc}" -eq 0 ]]; then
-    joined="$(printf '%s\n' "${hits}" | tr '\n' ' ')"
+    joined="$(printf '%s\n' "${hits}" | tr -s '\n ' ' ')"
+    joined="${joined# }"
     joined="${joined% }"
     echo "${shown}: ${joined}"
     FOUND=1

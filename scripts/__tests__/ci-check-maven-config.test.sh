@@ -145,6 +145,26 @@ assert_contains "[IN-02] case 8: output names the flag, not a binary-file notice
 run_gate "/"
 assert_contains "[IN-03] case 9: a directory named / is reported by its name" "(/maven.config" "${GATE_OUT}"
 
+# ── Case 10: each spelling is red, with its file and flag on one line ─────────
+RED_N=0
+
+# red_case label file tokens line... — writes the lines into <file> in a fresh directory,
+# runs the gate and compares the exit code and the first output line in one assertion.
+red_case() {
+  local label="$1" file="$2" tokens="$3" dir
+  shift 3
+  RED_N=$((RED_N + 1))
+  dir="${TMPDIR_ROOT}/red${RED_N}"
+  mkdir -p "${dir}"
+  printf '%s\n' "$@" > "${dir}/${file}"
+  run_gate "${dir}"
+  assert_eq "[TEST-32] case 10: ${label}" \
+    "1 ${dir}/${file}: ${tokens}" \
+    "${GATE_CODE} $(head -n 1 <<< "${GATE_OUT}")"
+}
+
+red_case "-D and test= on two lines" "maven.config" "-D test=Foo" '-D' 'test=Foo'
+
 echo ""
 echo "==================================================="
 print_results

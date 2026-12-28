@@ -83,7 +83,7 @@ hardening round (rule 2(a)). The repository is public, so records carry counts a
 a password, host, project id or token.
 
 - [x] **Phase 154: Login Hardening** - Repeated failed logins are refused for a short period without locking the manager out from elsewhere, and a successful login issues a new session id (completed 2026-12-27)
-- [ ] **Phase 155: Carried Debt Closure** - The `backend/.mvn/` check catches the R-151-01 and R-151-02 spellings, the `backend/Dockerfile` comments are current, and the Maven Central download is recorded as accepted
+- [x] **Phase 155: Carried Debt Closure** - The `backend/.mvn/` check catches the R-151-01 and R-151-02 spellings, the `backend/Dockerfile` comments are current, and the Maven Central download is recorded as accepted (completed 2026-12-27)
 - [ ] **Phase 156: Settings, First Public Deploy & Live Checks** - Run logs expire in 7 days, secret scanning is on, one approved deploy takes 154 and 155 live with a clean public log, and passwords, player links, cookie and CORS are checked on the live site
 
 <details>
@@ -464,7 +464,7 @@ its Maven download say what is true today.
      decision with its reason: the same build fetches every dependency from Central, so removing it
      would not let a deploy survive an outage (DOC-40).
 
-**Plans**: 3/3 plans executed
+**Plans**: 3/3 plans complete
 Plans:
 **Wave 1**
 - [x] 155-01-PLAN.md — TEST-32: the check on `backend/.mvn/` reads each file as one line and reds on the split, long-form and failure-hiding flags; new cases red against the old script first; README count and the CLAUDE.md bullet
@@ -535,7 +535,7 @@ move them by hand at the close._
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 154 — Login Hardening | 2/2 | Complete    | 2026-12-27 |
-| 155 — Carried Debt Closure | 3/3 | In Progress | - |
+| 155 — Carried Debt Closure | 3/3 | Complete    | 2026-12-27 |
 | 156 — Settings, First Public Deploy & Live Checks | 0/0 | Not started | - |
 
 Phases 1–153 (v0.1–v7.0): all complete — see `.planning/milestones/` for per-milestone detail.

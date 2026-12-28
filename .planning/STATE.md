@@ -2,39 +2,39 @@
 gsd_state_version: "1.0"
 milestone: v7.1
 milestone_name: Post-Public Safety
-current_phase: 155
-current_phase_name: Carried Debt Closure
-status: verifying
-stopped_at: Completed 155-03-PLAN.md
-last_updated: "2026-12-28T00:39:02.892Z"
+current_phase: 156
+current_phase_name: Settings, First Public Deploy & Live Checks
+status: planning
+stopped_at: Phase 155 complete; Phase 156 not yet discussed (no 156-CONTEXT.md, no 156-UI-SPEC.md)
+last_updated: "2026-12-28T00:55:45.643Z"
 last_activity: 2026-12-27
-last_activity_desc: Phase 155 execution started
-state_head: 6c6124d0f511bcb2131ac8cb823c79a0c688a8d5
+last_activity_desc: Phase 155 complete, transitioned to Phase 156
+state_head: "0beddd6a2e4fb7fe5100fc17464a45260fca17e3"
 progress:
   total_phases: 3
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 5
   completed_plans: 5
-  percent: 33
+  percent: 67
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-27 after Phase 154)
+See: .planning/PROJECT.md (updated 2026-12-27 after Phase 155)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 155 — Carried Debt Closure
+**Current focus:** Phase 156 — Settings, First Public Deploy & Live Checks
 
 ---
 
 ## Current Position
 
-Phase: 155 (Carried Debt Closure) — EXECUTING
-Plan: 2 of 2
-Status: Phase complete — ready for verification
-Last activity: 2026-12-27 — Phase 155 execution started
+Phase: 156 — Settings, First Public Deploy & Live Checks
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-27 — Phase 155 complete, transitioned to Phase 156
 
 
 ## Accumulated Context
@@ -57,12 +57,12 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-12-28T00:39:02.859Z
-Stopped at: Completed 155-03-PLAN.md
+Stopped at: Phase 155 complete; Phase 156 not yet discussed (no 156-CONTEXT.md, no 156-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
 
-- `/gsd-plan-phase 155`: Phase 155 (Carried Debt Closure) has its CONTEXT.md and no plans yet. Phase 156 follows 154 and 155 and carries the one operator-approved deploy.
+- `/gsd-discuss-phase 156`: Phase 156 (Settings, First Public Deploy & Live Checks) has no CONTEXT.md yet. It is the last v7.1 phase and carries the one operator-approved deploy, which takes Phases 154 and 155 live.
 - Log retention (7 days), secret scanning and push protection were set and read back on 2026-12-25; Phase 156 re-reads them and triages alerts (OPS-36, OPS-37). Do not dispatch `Cloud Run CI/CD` before Phase 156: the first dispatch after the flip is the first public run log and the first CI run of `bab25d2a` (OPS-38).
 - After v7.1 ships: the Spring Boot 4 upgrade, run by the operator outside this setup.
 
@@ -124,14 +124,10 @@ Resume file: None
 | Phase 154 P01 | 4 min | 2 tasks | 5 files |
 | Phase 155 P01 | 3 min | 3 tasks | 4 files |
 | Phase 155 P02 | 13 min | 2 tasks | 2 files |
+| Phase 155 P03 | 12 min | 1 task | 1 file |
 
 ## Decisions
 
-- [Phase 153]: D-02 approved by the operator on 2026-12-24 for 4 runs; all pre-flip workflow runs deleted, recount 0; D-01 reads 0 in 42 of 42 SCOPE rows at the recorded HEAD
-- [Phase 153]: D-03: operator answered yes on 2026-12-24; repository made public once at FLIP-HEAD 90234628 (D-01 0 in 42 of 42, 0 runs); executor flip call denied by auto-mode classifier, operator ran the command; PUB-04 read back public by owner API, logged-out HTML 200 and logged-out API
-- [Phase 153]: D-12: force-push and deletion block on main evidenced by ruleset read-back only (no scratch-branch test); D-13 Actions stays allowed_actions all; D-15 allow_forking stays true; D-18 SECURITY.md route matches public Security tab, unchanged
-- [Phase 153]: 153-04: the todo move and repoints landed in one commit, Phases 150 and 151 were re-verified (not re-fingerprinted) and read passed, and the ordinary push of main was accepted with the ruleset active (OPS-33).
-- [Phase 153]: 153-04: a wrong Phase 150 sweep date (2026-12-20, actually 2026-12-19) found by re-verification was fixed in-phase as cheap prose under rule 2(b).
 - [Phase 154]: 154-01: the login throttle keys on getRemoteAddr() alone (IPv6 by /64), counts the attempt before the password check, and only a manager login clears the count
 - [Phase 154]: 154-01: login renews an existing session id with changeSessionId(); SecurityConfig unchanged, so maximumSessions(1) stays unenforced
 - [Phase 155]: 155-01: the .mvn check reads each config file as one line (tr apart from grep, text piped, not a here-string) so split flags are seen and a failed read never reads as clean

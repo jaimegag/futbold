@@ -929,3 +929,13 @@ No other blockers. (The Phase 94 UX-15 live-browser-proof blocker was resolved b
 - [Phase 152]: SECURITY.md reporting link is an absolute advisories URL plus the click path in words; Scope links README.md#try-it, a heading Plan 152-03 must add
 - [Phase 152]: README opening is self-hosted/single-team/manager-run with SubTime optional; First Login viewer sentence rewritten to match application-local.yml; docker-compose.yml viewer comment then fixed by review WR-03 (02f1869a) and accepted at UAT
 - [Phase 152]: Try It seeds Compose Postgres via the unchanged seed script run inside the container (option-a); host psql creates/drops futbold_demo
+
+## Pruned 2026-12-27 (phases 1-153, kept recent 3)
+
+### Decisions
+
+- [Phase 153]: D-02 approved by the operator on 2026-12-24 for 4 runs; all pre-flip workflow runs deleted, recount 0; D-01 reads 0 in 42 of 42 SCOPE rows at the recorded HEAD
+- [Phase 153]: D-03: operator answered yes on 2026-12-24; repository made public once at FLIP-HEAD 90234628 (D-01 0 in 42 of 42, 0 runs); executor flip call denied by auto-mode classifier, operator ran the command; PUB-04 read back public by owner API, logged-out HTML 200 and logged-out API
+- [Phase 153]: D-12: force-push and deletion block on main evidenced by ruleset read-back only (no scratch-branch test); D-13 Actions stays allowed_actions all; D-15 allow_forking stays true; D-18 SECURITY.md route matches public Security tab, unchanged
+- [Phase 153]: 153-04: the todo move and repoints landed in one commit, Phases 150 and 151 were re-verified (not re-fingerprinted) and read passed, and the ordinary push of main was accepted with the ruleset active (OPS-33).
+- [Phase 153]: 153-04: a wrong Phase 150 sweep date (2026-12-20, actually 2026-12-19) found by re-verification was fixed in-phase as cheap prose under rule 2(b).

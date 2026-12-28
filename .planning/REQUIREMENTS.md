@@ -27,12 +27,12 @@ and close the v7.0 debt. No new features. Sources of record:
 
 ### Test Gate
 
-- [ ] **TEST-32**: `scripts/ci-check-maven-config.sh` also fails on `--define=test=…`, a split `-D test=…` (and the `it.test` forms), `--fail-never` / `-fn`, and `-Dmaven.test.failure.ignore`, while a harmless token such as `-Dfoo.latest=1` passes. R-151-01 and R-151-02 close; any later spelling is accepted, not carried.
+- [x] **TEST-32**: `scripts/ci-check-maven-config.sh` also fails on `--define=test=…`, a split `-D test=…` (and the `it.test` forms), `--fail-never` / `-fn`, and `-Dmaven.test.failure.ignore`, while a harmless token such as `-Dfoo.latest=1` passes. R-151-01 and R-151-02 close; any later spelling is accepted, not carried.
 
 ### Docs
 
-- [ ] **DOC-39**: The comments in `backend/Dockerfile` describe the current sqlite-libs state: 3.54.1-r1 is published and no `.trivyignore.yaml` entry covers CVE-2026-119586.
-- [ ] **DOC-40**: The Maven Central download in every backend image build is recorded as a permanently accepted decision with its reason: the same build fetches every dependency from Central, so removing it would not let a deploy survive an outage.
+- [x] **DOC-39**: The comments in `backend/Dockerfile` describe the current sqlite-libs state: 3.54.1-r1 is published and no `.trivyignore.yaml` entry covers CVE-2026-119586.
+- [x] **DOC-40**: The Maven Central download in every backend image build is recorded as a permanently accepted decision with its reason: the same build fetches every dependency from Central, so removing it would not let a deploy survive an outage.
 
 ## Future Requirements
 
@@ -60,9 +60,9 @@ and close the v7.0 debt. No new features. Sources of record:
 | OPS-36 | Phase 156 | Pending |
 | OPS-37 | Phase 156 | Pending |
 | OPS-38 | Phase 156 | Pending |
-| TEST-32 | Phase 155 | Pending |
-| DOC-39 | Phase 155 | Pending |
-| DOC-40 | Phase 155 | Pending |
+| TEST-32 | Phase 155 | Complete |
+| DOC-39 | Phase 155 | Complete |
+| DOC-40 | Phase 155 | Complete |
 
 **Coverage:**
 - v7.1 requirements: 11 total

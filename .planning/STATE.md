@@ -4,17 +4,17 @@ milestone: v7.1
 milestone_name: Post-Public Safety
 current_phase: 155
 current_phase_name: Carried Debt Closure
-status: executing
-stopped_at: Completed 155-01-PLAN.md
-last_updated: "2026-12-28T00:23:59.210Z"
+status: verifying
+stopped_at: Completed 155-02-PLAN.md
+last_updated: "2026-12-28T00:39:02.892Z"
 last_activity: 2026-12-27
 last_activity_desc: Phase 155 execution started
-state_head: d35bcb41cfe3f5d9a7d5d08a82a82f9e99171d38
+state_head: 6c6124d0f511bcb2131ac8cb823c79a0c688a8d5
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
   percent: 33
 ---
 
@@ -33,7 +33,7 @@ See: .planning/PROJECT.md (updated 2026-12-27 after Phase 154)
 
 Phase: 155 (Carried Debt Closure) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-27 — Phase 155 execution started
 
 
@@ -56,8 +56,8 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 
 ## Session Continuity
 
-Last session: 2026-12-28T00:23:59.177Z
-Stopped at: Completed 155-01-PLAN.md
+Last session: 2026-12-28T00:39:02.859Z
+Stopped at: Completed 155-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -123,6 +123,7 @@ Resume file: None
 | Phase 153 P04 | 8 min plus interactive Task 3 | 3 tasks | 8 files |
 | Phase 154 P01 | 4 min | 2 tasks | 5 files |
 | Phase 155 P01 | 3 min | 3 tasks | 4 files |
+| Phase 155 P02 | 13 min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -135,6 +136,8 @@ Resume file: None
 - [Phase 154]: 154-01: login renews an existing session id with changeSessionId(); SecurityConfig unchanged, so maximumSessions(1) stays unenforced
 - [Phase 155]: 155-01: the .mvn check reads each config file as one line (tr apart from grep, text piped, not a here-string) so split flags are seen and a failed read never reads as clean
 - [Phase 155]: 155-01: one pattern for maven.config and jvm.config, -fn only as a whole token, any later spelling accepted (D-06); TEST-32 completes with 155-02
+- [Phase 155]: 155-02: brotli-libs left the backend apk upgrade line, because the linux/amd64 base ships 1.2.1-r0 (D-10)
+- [Phase 155]: 155-02: the Maven Central download in every backend image build is accepted for good (DOC-40)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

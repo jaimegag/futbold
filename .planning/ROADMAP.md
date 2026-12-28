@@ -508,7 +508,17 @@ confirmed.
      only the frontend origin, and repeated failed logins from one network do not stop a login from
      another (SEC-11; live confirmation of SEC-07).
 
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+**Wave 1**
+- [ ] 156-01-PLAN.md — OPS-36, OPS-37, SEC-09: settings read back, the log audit covers every live host, runbook passwords go through a hidden prompt, all deploy gates green on one commit, operator password check
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 156-02-PLAN.md — OPS-38: one approval, push, one `Cloud Run CI/CD` run, its log audited by counts only, `test-backend` green on `bab25d2a`
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 156-03-PLAN.md — SEC-10, SEC-11: CORS, cookie, player link and login lock checked on the live site, then both todos closed
+
 **UI hint**: no
 **Human checkpoints**: yes, the deploy needs the operator's approval (OPS-38), the password check or rotation is the operator's (SEC-09), and the live browser checks follow the deploy (SEC-10, SEC-11); the operator picks which player link to regenerate, because its holder loses access until it is shared again
 
@@ -536,7 +546,7 @@ move them by hand at the close._
 |-------|----------------|--------|-----------|
 | 154 — Login Hardening | 2/2 | Complete    | 2026-12-27 |
 | 155 — Carried Debt Closure | 3/3 | Complete    | 2026-12-27 |
-| 156 — Settings, First Public Deploy & Live Checks | 0/0 | Not started | - |
+| 156 — Settings, First Public Deploy & Live Checks | 0/3 | Not started | - |
 
 Phases 1–153 (v0.1–v7.0): all complete — see `.planning/milestones/` for per-milestone detail.
 

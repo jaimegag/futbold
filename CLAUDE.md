@@ -160,7 +160,7 @@ down rather than executing it as scoped.
      image's baked-in `ENV`, are invisible to any rule over the workflow document. The `container`
      route is reached by forbidding a `container` node outright, not by reading `container.env`.
 
-- **`test-backend` in both workflows fails on a skip-shaped flag in a `maven.config` or `jvm.config` file in `backend/.mvn/`** (any `skip` in any case, `failIfNoSpecifiedTests`, `-Dtest=` or `-Dit.test=`), naming the file and the flag, through `scripts/ci-check-maven-config.sh`, proved by `scripts/__tests__/ci-check-maven-config.test.sh` (TEST-31, Phase 151).
+- **`test-backend` in both workflows fails on a flag that skips tests or hides their failures in a `maven.config` or `jvm.config` file in `backend/.mvn/`** (any `skip` in any case, `failIfNoSpecifiedTests`, `maven.test.failure.ignore`, `--fail-never`, `-fn` as a whole token, and `test=` or `it.test=` after `-D` or `--define`, joined directly, by `=`, by a space or by a line break), naming the file and the flag, through `scripts/ci-check-maven-config.sh`, proved by `scripts/__tests__/ci-check-maven-config.test.sh`. Any later spelling is accepted, not carried as a residual (TEST-31, Phase 151; TEST-32, Phase 155).
 
 - **Reaper disabled in CI only (D-05).** `TESTCONTAINERS_RYUK_DISABLED=true` is set in the
   `test-backend` job of both workflows and *only* there — local runs keep ryuk. Runners discard the

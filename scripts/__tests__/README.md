@@ -55,27 +55,29 @@ Run: `bash scripts/__tests__/ci-verify-backend-origin.test.sh`
 
 ### `ci-check-maven-config.test.sh`
 
-DB-free fixture suite for `scripts/ci-check-maven-config.sh`, the fail-closed check
-that turns `test-backend` red in both workflows when a `maven.config` or `jvm.config`
-file in `backend/.mvn/` carries a flag that skips tests or hides their failures (IN-03,
-TEST-31, TEST-32). Covers: a `-DskipTests` in a `maven.config` and `-DskipTests=true` in
-a `jvm.config` each exiting 1 with an output line naming the file and the flag; a mixed
+DB-free fixture suite for `scripts/ci-check-maven-config.sh`, the fail-closed check that
+turns `test-backend` red in both workflows when a `maven.config` or `jvm.config` file in
+`backend/.mvn/` carries a flag that skips tests or hides their failures (IN-03, TEST-31,
+TEST-32). Covers: a `-DskipTests` in a `maven.config` and `-DskipTests=true` in a
+`jvm.config` each exiting 1 with an output line naming the file and the flag; a mixed
 fixture of any `skip` in any capitalisation, `failIfNoSpecifiedTests`, `-Dtest=` and
 `-Dit.test=`, where harmless tokens (`-T 1C`, `-Xmx1g`) are never reported and the
-output order is fixed (maven.config first, jvm.config second); `test=` and `it.test=`
-after `-D` or `--define`, joined directly, by `=`, by a space or by a line break,
-`--fail-never`, `-fail-never`, `-fn` and `maven.test.failure.ignore` (also in a
-`jvm.config`), each exiting 1 with the file and the flag on one line; a CRLF file with
-several flags, one split over two lines, reported on one line; the harmless
-`-Dfoo.latest=1` and `-Dfoo-fn=1` passing; a `.mvn` with neither file, and a flag-free
-plus a 0-byte file, passing with the exact `PASSED` line; a missing directory exiting 2;
-the committed tree passing from any cwd; a file holding a NUL byte still naming its
-flag; and `/` as the argument named as `/` in the output. Every fixture directory is
-built in a `mktemp -d` and removed on exit; nothing is committed. It was red-checked at
-Phase 151 against a stub subject that always exits 0, and at Phase 155 the new failing
-cases were red against the Phase 151 script. Deliberately does **not** verify the
-workflow wiring (no static pin, by design). Any later spelling is accepted.
-**41 assertions.**
+output order is fixed (maven.config first, jvm.config second); a representative set, not
+every combination, of `test=` and `it.test=` after `-D` or `--define`, by `=`, by a
+space and by a line break, `--fail-never`, `-fail-never`, `-fn` and
+`maven.test.failure.ignore` (also in a `jvm.config`), each exiting 1 with the file and
+the flag on one line; a CRLF file with several flags, one split over two lines, reported
+on one line; the harmless `-Dfoo.latest=1` and `-Dfoo-fn=1` passing; a `.mvn` with
+neither file, and a flag-free plus a 0-byte file, passing with the exact `PASSED` line;
+a missing directory exiting 2; the committed tree passing from any cwd; a file holding a
+NUL byte still naming its flag; a flag holding a byte that is not valid UTF-8 still
+named (can go red on macOS only); and `/` as the argument named as `/` in the output.
+Every fixture directory is built in a `mktemp -d` and removed on exit; nothing is
+committed. It was red-checked at Phase 151 against a stub subject that always exits 0,
+and at Phase 155 the new failing cases were red against the Phase 151 script.
+Deliberately does **not** verify the workflow wiring (no static pin, by design). Any
+later spelling is accepted.
+**42 assertions.**
 Run: `bash scripts/__tests__/ci-check-maven-config.test.sh`
 
 ### `ci-classify-backend-failure.test.sh`

@@ -29,8 +29,8 @@ set -euo pipefail
 #
 # What this script deliberately does NOT do: read pom.xml (POM-SKIP-PROPERTY in
 # scripts/__tests__/failsafe-binding.test.sh owns that), inspect a local invocation or
-# ~/.m2/settings.xml, strip comments (so a flag in a `#` line, which Maven drops, also
-# reds), or parse argument quoting.
+# ~/.m2/settings.xml, strip comments (so a flag in a `#` line also reds; Maven drops such
+# a line from maven.config but not from jvm.config), or parse argument quoting.
 #
 # Implements: D-01, D-04, D-05, D-06 (Phase 151, TEST-31); D-01 to D-06 (Phase 155,
 # TEST-32)
@@ -102,7 +102,7 @@ check_file() {
   # not a here-string: a here-string that cannot open its temp file exits 1, "no match".
   hits="$(printf '%s' "${text}" | LC_ALL=C grep -aoiE -e "${PATTERN}")" && rc=0 || rc=$?
   if [[ "${rc}" -eq 0 ]]; then
-    joined="$(printf '%s\n' "${hits}" | tr -s '\n ' ' ')"
+    joined="$(printf '%s\n' "${hits}" | LC_ALL=C tr -s '\n ' ' ')"
     joined="${joined# }"
     joined="${joined% }"
     echo "${shown}: ${joined}"

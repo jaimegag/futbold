@@ -7,10 +7,11 @@ set -euo pipefail
 # Why this suite exists: IN-03 / TEST-31, widened by TEST-32. Maven 3.9 reads
 # `.mvn/maven.config` as extra CLI arguments and `.mvn/jvm.config` as JVM options for
 # every build, so a flag that skips tests or hides their failures, in either file, rides
-# along on CI's pinned `./mvnw --batch-mode verify` without touching its `run:` text. A check whose red path has never been exercised is
-# indistinguishable from a check that cannot go red, so this suite runs the real,
-# unmodified subject (SUBJECT below) against fixture directories built in a
-# `mktemp -d` and removed on exit. Nothing here is a committed fixture.
+# along on CI's pinned `./mvnw --batch-mode verify` without touching its `run:` text.
+# A check whose red path has never been exercised is indistinguishable from a check that
+# cannot go red, so this suite runs the real, unmodified subject (SUBJECT below) against
+# fixture directories built in a `mktemp -d` and removed on exit. Nothing here is a
+# committed fixture.
 #
 # What this suite deliberately does NOT verify: the workflow wiring (there is no
 # static pin by D-03; the Cloud Run dispatch proves Cloud Run, and a one-off `yq`
@@ -145,7 +146,7 @@ assert_contains "[IN-02] case 8: output names the flag, not a binary-file notice
 run_gate "/"
 assert_contains "[IN-03] case 9: a directory named / is reported by its name" "(/maven.config" "${GATE_OUT}"
 
-# ── Case 10: each spelling is red, with its file and flag on one line ─────────
+# ── Case 10: each listed spelling is red, with its file and flag on one line ──
 RED_N=0
 
 # red_case label file tokens line... — writes the lines into <file> in a fresh directory,
@@ -197,6 +198,15 @@ assert_eq "[TEST-32] case 12: -Dfoo.latest=1 and -Dfoo-fn=1 exit 0" "0" "${GATE_
 assert_eq "[TEST-32] case 12: output is the exact PASSED line" \
   "MAVEN CONFIG CHECK: PASSED (${FX12}/maven.config clean, ${FX12}/jvm.config absent)" \
   "${GATE_OUT}"
+
+# ── Case 13: a non-UTF-8 byte in a flagged token (red only where tr is locale-bound, macOS) ──
+FX13="${TMPDIR_ROOT}/case13"
+mkdir -p "${FX13}"
+printf -- '-DskipTests=\377\n' > "${FX13}/maven.config"
+LC_ALL=en_US.UTF-8 run_gate "${FX13}"
+# LC_ALL=C: in a UTF-8 locale BSD grep does not match a line holding that byte.
+LC_ALL=C assert_contains "[WR-01] case 13: output names the file and flag beside a non-UTF-8 byte" \
+  "${FX13}/maven.config: -DskipTests=" "${GATE_OUT}"
 
 echo ""
 echo "==================================================="

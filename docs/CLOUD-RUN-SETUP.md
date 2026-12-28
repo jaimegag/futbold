@@ -160,9 +160,11 @@ gcloud secrets create <NAME> \
   --replication-policy=automatic \
   --project="${PROJECT_ID}"
 
-# Add the first version
-echo -n '<value>' | gcloud secrets versions add <NAME> --data-file=-
+# Add the first version. Paste the value at the prompt: it is not shown and does not enter the shell history.
+printf 'Value (hidden): '; IFS= read -rs PW; echo; [ -n "$PW" ] && printf %s "$PW" | gcloud secrets versions add <NAME> --data-file=-; unset PW
 ```
+
+Keep that last command on one line: `read` would take the next pasted line as the value.
 
 Required secrets:
 
@@ -180,13 +182,10 @@ Required secrets:
 | `R2_BUCKET_NAME` | Cloudflare R2 bucket name (optional) |
 | `R2_PUBLIC_URL` | Cloudflare R2 public base URL (optional) |
 
-> **Note on the template above:** the `echo -n` template single-quotes its `<value>`
-> placeholder deliberately, so that arbitrary secret values — including `MANAGER_PASSWORD`, a
-> human-chosen passphrase that may contain `$` or `!` — are never shell-expanded. Single quotes
-> therefore do NOT expand `SQL_INSTANCE_CONN` either. If you paste the `DATABASE_JDBC_URL` value
-> above (which references `${SQL_INSTANCE_CONN}`) into that template, you have two ways out:
-> switch that one command to double quotes (as C-1 Step 3 does), or substitute the resolved value
-> by hand before pasting.
+> **Note on the template above:** the prompt takes the value exactly as pasted and expands nothing,
+> so `$` and `!` in a passphrase such as `MANAGER_PASSWORD` are safe. For the same reason
+> `${SQL_INSTANCE_CONN}` is not filled in: for `DATABASE_JDBC_URL`, put the resolved value in by hand
+> before pasting, or use the command of C-1 Step 3.
 
 #### Enable viewer access (required before deploy — both secrets must exist)
 
@@ -204,7 +203,7 @@ gcloud secrets create VIEWER_PASSWORD \
   --project="${PROJECT_ID}"
 
 echo -n '<viewer-username>' | gcloud secrets versions add VIEWER_USERNAME --data-file=-
-echo -n '<viewer-password>' | gcloud secrets versions add VIEWER_PASSWORD --data-file=-
+printf 'Value (hidden): '; IFS= read -rs PW; echo; [ -n "$PW" ] && printf %s "$PW" | gcloud secrets versions add VIEWER_PASSWORD --data-file=-; unset PW
 ```
 
 If you do not want a viewer account (opt-out), you must still create the secrets — supply placeholder values (e.g. a random string). The viewer account is activated only when both `VIEWER_USERNAME` and `VIEWER_PASSWORD` are non-blank; a placeholder value that you never share keeps the viewer account inactive while satisfying the `:latest` reference.
@@ -568,27 +567,29 @@ The Cloud SQL `futbold` user password is used inside the `DATABASE_JDBC_URL` sec
 **Step 1: Generate a new password:**
 
 ```bash
-openssl rand -base64 32
+# URL-safe form, see the note in A-3. The password stays in this shell variable for Steps 2 and 3.
+PW=$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=')
+# copy this into your password manager now
+echo "$PW"
 ```
-
-Record the new password in your password manager.
 
 **Step 2: Apply the new password to the Cloud SQL user:**
 
 ```bash
 gcloud sql users set-password futbold \
   --instance=futbold-db \
-  --password=<new-generated-password> \
+  --password="$PW" \
   --project="${PROJECT_ID}"
 ```
 
 **Step 3: Push an updated `DATABASE_JDBC_URL` secret version:**
 
-Construct the new JDBC URL with the updated password (URL-encode the password — see the note in A-3), then add it as a new Secret Manager version:
+In the same shell, add the JDBC URL with the new password as a new Secret Manager version. The form from Step 1 needs no URL-encoding:
 
 ```bash
-echo -n "jdbc:postgresql:///<database>?cloudSqlInstance=${SQL_INSTANCE_CONN}&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=<url-encoded-new-password>" \
+echo -n "jdbc:postgresql:///<database>?cloudSqlInstance=${SQL_INSTANCE_CONN}&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=${PW}" \
   | gcloud secrets versions add DATABASE_JDBC_URL --data-file=-
+unset PW
 ```
 
 **Step 4: Update the version pin in BOTH deploy files, then redeploy:**
@@ -604,8 +605,10 @@ The manager password is a **human-chosen strong passphrase** — not an `openssl
 **Step 1: Push the new password to Secret Manager:**
 
 ```bash
-echo -n '<your-new-passphrase>' | gcloud secrets versions add MANAGER_PASSWORD --data-file=-
+printf 'Value (hidden): '; IFS= read -rs PW; echo; [ -n "$PW" ] && printf %s "$PW" | gcloud secrets versions add MANAGER_PASSWORD --data-file=-; unset PW
 ```
+
+Paste the new passphrase at the prompt; it is not shown and does not enter the shell history. The viewer password rotates the same way through `VIEWER_PASSWORD`, and everyone who uses that login has to be told.
 
 Both deploy paths read `MANAGER_PASSWORD:latest`, so the new version is picked up by the next deploy automatically — no file edits and no pin bump needed (unlike the Cloud SQL rotation in C-1).
 

@@ -4,18 +4,18 @@ set -euo pipefail
 # ci-check-maven-config.test.sh — DB-free fixture suite proving
 # scripts/ci-check-maven-config.sh (D-01, D-04, D-05, D-06) fails closed.
 #
-# Why this suite exists: IN-03 / TEST-31. Maven 3.9 reads `.mvn/maven.config` as extra
-# CLI arguments and `.mvn/jvm.config` as JVM options for every build, so a skip flag
-# in either file rides along on CI's pinned `./mvnw --batch-mode verify` without
-# touching its `run:` text. A check whose red path has never been exercised is
+# Why this suite exists: IN-03 / TEST-31, widened by TEST-32. Maven 3.9 reads
+# `.mvn/maven.config` as extra CLI arguments and `.mvn/jvm.config` as JVM options for
+# every build, so a flag that skips tests or hides their failures, in either file, rides
+# along on CI's pinned `./mvnw --batch-mode verify` without touching its `run:` text. A check whose red path has never been exercised is
 # indistinguishable from a check that cannot go red, so this suite runs the real,
 # unmodified subject (SUBJECT below) against fixture directories built in a
 # `mktemp -d` and removed on exit. Nothing here is a committed fixture.
 #
 # What this suite deliberately does NOT verify: the workflow wiring (there is no
 # static pin by D-03; the Cloud Run dispatch proves Cloud Run, and a one-off `yq`
-# read at verification time proves the Railway copy), and any spelling outside the
-# D-04 shape (CLAUDE.md calibration rule 2(a): a new spelling is recorded, not built).
+# read at verification time proves the Railway copy), and any later spelling, which is
+# accepted (Phase 155 D-06; CLAUDE.md calibration rule 2(a)).
 #
 # Wired into the test-scripts job of both .github/workflows/ci-cloudrun.yml and
 # .github/workflows/ci-railway.yml.
@@ -164,6 +164,39 @@ red_case() {
 }
 
 red_case "-D and test= on two lines" "maven.config" "-D test=Foo" '-D' 'test=Foo'
+red_case "-D and it.test= on two lines" "maven.config" "-D it.test=Foo" '-D' 'it.test=Foo'
+red_case "-D test= on one line" "maven.config" "-D test=Foo" '-D test=Foo'
+red_case "-D it.test= on one line" "maven.config" "-D it.test=Foo" '-D it.test=Foo'
+red_case "-D=test=" "maven.config" "-D=test=Foo" '-D=test=Foo'
+red_case "--define=test=" "maven.config" "--define=test=Foo" '--define=test=Foo'
+red_case "--define=it.test=" "maven.config" "--define=it.test=Foo" '--define=it.test=Foo'
+red_case "--define and test= on two lines" "maven.config" "--define test=Foo" '--define' 'test=Foo'
+red_case "--define and it.test= on two lines" "maven.config" "--define it.test=Foo" '--define' 'it.test=Foo'
+red_case "--fail-never" "maven.config" "--fail-never" '--fail-never'
+red_case "-fail-never" "maven.config" "-fail-never" '-fail-never'
+red_case "-fn" "maven.config" "-fn" '-fn'
+red_case "maven.test.failure.ignore" "maven.config" "-Dmaven.test.failure.ignore" '-Dmaven.test.failure.ignore'
+red_case "maven.test.failure.ignore=true in jvm.config" "jvm.config" \
+  "-Dmaven.test.failure.ignore=true" '-Dmaven.test.failure.ignore=true'
+
+# ── Case 11: CRLF line ends, several flags, one report line ───────────────────
+FX11="${TMPDIR_ROOT}/case11"
+mkdir -p "${FX11}"
+printf '%s\r\n' '-T 1C' '-fn' '-D' 'test=Foo' '-DskipTests' > "${FX11}/maven.config"
+run_gate "${FX11}"
+assert_eq "[TEST-32] case 11: CRLF file reports every flag on one line, without -T 1C" \
+  "1 ${FX11}/maven.config: -fn -D test=Foo -DskipTests" \
+  "${GATE_CODE} $(head -n 1 <<< "${GATE_OUT}")"
+
+# ── Case 12: tokens that only contain test= or -fn are not reported (D-02, D-03) ──
+FX12="${TMPDIR_ROOT}/case12"
+mkdir -p "${FX12}"
+printf '%s\n' '-Dfoo.latest=1' '-Dfoo-fn=1' > "${FX12}/maven.config"
+run_gate "${FX12}"
+assert_eq "[TEST-32] case 12: -Dfoo.latest=1 and -Dfoo-fn=1 exit 0" "0" "${GATE_CODE}"
+assert_eq "[TEST-32] case 12: output is the exact PASSED line" \
+  "MAVEN CONFIG CHECK: PASSED (${FX12}/maven.config clean, ${FX12}/jvm.config absent)" \
+  "${GATE_OUT}"
 
 echo ""
 echo "==================================================="

@@ -508,10 +508,10 @@ confirmed.
      only the frontend origin, and repeated failed logins from one network do not stop a login from
      another (SEC-11; live confirmation of SEC-07).
 
-**Plans**: 3 plans
+**Plans**: 1/3 plans executed
 Plans:
 **Wave 1**
-- [ ] 156-01-PLAN.md — OPS-36, OPS-37, SEC-09: settings read back, the log audit covers every live host, runbook passwords go through a hidden prompt, all deploy gates green on one commit, operator password check
+- [x] 156-01-PLAN.md — OPS-36, OPS-37, SEC-09: settings read back, the log audit covers every live host, runbook passwords go through a hidden prompt, all deploy gates green on one commit, operator password check
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 156-02-PLAN.md — OPS-38: one approval, push, one `Cloud Run CI/CD` run, its log audited by counts only, `test-backend` green on `bab25d2a`
@@ -546,7 +546,7 @@ move them by hand at the close._
 |-------|----------------|--------|-----------|
 | 154 — Login Hardening | 2/2 | Complete    | 2026-12-27 |
 | 155 — Carried Debt Closure | 3/3 | Complete    | 2026-12-27 |
-| 156 — Settings, First Public Deploy & Live Checks | 0/3 | Not started | - |
+| 156 — Settings, First Public Deploy & Live Checks | 1/3 | In Progress | - |
 
 Phases 1–153 (v0.1–v7.0): all complete — see `.planning/milestones/` for per-milestone detail.
 

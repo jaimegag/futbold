@@ -23,7 +23,7 @@ and close the v7.0 debt. No new features. Sources of record:
 
 - [x] **OPS-36**: GitHub Actions log and artifact retention is 7 days, set and read back before the first workflow dispatch after the public flip.
 - [x] **OPS-37**: GitHub secret scanning and push protection are enabled and read back, and every alert is triaged.
-- [ ] **OPS-38**: The first `Cloud Run CI/CD` run after the flip, dispatched with operator approval, has its log audited by counts only with 0 scrubbed values, and `test-backend` is green on a commit containing `bab25d2a`.
+- [x] **OPS-38**: The first `Cloud Run CI/CD` run after the flip, dispatched with operator approval, has its log audited by counts only with 0 scrubbed values, and `test-backend` is green on a commit containing `bab25d2a`.
 
 ### Test Gate
 
@@ -59,7 +59,7 @@ and close the v7.0 debt. No new features. Sources of record:
 | SEC-11 | Phase 156 | Pending |
 | OPS-36 | Phase 156 | Complete |
 | OPS-37 | Phase 156 | Complete |
-| OPS-38 | Phase 156 | Pending |
+| OPS-38 | Phase 156 | Complete |
 | TEST-32 | Phase 155 | Complete |
 | DOC-39 | Phase 155 | Complete |
 | DOC-40 | Phase 155 | Complete |

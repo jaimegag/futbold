@@ -70,8 +70,8 @@ _All phases 1–153 (v0.1–v7.0) are complete and archived — per-milestone de
 that the source is public, and close the v7.0 debt. No new features and no Flyway migration, so **V19**
 stays the next free one; the only `frontend/` change planned is the login page's refusal message
 (Phase 154, D-12). Sources of record:
-`.planning/todos/pending/2026-12-24-app-hardening-after-public-source.md`,
-`.planning/todos/pending/2026-12-24-audit-first-public-deploy-log-and-short-retention.md` and
+`.planning/todos/completed/2026-12-24-app-hardening-after-public-source.md`,
+`.planning/todos/completed/2026-12-24-audit-first-public-deploy-log-and-short-retention.md` and
 `.planning/milestones/v7.0-MILESTONE-AUDIT.md` (tech debt). **Order agreed:** code and docs land first
 (Phases 154 and 155, independent of each other and verified locally); then, in Phase 156, the repository
 settings, one operator-approved deploy that carries both live, the log audit right after it and before

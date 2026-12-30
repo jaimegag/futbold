@@ -4,7 +4,8 @@ title: Check the live app's login and player-link protection now that the source
 area: security
 resolves_phase: 156  # login throttle is Phase 154 (SEC-07); the live checks finish in 156
 status: >-
-  OPEN. Filed 2026-12-24 at the operator's request, just before the Phase 153 visibility flip.
+  RESOLVED in Phase 156 on 2026-12-29 (see Results). As filed:
+  Filed 2026-12-24 at the operator's request, just before the Phase 153 visibility flip.
   Once the repository is public, anyone can read how login and the player link work, so the
   app's protection rests only on secrets and runtime controls, not on the code being hidden.
   A quick read while filing found that the player token is `UUID.randomUUID()`
@@ -39,3 +40,18 @@ audit_acknowledged:
    secret scanning reports nothing. Triage any alert per CLAUDE.md rule 2(b).
 
 Record what was found and what changed, and close this todo.
+
+## Results
+
+Phase 156, 2026-12-29, on the live site after the deploy of `f5abb712`. Counts and pass or fail only.
+
+1. **Passwords.** Manager: rotated. Viewer: rotated. The operator checked and rotated both by hand, and no
+   tool searched the git history for either value.
+2. **Login brute force.** Built in Phase 154 (SEC-07, SEC-08) and confirmed live: five wrong logins from one
+   address answered 401 and the sixth 429, though the sixth carried a forged `X-Forwarded-For`. While that
+   address was still refused, the manager logged in from another network.
+3. **Player link.** The replaced link was refused at once and the new one works. A replaced, an unknown and a
+   malformed token get the same answer. That answer is 401 INVALID_TOKEN, not the 404 this item names.
+4. **Session cookie and CORS.** `Secure`, `HttpOnly` and `SameSite=None` are set. CORS allows the frontend's
+   origin with credentials and refuses a foreign one, and the configured list holds only the frontend.
+5. **Secret scanning.** On, with push protection, and 0 alerts in any state.

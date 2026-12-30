@@ -7,8 +7,8 @@
 
 Milestone v7.1 Post-Public Safety: harden the live app and repository now that the source is public,
 and close the v7.0 debt. No new features. Sources of record:
-`.planning/todos/pending/2026-12-24-app-hardening-after-public-source.md`,
-`.planning/todos/pending/2026-12-24-audit-first-public-deploy-log-and-short-retention.md` and
+`.planning/todos/completed/2026-12-24-app-hardening-after-public-source.md`,
+`.planning/todos/completed/2026-12-24-audit-first-public-deploy-log-and-short-retention.md` and
 `.planning/milestones/v7.0-MILESTONE-AUDIT.md` (tech debt).
 
 ### App Security

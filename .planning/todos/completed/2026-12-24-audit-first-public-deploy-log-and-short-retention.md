@@ -4,7 +4,8 @@ title: Audit the first deploy log after the flip for scrubbed values, and set sh
 area: ops
 resolves_phase: 156  # OPS-36, OPS-38; the 7-day retention was set 2026-12-25
 status: >-
-  OPEN. Filed 2026-12-24 at the operator's request during Phase 153, after Plan 153-01 deleted all
+  RESOLVED in Phase 156 on 2026-12-29 (see Results). As filed:
+  Filed 2026-12-24 at the operator's request during Phase 153, after Plan 153-01 deleted all
   4 workflow runs from before the flip. Not part of any Phase 153 plan: Plans 02–04 flip the
   repository and set the public-only settings, but none checks a run log made after the flip,
   and none changes log retention.
@@ -61,3 +62,15 @@ record that here too.
 
 Any new step that prints a GCP value runs after the mask step. Anything new and sensitive
 becomes a secret, not a variable.
+
+## Results
+
+Phase 156, 2026-12-29. Counts and pass or fail only.
+
+- **Retention:** 7 days, read back before each dispatch.
+- **Run 1:** failure (`security-scan` ended with COULD NOT RUN, nothing deployed), 0 private values, not deleted.
+- **Run 2:** success, both services deployed, 0 private values, not deleted.
+- Each log was audited as soon as its run ended, and run 1 before run 2 started. Both times the audit counted
+  41 of 41 planted values.
+- **`bab25d2a`:** `test-backend` was green on a commit that contains it, in both runs. That closes the open
+  point carried from Phase 151.

@@ -1587,7 +1587,7 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
   residuals carried: R-151-01, R-151-02, the Maven-from-Central fetch, and the `bab25d2a` CI open point.
   Since then, R-151-01 and R-151-02 were closed in v7.1 Phase 155 (TEST-32), and the
   Maven-from-Central fetch was accepted for good in Phase 155 (DOC-40). The `bab25d2a` CI open point
-  is still open and belongs to Phase 156.
+  was closed by Phase 156's run: `test-backend` is green on a commit that contains it.
 
 ### Previous state: v6.6 complete (shipped 2026-12-16)
 

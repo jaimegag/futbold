@@ -41,13 +41,13 @@ Last activity: 2026-12-27 — Phase 156 execution started
 
 ### Open Items
 
-Pending todos (all five acknowledged at a milestone close, so `audit-open` suppresses them while unchanged; the first two at earlier closes, the last three at the v7.0 close):
+Pending todos (all three acknowledged at a milestone close, so `audit-open` suppresses them while unchanged; the first two at earlier closes, the last at the v7.0 close):
 
 - `.planning/todos/pending/2026-11-20-revisit-postgres-18-upgrade.md`: Phase 140's OPS-29 no-go revisit trigger.
 - `.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`: standing gsd-core monitor (`milestone_name` defect), re-probed at every upgrade.
 - `.planning/todos/pending/2026-12-22-upgrade-spring-boot-4.md`: left out of v7.1 by operator call (2026-12-25); the operator runs the Spring Boot 3.5 to 4.x upgrade afterwards, elsewhere, with a commercial tool, and brings it back here.
-- `.planning/todos/pending/2026-12-24-audit-first-public-deploy-log-and-short-retention.md`: post-flip follow-up, mapped to Phase 156 (OPS-36, OPS-38); set short Actions log retention now that the repository is public, and audit the first `Cloud Run CI/CD` dispatch log after the flip for scrubbed values before any further run.
-- `.planning/todos/pending/2026-12-24-app-hardening-after-public-source.md`: post-flip follow-up, mapped to Phases 154 and 156 (SEC-07, SEC-09..11, OPS-37); check the live app's login and player-link protection now that the source is public (the player token is a random UUID; the missing login throttle was added in Phase 154).
+
+Closed in Phase 156 with their results: `.planning/todos/completed/2026-12-24-app-hardening-after-public-source.md` and `.planning/todos/completed/2026-12-24-audit-first-public-deploy-log-and-short-retention.md`.
 
 Closed in Phase 153 (DOC-38): `.planning/todos/completed/2026-11-05-make-repo-public-with-license.md`. GitHub Support confirmed the purge on 2026-12-17, Phase 150's sweep read 0 of 3,600 old ids fetchable on 2026-12-19, and the repository went public on 2026-12-24.
 
@@ -63,7 +63,6 @@ Resume file: .planning/phases/156-settings-first-public-deploy-live-checks/156-C
 ## Operator Next Steps
 
 - `/gsd-plan-phase 156`: Phase 156 (Settings, First Public Deploy & Live Checks) has its context (156-CONTEXT.md). It is the last v7.1 phase and carries the one operator-approved deploy, which takes Phases 154 and 155 live.
-- Log retention (7 days), secret scanning and push protection were set and read back on 2026-12-25; Phase 156 re-reads them and triages alerts (OPS-36, OPS-37). Do not dispatch `Cloud Run CI/CD` before Phase 156: the first dispatch after the flip is the first public run log and the first CI run of `bab25d2a` (OPS-38).
 - After v7.1 ships: the Spring Boot 4 upgrade, run by the operator outside this setup.
 
 ### Quick Tasks Completed

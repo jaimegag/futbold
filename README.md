@@ -200,7 +200,7 @@ Futbold runs on **Google Cloud Run**, the only live deploy target. The backend r
 
 Two runbooks cover data copies and photo storage:
 - **[docs/DB-MIGRATION.md](docs/DB-MIGRATION.md)** — copy data between Railway and Cloud SQL, or from either into a local Postgres (the Railway directions apply only after a restart)
-- **[docs/CLOUDFLARE-R2-SETUP.md](docs/CLOUDFLARE-R2-SETUP.md)** — store uploaded player photos in Cloudflare R2; without it the backend writes photos to its local filesystem, which is fine for local dev, but on Cloud Run (and on Railway, if restarted) that is the container's ephemeral disk, wiped on every redeploy
+- **[docs/CLOUDFLARE-R2-SETUP.md](docs/CLOUDFLARE-R2-SETUP.md)** — store uploaded player photos in Cloudflare R2; without it the backend writes photos to its local filesystem, which is fine for local dev, but on Cloud Run (and on Railway, if restarted) that is the container's ephemeral disk, wiped on every redeploy, and the frontend cannot show the photos, so they need R2 there
 
 ## Deploy to GCP Cloud Run
 

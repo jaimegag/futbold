@@ -188,10 +188,11 @@ Required secrets. All eleven must exist with a version before the first deploy, 
 > before pasting, or run the command of C-1 Step 3 in the shell where A-3 set `DB_PW`.
 
 > **Without R2:** create all five `R2_*` secrets anyway and give each a single space as its value (type
-> one space at the prompt). The backend treats a blank value as unset and stores photos on the
-> container's own disk, so they are lost when the instance restarts. Do not use a non-blank
-> placeholder: five non-blank values turn R2 on and photo uploads fail, and a mix of blank and
-> non-blank values stops the backend from starting.
+> one space at the prompt). The backend treats a blank value as unset and writes photos to the
+> container's own disk, but the frontend cannot show them on Cloud Run, so player photos do not work
+> without R2. Do not use a non-blank placeholder: with five of them R2 is on and photo uploads fail
+> or the backend does not start, and a mix of blank and non-blank values stops the backend from
+> starting.
 
 #### Enable viewer access (required before deploy — both secrets must exist)
 

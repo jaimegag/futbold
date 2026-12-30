@@ -23,15 +23,15 @@ All backend env vars apply to GCP Cloud Run, the live deploy target, and to Rail
 | `ALLOWED_ORIGIN` | CORS allowed origin for the frontend | Both | Yes | Railway → backend Variables (frontend custom domain, e.g. `https://<your-domain>`); GCR → Secret Manager secret `ALLOWED_ORIGIN` |
 | `MANAGER_USERNAME` | Manager login username | Both | Yes | Railway → backend Variables; GCR → Secret Manager secret `MANAGER_USERNAME` |
 | `MANAGER_PASSWORD` | Manager login password (plaintext; hashed with bcrypt at startup — do not add a `{noop}` prefix or pre-hash it) | Both | Yes | Railway → backend Variables; GCR → Secret Manager secret `MANAGER_PASSWORD` |
-| `VIEWER_USERNAME` | Optional read-only viewer login username. Leave both `VIEWER_USERNAME` and `VIEWER_PASSWORD` unset to disable read-only access entirely — no viewer account is created. | Both | No | Railway → backend Variables; GCR → Secret Manager secret `VIEWER_USERNAME` (see `docs/CLOUD-RUN-SETUP.md` for the create-secret prerequisite) |
-| `VIEWER_PASSWORD` | Optional read-only viewer login password (plaintext; hashed with bcrypt at startup — do not add a `{noop}` prefix or pre-hash it). Leave both `VIEWER_USERNAME` and `VIEWER_PASSWORD` unset to disable read-only access entirely — no viewer account is created. | Both | No | Railway → backend Variables; GCR → Secret Manager secret `VIEWER_PASSWORD` |
-| `R2_ACCOUNT_ID` | Cloudflare R2 account ID | Both | No | Railway → Variables; GCR → Secret Manager secret. See [docs/CLOUDFLARE-R2-SETUP.md](../docs/CLOUDFLARE-R2-SETUP.md) |
-| `R2_ACCESS_KEY_ID` | Cloudflare R2 access key | Both | No | Same as `R2_ACCOUNT_ID` |
-| `R2_SECRET_ACCESS_KEY` | Cloudflare R2 secret key | Both | No | Same as `R2_ACCOUNT_ID` |
-| `R2_BUCKET_NAME` | Cloudflare R2 bucket name | Both | No | Same as `R2_ACCOUNT_ID` |
-| `R2_PUBLIC_URL` | Public base URL for R2-served photos | Both | No | Same as `R2_ACCOUNT_ID` |
+| `VIEWER_USERNAME` | Optional read-only viewer login username. On Railway, leave both `VIEWER_USERNAME` and `VIEWER_PASSWORD` unset to disable read-only access entirely — no viewer account is created. On Cloud Run, see the runbook's A-4 for the opt-out. | Both | Railway: no. Cloud Run: the secret must exist | Railway → backend Variables; GCR → Secret Manager secret `VIEWER_USERNAME` (see `docs/CLOUD-RUN-SETUP.md` for the create-secret prerequisite) |
+| `VIEWER_PASSWORD` | Optional read-only viewer login password (plaintext; hashed with bcrypt at startup — do not add a `{noop}` prefix or pre-hash it). On Railway, leave both `VIEWER_USERNAME` and `VIEWER_PASSWORD` unset to disable read-only access entirely — no viewer account is created. On Cloud Run, see the runbook's A-4 for the opt-out. | Both | Railway: no. Cloud Run: the secret must exist | Railway → backend Variables; GCR → Secret Manager secret `VIEWER_PASSWORD` |
+| `R2_ACCOUNT_ID` | Cloudflare R2 account ID | Both | Railway: no. Cloud Run: the secret must exist | Railway → Variables; GCR → Secret Manager secret. See [docs/CLOUDFLARE-R2-SETUP.md](../docs/CLOUDFLARE-R2-SETUP.md) |
+| `R2_ACCESS_KEY_ID` | Cloudflare R2 access key | Both | Railway: no. Cloud Run: the secret must exist | Same as `R2_ACCOUNT_ID` |
+| `R2_SECRET_ACCESS_KEY` | Cloudflare R2 secret key | Both | Railway: no. Cloud Run: the secret must exist | Same as `R2_ACCOUNT_ID` |
+| `R2_BUCKET_NAME` | Cloudflare R2 bucket name | Both | Railway: no. Cloud Run: the secret must exist | Same as `R2_ACCOUNT_ID` |
+| `R2_PUBLIC_URL` | Public base URL for R2-served photos | Both | Railway: no. Cloud Run: the secret must exist | Same as `R2_ACCOUNT_ID` |
 
-**R2 fallback behavior:** When the `R2_*` vars are unset, the backend persists uploaded photos to the local volume at `app.upload.dir` (`uploads/photos`). Production deployments should set all five R2 vars to use durable object storage. Omit them only for local-only testing or single-instance deploys where restart survival is not required.
+**R2 fallback behavior:** When the `R2_*` vars are unset or blank, the backend persists uploaded photos to the local volume at `app.upload.dir` (`uploads/photos`). Production deployments should set all five R2 vars: without them the photos are lost with the container, and the deployed frontend cannot show them, because their address is a path on the backend. Omit them only for local testing. On Cloud Run the five secrets must exist even without R2 ([docs/CLOUD-RUN-SETUP.md](../docs/CLOUD-RUN-SETUP.md), A-4).
 
 ## Railway Setup
 

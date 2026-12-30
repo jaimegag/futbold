@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-12-25
+**Updated:** 2026-12-29
 
 ---
 
@@ -55,36 +55,33 @@
 - ✅ **v6.5 Residuals & Publish Prep** — Phases 143–145 (shipped 2026-11-29)
 - ✅ **v6.6 Backend Hygiene** — Phases 146–149 (shipped 2026-12-16)
 - ✅ **v7.0 Go Public** — Phases 150–153 (shipped 2026-12-25)
-- 🚧 **v7.1 Post-Public Safety** — Phases 154–156 (in progress)
+- ✅ **v7.1 Post-Public Safety** — Phases 154–156 (shipped 2026-12-29)
 
 ---
 
 ## Phases
 
-_All phases 1–153 (v0.1–v7.0) are complete and archived — per-milestone detail lives in
-`.planning/milestones/`, e.g. `v7.0-ROADMAP.md` for the phases 150–153 breakdown._
+_All phases 1–156 (v0.1–v7.1) are complete and archived — per-milestone detail lives in
+`.planning/milestones/`, e.g. `v7.1-ROADMAP.md` for the phases 154–156 breakdown._
 
-### 🚧 v7.1 Post-Public Safety (In Progress)
+<details>
+<summary>✅ v7.1 Post-Public Safety (Phases 154–156) — SHIPPED 2026-12-29</summary>
 
-**Active milestone: v7.1** (Phases 154–156, started 2026-12-25). Harden the live app and repository now
-that the source is public, and close the v7.0 debt. No new features and no Flyway migration, so **V19**
-stays the next free one; the only `frontend/` change planned is the login page's refusal message
-(Phase 154, D-12). Sources of record:
-`.planning/todos/completed/2026-12-24-app-hardening-after-public-source.md`,
-`.planning/todos/completed/2026-12-24-audit-first-public-deploy-log-and-short-retention.md` and
-`.planning/milestones/v7.0-MILESTONE-AUDIT.md` (tech debt). **Order agreed:** code and docs land first
-(Phases 154 and 155, independent of each other and verified locally); then, in Phase 156, the repository
-settings, one operator-approved deploy that carries both live, the log audit right after it and before
-any further run, and the live checks. Log retention (OPS-36) must precede any workflow dispatch, so
-Phase 156's run is also the CI evidence for 154 and 155. Out of scope: Spring Boot 4 (the operator runs
-it afterwards, elsewhere), Postgres 18 and the gsd-core monitor. The calibration rules apply: one
-regression test per behavior and no new guard suite; TEST-32 is the one operator-approved extra
-hardening round (rule 2(a)). The repository is public, so records carry counts and pass/fail only, never
-a password, host, project id or token.
+- [x] Phase 154: Login Hardening (2/2 plans) — completed 2026-12-27
+- [x] Phase 155: Carried Debt Closure (3/3 plans) — completed 2026-12-27
+- [x] Phase 156: Settings, First Public Deploy & Live Checks (3/3 plans) — completed 2026-12-29
 
-- [x] **Phase 154: Login Hardening** - Repeated failed logins are refused for a short period without locking the manager out from elsewhere, and a successful login issues a new session id (completed 2026-12-27)
-- [x] **Phase 155: Carried Debt Closure** - The `backend/.mvn/` check catches the R-151-01 and R-151-02 spellings, the `backend/Dockerfile` comments are current, and the Maven Central download is recorded as accepted (completed 2026-12-27)
-- [x] **Phase 156: Settings, First Public Deploy & Live Checks** - Run logs expire in 7 days, secret scanning is on, one approved deploy takes 154 and 155 live with a clean public log, and passwords, player links, cookie and CORS are checked on the live site (completed 2026-12-29)
+**Milestone goal (delivered):** The live app and repository are hardened now that the source is public,
+and the v7.0 debt is closed: failed logins are throttled per address and a login gets a new session id,
+the `backend/.mvn/` check catches the R-151-01 and R-151-02 spellings, run logs expire in 7 days, secret
+scanning and push protection are on, and the first public deploy is live with a clean log and checked
+passwords, player links, cookie and CORS.
+
+Full phase detail: `.planning/milestones/v7.1-ROADMAP.md`.
+Requirements (11/11): `.planning/milestones/v7.1-REQUIREMENTS.md`.
+Milestone audit (passed, 11/11 requirements): `.planning/milestones/v7.1-MILESTONE-AUDIT.md`.
+
+</details>
 
 <details>
 <summary>✅ v7.0 Go Public (Phases 150–153) — SHIPPED 2026-12-25</summary>
@@ -394,165 +391,11 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
-## Phase Details
-
-### Phase 154: Login Hardening
-
-**Goal**: Guessing a password by repeated attempts stops working, without giving a stranger a way to
-lock the manager out, and a session id held before login is worth nothing after it.
-
-**Depends on**: Nothing (first phase)
-
-**Requirements**: SEC-07, SEC-08
-
-**Success Criteria** (what must be TRUE):
-  1. After repeated failed logins from one source, further attempts from it are refused for a short
-     period, even with the correct password, and one regression test proves the Nth failed attempt is
-     refused (SEC-07).
-  2. While that source is refused, a login with the correct password from a different source still
-     succeeds (SEC-07).
-  3. Once the period ends, the refused source can log in again with no restart and no operator action
-     (SEC-07).
-  4. A login sent with a session the browser already had gets back a different session id, and the old
-     id gives no authenticated access; one regression test proves it (SEC-08).
-  5. Manager and viewer login, `GET /api/auth/me` and logout behave as before, and
-     `cd backend && ./mvnw -B verify` is green locally, with no CI dispatch in this phase (SEC-07,
-     SEC-08).
-  6. A refused login shows "Too many failed attempts. Try again in 15 minutes." on the login page, a wrong
-     password still shows the old message, and the frontend lint, test and build are green (SEC-07).
-
-**Plans**: 2/2 plans complete
-Plans:
-**Wave 1**
-- [x] 154-01-PLAN.md — SEC-07, SEC-08: tracer wires `LoginThrottle` (5 tries, 15 minutes, by address) and the new session id into `AuthController.login`, proven red then green over real HTTP; two unit cases and one CLAUDE.md line
-
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 154-02-PLAN.md — SEC-07, SEC-08: `LoginPage` shows the refusal message on a 429, pinned by its first tests; both full gates; browser check at a blocking-human checkpoint
-
-**UI hint**: no
-
-_Starting facts: `backend/src/main/java/com/futbold/auth/AuthController.java` `login` authenticates by
-hand and calls `getSession(true)`, so an existing session keeps its id; `SecurityConfig` disables form
-login; no throttling exists. The backend runs with `--max-instances=1`, and prod sets
-`server.forward-headers-strategy: native`. Discussed 2026-12-26:
-the throttle's key, limit, duration and message are decided in `154-CONTEXT.md`. The message is one string
-in an existing error line, so the UI hint stays no and no UI-SPEC is needed._
-
-### Phase 155: Carried Debt Closure
-
-**Goal**: The items carried from the last milestone are settled: the flag spellings named in R-151-01
-and R-151-02 turn CI red when written into `backend/.mvn/`, and the image's comments and the record of
-its Maven download say what is true today.
-
-**Depends on**: Nothing
-
-**Requirements**: TEST-32, DOC-39, DOC-40
-
-**Success Criteria** (what must be TRUE):
-  1. `scripts/ci-check-maven-config.sh` exits 1, naming the file and the flag, on `--define=test=…`, on
-     `-D` split from `test=…` by a space or a line break (and the `it.test` forms of both), on
-     `--fail-never`, `-fn` and `-Dmaven.test.failure.ignore`; it still exits 1 on `-DskipTests` and
-     `-Dtest=…`, and exits 0 on `-Dfoo.latest=1` and on the committed `backend/.mvn/` (TEST-32).
-  2. `bash scripts/__tests__/ci-check-maven-config.test.sh` covers the new spellings and the harmless
-     token and is green locally, its new failing cases were red against the script before the change,
-     and no other guard or suite is added (TEST-32).
-  3. The script header and CLAUDE.md describe what is now caught, no live doc still calls R-151-01 or
-     R-151-02 open, and any later spelling is stated as accepted, not as a residual (TEST-32).
-  4. The comments in `backend/Dockerfile` say sqlite-libs 3.54.1-r1 is published and that no
-     `.trivyignore.yaml` entry covers CVE-2026-119586 (DOC-39).
-  5. The Maven Central download in every backend image build is recorded as a permanently accepted
-     decision with its reason: the same build fetches every dependency from Central, so removing it
-     would not let a deploy survive an outage (DOC-40).
-
-**Plans**: 3/3 plans complete
-Plans:
-**Wave 1**
-- [x] 155-01-PLAN.md — TEST-32: the check on `backend/.mvn/` reads each file as one line and reds on the split, long-form and failure-hiding flags; new cases red against the old script first; README count and the CLAUDE.md bullet
-
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 155-02-PLAN.md — DOC-39, DOC-40, TEST-32: current `backend/Dockerfile` comments, brotli-libs dropped, one local security scan; PROJECT.md accepts the Maven Central download and closes R-151-01 and R-151-02
-
-**Wave 3** *(blocked on Wave 2 completion)*
-- [x] 155-03-PLAN.md — fix plan (rule 2(b)): the stale CVE comments in `frontend/Dockerfile`, found by 155-02; libxslt and libxml2 leave the upgrade line
-
-**UI hint**: no
-
-_Probed 2026-12-25: the script exits 1 on `-DskipTests` and `-Dtest=Foo`, and 0 on `--define=test=Foo`,
-`-D` then a new line then `test=Foo`, `--fail-never`, `-fn` and `-Dmaven.test.failure.ignore=true`. No
-`maven.config` exists in the repo. `-Dfoo.latest=1` contains the text `test=`, which is why it is the
-named harmless case. This is the one approved extra round (CLAUDE.md rule 2(a)). No workflow edit is
-expected and nothing here needs a dispatch; Phase 156's run is the CI evidence. Where DOC-40 is recorded
-is a discuss-phase choice._
-
-### Phase 156: Settings, First Public Deploy & Live Checks
-
-**Goal**: The hardened code is live, its first public run log is known to leak nothing, run logs expire
-in 7 days, a pushed secret is caught, and the live passwords, player links, session cookie and CORS are
-confirmed.
-
-**Depends on**: Phase 154, Phase 155
-
-**Requirements**: OPS-36, OPS-37, OPS-38, SEC-09, SEC-10, SEC-11
-
-**Success Criteria** (what must be TRUE):
-  1. Before any workflow dispatch, Actions log and artifact retention reads back 7 days; secret
-     scanning and push protection read back enabled, and every alert is triaged (OPS-36, OPS-37).
-  2. One `Cloud Run CI/CD` run, dispatched with the operator's approval on a commit containing
-     `bab25d2a` and the Phase 154 and 155 changes, is green including `test-backend` and deploys; before
-     any further run, its log reads 0 scrubbed values, by counts only (OPS-38).
-  3. The live manager and viewer passwords are each confirmed long, random and absent from the
-     repository, or rotated, and the record says only pass or rotated (SEC-09).
-  4. On the live site, regenerating a player link stops the old link at once, and an unknown token gets
-     a response that does not reveal whether a player exists (SEC-10).
-  5. On the live site the session cookie reads `Secure`, `HttpOnly` and `SameSite=None`, CORS allows
-     only the frontend origin, and repeated failed logins from one network do not stop a login from
-     another (SEC-11; live confirmation of SEC-07).
-
-**Plans**: 3/3 plans complete
-Plans:
-**Wave 1**
-- [x] 156-01-PLAN.md — OPS-36, OPS-37, SEC-09: settings read back, the log audit covers every live host, runbook passwords go through a hidden prompt, all deploy gates green on one commit, operator password check
-
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 156-02-PLAN.md — OPS-38: one approval, push, one `Cloud Run CI/CD` run, its log audited by counts only, `test-backend` green on `bab25d2a`
-
-**Wave 3** *(blocked on Wave 2 completion)*
-- [x] 156-03-PLAN.md — SEC-10, SEC-11: CORS, cookie, player link and login lock checked on the live site, then both todos closed
-
-**UI hint**: no
-**Human checkpoints**: yes, the deploy needs the operator's approval (OPS-38), the password check or rotation is the operator's (SEC-09), and the live browser checks follow the deploy (SEC-10, SEC-11); the operator picks which player link to regenerate, because its holder loses access until it is shared again
-
-_Set early, on 2026-12-25 at roadmap approval by operator call: retention reads 7 days, secret scanning
-and push protection read `enabled`, with 0 open alerts read right after enabling (the first full scan may
-not have finished) and no workflow run since the flip. This phase reads them back again and triages any
-alert; OPS-36 and OPS-37 stay Pending until then. Order inside the phase: that read-back, the one deploy, the log audit, the live checks. Push
-before dispatching, because `workflow_dispatch` runs the remote file. The audit applies to the first run
-whether it passes or fails; any non-zero count means deleting that run at once and fixing the workflow
-before the next dispatch. If the password check ends in rotation, do it before the deploy: the workflow
-reads `MANAGER_PASSWORD:latest` and `VIEWER_PASSWORD:latest` from Secret Manager, so the new revision
-picks up the new value with no second deploy. SEC-10 is mostly confirmation:
-`PlayerViewService.generateToken` deletes the old token row before saving a new one, and
-`PlayerViewInterceptor` answers an unknown or malformed UUID with the same 401 INVALID_TOKEN (an expired
-one with 401 EXPIRED); a real defect found is fixed under rule 2(b). The live SEC-07 check is there
-because a local test cannot show which client address the app sees behind Cloud Run. Both post-flip
-todos carry `resolves_phase: 156`; a phase that goes through UAT does not close its todos on its own, so
-move them by hand at the close._
-
----
-
 ## Progress
 
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 154 — Login Hardening | 2/2 | Complete    | 2026-12-27 |
-| 155 — Carried Debt Closure | 3/3 | Complete    | 2026-12-27 |
-| 156 — Settings, First Public Deploy & Live Checks | 3/3 | Complete    | 2026-12-29 |
+Phases 1–156 (v0.1–v7.1): all complete — see `.planning/milestones/` for per-milestone detail.
 
-Phases 1–153 (v0.1–v7.0): all complete — see `.planning/milestones/` for per-milestone detail.
-
-**Active milestone: v7.1** (started 2026-12-25). Phases 154 and 155 are independent of each other;
-Phase 156 follows both and carries the one deploy. No migration is planned, so V19 stays the next free
-one.
+**No active milestone.** Next phase number: 157. Next Flyway migration: V19.
 
 ---
 
@@ -640,3 +483,4 @@ _(empty)_
 - v7.0 started: 2026-12-17
 - v7.0 archived: 2026-12-25
 - v7.1 started: 2026-12-25
+- v7.1 archived: 2026-12-29

@@ -1,5 +1,45 @@
 # Milestones
 
+## v7.1 Post-Public Safety (Shipped: 2026-12-29)
+
+**Phases completed:** 3 phases (154–156), 8 plans, 20 tasks
+
+**Goal:** Harden the live app and repository now that the source is public, and close the v7.0 debt. No
+new features.
+
+**Stats:** 64 commits before the close commits; milestone started 2026-12-25, shipped 2026-12-29.
+Outside `.planning/`, 18 files +613 / −103 (the new `LoginThrottle`, `AuthController` and their tests;
+`LoginPage` and its first tests; `scripts/ci-check-maven-config.sh` and its suite; both Dockerfiles;
+`docker-compose.yml` and the new `frontend/nginx.compose.conf`; `docs/CLOUD-RUN-SETUP.md`, the READMEs
+and CLAUDE.md). No Flyway migration, so **V19** is still next. Git range: tag `v7.0` → tag `v7.1`.
+
+**Security posture:** trivy 0.76.1, DB 2026-12-30 — 0 fixable HIGH/CRITICAL; 6 accepted not-affected (.trivyignore.yaml); 1 unfixed HIGH/CRITICAL (PASSED on the first close scan. Entries re-reviewed: the five Spring entries matched live findings whose only OSS fix is Spring Framework 7 / Boot 4, `backend/src` still uses none of the APIs they name, and all five stay; CVE-2023-54404 matched nothing on this DB and the nested dev-only zod 3.25.76 is still in the lockfile, so it stays)
+
+**Requirements:** 11/11 satisfied: SEC-07, SEC-08 (Phase 154); TEST-32, DOC-39, DOC-40 (Phase 155);
+SEC-09, SEC-10, SEC-11, OPS-36, OPS-37, OPS-38 (Phase 156). The audit first read `tech_debt` with three
+items (W1 to W3) and returned **`passed`** once all three were closed the same day (11/11 requirements,
+3/3 phases, 10/10 integration, 3/3 flows, all three phases Nyquist-compliant).
+
+**Closeout:** `verified_closeout`. All three phases read `passed` in `init.manager`. The open-artifact
+audit listed three rows of a version table in Phase 155's `deferred-items.md`; all three were already
+fixed by plan 155-03 (`196e90bb`), so the rows were marked `resolved`, not acknowledged. Known
+verification overrides: 0 newly acknowledged, 3 carried forward from a prior close (see STATE.md Deferred
+Items). After the archive move, 154, 155 and 156 had their `covered_files` repointed and re-fingerprinted
+(byte-identical to the digest commits).
+
+**Known gaps (non-blocking):** none against requirements, and no tech debt or named residuals. Accepted
+risks are in each phase's SECURITY.md (AR-154-01..03, AR-155-01..03, AR-156-01..03).
+
+**Key accomplishments:**
+- After 5 failed logins an address is refused with a 429 for 15 minutes while the manager can still log in from elsewhere, and the login page says so (SEC-07).
+- A login that arrives with a session gets a new session id, and the old one gives no access (SEC-08).
+- The `backend/.mvn/` check also reds on the split, `--define` and failure-hiding flags, closing R-151-01 and R-151-02; both Dockerfiles' CVE comments match the amd64 bases, and the Maven Central download is accepted for good (TEST-32, DOC-39, DOC-40).
+- Actions logs expire after 7 days, and secret scanning and push protection are on with 0 alerts (OPS-36, OPS-37).
+- The first deploy since the repository went public is live from `f5abb712`; both public run logs were audited by counts with 0 private values (OPS-38).
+- Both live passwords were rotated, and player-link revocation, the session cookie, CORS and the login lock were confirmed on the live site (SEC-09, SEC-10, SEC-11).
+
+---
+
 ## v7.0 Go Public (Shipped: 2026-12-25)
 
 **Phases completed:** 4 phases (150–153), 14 plans, 38 tasks

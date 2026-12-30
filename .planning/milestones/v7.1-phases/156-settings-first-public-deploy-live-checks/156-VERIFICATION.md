@@ -4,19 +4,19 @@ verified: 2026-12-30T01:52:42Z
 status: passed
 score: 20/20 must-haves verified
 covered_files:
-  - .planning/phases/156-settings-first-public-deploy-live-checks/156-01-PLAN.md
-  - .planning/phases/156-settings-first-public-deploy-live-checks/156-01-SUMMARY.md
-  - .planning/phases/156-settings-first-public-deploy-live-checks/156-02-PLAN.md
-  - .planning/phases/156-settings-first-public-deploy-live-checks/156-02-SUMMARY.md
-  - .planning/phases/156-settings-first-public-deploy-live-checks/156-03-PLAN.md
-  - .planning/phases/156-settings-first-public-deploy-live-checks/156-03-SUMMARY.md
-  - .planning/phases/156-settings-first-public-deploy-live-checks/156-CONTEXT.md
-  - .planning/phases/156-settings-first-public-deploy-live-checks/156-REVIEW-DISPOSITION.md
+  - .planning/milestones/v7.1-phases/156-settings-first-public-deploy-live-checks/156-01-PLAN.md
+  - .planning/milestones/v7.1-phases/156-settings-first-public-deploy-live-checks/156-01-SUMMARY.md
+  - .planning/milestones/v7.1-phases/156-settings-first-public-deploy-live-checks/156-02-PLAN.md
+  - .planning/milestones/v7.1-phases/156-settings-first-public-deploy-live-checks/156-02-SUMMARY.md
+  - .planning/milestones/v7.1-phases/156-settings-first-public-deploy-live-checks/156-03-PLAN.md
+  - .planning/milestones/v7.1-phases/156-settings-first-public-deploy-live-checks/156-03-SUMMARY.md
+  - .planning/milestones/v7.1-phases/156-settings-first-public-deploy-live-checks/156-CONTEXT.md
+  - .planning/milestones/v7.1-phases/156-settings-first-public-deploy-live-checks/156-REVIEW-DISPOSITION.md
   - .planning/todos/completed/2026-12-24-app-hardening-after-public-source.md
   - .planning/todos/completed/2026-12-24-audit-first-public-deploy-log-and-short-retention.md
   - docs/CLOUD-RUN-SETUP.md
-covered_digest: "v4:sha256:565b6f3234ba95a98fa0b792ee79c92f4c0cc4c300a37676c38ef563901947ee"
-covered_files_note: "PROJECT.md, REQUIREMENTS.md, ROADMAP.md and STATE.md are left out on purpose; evidence from them is in the body."
+covered_digest: "v4:sha256:1539d0069ddb915e4166b86899fd4429c32b9364d15723be2dcb6169a9c05b4a"
+covered_files_note: "PROJECT.md, REQUIREMENTS.md, ROADMAP.md and STATE.md are left out on purpose; evidence from them is in the body. Later, paths repointed after the v7.1 archive move and re-fingerprinted; every covered file is byte-identical to 859492b0, the commit that wrote the previous digest."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:

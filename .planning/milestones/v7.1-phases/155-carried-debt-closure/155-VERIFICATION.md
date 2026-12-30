@@ -4,22 +4,22 @@ verified: 2026-12-28T00:56:00Z
 status: passed
 score: 16/16 must-haves verified
 covered_files:
-  - .planning/phases/155-carried-debt-closure/155-01-PLAN.md
-  - .planning/phases/155-carried-debt-closure/155-01-SUMMARY.md
-  - .planning/phases/155-carried-debt-closure/155-02-PLAN.md
-  - .planning/phases/155-carried-debt-closure/155-02-SUMMARY.md
-  - .planning/phases/155-carried-debt-closure/155-03-PLAN.md
-  - .planning/phases/155-carried-debt-closure/155-03-SUMMARY.md
-  - .planning/phases/155-carried-debt-closure/155-CONTEXT.md
-  - .planning/phases/155-carried-debt-closure/155-REVIEW-DISPOSITION.md
+  - .planning/milestones/v7.1-phases/155-carried-debt-closure/155-01-PLAN.md
+  - .planning/milestones/v7.1-phases/155-carried-debt-closure/155-01-SUMMARY.md
+  - .planning/milestones/v7.1-phases/155-carried-debt-closure/155-02-PLAN.md
+  - .planning/milestones/v7.1-phases/155-carried-debt-closure/155-02-SUMMARY.md
+  - .planning/milestones/v7.1-phases/155-carried-debt-closure/155-03-PLAN.md
+  - .planning/milestones/v7.1-phases/155-carried-debt-closure/155-03-SUMMARY.md
+  - .planning/milestones/v7.1-phases/155-carried-debt-closure/155-CONTEXT.md
+  - .planning/milestones/v7.1-phases/155-carried-debt-closure/155-REVIEW-DISPOSITION.md
   - CLAUDE.md
   - backend/Dockerfile
   - frontend/Dockerfile
   - scripts/__tests__/README.md
   - scripts/__tests__/ci-check-maven-config.test.sh
   - scripts/ci-check-maven-config.sh
-covered_digest: "v4:sha256:8da6a0ebdd1db96c85022c95a79b2d4bd0e1656e693149cbe0fc7fe76f9ebf8b"
-covered_files_note: "PROJECT.md, REQUIREMENTS.md, ROADMAP.md and STATE.md are left out on purpose; evidence from them is in the body."
+covered_digest: "v4:sha256:efd12aa0cc6df4519d7f83681c94b2a4dd4900afabfbf8db3a61f52f9fd6f013"
+covered_files_note: "PROJECT.md, REQUIREMENTS.md, ROADMAP.md and STATE.md are left out on purpose; evidence from them is in the body. Later, paths repointed after the v7.1 archive move and re-fingerprinted; every covered file is byte-identical to 0beddd6a, the commit that wrote the previous digest."
 behavior_unverified: 0
 overrides_applied: 0
 ---

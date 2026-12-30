@@ -4,11 +4,11 @@ verified: 2026-12-27T22:50:53Z
 status: passed
 score: 15/15 must-haves verified
 covered_files:
-  - .planning/phases/154-login-hardening/154-01-PLAN.md
-  - .planning/phases/154-login-hardening/154-01-SUMMARY.md
-  - .planning/phases/154-login-hardening/154-02-PLAN.md
-  - .planning/phases/154-login-hardening/154-02-SUMMARY.md
-  - .planning/phases/154-login-hardening/154-CONTEXT.md
+  - .planning/milestones/v7.1-phases/154-login-hardening/154-01-PLAN.md
+  - .planning/milestones/v7.1-phases/154-login-hardening/154-01-SUMMARY.md
+  - .planning/milestones/v7.1-phases/154-login-hardening/154-02-PLAN.md
+  - .planning/milestones/v7.1-phases/154-login-hardening/154-02-SUMMARY.md
+  - .planning/milestones/v7.1-phases/154-login-hardening/154-CONTEXT.md
   - backend/src/main/java/com/futbold/auth/AuthController.java
   - backend/src/main/java/com/futbold/auth/LoginThrottle.java
   - backend/src/main/java/com/futbold/config/GlobalExceptionHandler.java
@@ -18,7 +18,8 @@ covered_files:
   - backend/src/test/java/com/futbold/auth/ViewerAuthorizationTest.java
   - frontend/src/features/auth/LoginPage.test.tsx
   - frontend/src/features/auth/LoginPage.tsx
-covered_digest: "v4:sha256:6d546f41bf04f02ce8d3c7ccd86e6227c3db16e3fd51dbf39e787266bcb20a5a"
+covered_digest: "v4:sha256:1f46c6320b30be03241eaa2db309bc07e9bed805f735f23e9b12cd15246f8bf9"
+covered_files_note: "Paths repointed after the v7.1 archive move and re-fingerprinted; every covered file is byte-identical to 9b033190, the commit that wrote the previous digest."
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:

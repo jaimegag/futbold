@@ -2,40 +2,39 @@
 gsd_state_version: "1.0"
 milestone: v7.1
 milestone_name: Post-Public Safety
-current_phase: 156
-current_phase_name: Settings, First Public Deploy & Live Checks
 status: completed
-stopped_at: v7.1 audited (passed, 11/11 requirements); next is the milestone close
-last_updated: "2026-12-30T02:43:26.597Z"
+stopped_at: v7.1 shipped and archived 2026-12-29; no active milestone, next is /gsd-new-milestone (Phase 157)
+last_updated: "2026-12-30T03:14:59.775Z"
 last_activity: 2026-12-29
-last_activity_desc: Phase 156 complete
-state_head: 56c766dd24a14d1b739f4663b0df30925f6684af
+last_activity_desc: Milestone v7.1 completed and archived
+state_head: 85f57fc94e0a88931ddc1a2e5d2d3271e307a228
 progress:
   total_phases: 3
   completed_phases: 3
   total_plans: 8
   completed_plans: 8
   percent: 100
+current_phase: 156
+current_phase_name: Settings, First Public Deploy & Live Checks
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-29 after Phase 156)
+See: .planning/PROJECT.md (updated 2026-12-29 after v7.1)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v7.1 milestone audit (all three phases complete)
+**Current focus:** Planning next milestone (starts at Phase 157)
 
 ---
 
 ## Current Position
 
-Phase: 156 (Settings, First Public Deploy & Live Checks) — COMPLETE
-Plan: 3 of 3
-Status: All phases complete
-Last activity: 2026-12-29 - Completed quick task 261229-u0q: v7.1 audit W3, photos in the Compose stack
-
+Phase: Milestone v7.1 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-29 — Milestone v7.1 completed and archived
 
 ## Accumulated Context
 
@@ -57,14 +56,15 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-12-28T03:43:19.506Z
-Stopped at: v7.1 audited (passed, 11/11 requirements); next is the milestone close
+Stopped at: v7.1 shipped and archived 2026-12-29; no active milestone
 Resume file: None
 
 ## Operator Next Steps
 
-- `/gsd-audit-milestone`, then `/gsd-complete-milestone`: Phase 156 was the last v7.1 phase. Phases 154 and 155 are live, from `f5abb712`.
-- Commits made after that deploy (records and a runbook fix) are local only until the next push.
-- After v7.1 ships: the Spring Boot 4 upgrade, run by the operator outside this setup.
+
+- Start the next milestone with `/gsd-new-milestone` (Phase 157 onward). v7.1 carries no tech debt.
+- The Spring Boot 4 upgrade is the operator's next step, run outside this setup and then brought back here.
+
 
 ### Quick Tasks Completed
 

@@ -5,11 +5,11 @@ milestone_name: Post-Public Safety
 current_phase: 156
 current_phase_name: Settings, First Public Deploy & Live Checks
 status: completed
-stopped_at: Phase 156 complete; v7.1 not yet audited
-last_updated: "2026-12-30T01:47:11.299Z"
+stopped_at: v7.1 audited (tech_debt, 11/11 requirements); next is the milestone close
+last_updated: "2026-12-30T02:43:26.597Z"
 last_activity: 2026-12-29
 last_activity_desc: Phase 156 complete
-state_head: c28a66dfd59d7ed2bc03737151df0463971cd716
+state_head: 56c766dd24a14d1b739f4663b0df30925f6684af
 progress:
   total_phases: 3
   completed_phases: 3
@@ -34,7 +34,7 @@ See: .planning/PROJECT.md (updated 2026-12-29 after Phase 156)
 Phase: 156 (Settings, First Public Deploy & Live Checks) — COMPLETE
 Plan: 3 of 3
 Status: All phases complete
-Last activity: 2026-12-29 - Completed quick task 261229-sv3: v7.1 audit W2, runbook A-4 secrets
+Last activity: 2026-12-29 - Completed quick task 261229-u0q: v7.1 audit W3, photos in the Compose stack
 
 
 ## Accumulated Context
@@ -57,7 +57,7 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-12-28T03:43:19.506Z
-Stopped at: Phase 156 complete; v7.1 not yet audited
+Stopped at: v7.1 audited (tech_debt, 11/11 requirements); next is the milestone close
 Resume file: None
 
 ## Operator Next Steps
@@ -83,6 +83,7 @@ Resume file: None
 | 261222-vnw | Security-scan FOUND on run 51080861084 fixed: tomcat 10.1.63 (CVE-2026-118028), parse5 8.1.1 (CVE-2026-133245), spring-web CVE-2026-47889 triaged not-affected, scan image builds --no-cache; Spring Boot 4 upgrade todo filed (after the Phase 151 close) | 2026-12-23 | `7c93ee07`..`8151c2a2` | [261222-vnw-fix-security-scan-found-bump-tomcat-over](./milestones/quick/261222-vnw-SUMMARY.md) |
 | 261224-jo5 | v7.0 close step 0 scan fixes: spring-beans CVE-2026-59282 and spring-webmvc CVE-2026-59313 triaged not-affected (fix needs Boot 4); lapsed sqlite-libs entry removed; posture PASSED (during the v7.0 close) | 2026-12-25 | `ec5036b8` | [261224-jo5-v7-0-close-scan-findings](./milestones/quick/261224-jo5-SUMMARY.md) |
 | 261229-sv3 | v7.1 audit W2: runbook A-4 says all eleven secrets must exist before a deploy, and how to go without R2 (after the v7.1 audit) | 2026-12-29 | `c28a66df`, `161a208e` | [261229-sv3-correct-runbook-a-4-r2-and-viewer-secret](./milestones/quick/261229-sv3-SUMMARY.md) |
+| 261229-u0q | v7.1 audit W3: uploaded player photos show in the full Docker Compose stack, through a Compose-only nginx config; the shipped image is unchanged (after the v7.1 audit) | 2026-12-29 | `56c766dd` | [261229-u0q-show-uploaded-player-photos-in-the-docke](./milestones/quick/261229-u0q-SUMMARY.md) |
 
 ## Performance Metrics
 

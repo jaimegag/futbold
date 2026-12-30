@@ -50,6 +50,9 @@ services:
       - "80:80"
     depends_on:
       - backend
+    volumes:
+      # Adds a proxy for locally stored player photos; see the file's own comment.
+      - ./frontend/nginx.compose.conf:/etc/nginx/conf.d/default.conf:ro
 
 volumes:
   postgres_data:

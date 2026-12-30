@@ -5,6 +5,8 @@ title: gsd-core defect 2 (milestone_name read path) — last one open; defects 1
 area: tooling
 resolves_phase: null  # deliberately unmapped — monitor-only
 status: >-
+  LATEST PROBE 2026-12-29 on gsd-core 1.26.0: defects 1 and 3 still fixed, defect 2 STILL PRESENT
+  (sixteenth version probed; the per-version record is in CLAUDE.md). Earlier full write-up:
   UPDATED 2026-10-07 against gsd-core 1.16.0. **Defect 1 (audit-open count cap) remains FIXED
   UPSTREAM** — the 83-audit-count-sweep.sh regression check re-run on 1.16.0 passes 10/10
   (`executed 10/10 assertions, 0 failed`, `=== SWEEP PASSED ===`, exit 0). The local patch stays

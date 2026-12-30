@@ -252,7 +252,7 @@ unmentioned.
 0. **Run the security scan first — a red scan blocks the close.** From the repo root, with Docker running, Java 21 installed, and `jq` and `curl` on PATH (Apple-silicon macOS or x86_64 Linux, the only hosts with a pinned trivy build; Maven comes from the committed wrapper `backend/mvnw`, so no system Maven is needed): `bash scripts/security-scan.sh --posture`. It downloads the pinned trivy and fresh vulnerability databases itself and runs the same four-target gate as the `security-scan` deploy job. **Pass condition:** it prints `SECURITY SCAN: PASSED` and exits 0, meaning no HIGH or CRITICAL finding with a fix available outside `.trivyignore.yaml`. `FOUND` (exit 1) blocks the close until each finding is fixed, or triaged not-affected into `.trivyignore.yaml` as an entry scoped to its CVE id and version-pinned package purl with a `statement` giving the reason (rule 2(b)). `COULD NOT RUN` (exit 2) is a scanner, database or setup error, not a result: fix the cause and re-run, never close on it. On a pass, re-review every `.trivyignore.yaml` entry against current code (the script prints which entries matched a live finding) and remove any whose fix is now reachable within the current majors. **Record the result** as the one `**Security posture:**` line the script prints, added by hand to this milestone's entry in `.planning/MILESTONES.md` once `/gsd-complete-milestone` has written that entry (MILESTONES.md states the rule). The record lives in that file, so step 6 needs no new row. This step is numbered 0 so that steps 1–7, cited by number elsewhere, keep their numbers.
 1. **Extend `ALLOW_ABSENT` in `scripts/__tests__/doc-links.test.sh`, or repoint the citation, FIRST — before any move or delete.** This is the general rule, and it is the one thing that would have prevented the v4.2 close's 11 broken references across 8 files: the moving/deleting commit is then green with no transient red, instead of citations dangling until a follow-up fix.
 2. Move or delete each entry per the table above: `git mv` for an `archive` verdict, into the destination named in that row; `git rm -r` for a tracked `delete` verdict; plain `rm -rf` for a `delete` verdict that is entirely gitignored (nothing tracked to `git rm`). (`.planning/quick/` will typically already be empty at this point, per its row above — that is expected, not a gap: it archives continuously, not at close.)
-3. Repoint any other live citation of a path that just moved or was deleted (for example, `.planning/STATE.md`'s `### Quick Tasks Completed` table — see the divergence noted below) in the same commit as the move. This includes each just-archived `*-VERIFICATION.md`'s own `covered_files`, which you repoint and re-fingerprint per "Repoint after the archive move" in § "Verification fingerprints", in this same commit. At the v6.4 close that applied to 141 and 142.
+3. Repoint any other live citation of a path that just moved or was deleted (for example, `.planning/STATE.md`'s `### Quick Tasks Completed` table — see the divergence noted below) in the same commit as the move. This includes each just-archived `*-VERIFICATION.md`'s own `covered_files`, which you repoint and re-fingerprint per "Repoint after the archive move" in § "Verification fingerprints", in this same commit. At the v6.4 close that applied to 141 and 142. **On gsd-core 1.26.0 or later, skip that report repoint:** confirm each moved report reads `passed` with `gsd_run query verification.status <phaseDir>`, and repoint only one that does not.
 4. Run `bash scripts/__tests__/doc-links.test.sh` **in a clean checkout, not your working tree**, and confirm it prints "Results: N passed, 0 failed" before committing anything. Use a throwaway worktree — `git worktree add --detach "$(mktemp -d)/check" HEAD`, run the suite inside it, then `git worktree remove --force`. **A working-tree run is not evidence**: this suite decides "dead path" by whether a file exists on disk, so an untracked file that happens to sit in your tree makes a citation resolve locally that a clean checkout — and therefore CI — scores as dead. Phase 91 shipped exactly that: a `.planning/milestone.lock` citation gave 6 passed / 0 failed locally and 5 passed / 1 failed in a clean checkout, past both an executor's verify step and a code review (see `91-SECURITY.md`, "Materialized Threats"). This suite gates `test-scripts`, which gates `deploy` in both workflows, so a local-only green blocks both deploys on push.
 5. Commit the move/delete and its citation repoints together — never split a move from the repoint of its own citations across two commits.
 6. **Add a row to the classification table above for any new top-level `.planning/` entry that did not exist when this policy was last edited.** This is what keeps the enumeration closed — an entry with no row is exactly the silent-default failure mode that left `.planning/research/` stale for four milestones before anyone looked.
@@ -418,8 +418,8 @@ with `mode` left `interactive`. Verified against gsd-core 1.16.0 on 2026-10-07 b
 `transition.md`: the only ask between the delegation and the `phase.complete` write is
 `<if mode="interactive" AND="gates.confirm_transition != false">` guarding
 `Ask: "Phase [X] complete — all [Y] plans finished. Ready to mark done and move to Phase [X+1]?"`,
-so `false` skips it. The workflow reads the flag from the raw `config.json` (a `cat` in its
-`<config-check>`), so it must be the nested `gates.confirm_transition` key. In a throwaway
+so `false` skips it. The workflow reads the flag from the project config (a `cat` of `config.json` in its
+`<config-check>` up to 1.25.0, `gsd_run query config-get --all` since 1.26.0, probed 2026-12-29: it prints the nested `gates` block), so it must be the nested `gates.confirm_transition` key. In a throwaway
 worktree `config-set gates.confirm_transition false` was accepted, `config-get` returned `false`,
 and `phase.complete` flipped the phase's ROADMAP checkbox with `roadmap_updated`,
 `state_updated` and `requirements_updated` all `true`
@@ -552,7 +552,10 @@ A cell whose leading word is anything else — `Already satisfied (standing crit
 A refusal is not reliably reported: on 1.11.0 (2026-08-29) `mark-complete` returned
 `updated: false` with every bucket empty, Phase 85 saw `not_found` against a custom status string,
 and per the 1.22.0 changelog `phase complete` skipped such a row while still reporting an update.
-The 1.22.0 refusal output has not been re-probed here, so after any flip check the cell itself.
+**Since 1.26.0 (#6651) a refusal is named:** probed 2026-12-29 in a throwaway worktree, a `Blocked` row
+came back in `status_refused` as `{requirement, status}`, `not_found` held only the id with no row, and
+`Pending (note)` still advanced. Read `status_refused` as well as `updated`, which is `true` when any
+other id in the call was flipped.
 
 **This is not a gsd-core defect — do not patch it.** The gate is deliberately fail-closed so a
 row reading `Blocked` is never silently flipped to `Complete`. The fix is on our side: start the
@@ -619,7 +622,13 @@ old bytes reproduces the new bytes exactly. Then run `gsd_run query verification
 re-verify, and a digest is never hand-written. The expressions list lives in `local/`, which is
 untracked by design, so the check runs only on the machine that holds it.
 
-**Repoint after the archive move.** The milestone archive (`.planning/phases/NN-*` moved into
+**Repoint after the archive move (needed up to gsd-core 1.25.0 only).** 1.26.0 recomputes a moved report
+as it was emitted and accepts the move only when that reproduces the stored digest. Probed 2026-12-29 in
+a throwaway worktree: 154, 155 and 156 (v4 digests), moved with their old paths still listed, all read
+`passed`, and one byte added to a covered SUMMARY turned its report `stale`. So a close on 1.26.0 or later
+leaves `covered_files` alone. New fingerprints are `v5:sha256:…` (`const FINGERPRINT_VERSION = 5;`), and
+stored v1 to v4 digests keep their meaning. The steps below are for a report that still reads `stale`
+after a move. Up to 1.25.0, the milestone archive (`.planning/phases/NN-*` moved into
 `.planning/milestones/vX.Y-phases/NN-*`) does not rewrite `covered_files` inside the moved
 VERIFICATION.md. A report listing its own `.planning/phases/...` paths therefore reads `stale` right
 after the close, though no byte changed. For each just-archived report:
@@ -714,7 +723,10 @@ They therefore called `init.phase-op` with a blank phase, got `phase_found: fals
 lesson from that workaround still stands on its own: a multi-pattern `ls` glob aborts the whole
 command under zsh before `ls` runs, and `2>/dev/null` does not help — use `find`.)
 
-**Still broken on 1.25.0 — `milestone_name` read path (defect 2), fifteenth version probed.**
+**Still broken on 1.26.0 — `milestone_name` read path (defect 2), sixteenth version probed.**
+Re-probed 2026-12-29 on `main` right after the v7.1 close: `query progress` returned
+`milestone_name: null` (with `milestone_version: v7.1` correct) while `.planning/STATE.md` carried
+`milestone_name: Post-Public Safety`; no 1.26.0 changelog entry names this path. The 1.25.0 probe:
 Re-probed 2026-12-17 on `main` right after the v6.6 close (no `REQUIREMENTS.md`, so the
 between-milestones state): `query progress` returned `milestone_name: null` (with
 `milestone_version: v6.6` correct) while `.planning/STATE.md` carried
@@ -729,7 +741,7 @@ tag `v6.1`; 1.18.0, 2026-10-30, tag `v6.0`) read the same. `getMilestoneInfo`
 `ROADMAP.md` for the name. Only wrong while no milestone is active, and it fails *quietly* — a
 workflow branching on it in that window gets `null`, not an error. A worktree at a
 between-milestones tag reproduces it at any time, not only at a milestone close.
-Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0, 1.16.0, 1.18.0, 1.20.0, 1.21.0, 1.22.0, 1.23.0, 1.24.0 and now 1.25.0 — the **fifteenth** version probed.
+Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0, 1.16.0, 1.18.0, 1.20.0, 1.21.0, 1.22.0, 1.23.0, 1.24.0, 1.25.0 and now 1.26.0 — the **sixteenth** version probed.
 1.17.0 (installed by 2026-10-16) and 1.19.0 (skipped: 1.18.0 → 1.20.0 directly) were never probed for this defect.
 Tracked by the pending todo `.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`
 and re-probed at every gsd-core upgrade until upstream fixes it (Phase 133, D-10).
@@ -792,6 +804,9 @@ line 2 reads `# gsd-hook-version: 1.24.0`, no local-patches backup was written, 
 its two `hooks/lib/` helpers, installed inert while `autopause.enabled` is off); `gsd-node-runner.sh` line 2 reads
 `# gsd-hook-version: 1.25.0`, no local-patches backup was written, the sweep passed 10/10, and the
 `gates.confirm_transition != false` guard is still in `transition.md`.
+**Re-checked on 1.26.0 (2026-12-29): 52 of 52 MATCH, 0 DIFFER, 0 MISSING**; `gsd-node-runner.sh`
+line 2 reads `# gsd-hook-version: 1.26.0`, no local-patches backup was written, the sweep passed
+10/10, and the `gates.confirm_transition != false` guard is still in `transition.md`.
 
 ### Temp / scratch files — never in the repo root
 

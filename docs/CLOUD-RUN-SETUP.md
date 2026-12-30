@@ -166,7 +166,7 @@ printf 'Value (hidden): '; IFS= read -rs PW; echo; [ -n "$PW" ] && printf %s "$P
 
 Keep that last command on one line: `read` would take the next pasted line as the value.
 
-Required secrets:
+Required secrets. All eleven must exist with a version before the first deploy, because the deploy references every one of them; for a feature you do not want, see the opt-out notes below the table.
 
 | Secret name | Value |
 |-------------|-------|
@@ -174,18 +174,24 @@ Required secrets:
 | `ALLOWED_ORIGIN` | Frontend custom domain (e.g. `https://<your-frontend-domain>`) |
 | `MANAGER_USERNAME` | Manager login username |
 | `MANAGER_PASSWORD` | Manager login password (plaintext; hashed with bcrypt at startup — do not add a `{noop}` prefix or pre-hash it) |
-| `VIEWER_USERNAME` | Optional read-only viewer login username (omit to disable viewer access entirely — no viewer account is created) |
-| `VIEWER_PASSWORD` | Optional read-only viewer login password (plaintext; hashed with bcrypt at startup — do not add a `{noop}` prefix or pre-hash it; omit to disable viewer access entirely — no viewer account is created) |
-| `R2_ACCOUNT_ID` | Cloudflare R2 account ID (optional; see `docs/CLOUDFLARE-R2-SETUP.md`) |
-| `R2_ACCESS_KEY_ID` | Cloudflare R2 access key (optional) |
-| `R2_SECRET_ACCESS_KEY` | Cloudflare R2 secret key (optional) |
-| `R2_BUCKET_NAME` | Cloudflare R2 bucket name (optional) |
-| `R2_PUBLIC_URL` | Cloudflare R2 public base URL (optional) |
+| `VIEWER_USERNAME` | Read-only viewer login username (the secret must exist even without a viewer; see "Enable viewer access" below) |
+| `VIEWER_PASSWORD` | Read-only viewer login password (plaintext; hashed with bcrypt at startup — do not add a `{noop}` prefix or pre-hash it; the secret must exist even without a viewer) |
+| `R2_ACCOUNT_ID` | Cloudflare R2 account ID (see `docs/CLOUDFLARE-R2-SETUP.md`) |
+| `R2_ACCESS_KEY_ID` | Cloudflare R2 access key |
+| `R2_SECRET_ACCESS_KEY` | Cloudflare R2 secret key |
+| `R2_BUCKET_NAME` | Cloudflare R2 bucket name |
+| `R2_PUBLIC_URL` | Cloudflare R2 public base URL |
 
 > **Note on the template above:** the prompt takes the value exactly as pasted and expands nothing,
 > so `$` and `!` in a passphrase such as `MANAGER_PASSWORD` are safe. For the same reason
 > `${SQL_INSTANCE_CONN}` is not filled in: for `DATABASE_JDBC_URL`, put the resolved value in by hand
 > before pasting, or run the command of C-1 Step 3 in the shell where A-3 set `DB_PW`.
+
+> **Without R2:** create all five `R2_*` secrets anyway and give each a single space as its value (type
+> one space at the prompt). The backend treats a blank value as unset and stores photos on the
+> container's own disk, so they are lost when the instance restarts. Do not use a non-blank
+> placeholder: five non-blank values turn R2 on and photo uploads fail, and a mix of blank and
+> non-blank values stops the backend from starting.
 
 #### Enable viewer access (required before deploy — both secrets must exist)
 

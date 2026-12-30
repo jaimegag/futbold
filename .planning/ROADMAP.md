@@ -84,7 +84,7 @@ a password, host, project id or token.
 
 - [x] **Phase 154: Login Hardening** - Repeated failed logins are refused for a short period without locking the manager out from elsewhere, and a successful login issues a new session id (completed 2026-12-27)
 - [x] **Phase 155: Carried Debt Closure** - The `backend/.mvn/` check catches the R-151-01 and R-151-02 spellings, the `backend/Dockerfile` comments are current, and the Maven Central download is recorded as accepted (completed 2026-12-27)
-- [ ] **Phase 156: Settings, First Public Deploy & Live Checks** - Run logs expire in 7 days, secret scanning is on, one approved deploy takes 154 and 155 live with a clean public log, and passwords, player links, cookie and CORS are checked on the live site
+- [x] **Phase 156: Settings, First Public Deploy & Live Checks** - Run logs expire in 7 days, secret scanning is on, one approved deploy takes 154 and 155 live with a clean public log, and passwords, player links, cookie and CORS are checked on the live site (completed 2026-12-29)
 
 <details>
 <summary>✅ v7.0 Go Public (Phases 150–153) — SHIPPED 2026-12-25</summary>
@@ -508,7 +508,7 @@ confirmed.
      only the frontend origin, and repeated failed logins from one network do not stop a login from
      another (SEC-11; live confirmation of SEC-07).
 
-**Plans**: 3/3 plans executed
+**Plans**: 3/3 plans complete
 Plans:
 **Wave 1**
 - [x] 156-01-PLAN.md — OPS-36, OPS-37, SEC-09: settings read back, the log audit covers every live host, runbook passwords go through a hidden prompt, all deploy gates green on one commit, operator password check
@@ -546,7 +546,7 @@ move them by hand at the close._
 |-------|----------------|--------|-----------|
 | 154 — Login Hardening | 2/2 | Complete    | 2026-12-27 |
 | 155 — Carried Debt Closure | 3/3 | Complete    | 2026-12-27 |
-| 156 — Settings, First Public Deploy & Live Checks | 3/3 | In Progress | - |
+| 156 — Settings, First Public Deploy & Live Checks | 3/3 | Complete    | 2026-12-29 |
 
 Phases 1–153 (v0.1–v7.0): all complete — see `.planning/milestones/` for per-milestone detail.
 

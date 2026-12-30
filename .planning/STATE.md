@@ -3,38 +3,37 @@ gsd_state_version: "1.0"
 milestone: v7.1
 milestone_name: Post-Public Safety
 current_phase: 156
-current_phase_name: Settings, First Public Deploy & Live Checks
-status: verifying
-stopped_at: Phase 156 planned (3 plans); ready to execute
-last_updated: "2026-12-30T01:24:37.087Z"
-last_activity: 2026-12-27
-last_activity_desc: Phase 156 execution started
-state_head: f502cdab7e3a41811e3c7b42c2193f7b23fba53c
+status: completed
+stopped_at: Phase 156 complete; v7.1 not yet audited
+last_updated: "2026-12-30T01:34:32.786Z"
+last_activity: 2026-12-29
+last_activity_desc: Phase 156 complete
+state_head: 331b07ba41131e5d3e506d0817ba37e8f575658d
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 8
   completed_plans: 8
-  percent: 67
+  percent: 100
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-27 after Phase 155)
+See: .planning/PROJECT.md (updated 2026-12-29 after Phase 156)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 156 — Settings, First Public Deploy & Live Checks
+**Current focus:** v7.1 milestone audit (all three phases complete)
 
 ---
 
 ## Current Position
 
-Phase: 156 (Settings, First Public Deploy & Live Checks) — EXECUTING
+Phase: 156 (Settings, First Public Deploy & Live Checks) — COMPLETE
 Plan: 3 of 3
-Status: Phase complete — ready for verification
-Last activity: 2026-12-27 — Phase 156 execution started
+Status: All phases complete
+Last activity: 2026-12-29 — Phase 156 complete
 
 
 ## Accumulated Context
@@ -57,12 +56,13 @@ Older carried-forward notes and milestone history: `.planning/STATE-ARCHIVE.md`.
 ## Session Continuity
 
 Last session: 2026-12-28T03:43:19.506Z
-Stopped at: Phase 156 planned (3 plans); ready to execute
-Resume file: .planning/phases/156-settings-first-public-deploy-live-checks/156-CONTEXT.md
+Stopped at: Phase 156 complete; v7.1 not yet audited
+Resume file: None
 
 ## Operator Next Steps
 
-- `/gsd-plan-phase 156`: Phase 156 (Settings, First Public Deploy & Live Checks) has its context (156-CONTEXT.md). It is the last v7.1 phase and carries the one operator-approved deploy, which takes Phases 154 and 155 live.
+- `/gsd-audit-milestone`, then `/gsd-complete-milestone`: Phase 156 was the last v7.1 phase. Phases 154 and 155 are live, from `f5abb712`.
+- Commits made after that deploy (records and a runbook fix) are local only until the next push.
 - After v7.1 ships: the Spring Boot 4 upgrade, run by the operator outside this setup.
 
 ### Quick Tasks Completed

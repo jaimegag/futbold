@@ -82,7 +82,7 @@ Resume file: None
 | 261216-vov | v6.6 close step 0 scan fixes: vite 7.3.8 (CVE-2026-140097); sqlite-libs CVE-2026-119586 triaged not-affected (r1 not on Alpine v3.24 yet, no sqlite3 CLI in the image); posture scan PASSED (during the v6.6 close) | 2026-12-16 | `73dbc138`..`43c698bb` | [261216-vov-close-scan-findings](./milestones/quick/261216-vov-SUMMARY.md) |
 | 261222-vnw | Security-scan FOUND on run 51080861084 fixed: tomcat 10.1.63 (CVE-2026-118028), parse5 8.1.1 (CVE-2026-133245), spring-web CVE-2026-47889 triaged not-affected, scan image builds --no-cache; Spring Boot 4 upgrade todo filed (after the Phase 151 close) | 2026-12-23 | `7c93ee07`..`8151c2a2` | [261222-vnw-fix-security-scan-found-bump-tomcat-over](./milestones/quick/261222-vnw-SUMMARY.md) |
 | 261224-jo5 | v7.0 close step 0 scan fixes: spring-beans CVE-2026-59282 and spring-webmvc CVE-2026-59313 triaged not-affected (fix needs Boot 4); lapsed sqlite-libs entry removed; posture PASSED (during the v7.0 close) | 2026-12-25 | `ec5036b8` | [261224-jo5-v7-0-close-scan-findings](./milestones/quick/261224-jo5-SUMMARY.md) |
-| 261229-sv3 | v7.1 audit W2: runbook A-4 says all eleven secrets must exist before a deploy, and how to go without R2 (after the v7.1 audit) | 2026-12-29 | c28a66df | [261229-sv3-correct-runbook-a-4-r2-and-viewer-secret](./milestones/quick/261229-sv3-SUMMARY.md) |
+| 261229-sv3 | v7.1 audit W2: runbook A-4 says all eleven secrets must exist before a deploy, and how to go without R2 (after the v7.1 audit) | 2026-12-29 | `c28a66df`, `161a208e` | [261229-sv3-correct-runbook-a-4-r2-and-viewer-secret](./milestones/quick/261229-sv3-SUMMARY.md) |
 
 ## Performance Metrics
 

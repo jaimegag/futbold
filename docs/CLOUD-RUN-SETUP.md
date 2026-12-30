@@ -124,10 +124,10 @@ The bootstrap script does not write any credentials. Create the database and use
 
 ```bash
 # Generate a strong random password and capture it into a shell variable
-# (keeps it out of your terminal scrollback; base64 of 32 bytes ≈ 44 chars).
-PW=$(openssl rand -base64 32)
+# (32 random bytes in URL-safe base64, about 43 chars, because it goes into a JDBC URL).
+DB_PW=$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=')
 # copy this into your password manager now — you need it for DATABASE_JDBC_URL below
-echo "$PW"
+echo "$DB_PW"
 
 # Create the database user WITH the generated password.
 # NOTE: gcloud sql users create does NOT prompt for a password — you MUST pass
@@ -135,7 +135,7 @@ echo "$PW"
 # backend connection will fail authentication.
 gcloud sql users create futbold \
   --instance=futbold-db \
-  --password="$PW" \
+  --password="$DB_PW" \
   --project="${PROJECT_ID}"
 
 # Create the database
@@ -146,7 +146,7 @@ gcloud sql databases create futbold \
 
 **Record the generated password out-of-band** (password manager or secure notes) — you will need it in the next step to populate the `DATABASE_JDBC_URL` secret. No explicit `GRANT` step is required; the `gcloud sql users create` command provisions the user with the necessary permissions and the app works without additional SQL grants (verified against the live instance during initial provisioning).
 
-> **URL-encode the password in `DATABASE_JDBC_URL`.** A `base64` password can contain `+`, `/`, and `=`, which are significant inside a JDBC URL query string (`+` decodes to a space). URL-encode the value before embedding it (e.g. `+`→`%2B`, `/`→`%2F`, `=`→`%3D`), or generate a URL-safe password instead: `openssl rand -base64 32 | tr '+/' '-_' | tr -d '='`.
+> **Why the URL-safe form.** A plain `base64` password can contain `+`, `/`, and `=`, which are significant inside a JDBC URL query string (`+` decodes to a space). The form above has none of them, so it goes into `DATABASE_JDBC_URL` as it is. If you use a password of your own instead, URL-encode it there (e.g. `+`→`%2B`, `/`→`%2F`, `=`→`%3D`).
 
 **Do NOT** use `gcloud sql connect` + `CREATE DATABASE`/`CREATE USER`/`GRANT` SQL — the gcloud admin commands above are the real mechanism used to provision this instance.
 
@@ -185,7 +185,7 @@ Required secrets:
 > **Note on the template above:** the prompt takes the value exactly as pasted and expands nothing,
 > so `$` and `!` in a passphrase such as `MANAGER_PASSWORD` are safe. For the same reason
 > `${SQL_INSTANCE_CONN}` is not filled in: for `DATABASE_JDBC_URL`, put the resolved value in by hand
-> before pasting, or use the command of C-1 Step 3.
+> before pasting, or run the command of C-1 Step 3 in the shell where A-3 set `DB_PW`.
 
 #### Enable viewer access (required before deploy — both secrets must exist)
 
@@ -206,7 +206,7 @@ echo -n '<viewer-username>' | gcloud secrets versions add VIEWER_USERNAME --data
 printf 'Value (hidden): '; IFS= read -rs PW; echo; [ -n "$PW" ] && printf %s "$PW" | gcloud secrets versions add VIEWER_PASSWORD --data-file=-; unset PW
 ```
 
-If you do not want a viewer account (opt-out), you must still create the secrets — supply placeholder values (e.g. a random string). The viewer account is activated only when both `VIEWER_USERNAME` and `VIEWER_PASSWORD` are non-blank; a placeholder value that you never share keeps the viewer account inactive while satisfying the `:latest` reference.
+If you do not want a viewer account (opt-out), you must still create the secrets — supply placeholder values (e.g. a random string). The app creates the viewer account whenever both `VIEWER_USERNAME` and `VIEWER_PASSWORD` are non-blank, so with placeholders the account exists, but nobody can log in to it as long as the password is a long random string that you share with no one.
 
 > **Version pin:** The deploy script reads `DATABASE_JDBC_URL` pinned to version `:1` (`DATABASE_JDBC_URL=DATABASE_JDBC_URL:1`). If you need to rotate the database password (see Part C-1), the new secret version number must be updated in `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml`.
 
@@ -568,9 +568,9 @@ The Cloud SQL `futbold` user password is used inside the `DATABASE_JDBC_URL` sec
 
 ```bash
 # URL-safe form, see the note in A-3. The password stays in this shell variable for Steps 2 and 3.
-PW=$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=')
+DB_PW=$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=')
 # copy this into your password manager now
-echo "$PW"
+echo "$DB_PW"
 ```
 
 **Step 2: Apply the new password to the Cloud SQL user:**
@@ -578,18 +578,17 @@ echo "$PW"
 ```bash
 gcloud sql users set-password futbold \
   --instance=futbold-db \
-  --password="$PW" \
+  --password="$DB_PW" \
   --project="${PROJECT_ID}"
 ```
 
 **Step 3: Push an updated `DATABASE_JDBC_URL` secret version:**
 
-In the same shell, add the JDBC URL with the new password as a new Secret Manager version. The form from Step 1 needs no URL-encoding:
+In the same shell, add the JDBC URL with the new password as a new Secret Manager version. The form from Step 1 needs no URL-encoding. The command adds nothing when `DB_PW` is empty, and clears it only once the version is added. In a new shell, set it again first with `IFS= read -rs DB_PW` and paste the password from your password manager:
 
 ```bash
-echo -n "jdbc:postgresql:///<database>?cloudSqlInstance=${SQL_INSTANCE_CONN}&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=${PW}" \
-  | gcloud secrets versions add DATABASE_JDBC_URL --data-file=-
-unset PW
+[ -n "$DB_PW" ] && echo -n "jdbc:postgresql:///<database>?cloudSqlInstance=${SQL_INSTANCE_CONN}&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=${DB_PW}" \
+  | gcloud secrets versions add DATABASE_JDBC_URL --data-file=- && unset DB_PW
 ```
 
 **Step 4: Update the version pin in BOTH deploy files, then redeploy:**
